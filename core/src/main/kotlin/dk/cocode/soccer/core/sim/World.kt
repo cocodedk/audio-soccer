@@ -46,8 +46,9 @@ fun movePlayer(w: World, dir: Vec, dt: Double, events: MutableList<Event>) {
     }
     if (bump != null && bump.side != w.playerTouching) events.add(bump)
     w.playerTouching = bump?.side
-    w.player = Vec(x, y)
-    w.playerMoving = dir.x != 0.0 || dir.y != 0.0
+    val next = Vec(x, y)
+    w.playerMoving = next != p // pressed into a board you stand still, and your footsteps stop
+    w.player = next
 }
 
 private fun tap(w: World, dir: Vec, events: MutableList<Event>) {

@@ -34,6 +34,22 @@ class WorldTest {
     }
 
     @Test
+    fun pressedIntoABoardThePlayerIsNotMovingButSlidingAlongItHeIs() {
+        val w = createWorld(Vec(20.0, PLAYER_RADIUS), Vec(5.0, 15.0))
+        run(w, 0.5, arrows("Left"))
+        assertFalse(w.playerMoving)
+        run(w, 0.5, arrows("Left", "Up"))
+        assertTrue(w.playerMoving)
+    }
+
+    @Test
+    fun dribblingIntoABoardTapsTheBallOnceNotOverAndOver() {
+        val w = createWorld(Vec(20.0, 1.5), Vec(20.0, 1.0))
+        val ev = run(w, 2.0, arrows("Left"))
+        assertEquals(1, ev.ofType<Event.Tap>().size)
+    }
+
+    @Test
     fun theBallKnocksOffASideBoardAndStaysOnThePitch() {
         val w = createWorld(Vec(2.0, 18.0), Vec(20.0, 2.0))
         w.ballVel = Vec(0.0, -8.0)
