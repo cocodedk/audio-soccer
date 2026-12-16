@@ -19,7 +19,7 @@ class StringsTest {
             val args: List<Any> = m.parameterTypes.map {
                 when (it) {
                     String::class.java -> arg
-                    java.lang.Float::class.java -> 1.5f
+                    java.lang.Float::class.java, java.lang.Float.TYPE -> 1.5f
                     else -> 2
                 }
             }
@@ -157,5 +157,7 @@ class StringsTest {
         val fa = uiStrings(Lang.FA)
         assertEquals(listOf("Speech speed: as set on the phone", "Speech speed: normal", "Speech speed: 250 percent"), listOf(null, 1f, 2.5f).map(en::speechSpeed))
         assertEquals(listOf("سرعت گفتار: طبق تنظیم گوشی", "سرعت گفتار: عادی", "سرعت گفتار: ۲۵۰ درصد"), listOf(null, 1f, 2.5f).map(fa::speechSpeed))
+        assertEquals(listOf("Speech volume: full", "Speech volume: 40 percent"), listOf(1f, 0.4f).map(en::speechVolume))
+        assertEquals(listOf("بلندی گفتار: کامل", "بلندی گفتار: ۴۰ درصد"), listOf(1f, 0.4f).map(fa::speechVolume))
     }
 }

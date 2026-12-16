@@ -63,6 +63,9 @@ class SettingsTest {
         assertEquals(2.5f, settings.speechRate.first())
         settings.setSpeechRate(null)
         assertNull(settings.speechRate.first())
+        assertEquals(1f, settings.speechVolume.first())
+        settings.setSpeechVolume(0.6f)
+        assertEquals(0.6f, settings.speechVolume.first())
     }
 
     @Test

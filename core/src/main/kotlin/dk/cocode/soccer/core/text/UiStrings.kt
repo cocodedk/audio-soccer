@@ -4,9 +4,10 @@ import kotlin.math.roundToInt
 
 private const val PERCENT = 100
 internal const val NORMAL_RATE = 1f // the engine's normal speed, said as "normal"
+internal const val FULL_VOLUME = 1f // said as "full"
 
-// A speech rate as the percent of normal speed the Settings item says.
-internal fun percentOf(rate: Float) = (rate * PERCENT).roundToInt()
+// A speech rate or volume, a share of normal speed or full volume, as the percent the Settings item says.
+internal fun percentOf(share: Float) = (share * PERCENT).roundToInt()
 
 // The lines of the menus, settings, hand-over and pause screens, and how to play: what the app takes of the trial's
 // en-phone.js (drag steering only), plus the lines only the app has. Tilt, the keyboard, the page's own chrome, the
@@ -21,6 +22,7 @@ interface UiStrings {
     val language: String // the Settings item, with the current language: "Language: English"
     fun voiceEngine(name: String): String // the Settings item, with the current speech engine
     fun speechSpeed(rate: Float?): String // the Settings item, with the speech rate chosen: null is the phone's own
+    fun speechVolume(volume: Float): String // the Settings item, with the share of full volume chosen
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

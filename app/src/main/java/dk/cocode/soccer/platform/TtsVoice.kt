@@ -23,7 +23,7 @@ private const val PERCENT = 100 // the phone keeps its speech rate in percent of
 private val PERSIAN = listOf(Locale.forLanguageTag("fa-IR"), Locale.forLanguageTag("fa"))
 
 // The phone's TextToSpeech as the game's Voice. enginePkg is the engine to use, null for the system's default. A line
-// flushes whatever the engine was still saying, at the pitch of the line, and at the rate in dial: the phone's own (its
+// flushes whatever the engine was still saying, at the pitch of the line, and the volume and rate in dial: the phone's own (its
 // text-to-speech settings, read at each line) when the player chose none. Every line is logged to SoccerSpeech once the engine has taken it.
 // An engine that reports it is up may still be silent (eSpeak NG has no voice data until its own app has been opened once),
 // so the state stays LOADING until the engine has been heard to work: it must take English (a refused setLanguage is
@@ -76,8 +76,7 @@ class TtsVoice(context: Context, private val enginePkg: String?, private val dia
     }
 
     private fun probe() {
-        val silent = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 0f) }
-        if (tts.speak(PROBE_TEXT, TextToSpeech.QUEUE_FLUSH, silent, PROBE_ID) != TextToSpeech.SUCCESS) noEngine()
+        if (tts.speak(PROBE_TEXT, TextToSpeech.QUEUE_FLUSH, atVolume(0f), PROBE_ID) != TextToSpeech.SUCCESS) noEngine()
     }
 
     // The first line has started: the engine works, and is cut off before it is READY.
@@ -111,9 +110,11 @@ class TtsVoice(context: Context, private val enginePkg: String?, private val dia
         if (state.value != TtsState.READY) return finish(id)
         tts.setPitch(pitch)
         tts.setSpeechRate(dial.rate ?: phoneRate())
-        val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+        val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, atVolume(dial.volume), id)
         if (result == TextToSpeech.SUCCESS) Log.d(SPEECH_LOG, text) else finish(id)
     }
+
+    private fun atVolume(volume: Float) = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
 
     private fun phoneRate() = Secure.getInt(resolver, Secure.TTS_DEFAULT_RATE, PERCENT) / PERCENT.toFloat()
 

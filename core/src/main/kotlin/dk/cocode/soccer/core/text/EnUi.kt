@@ -28,6 +28,7 @@ internal object EnUi : UiStrings {
         NORMAL_RATE -> "normal"
         else -> "${percentOf(rate)} percent"
     }
+    override fun speechVolume(volume: Float) = "Speech volume: " + if (volume == FULL_VOLUME) "full" else "${percentOf(volume)} percent"
     override val resume = "Resume"
     override val paused = "Paused"
     override val giveUp = "Give up this round"

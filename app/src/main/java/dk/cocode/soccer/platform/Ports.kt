@@ -54,8 +54,10 @@ interface Prefs {
     val enginePkg: Flow<String?>
     val records: Flow<Records>
     val speechRate: Flow<Float?> // null: the phone's own
+    val speechVolume: Flow<Float> // a share of full volume, full if none was chosen
     suspend fun setLang(lang: Lang)
     suspend fun setEngine(pkg: String)
     suspend fun setRecords(records: Records)
     suspend fun setSpeechRate(rate: Float?)
+    suspend fun setSpeechVolume(volume: Float)
 }

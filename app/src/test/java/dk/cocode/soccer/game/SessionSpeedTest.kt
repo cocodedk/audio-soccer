@@ -33,4 +33,17 @@ class SessionSpeedTest {
         repeat(SPEECH_RATES.size) { dial.nextRate() }
         assertNull(dial.rate)
     }
+
+    @Test
+    fun theVolumeItemStepsDownAndKeepsTheChoiceAndTheKeptOneIsUsedFromTheStart() {
+        val r = Rig(speechVolume = 0.4f)
+        assertEquals(0.4f, r.dial!!.volume)
+        r.choose(r.en.settings)
+        r.choose(r.en.speechVolume(0.4f))
+        assertEquals(0.2f, r.dial!!.volume)
+        assertEquals(0.2f, r.prefs.speechVolumeNow())
+        assertEquals(r.en.speechVolume(0.2f), r.spoken.last())
+        r.choose(r.en.speechVolume(0.2f))
+        assertEquals(1f, r.dial!!.volume)
+    }
 }
