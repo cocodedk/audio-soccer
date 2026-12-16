@@ -12,6 +12,7 @@ import dk.cocode.soccer.platform.Haptics
 import dk.cocode.soccer.platform.Prefs
 import dk.cocode.soccer.platform.Reader
 import dk.cocode.soccer.platform.Speech
+import dk.cocode.soccer.platform.VoiceDial
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,7 @@ private const val MAX_FRAME = 0.1 // seconds: a longer frame (a stall) counts as
 // Screen reader on: the player touches Compose buttons (choose) and the game says nothing. Off: touches go through the
 // recognizers (touch) and the game speaks the menus. Screen changes and game events go to the SoccerEvent log.
 class Session(
-    speech: (enginePkg: String?) -> Speech,
+    speech: (enginePkg: String?, dial: VoiceDial) -> Speech,
     private val reader: Reader,
     haptics: Haptics,
     private val audio: Audio,
@@ -40,7 +41,8 @@ class Session(
     log: (String) -> Unit = { Log.d("SoccerEvent", it) },
 ) {
     private var visible = true // false while the app is in the background
-    private val talk = Talk(speech, prefs, scope, nowMs, log) { !visible || reader.on.value }
+    private val voice: VoiceChoices = VoiceChoices(prefs, scope) { talk.save(it) }
+    private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private var learn: Learn? = null
 
     private val choices: Choices = object : Choices {
@@ -59,6 +61,13 @@ class Session(
 
         override fun nextLanguage() {
             talk.nextLanguage()
+            stage.saySetting()
+        }
+
+        override val speechRate get() = voice.dial.rate
+
+        override fun nextSpeed() {
+            voice.nextRate()
             stage.saySetting()
         }
 
@@ -90,6 +99,7 @@ class Session(
     init {
         stage.refresh()
         book.load(stage::refresh)
+        voice.load()
         stage.connect()
         scope.launch { reader.on.drop(1).collect(::readerChanged) }
     }

@@ -115,7 +115,7 @@ class SessionTest {
     fun engineItemCyclesInstalledEngines() {
         val r = Rig()
         r.choose(r.en.settings)
-        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.backToMenu), r.items)
+        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.speechSpeed(null), r.en.backToMenu), r.items)
         val first = r.speech
         r.choose(r.en.voiceEngine(ESPEAK.label))
         assertEquals(GOOGLE.pkg, r.speech.pkg)

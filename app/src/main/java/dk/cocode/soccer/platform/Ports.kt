@@ -53,7 +53,9 @@ interface Prefs {
     val lang: Flow<Lang>
     val enginePkg: Flow<String?>
     val records: Flow<Records>
+    val speechRate: Flow<Float?> // null: the phone's own
     suspend fun setLang(lang: Lang)
     suspend fun setEngine(pkg: String)
     suspend fun setRecords(records: Records)
+    suspend fun setSpeechRate(rate: Float?)
 }

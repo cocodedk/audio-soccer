@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -21,6 +22,7 @@ import java.io.IOException
 
 private val LANG = stringPreferencesKey("lang")
 private val ENGINE = stringPreferencesKey("engine")
+private val SPEECH_RATE = floatPreferencesKey("speechRate")
 private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
 private fun allWonKey(level: Int) = booleanPreferencesKey("allWon$level")
 
@@ -54,6 +56,8 @@ class Settings internal constructor(
 
     override val enginePkg: Flow<String?> = prefs.map { it[ENGINE] }.distinctUntilChanged()
 
+    override val speechRate: Flow<Float?> = prefs.map { it[SPEECH_RATE] }.distinctUntilChanged()
+
     override val records: Flow<Records> = prefs.map { p ->
         val levels = 1..LEVEL_COUNT
         Records(
@@ -68,6 +72,10 @@ class Settings internal constructor(
 
     override suspend fun setEngine(pkg: String) {
         store.edit { it[ENGINE] = pkg }
+    }
+
+    override suspend fun setSpeechRate(rate: Float?) {
+        store.edit { if (rate == null) it.remove(SPEECH_RATE) else it[SPEECH_RATE] = rate }
     }
 
     override suspend fun setRecords(records: Records) {

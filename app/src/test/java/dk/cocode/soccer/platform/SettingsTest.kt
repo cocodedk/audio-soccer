@@ -56,6 +56,16 @@ class SettingsTest {
     }
 
     @Test
+    fun theSpeechRateIsKeptAndNoneMeansThePhonesOwn() = runTest {
+        val settings = Settings(store(), Lang.EN)
+        assertNull(settings.speechRate.first())
+        settings.setSpeechRate(2.5f)
+        assertEquals(2.5f, settings.speechRate.first())
+        settings.setSpeechRate(null)
+        assertNull(settings.speechRate.first())
+    }
+
+    @Test
     fun theChosenLanguageBeatsTheSystemLanguage() = runTest {
         val settings = Settings(store(), Lang.FA)
         settings.setLang(Lang.EN)

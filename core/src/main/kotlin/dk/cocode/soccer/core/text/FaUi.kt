@@ -22,6 +22,11 @@ internal object FaUi : UiStrings {
     override val settings = "تنظیمات"
     override val language = "زبان: فارسی"
     override fun voiceEngine(name: String) = "صدا: $name"
+    override fun speechSpeed(rate: Float?) = "سرعت گفتار: " + when (rate) {
+        null -> "طبق تنظیم گوشی"
+        NORMAL_RATE -> "عادی"
+        else -> digits("${percentOf(rate)} درصد")
+    }
     override val resume = "ادامه"
     override val paused = "مکث"
     override val giveUp = "رها کردن این دور"

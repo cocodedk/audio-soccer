@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings.Secure
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Log
@@ -18,11 +19,12 @@ import java.util.concurrent.atomic.AtomicInteger
 private const val SPEECH_LOG = "SoccerSpeech"
 private const val PROBE_ID = "soccer-probe"
 private const val PROBE_TEXT = "ready"
+private const val PERCENT = 100 // the phone keeps its speech rate in percent of normal
 private val PERSIAN = listOf(Locale.forLanguageTag("fa-IR"), Locale.forLanguageTag("fa"))
 
 // The phone's TextToSpeech as the game's Voice. enginePkg is the engine to use, null for the system's default. A line
-// flushes whatever the engine was still saying, at the pitch of the line, and at the engine's own speech rate: the app
-// never sets one. Every line is logged to SoccerSpeech once the engine has taken it.
+// flushes whatever the engine was still saying, at the pitch of the line, and at the rate in dial: the phone's own (its
+// text-to-speech settings, read at each line) when the player chose none. Every line is logged to SoccerSpeech once the engine has taken it.
 // An engine that reports it is up may still be silent (eSpeak NG has no voice data until its own app has been opened once),
 // so the state stays LOADING until the engine has been heard to work: it must take English (a refused setLanguage is
 // NO_ENGINE) and then report onStart for a first line, which is one it is given here, spoken at volume 0, right after it
@@ -33,7 +35,8 @@ private val PERSIAN = listOf(Locale.forLanguageTag("fa-IR"), Locale.forLanguageT
 // ends, is stopped or flushed by the next one, or fails, and when it never started (the engine is not ready, or refused
 // it). A line whose engine service dies reports nothing; SpeechQueue releases it, and its stop() settles the entry kept
 // here. The engine reports from a binder thread, so each report is posted to the main thread.
-class TtsVoice(context: Context, private val enginePkg: String?) : Speech {
+class TtsVoice(context: Context, private val enginePkg: String?, private val dial: VoiceDial) : Speech {
+    private val resolver = context.applicationContext.contentResolver
     private val main = Handler(Looper.getMainLooper())
     private val mutableState = MutableStateFlow(TtsState.LOADING)
     override val state: StateFlow<TtsState> = mutableState.asStateFlow()
@@ -107,9 +110,12 @@ class TtsVoice(context: Context, private val enginePkg: String?) : Speech {
         pending[id] = onDone
         if (state.value != TtsState.READY) return finish(id)
         tts.setPitch(pitch)
+        tts.setSpeechRate(dial.rate ?: phoneRate())
         val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
         if (result == TextToSpeech.SUCCESS) Log.d(SPEECH_LOG, text) else finish(id)
     }
+
+    private fun phoneRate() = Secure.getInt(resolver, Secure.TTS_DEFAULT_RATE, PERCENT) / PERCENT.toFloat()
 
     override fun stop() {
         if (mutableState.value != TtsState.LOADING) tts.stop()

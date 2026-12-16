@@ -12,11 +12,17 @@ class StringsTest {
     private val en = gameStrings(Lang.EN)
     private val fa = gameStrings(Lang.FA)
 
-    // Every member of an interface called with arg for a String and 2 for an Int; a list gives one text per
+    // Every member of an interface called with arg for a String, 1.5 for a speech rate and 2 for an Int; a list gives one text per
     // element. Member name and arguments to the text it returns. (Java reflection: the tests run on the JVM.)
     private fun walk(target: Any, type: Class<*>, arg: String): List<Pair<String, String>> =
         type.methods.flatMap { m ->
-            val args: List<Any> = m.parameterTypes.map { if (it == String::class.java) arg else 2 }
+            val args: List<Any> = m.parameterTypes.map {
+                when (it) {
+                    String::class.java -> arg
+                    java.lang.Float::class.java -> 1.5f
+                    else -> 2
+                }
+            }
             val result = m.invoke(target, *args.toTypedArray())
             val texts = (result as? List<*>)?.map { it as String } ?: listOf(result as String)
             assertTrue(texts.isNotEmpty(), "${m.name} is empty")
@@ -143,5 +149,13 @@ class StringsTest {
         // the trial's Persian, with its ZWNJ (U+200C) in the same places
         assertEquals(uiStrings(Lang.FA).howToPlayLines[0] + " " + uiStrings(Lang.FA).howToPlayLines[1], uiStrings(Lang.FA).dragIntro[0])
         assertEquals("شوت مستقیم به سمت جلوی زمین می\u200Cرود. با دروازه هم\u200Cراستا شوید، تا حدود بیست متر، و شوت بزنید.", uiStrings(Lang.FA).howToPlayLines[5])
+    }
+
+    @Test
+    fun theSpeechSpeedItemSaysThePhonesOwnNormalOrAPercent() {
+        val en = uiStrings(Lang.EN)
+        val fa = uiStrings(Lang.FA)
+        assertEquals(listOf("Speech speed: as set on the phone", "Speech speed: normal", "Speech speed: 250 percent"), listOf(null, 1f, 2.5f).map(en::speechSpeed))
+        assertEquals(listOf("سرعت گفتار: طبق تنظیم گوشی", "سرعت گفتار: عادی", "سرعت گفتار: ۲۵۰ درصد"), listOf(null, 1f, 2.5f).map(fa::speechSpeed))
     }
 }

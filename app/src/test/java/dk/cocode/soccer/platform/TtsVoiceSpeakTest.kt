@@ -1,8 +1,8 @@
 package dk.cocode.soccer.platform
 
+import android.provider.Settings.Secure
 import android.speech.tts.TextToSpeech
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -23,11 +23,23 @@ class TtsVoiceSpeakTest : TtsTestBase() {
     }
 
     @Test
-    fun everyLineSetsItsOwnPitchAndNeverTheSpeechRate() {
+    fun everyLineSetsItsOwnPitchAndThePhonesOwnRateWhenNoneIsChosen() {
         val voice = voice()
+        Secure.putInt(app.contentResolver, Secure.TTS_DEFAULT_RATE, 180)
         voice.say(pitch = 0.5f)
         assertEquals(50, params.getInt("pitch"))
-        assertFalse(params.containsKey("rate"))
+        assertEquals(180, params.getInt("rate"))
+    }
+
+    @Test
+    fun aChosenRateIsReadAtEveryLine() {
+        val voice = voice()
+        dial.rate = 2.5f
+        voice.say()
+        assertEquals(250, params.getInt("rate"))
+        dial.rate = null
+        voice.say()
+        assertEquals("back to the phone's own, normal when it sets none", 100, params.getInt("rate"))
     }
 
     @Test

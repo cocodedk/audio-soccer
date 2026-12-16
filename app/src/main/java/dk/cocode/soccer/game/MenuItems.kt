@@ -22,6 +22,8 @@ internal interface Choices {
     fun home()
     fun nextLanguage()
     fun nextEngine()
+    val speechRate: Float? // the rate the Settings item says
+    fun nextSpeed()
     fun resume()
     fun giveUp()
     fun hearAgain()
@@ -43,7 +45,12 @@ internal fun optionsFor(
             Option(ui.howToPlay) { c.open(Screen.Help) },
             Option(ui.settings) { c.open(Screen.Settings) },
         )
-        Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine), back)
+        Screen.Settings -> listOf(
+            Option(ui.language, c::nextLanguage),
+            Option(ui.voiceEngine(engineLabel()), c::nextEngine),
+            Option(ui.speechSpeed(c.speechRate), c::nextSpeed),
+            back,
+        )
         is Screen.Paused -> listOf(Option(ui.resume, c::resume), Option(ui.giveUp, c::giveUp), back)
         is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), back)
         Screen.Help, Screen.Learn, is Screen.HandOver -> listOf(back)
