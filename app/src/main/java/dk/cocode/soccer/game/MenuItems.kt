@@ -22,8 +22,7 @@ internal interface Choices {
     fun home()
     fun nextLanguage()
     fun nextEngine()
-    val speechRate: Float? // the rate the Settings item says
-    fun nextSpeed()
+    val voice: VoiceChoices // the speech's speed and volume
     fun resume()
     fun giveUp()
     fun hearAgain()
@@ -48,7 +47,8 @@ internal fun optionsFor(
         Screen.Settings -> listOf(
             Option(ui.language, c::nextLanguage),
             Option(ui.voiceEngine(engineLabel()), c::nextEngine),
-            Option(ui.speechSpeed(c.speechRate), c::nextSpeed),
+            Option(ui.speechSpeed(c.voice.dial.rate), c.voice::nextRate),
+            Option(ui.speechVolume(c.voice.dial.volume), c.voice::nextVolume),
             back,
         )
         is Screen.Paused -> listOf(Option(ui.resume, c::resume), Option(ui.giveUp, c::giveUp), back)

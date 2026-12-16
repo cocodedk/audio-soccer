@@ -113,17 +113,23 @@ class FakePrefs(
     var failWrites: Boolean = false,
     records: Records = Records(),
     speechRate: Float? = null,
+    speechVolume: Float = 1f,
 ) : Prefs {
     private val langs = MutableStateFlow(lang)
     private val engines = MutableStateFlow(engine)
     private val kept = MutableStateFlow(records)
     private val rates = MutableStateFlow(speechRate)
+    private val volumes = MutableStateFlow(speechVolume)
     override val lang: Flow<Lang> = langs
     override val enginePkg: Flow<String?> = engines
     override val records: Flow<Records> = kept
     override val speechRate: Flow<Float?> = rates
 
     fun speechRateNow() = rates.value
+
+    override val speechVolume: Flow<Float> = volumes
+
+    fun speechVolumeNow() = volumes.value
 
     fun recordsNow() = kept.value
 
@@ -135,6 +141,11 @@ class FakePrefs(
     override suspend fun setLang(lang: Lang) {
         if (failWrites) throw IOException("disk full")
         langs.value = lang
+    }
+
+    override suspend fun setSpeechVolume(volume: Float) {
+        if (failWrites) throw IOException("disk full")
+        volumes.value = volume
     }
 
     override suspend fun setSpeechRate(rate: Float?) {

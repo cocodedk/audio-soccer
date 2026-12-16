@@ -5,6 +5,8 @@ import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.core.text.uiStrings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,8 +20,7 @@ class MenuItemsTest {
         override fun home() { calls += "home" }
         override fun nextLanguage() { calls += "language" }
         override fun nextEngine() { calls += "engine" }
-        override val speechRate = 1.5f
-        override fun nextSpeed() { calls += "speed" }
+        override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
         override fun resume() { calls += "resume" }
         override fun giveUp() { calls += "giveUp" }
         override fun hearAgain() { calls += "hearAgain" }
@@ -45,9 +46,11 @@ class MenuItemsTest {
 
     @Test
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
-        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: 150 percent", ui.backToMenu)
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
-        assertEquals(listOf("language", "engine", "speed", "home"), (0..3).map { choose(Screen.Settings, it) })
+        assertEquals(listOf("language", "engine", "said", "said", "home"), (0..4).map { choose(Screen.Settings, it) })
+        assertEquals(1f, choices.voice.dial.rate)
+        assertEquals(0.8f, choices.voice.dial.volume)
     }
 
     @Test

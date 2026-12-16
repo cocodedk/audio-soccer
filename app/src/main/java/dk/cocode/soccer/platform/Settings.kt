@@ -23,6 +23,7 @@ import java.io.IOException
 private val LANG = stringPreferencesKey("lang")
 private val ENGINE = stringPreferencesKey("engine")
 private val SPEECH_RATE = floatPreferencesKey("speechRate")
+private val SPEECH_VOLUME = floatPreferencesKey("speechVolume")
 private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
 private fun allWonKey(level: Int) = booleanPreferencesKey("allWon$level")
 
@@ -58,6 +59,8 @@ class Settings internal constructor(
 
     override val speechRate: Flow<Float?> = prefs.map { it[SPEECH_RATE] }.distinctUntilChanged()
 
+    override val speechVolume: Flow<Float> = prefs.map { it[SPEECH_VOLUME] ?: SPEECH_VOLUMES.first() }.distinctUntilChanged()
+
     override val records: Flow<Records> = prefs.map { p ->
         val levels = 1..LEVEL_COUNT
         Records(
@@ -76,6 +79,10 @@ class Settings internal constructor(
 
     override suspend fun setSpeechRate(rate: Float?) {
         store.edit { if (rate == null) it.remove(SPEECH_RATE) else it[SPEECH_RATE] = rate }
+    }
+
+    override suspend fun setSpeechVolume(volume: Float) {
+        store.edit { it[SPEECH_VOLUME] = volume }
     }
 
     override suspend fun setRecords(records: Records) {

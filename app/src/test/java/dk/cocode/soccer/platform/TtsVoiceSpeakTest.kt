@@ -38,7 +38,9 @@ class TtsVoiceSpeakTest : TtsTestBase() {
         voice.say()
         assertEquals(250, params.getInt("rate"))
         dial.rate = null
+        dial.volume = 0.4f
         voice.say()
+        assertEquals(0.4f, engine.spoken.last().params!!.getFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME))
         assertEquals("back to the phone's own, normal when it sets none", 100, params.getInt("rate"))
     }
 
