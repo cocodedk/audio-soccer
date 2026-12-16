@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.cues.BEHIND
 import dk.cocode.soccer.core.cues.beaconEvery
 import dk.cocode.soccer.core.cues.distanceGain
 import dk.cocode.soccer.core.cues.nearBoard
+import dk.cocode.soccer.core.sim.DRIBBLE_DIST
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.PITCH_W
@@ -29,9 +30,15 @@ private const val STEP_EVERY = 0.35
 private const val KEEPER_STEP_EVERY = 0.42
 private const val ROLLING = 0.3 // m/s: a ball faster than this rattles, a slower one counts as still and ticks
 
-// Seconds between the ticks of a still ball: 0.8 at 20 m or more, 0.2 within 3 m, linear between, so a player closing in hears
-// the ticks speed up (at 4 m/s a fixed 0.8 s would be one tick per 3.2 m).
-private fun tickEvery(d: Double): Double = clamp(0.2 + (d - 3) * 0.6 / 17, 0.2, 0.8)
+private const val TICK_SLOWEST = 0.8 // s between ticks at TICK_SLOW_FROM or further
+private const val TICK_FASTEST = 0.1 // s between ticks where the ball can be taken
+private const val TICK_SLOW_FROM = 20.0 // m
+
+// Seconds between the ticks of a still ball: TICK_SLOWEST at 20 m or more down to TICK_FASTEST at DRIBBLE_DIST, where the
+// ball is taken, linear between, so a player closing in hears the ticks speed up all the way to the ball (at 4 m/s a fixed
+// 0.8 s would be one tick per 3.2 m).
+private fun tickEvery(d: Double): Double =
+    TICK_FASTEST + clamp((d - DRIBBLE_DIST) / (TICK_SLOW_FROM - DRIBBLE_DIST), 0.0, 1.0) * (TICK_SLOWEST - TICK_FASTEST)
 
 // Turns the world into sound each frame (ball rattle or tick, footsteps, board brush, goal chime, keeper steps, crowd swell)
 // and plays the sound of each world event. From prototype/js/soundscape.js, speakers path only: nothing is panned, so a sound's

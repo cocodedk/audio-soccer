@@ -70,10 +70,10 @@ test('level summary speech names missed rounds', () => {
   assert.equal(summarySpeech(2, [round(2, 'giveup', 5)], true), 'Level 2 stopped after 1 of 3 rounds. Times: not scored.');
 });
 
-test('still-ball tick interval: 0.8 s from 20 m, 0.2 s within 3 m, linear between', () => {
+test('still-ball tick interval: 0.8 s from 20 m, 0.1 s within 0.8 m, linear between', () => {
   for (const d of [20, 25, 60]) close(tickEvery(d), 0.8);
-  for (const d of [0, 1, 3]) close(tickEvery(d), 0.2);
-  close(tickEvery(11.5), 0.5);
+  for (const d of [0, 0.5, 0.8]) close(tickEvery(d), 0.1);
+  close(tickEvery(10.4), 0.45);
   let prev = 0;
   for (let d = 0; d <= 25; d += 0.5) { assert.ok(tickEvery(d) >= prev); prev = tickEvery(d); }
 });
