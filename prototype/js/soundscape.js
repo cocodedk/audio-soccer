@@ -5,12 +5,16 @@ import { play } from './sfx.js';
 import { speakersOn } from './soundmode.js';
 import { beaconEvery, BEHIND } from './speakers.js';
 import { GOAL, PITCH_W, BOARD_NEAR, THIRD, clamp, dist } from './world.js';
+import { DRIBBLE_DIST } from './constants.js';
 
 const STEP_EVERY = 0.35, BEACON_EVERY = 2, KEEPER_STEP_EVERY = 0.42;
 
-// Seconds between the ticks of a still ball: 0.8 at 20 m or more, 0.2 within 3 m, linear between, so a
-// player closing in hears the ticks speed up (at 4 m/s a fixed 0.8 s would be one tick per 3.2 m).
-export const tickEvery = (d) => clamp(0.2 + (d - 3) * 0.6 / 17, 0.2, 0.8);
+const TICK_SLOWEST = 0.8, TICK_FASTEST = 0.1, TICK_SLOW_FROM = 20;
+
+// Seconds between the ticks of a still ball: TICK_SLOWEST at 20 m or more down to TICK_FASTEST at DRIBBLE_DIST, where the
+// ball is taken, linear between, so a player closing in hears the ticks speed up all the way to the ball.
+export const tickEvery = (d) =>
+  TICK_FASTEST + clamp((d - DRIBBLE_DIST) / (TICK_SLOW_FROM - DRIBBLE_DIST), 0, 1) * (TICK_SLOWEST - TICK_FASTEST);
 
 // Options for a ball sound at `at` heard by a player at playerX. Sounds behind the player (relative
 // x < -BEHIND) go through the dull lowpass; makeup restores the level the lowpass takes from the high

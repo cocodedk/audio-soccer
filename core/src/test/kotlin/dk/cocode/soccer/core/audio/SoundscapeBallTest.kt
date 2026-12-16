@@ -15,10 +15,15 @@ class SoundscapeBallTest {
     private val scape = Soundscape(sink).also { it.reset(2) }
 
     @Test
-    fun aStillBall3mAwayTicksEveryFifthOfASecondAnd20mAwayEveryEightTenths() {
+    fun aStillBall3mAwayTicksEvery0_18s() {
         sink.run(scape, ballWorld(Vec(13.0, 10.0)), 2.0)
-        assertEvery(0.2, sink.times(Sound.TICK))
-        assertTrue(sink.of(Sound.TICK).size in 8..10)
+        assertEvery(0.18, sink.times(Sound.TICK))
+    }
+
+    @Test
+    fun aStillBall1mAwayTicksEvery0_11s() {
+        sink.run(scape, ballWorld(Vec(11.0, 10.0)), 1.0)
+        assertEvery(0.11, sink.times(Sound.TICK))
     }
 
     @Test
@@ -35,7 +40,7 @@ class SoundscapeBallTest {
         assertEquals(1, sink.of(Sound.TICK).size)
         w.ball = Vec(13.0, 10.0)
         sink.run(scape, w, 0.25)
-        assertEquals(2, sink.of(Sound.TICK).size, "the next tick is within 0.2 s, not 0.8 s")
+        assertEquals(2, sink.of(Sound.TICK).size, "the next tick is within 0.18 s, not 0.8 s")
     }
 
     @Test
