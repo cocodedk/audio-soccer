@@ -30,7 +30,7 @@ test('snapping: the 8 keyboard directions, with exact zeros so a straight run ki
   assert.deepEqual(dragDir(-50, 0), { x: 0, y: -1 });
 });
 
-test('a drag inside the dead zone is no steer, beyond it steers from where the finger landed, lifting stops', () => {
+test('a drag inside the dead zone is no steer, beyond it steers from where the finger landed, lifting keeps the run until a finger is held', () => {
   const { g, taps } = play();
   g.down(1, 200, 400, 0);
   g.move(1, 200, 400 - (DEAD - 4), 30);
@@ -44,8 +44,23 @@ test('a drag inside the dead zone is no steer, beyond it steers from where the f
   g.move(1, 200, 300, 500);
   assert.deepEqual(g.steer(), UP);
   g.up(1, 200, 300, 600);
-  assert.deepEqual(g.steer(), NONE);
+  assert.deepEqual(g.steer(), UP, 'lifted, the run goes on');
+  g.down(2, 500, 100, 900); g.tick(900 + TAP_MS);
+  assert.deepEqual(g.steer(), UP, 'a finger resting no longer than a tap');
+  g.tick(901 + TAP_MS);
+  assert.deepEqual(g.steer(), NONE, 'held still, it stops the run');
   assert.deepEqual(taps, [], 'a drag is never a kick');
+});
+
+test('a drag back into the dead zone, or a finger held, stands the player still; a tap does not', () => {
+  const { g } = play();
+  g.down(1, 200, 400, 0); g.move(1, 200, 300, 40); g.move(1, 202, 398, 80); g.up(1, 202, 398, 120);
+  assert.deepEqual(g.steer(), NONE);
+  g.down(2, 200, 400, 1000); g.move(2, 200, 300, 1040); g.up(2, 200, 300, 1080);
+  tap(g, 3, 2000);
+  assert.deepEqual(g.steer(), UP, 'a tap kicks without stopping the run');
+  g.down(4, 200, 400, 3000); g.up(4, 200, 400, 3001 + TAP_MS);
+  assert.deepEqual(g.steer(), NONE, 'held, and lifted before a tick saw it');
 });
 
 test('a tap while another finger steers is a kick, and the steering goes on', () => {

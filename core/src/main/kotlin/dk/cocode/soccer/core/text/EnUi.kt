@@ -14,7 +14,7 @@ internal object EnUi : UiStrings {
     override val howToPlay = "How to play"
     override val howToPlayLines = listOf(
         "Put a finger anywhere on the screen and drag it the way you want to run.",
-        "Up the screen is toward the goal. Lift your finger to stop.",
+        "Up the screen is toward the goal. When you lift your finger, you keep running. Touch and hold the screen to stop.",
         "Tap to kick, with any finger, even while you steer.",
         "Tap with two fingers to hear where you are.",
         "Tap with three fingers to pause.",
@@ -36,7 +36,7 @@ internal object EnUi : UiStrings {
     override val hearAgain = "Hear again"
     override val handOver = "Turn your screen reader off now."
     override val dragIntro = listOf(
-        "Put a finger anywhere on the screen and drag it the way you want to run. Up the screen is toward the goal. Lift your finger to stop.",
+        "Put a finger anywhere on the screen and drag it the way you want to run. Up the screen is toward the goal. When you lift your finger, you keep running. Touch and hold the screen to stop.",
         "Tap to kick, with any finger, even while you steer.",
     )
     override val noEngine = "This phone has no speech engine, so the game cannot speak. Install one, for example eSpeak. After installing it, open the speech engine's own app once, so it can get its voices ready. Then open the game again."

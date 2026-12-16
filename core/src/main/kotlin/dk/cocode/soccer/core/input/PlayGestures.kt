@@ -7,9 +7,10 @@ enum class PlayInput { KICK, WHERE, PAUSE }
 
 // The play rules of prototype/phone/js/gestures.js. One finger steers by dragging: the first to move DEAD_DP becomes
 // the steering finger, dir is its drag from where it landed (screen up runs toward the goal, right runs to the player's
-// right) and lifting it stops the run. Other fingers can tap meanwhile: a finger joins the tap of the fingers that
-// landed within CHORD_MS before it, and the tap is reported once all of them are up, so two fingers together are one
-// WHERE, never two KICKs. The steering finger never counts as a tap.
+// right). Lifted, it leaves the run going in its last direction (dragged back into the dead zone first, it leaves the
+// player standing) until a finger is held still past TAP_MS or the next one steers; a tap kicks without stopping it.
+// Other fingers can tap meanwhile: a finger joins the tap of the fingers that landed within CHORD_MS before it, and
+// the tap is reported once all of them are up, so two fingers together are one WHERE, never two KICKs. The steering finger never counts as a tap.
 //
 // Each call returns at most one input. A tap whose last finger timed out is returned by the next on() or tick() (call
 // tick every frame), and if two taps complete at once the second is returned by the call after, so none is lost.
@@ -27,12 +28,14 @@ class PlayGestures {
 
     private val fingers = ArrayList<Finger>()
     private var steering: Finger? = null
+    private var coast = Vec.ZERO // the run a lifted steering finger left going
     private var lastChord: Chord? = null
 
-    // The steering direction now, or Vec.ZERO: no steering finger, or it stands inside the dead zone.
+    // The steering direction now: the steering finger's, Vec.ZERO while it stands inside the dead zone, or with none
+    // the coast.
     val dir: Vec
         get() {
-            val f = steering ?: return Vec.ZERO
+            val f = steering ?: return coast
             val dx = f.x - f.x0
             val dy = f.y - f.y0
             return if (pastDead(dx, dy)) snap8(-dy.toDouble(), dx.toDouble()) else Vec.ZERO
@@ -42,7 +45,10 @@ class PlayGestures {
         Phase.DOWN -> down(t)
         Phase.MOVE -> move(t)
         Phase.UP -> up(t)
-        Phase.CANCEL -> find(t.id)?.let { release(it, false) }
+        Phase.CANCEL -> find(t.id)?.let {
+            coast = Vec.ZERO // the system took the gesture: stand still
+            release(it, false)
+        }
     }
 
     // A finger held still past the tap time is no longer a tap candidate.
@@ -52,6 +58,7 @@ class PlayGestures {
         fingers.clear()
         steering = null
         lastChord = null
+        coast = Vec.ZERO
     }
 
     private fun down(t: Touch): PlayInput? {
@@ -75,7 +82,9 @@ class PlayGestures {
 
     private fun up(t: Touch): PlayInput? {
         val f = find(t.id) ?: return null
+        if (f === steering) coast = dir
         val tap = t.tMs - f.t0 <= TAP_MS && !pastDead(t.x - f.x0, t.y - f.y0)
+        if (held(f, t.tMs)) coast = Vec.ZERO // lifted before a tick saw it held
         return release(f, tap) ?: expire(t.tMs)
     }
 
@@ -108,8 +117,13 @@ class PlayGestures {
     private fun expire(nowMs: Long): PlayInput? {
         for (i in fingers.indices) {
             val f = fingers[i]
-            if (f.chord != null && nowMs - f.t0 > TAP_MS) drop(f, false)?.let { return it }
+            if (!held(f, nowMs)) continue
+            coast = Vec.ZERO // a finger held still stops the run a lifted one left going
+            drop(f, false)?.let { return it }
         }
         return null
     }
+
+    // A tap candidate held still past the tap time.
+    private fun held(f: Finger, nowMs: Long) = f.chord != null && nowMs - f.t0 > TAP_MS
 }

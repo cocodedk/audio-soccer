@@ -130,7 +130,7 @@ class StringsTest {
         for (word in listOf("drag", "run", "goal", "stop", "kick")) assertTrue(intro.contains(word), word)
         assertFalse(intro.contains("two fingers") || intro.contains("three fingers"))
         val how = uiStrings(Lang.EN).howToPlayLines
-        val words = listOf("drag", "Lift your finger to stop", "Tap to kick", "two fingers", "three fingers", "A kick goes straight")
+        val words = listOf("drag", "Touch and hold the screen to stop", "Tap to kick", "two fingers", "three fingers", "A kick goes straight")
         for ((line, word) in how.zip(words)) assertTrue(line.contains(word), "$word in $line")
         assertTrue(how[4].contains("pause"))
     }
@@ -139,7 +139,7 @@ class StringsTest {
     fun theFirstDragIntroLineIsTheTrialsTwoSentencesAndHowToPlayEndsWithItsKickingTip() {
         assertEquals(
             "Put a finger anywhere on the screen and drag it the way you want to run. " +
-                "Up the screen is toward the goal. Lift your finger to stop.",
+                "Up the screen is toward the goal. When you lift your finger, you keep running. Touch and hold the screen to stop.",
             uiStrings(Lang.EN).dragIntro[0],
         )
         assertEquals(

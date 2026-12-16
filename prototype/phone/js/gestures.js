@@ -28,13 +28,15 @@ export function dragDir(dx, dy, dead = DEAD) {
   return Math.hypot(dx, dy) < dead ? NONE : snap8(-dy, dx);
 }
 
-// Play: one finger steers by dragging; taps kick. onTap(n) gets the number of fingers that tapped
+// Play: one finger steers by dragging; lifted, it leaves the run going in its last direction (dragged back
+// into the dead zone first, it leaves the player standing) until a finger is held still past TAP_MS or the
+// next one steers. Taps kick without stopping it. onTap(n) gets the number of fingers that tapped
 // together: 1 kick, 2 where, 3 or more back to the menu. A finger joins the tap of the fingers that
 // landed within CHORD_MS before it; the tap is reported once all of them are up, so two fingers
 // together are one "where", never two kicks. The steering finger never counts as a tap.
 export function createPlayGestures({ onTap = () => {} } = {}) {
   const fingers = new Map(); // id -> { x0, y0, x, y, t0, chord }
-  let steerId = null, lastChord = null;
+  let steerId = null, lastChord = null, coast = NONE; // coast: the run a lifted steering finger left going
 
   // A finger is no longer a tap candidate (it moved, was held, lifted late or was cancelled).
   function drop(f, tapped) {
@@ -46,8 +48,15 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
     if (c.waiting === 0 && c.taps > 0) onTap(c.taps);
   }
 
+  const held = (f, t) => f.chord && t - f.t0 > TAP_MS; // a tap candidate held still past the tap time
+  const dirOf = (f) => dragDir(f.x - f.x0, f.y - f.y0);
+
   function expire(t) {
-    for (const f of fingers.values()) if (f.chord && t - f.t0 > TAP_MS) drop(f, false);
+    for (const f of fingers.values()) {
+      if (!held(f, t)) continue;
+      coast = NONE; // a finger held still stops the run a lifted one left going
+      drop(f, false);
+    }
   }
 
   return {
@@ -72,7 +81,8 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
       const f = fingers.get(id);
       if (!f) return;
       fingers.delete(id);
-      if (steerId === id) steerId = null;
+      if (steerId === id) { coast = dirOf(f); steerId = null; }
+      if (held(f, t)) coast = NONE; // lifted before a tick saw it held
       drop(f, t - f.t0 <= TAP_MS && Math.hypot(x - f.x0, y - f.y0) < DEAD);
       expire(t);
     },
@@ -81,15 +91,16 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
       if (!f) return;
       fingers.delete(id);
       if (steerId === id) steerId = null;
+      coast = NONE; // the system took the gesture: stand still
       drop(f, false);
     },
     tick: expire,
-    // The steering direction now: the steering finger's drag from where it landed, or none.
+    // The steering direction now: the steering finger's drag from where it landed, or with none the coast.
     steer() {
       const f = steerId === null ? null : fingers.get(steerId);
-      return f ? dragDir(f.x - f.x0, f.y - f.y0) : NONE;
+      return f ? dirOf(f) : coast;
     },
-    reset() { fingers.clear(); steerId = null; lastChord = null; },
+    reset() { fingers.clear(); steerId = null; lastChord = null; coast = NONE; },
   };
 }
 
