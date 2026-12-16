@@ -58,13 +58,6 @@ if [ "$pushing_commits" -eq 0 ]; then
 fi
 
 # ── Part 3: full verification gate (runs once per push) ───────────────────────
-# shellcheck source=/dev/null
-source .githooks/env.sh
-
-echo "pre-push: checking file lengths (<= 200)"
-./scripts/check-file-length.sh
-
-echo "pre-push: running tests + 100% coverage gate"
-./gradlew --quiet test koverVerify </dev/null
+./scripts/verify.sh
 
 echo "pre-push: OK"

@@ -1,6 +1,7 @@
 # Local machine and agent tooling
 .mcp.json
-.claude/
+.claude/*
+!.claude/settings.json
 .playwright-mcp/
 .zvec-grep/
 memory
