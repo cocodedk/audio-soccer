@@ -23,6 +23,11 @@ internal object EnUi : UiStrings {
     override val settings = "Settings"
     override val language = "Language: English"
     override fun voiceEngine(name: String) = "Voice: $name"
+    override fun speechSpeed(rate: Float?) = "Speech speed: " + when (rate) {
+        null -> "as set on the phone"
+        NORMAL_RATE -> "normal"
+        else -> "${percentOf(rate)} percent"
+    }
     override val resume = "Resume"
     override val paused = "Paused"
     override val giveUp = "Give up this round"

@@ -18,6 +18,8 @@ class MenuItemsTest {
         override fun home() { calls += "home" }
         override fun nextLanguage() { calls += "language" }
         override fun nextEngine() { calls += "engine" }
+        override val speechRate = 1.5f
+        override fun nextSpeed() { calls += "speed" }
         override fun resume() { calls += "resume" }
         override fun giveUp() { calls += "giveUp" }
         override fun hearAgain() { calls += "hearAgain" }
@@ -42,9 +44,10 @@ class MenuItemsTest {
     }
 
     @Test
-    fun settingsStepsTheLanguageAndTheEngineAndGoesBack() {
-        assertEquals(listOf(ui.language, "Voice: eSpeak NG", ui.backToMenu), options(Screen.Settings).map { it.text })
-        assertEquals(listOf("language", "engine", "home"), (0..2).map { choose(Screen.Settings, it) })
+    fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: 150 percent", ui.backToMenu)
+        assertEquals(texts, options(Screen.Settings).map { it.text })
+        assertEquals(listOf("language", "engine", "speed", "home"), (0..3).map { choose(Screen.Settings, it) })
     }
 
     @Test

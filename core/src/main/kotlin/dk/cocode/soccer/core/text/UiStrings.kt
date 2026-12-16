@@ -1,5 +1,13 @@
 package dk.cocode.soccer.core.text
 
+import kotlin.math.roundToInt
+
+private const val PERCENT = 100
+internal const val NORMAL_RATE = 1f // the engine's normal speed, said as "normal"
+
+// A speech rate as the percent of normal speed the Settings item says.
+internal fun percentOf(rate: Float) = (rate * PERCENT).roundToInt()
+
 // The lines of the menus, settings, hand-over and pause screens, and how to play: what the app takes of the trial's
 // en-phone.js (drag steering only), plus the lines only the app has. Tilt, the keyboard, the page's own chrome, the
 // voice check and the results table have no strings here. The words of the game itself are in GameStrings.
@@ -12,6 +20,7 @@ interface UiStrings {
     val settings: String
     val language: String // the Settings item, with the current language: "Language: English"
     fun voiceEngine(name: String): String // the Settings item, with the current speech engine
+    fun speechSpeed(rate: Float?): String // the Settings item, with the speech rate chosen: null is the phone's own
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

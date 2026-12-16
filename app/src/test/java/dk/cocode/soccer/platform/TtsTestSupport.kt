@@ -104,6 +104,9 @@ abstract class TtsTestBase {
     @After
     fun resetTtsShadow() = ManualTtsShadow.reset()
 
+    // The rate the voices read at each line.
+    protected val dial = VoiceDial()
+
     // How many times the onDone of a line from say() has run.
     protected var done = 0
 
@@ -113,7 +116,7 @@ abstract class TtsTestBase {
     protected fun voice(enginePkg: String? = null, engines: Boolean = true, ready: Boolean = true, english: Boolean = true): TtsVoice {
         if (engines) installEngine(app, "com.example.tts", "Example Speech")
         if (english) ShadowTextToSpeech.addLanguageAvailability(Locale.ENGLISH)
-        return TtsVoice(app, enginePkg).also {
+        return TtsVoice(app, enginePkg, dial).also {
             if (!ready) return@also
             engine.onInitListener.onInit(TextToSpeech.SUCCESS)
             engine.spoken.firstOrNull()?.let { probe -> progress.onStart(probe.id) }

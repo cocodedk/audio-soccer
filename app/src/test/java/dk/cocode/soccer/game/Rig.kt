@@ -13,6 +13,7 @@ import dk.cocode.soccer.core.text.gameStrings
 import dk.cocode.soccer.core.text.uiStrings
 import dk.cocode.soccer.platform.Engine
 import dk.cocode.soccer.platform.TtsState
+import dk.cocode.soccer.platform.VoiceDial
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlin.random.Random
@@ -29,17 +30,20 @@ class Rig(
     var states: Map<String?, TtsState> = emptyMap(), // what a given engine reports; null is the system's default
     failWrites: Boolean = false, // the choices cannot be written
     records: Records = Records(), // the records kept on the phone
+    speechRate: Float? = null, // the speech rate kept on the phone
 ) {
     val speeches = mutableListOf<FakeSpeech>()
     val reader = FakeReader(readerOn)
     val haptics = FakeHaptics()
     val audio = FakeAudio()
     val sink = FakeSink()
-    val prefs = FakePrefs(lang, savedEngine, failWrites, records)
+    val prefs = FakePrefs(lang, savedEngine, failWrites, records, speechRate)
     val log = mutableListOf<String>()
+    var dial: VoiceDial? = null // the one the session hands its engines
     var now = 0L
     val session = Session(
-        speech = { pkg ->
+        speech = { pkg, d ->
+            dial = d
             FakeSpeech(pkg, states[pkg] ?: state, voices, engines, defaultEngine).also { speeches += it }
         },
         reader = reader,

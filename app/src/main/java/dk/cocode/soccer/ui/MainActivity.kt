@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val mixer = Mixer(Random.nextLong())
         session = Session(
-            speech = { pkg -> TtsVoice(this, pkg) },
+            speech = { pkg, dial -> TtsVoice(this, pkg, dial) },
             reader = ScreenReader(this),
             haptics = Buzzer(this),
             audio = AudioOut(mixer),

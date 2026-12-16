@@ -80,7 +80,7 @@ internal object FaGame : GameStrings {
 private const val PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹"
 private val DECIMAL_POINT = Regex("(\\d)\\.(\\d)")
 
-private fun digits(s: String): String {
+internal fun digits(s: String): String {
     if (s.none { it in '0'..'9' }) return s // most results: their parts were turned already
     val withSeparator = DECIMAL_POINT.replace(s, "\$1٫\$2")
     return buildString(withSeparator.length) { for (c in withSeparator) append(if (c in '0'..'9') PERSIAN_DIGITS[c - '0'] else c) }
