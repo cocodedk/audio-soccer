@@ -110,6 +110,25 @@ class PlayGesturesEdgeTest {
     }
 
     @Test
+    fun aFingerRestingSinceBeforeTheLiftStopsTheRunAndSoDoesAMissedLift() {
+        r.down(1, 100, 400, 0) // rests
+        r.down(2, 200, 500, 10)
+        r.move(2, 200, 400, 40)
+        r.tick(TAP_MS + 1)
+        r.up(2, 200, 400, 500)
+        r.tick(501)
+        assertEquals(Vec.ZERO, r.dir)
+        r.up(1, 100, 400, 600)
+        r.down(3, 200, 500, 1000)
+        r.move(3, 200, 400, 1040)
+        r.up(3, 200, 400, 1080)
+        r.down(4, 200, 500, 2000)
+        r.move(4, 300, 500, 2040)
+        r.down(4, 200, 500, 2100) // the lift was missed
+        assertEquals(Vec.ZERO, r.dir)
+    }
+
+    @Test
     fun aCancelledFingerLetsTheTapBesideItFinish() {
         r.down(1, 100, 400, 0)
         r.down(2, 200, 400, 30)

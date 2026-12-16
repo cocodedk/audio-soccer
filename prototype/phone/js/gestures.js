@@ -48,12 +48,13 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
     if (c.waiting === 0 && c.taps > 0) onTap(c.taps);
   }
 
-  const held = (f, t) => f.chord && t - f.t0 > TAP_MS; // a tap candidate held still past the tap time
+  // A finger other than the steering one, down past the tap time.
+  const held = (f, t) => f !== fingers.get(steerId) && t - f.t0 > TAP_MS;
   const dirOf = (f) => dragDir(f.x - f.x0, f.y - f.y0);
 
   function expire(t) {
     for (const f of fingers.values()) {
-      if (!held(f, t)) continue;
+      if (!held(f, t)) continue; // an earlier one already resting stops the run as well
       coast = NONE; // a finger held still stops the run a lifted one left going
       drop(f, false);
     }
@@ -61,6 +62,7 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
 
   return {
     down(id, x, y, t) {
+      if (fingers.has(id)) { coast = NONE; if (steerId === id) steerId = null; } // its lift was missed: stand still
       expire(t);
       const chord = lastChord && lastChord.waiting > 0 && t - lastChord.t0 <= CHORD_MS
         ? lastChord : (lastChord = { t0: t, waiting: 0, taps: 0 });
@@ -82,7 +84,7 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
       if (!f) return;
       fingers.delete(id);
       if (steerId === id) { coast = dirOf(f); steerId = null; }
-      if (held(f, t)) coast = NONE; // lifted before a tick saw it held
+      else if (held(f, t)) coast = NONE; // lifted before a tick saw it held
       drop(f, t - f.t0 <= TAP_MS && Math.hypot(x - f.x0, y - f.y0) < DEAD);
       expire(t);
     },

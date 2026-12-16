@@ -79,6 +79,7 @@ export function createRun(scheme, { onEnd, onTilt = () => {} }) {
     if (game.world !== world) { // a new round: the phone's attitude now is level
       world = game.world;
       buzz.reset(world);
+      gestures.reset(); // a finger held through the gap is dropped, and the new round starts standing still
       tilt.setNeutral(att.beta, att.gamma);
     }
     game.update(dt, scheme === 'tilt' ? tilt.dir(att.beta, att.gamma) : gestures.steer());
@@ -91,7 +92,7 @@ export function createRun(scheme, { onEnd, onTilt = () => {} }) {
   return {
     gestures, start, update,
     // The page was hidden and shown again (screen off, another app).
-    pause() { if (phase === 'play') game.pause(); },
+    pause() { if (phase === 'play') { game.pause(); gestures.reset(); } },
     resume() { if (phase === 'play') game.resume(); },
     snapshot: () => ({ phase, game: game.snapshot() }),
     // What the screen shows each frame (view.js): cheap, no copies.

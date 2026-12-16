@@ -62,7 +62,10 @@ class PlayGestures {
     }
 
     private fun down(t: Touch): PlayInput? {
-        val reported = find(t.id)?.let { release(it, false) } ?: expire(t.tMs) // a finger down again: its lift was missed
+        val reported = find(t.id)?.let { // a finger down again: its lift was missed, so stand still
+            coast = Vec.ZERO
+            release(it, false)
+        } ?: expire(t.tMs)
         val last = lastChord
         val chord = if (last != null && last.waiting > 0 && t.tMs - last.t0 <= CHORD_MS) last else Chord(t.tMs).also { lastChord = it }
         chord.waiting += 1
@@ -117,13 +120,13 @@ class PlayGestures {
     private fun expire(nowMs: Long): PlayInput? {
         for (i in fingers.indices) {
             val f = fingers[i]
-            if (!held(f, nowMs)) continue
+            if (!held(f, nowMs)) continue // an earlier one already resting stops the run as well
             coast = Vec.ZERO // a finger held still stops the run a lifted one left going
             drop(f, false)?.let { return it }
         }
         return null
     }
 
-    // A tap candidate held still past the tap time.
-    private fun held(f: Finger, nowMs: Long) = f.chord != null && nowMs - f.t0 > TAP_MS
+    // A finger other than the steering one, down past the tap time.
+    private fun held(f: Finger, nowMs: Long) = f !== steering && nowMs - f.t0 > TAP_MS
 }

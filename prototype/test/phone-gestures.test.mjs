@@ -61,6 +61,12 @@ test('a drag back into the dead zone, or a finger held, stands the player still;
   assert.deepEqual(g.steer(), UP, 'a tap kicks without stopping the run');
   g.down(4, 200, 400, 3000); g.up(4, 200, 400, 3001 + TAP_MS);
   assert.deepEqual(g.steer(), NONE, 'held, and lifted before a tick saw it');
+  g.down(5, 100, 400, 4000); g.down(6, 200, 500, 4010); g.move(6, 200, 400, 4040); g.tick(4000 + TAP_MS + 1);
+  g.up(6, 200, 400, 4500); g.tick(4501);
+  assert.deepEqual(g.steer(), NONE, 'a finger resting since before the lift stops the run');
+  g.up(5, 100, 400, 4600); g.down(7, 200, 500, 5000); g.move(7, 200, 400, 5040); g.up(7, 200, 400, 5080);
+  g.down(8, 200, 500, 6000); g.move(8, 300, 500, 6040); g.down(8, 200, 500, 6100);
+  assert.deepEqual(g.steer(), NONE, 'and so does a missed lift');
 });
 
 test('a tap while another finger steers is a kick, and the steering goes on', () => {
