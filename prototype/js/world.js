@@ -48,8 +48,8 @@ export function movePlayer(w, dir, dt, events) {
   else if (x !== nx) { touch = 'end'; at = { x: nx < x ? 0 : C.PITCH_L, y }; }
   if (touch && touch !== p.touching) events.push({ type: 'bump', side: touch, ...at });
   p.touching = touch;
+  p.moving = x !== p.x || y !== p.y; // pressed into a board you stand still, and your footsteps stop
   p.x = x; p.y = y;
-  p.moving = dir.x !== 0 || dir.y !== 0;
 }
 
 function tap(w, dir, events) {
