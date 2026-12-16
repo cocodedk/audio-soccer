@@ -19,7 +19,7 @@ export default {
   },
   options: { drag: 'Drag to steer', tilt: 'Tilt to steer', finish: 'Finish' },
   intro: {
-    drag: ['Put a finger anywhere on the screen and drag it the way you want to run.', 'Up the screen is toward the goal. Lift your finger to stop.'],
+    drag: ['Put a finger anywhere on the screen and drag it the way you want to run.', 'Up the screen is toward the goal. When you lift your finger, you keep running. Touch and hold the screen to stop.'],
     tilt: ['Hold the phone flat in front of you, and keep it still as each round starts.', 'Tilt it the way you want to run. Tip the top edge down to run toward the goal. Hold it level to stop.'],
     common: ['Tap to kick, with any finger, even while you steer.', 'Tap with two fingers to hear where you are. Tap with three fingers to go back to the menu.'],
   },
@@ -40,7 +40,7 @@ export default {
       move: 'Swipe right or left: move',
       choose: 'Double-tap: choose',
       repeat: 'Tap: hear it again',
-      drag: 'Drag: run that way. Lift: stop',
+      drag: 'Drag: run that way. Hold: stop',
       tilt: 'Tilt: run that way. Level: stop',
       kick: 'Tap: kick',
       where: 'Two-finger tap: where you are',

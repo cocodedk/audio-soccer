@@ -104,9 +104,28 @@ class PlayGesturesEdgeTest {
         r.move(2, 160, 500, 150)
         assertEquals(Vec(1.0, 0.0), r.dir)
         r.up(1, 200, 420, 200)
-        assertEquals(Vec.ZERO, r.dir)
+        assertEquals(Vec(1.0, 0.0), r.dir, "the run goes on until another finger steers")
         r.move(2, 170, 500, 300)
         assertEquals(Vec(0.0, 1.0), r.dir)
+    }
+
+    @Test
+    fun aFingerRestingSinceBeforeTheLiftStopsTheRunAndSoDoesAMissedLift() {
+        r.down(1, 100, 400, 0) // rests
+        r.down(2, 200, 500, 10)
+        r.move(2, 200, 400, 40)
+        r.tick(TAP_MS + 1)
+        r.up(2, 200, 400, 500)
+        r.tick(501)
+        assertEquals(Vec.ZERO, r.dir)
+        r.up(1, 100, 400, 600)
+        r.down(3, 200, 500, 1000)
+        r.move(3, 200, 400, 1040)
+        r.up(3, 200, 400, 1080)
+        r.down(4, 200, 500, 2000)
+        r.move(4, 300, 500, 2040)
+        r.down(4, 200, 500, 2100) // the lift was missed
+        assertEquals(Vec.ZERO, r.dir)
     }
 
     @Test
@@ -145,9 +164,9 @@ class PlayGesturesEdgeTest {
         r.down(1, 200, 400, 0)
         r.move(1, 200, 300, 40)
         r.down(2, 100, 400, 50)
+        r.up(1, 200, 300, 60)
         r.reset()
-        assertEquals(Vec.ZERO, r.dir)
-        r.up(1, 200, 300, 100)
+        assertEquals(Vec.ZERO, r.dir, "and the run a lifted one left going")
         r.up(2, 100, 400, 110)
         assertEquals(emptyList<PlayInput>(), r.got)
         r.tap(3, 500)
