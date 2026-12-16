@@ -15,9 +15,9 @@ class SoundscapeBallTest {
     private val scape = Soundscape(sink).also { it.reset(2) }
 
     @Test
-    fun aStillBall3mAwayTicksEvery0_18s() {
+    fun aStillBall3mAwayTicksEvery0_19s() { // 0.18 s, rounded up to whole 0.01 s frames
         sink.run(scape, ballWorld(Vec(13.0, 10.0)), 2.0)
-        assertEvery(0.18, sink.times(Sound.TICK))
+        assertEvery(0.19, sink.times(Sound.TICK))
     }
 
     @Test
