@@ -1,0 +1,6 @@
+{
+  "skillOverrides": {
+    "done-to-merged": "on",
+    "fdroid-release": "on"
+  }
+}

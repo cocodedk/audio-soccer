@@ -45,7 +45,8 @@ below 100%) wired into `buildSmoke` and the pre-push hook. Every change ships wi
 
 ## Per-change workflow
 code + tests → `/simplify` once → `./gradlew test koverVerify` → commit → review → push (the pre-push
-hook re-runs tests + coverage).
+hook re-runs tests + coverage, `scripts/verify.sh`) → `./scripts/suite.sh` marks the pushed head `gate/suite`
+→ `scripts/merge.sh <pr>` (the done-to-merged skill).
 
 ## Building
 JDK 17 (the host default may be newer): `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew buildSmoke`
