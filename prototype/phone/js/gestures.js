@@ -3,6 +3,7 @@
 // calls tick(t) every frame so a finger held still can time out.
 
 export const DEAD = 24;       // px: a finger within this of where it landed has not moved (a tap, no steer)
+const LEASH = 2 * DEAD; // px: the steering finger drags where it landed along at this distance
 export const TAP_MS = 300;    // a finger lifted within this, without moving, is a tap
 export const CHORD_MS = 150;  // fingers landing this close together belong to one tap (two fingers, three)
 export const SWIPE = 60;      // px: a one-finger stroke at least this long is a swipe
@@ -26,6 +27,14 @@ export function snap8(x, y) {
 // toward the goal, right runs to the player's right. Inside the dead zone it is no steer at all.
 export function dragDir(dx, dy, dead = DEAD) {
   return Math.hypot(dx, dy) < dead ? NONE : snap8(-dy, dx);
+}
+
+// Where a steering finger landed follows it, never more than LEASH behind, so turning back is a short move
+// however far the finger has gone (#39: turns felt slow after a long run).
+function leash(f) {
+  const dx = f.x - f.x0, dy = f.y - f.y0, d = Math.hypot(dx, dy);
+  if (d <= LEASH) return;
+  f.x0 = f.x - dx * LEASH / d; f.y0 = f.y - dy * LEASH / d;
 }
 
 // Play: one finger steers by dragging; taps kick. onTap(n) gets the number of fingers that tapped
@@ -62,9 +71,10 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
       const f = fingers.get(id);
       if (!f) return;
       f.x = x; f.y = y;
-      if (Math.hypot(x - f.x0, y - f.y0) >= DEAD) {
+      if (steerId === id) leash(f);
+      else if (Math.hypot(x - f.x0, y - f.y0) >= DEAD) {
         drop(f, false);
-        if (steerId === null) steerId = id;
+        if (steerId === null) { steerId = id; leash(f); }
       }
       expire(t);
     },
@@ -84,7 +94,7 @@ export function createPlayGestures({ onTap = () => {} } = {}) {
       drop(f, false);
     },
     tick: expire,
-    // The steering direction now: the steering finger's drag from where it landed, or none.
+    // The steering direction now: the steering finger's drag from where it landed (as leashed), or none.
     steer() {
       const f = steerId === null ? null : fingers.get(steerId);
       return f ? dragDir(f.x - f.x0, f.y - f.y0) : NONE;
