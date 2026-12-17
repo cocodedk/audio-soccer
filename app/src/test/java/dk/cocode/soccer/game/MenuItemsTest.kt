@@ -59,8 +59,8 @@ class MenuItemsTest {
         val chosen = listOf("resume", "open PausedSettings", "giveUp", "home")
         assertEquals(chosen, (0..3).map { choose(Screen.Paused(1), it) })
         val settings = options(Screen.PausedSettings)
-        assertEquals(options(Screen.Settings).dropLast(1).map { it.text } + ui.resume, settings.map { it.text })
-        assertEquals("resume", choose(Screen.PausedSettings, 4))
+        assertEquals(options(Screen.Settings).subList(2, 4).map { it.text } + ui.resume, settings.map { it.text })
+        assertEquals(listOf("said", "said", "resume"), (0..2).map { choose(Screen.PausedSettings, it) })
     }
 
     @Test

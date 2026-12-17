@@ -45,8 +45,10 @@ internal fun optionsFor(
             Option(ui.howToPlay) { c.open(Screen.Help) },
             Option(ui.settings) { c.open(Screen.Settings) },
         )
-        Screen.Settings -> settings(ui, engineLabel, c) + back
-        Screen.PausedSettings -> settings(ui, engineLabel, c) + resume
+        Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
+            speech(ui, c) + back
+        // A round holds the strings of its language, so mid-round only the speech's speed and volume change.
+        Screen.PausedSettings -> speech(ui, c) + resume
         is Screen.Paused -> listOf(
             resume,
             Option(ui.settings) { c.open(Screen.PausedSettings) },
@@ -59,9 +61,7 @@ internal fun optionsFor(
     }
 }
 
-private fun settings(ui: UiStrings, engineLabel: () -> String, c: Choices) = listOf(
-    Option(ui.language, c::nextLanguage),
-    Option(ui.voiceEngine(engineLabel()), c::nextEngine),
+private fun speech(ui: UiStrings, c: Choices) = listOf(
     Option(ui.speechSpeed(c.voice.dial.rate), c.voice::nextRate),
     Option(ui.speechVolume(c.voice.dial.volume), c.voice::nextVolume),
 )

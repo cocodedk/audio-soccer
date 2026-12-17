@@ -85,7 +85,7 @@ internal class Stage(
     fun announce() {
         if (!ready) return
         entryLines(current, talk.ui).forEach(talk::say)
-        if (current.isSettings || current is Screen.Paused) talk.say(menuLine(options[focus.value].text))
+        if (current == Screen.Settings || current == Screen.PausedSettings || current is Screen.Paused) talk.say(menuLine(options[focus.value].text))
     }
 
     // The app came back to the front on this screen: the pause menu says its own lines, any other menu its focused option.

@@ -67,7 +67,7 @@ class Session(
         override val voice = this@Session.voice
 
         override fun nextEngine() = talk.nextEngine { up ->
-            if (!up) stage.noEngine() else if (stage.current.isSettings) stage.saySetting()
+            if (!up) stage.noEngine() else if (stage.current == Screen.Settings) stage.saySetting()
         }
     }
 

@@ -20,8 +20,5 @@ sealed interface Screen {
 internal val Screen.logName: String
     get() = if (this is Screen.Summary) "Summary(level=${result.level})" else toString()
 
-// Settings, from Home or from the pause menu.
-internal val Screen.isSettings: Boolean get() = this == Screen.Settings || this == Screen.PausedSettings
-
 // Play and Learn make sound: the audio output runs on them and on nothing else.
 internal val Screen.makesSound: Boolean get() = this is Screen.Play || this === Screen.Learn

@@ -32,7 +32,7 @@ class SessionBackTest {
         assertTrue(r.session.back())
         r.choose(r.en.settings)
         assertEquals(Screen.PausedSettings, r.screen)
-        assertEquals(r.en.language, r.spoken.last())
+        assertEquals(r.en.speechSpeed(null), r.spoken.last())
         assertTrue(r.session.back()) // and so does back on its Settings
         assertEquals(Screen.Play(1), r.screen)
         assertTrue(r.session.back())
