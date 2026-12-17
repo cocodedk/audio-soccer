@@ -7,13 +7,19 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 const val SAMPLE_RATE = 44100
+const val CHANNELS = 2 // render() gives left and right samples in turn
 
 // The game's sounds. Every one is synthesized (recipes in Sfx.kt); the app has no audio files.
 enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME, POST, SAVE, GOAL, KEEPER_STEP, FANFARE }
 
-// What the soundscape plays into. behind runs the sound through a 2000 Hz lowpass; stretch (0.35 to 1) shortens the chime.
+// What the soundscape plays into. behind runs the sound through a 2000 Hz lowpass; stretch (0.35 to 1) shortens the chime;
+// pan places it from -1 (left ear) to 1 (right ear), heard only with headphones.
 interface SoundSink {
-    fun play(sound: Sound, gain: Double = 1.0, behind: Boolean = false, stretch: Double = 1.0)
+    fun play(sound: Sound, gain: Double = 1.0, behind: Boolean = false, stretch: Double = 1.0, pan: Double = 0.0)
+
+    // The player's Sound setting: on, sounds are panned and the mix is louder (Loudness.HEADPHONES); off, both ears hear the
+    // same mix as the phone's speaker. Takes effect for the sounds played after it.
+    fun headphones(on: Boolean)
 
     // The crowd bed's level, reached in a straight ramp of a second or so; 0.0 stops it once the ramp has run out.
     fun crowd(level: Double)
@@ -26,12 +32,13 @@ interface SoundSink {
 private const val CHUNK = 1024
 
 private sealed interface Command {
-    class Play(val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double) : Command
+    class Play(val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double, val pan: Double) : Command
     class SetCrowd(val level: Double) : Command
     data object Silence : Command
+    class Headphones(val on: Boolean) : Command
 }
 
-// Mixes every sound into mono 16-bit samples: voices, then the limiter. play(), crowd() and silence() may come from any
+// Mixes every sound into stereo 16-bit samples, left and right interleaved: voices, then the limiter. play(), crowd() and silence() may come from any
 // thread: each only pushes an immutable command onto a pending list with compare-and-set, and render() takes the list at
 // its start. Voices, filters, the limiter and the random generator are touched by render() alone, so a render needs no
 // lock and allocates only for the commands it takes. All randomness comes from Random(seed): each noise voice gets its own
@@ -43,16 +50,21 @@ class Mixer(seed: Long) : SoundSink {
     private val voices = ArrayList<Voice>()
     private val sfx = Sfx(rng, voices)
     private val limiter = Limiter()
-    private val scratch = FloatArray(CHUNK)
+    private val left = FloatArray(CHUNK)
+    private val right = FloatArray(CHUNK)
     private var crowd: Crowd? = null
 
     internal val voiceCount get() = voices.size
 
     // The trial's play() never throws, a failed sound must not break the game: a gain or stretch that is not a finite number
     // would poison the render (a NaN makes the sample conversion throw on every call), so such a sound is dropped here.
-    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double) {
-        if (gain.isFinite() && stretch.isFinite()) push(Command.Play(sound, gain, behind, stretch))
+    // A pan that is not a finite number counts as the middle; one beyond an ear, as that ear.
+    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double) {
+        val p = if (pan.isFinite()) pan.coerceIn(-1.0, 1.0) else 0.0
+        if (gain.isFinite() && stretch.isFinite()) push(Command.Play(sound, gain, behind, stretch, p))
     }
+
+    override fun headphones(on: Boolean) = push(Command.Headphones(on))
 
     // A level that is not a finite number is ignored; a negative one counts as 0.0.
     override fun crowd(level: Double) {
@@ -69,28 +81,35 @@ class Mixer(seed: Long) : SoundSink {
         }
     }
 
-    // Fills out[0, frames) with the next frames of the mix.
+    // Fills out[0, CHANNELS * frames) with the next frames of the mix, left and right samples in turn.
     fun render(out: ShortArray, frames: Int) {
         drain()
         var start = 0
         while (start < frames) {
             val n = min(CHUNK, frames - start)
-            scratch.fill(0f, 0, n)
+            left.fill(0f, 0, n)
+            right.fill(0f, 0, n)
             mixVoices(n)
             for (i in 0 until n) {
-                out[start + i] = (limiter.process(scratch[i].toDouble()) * Short.MAX_VALUE).roundToInt().toShort()
+                limiter.process(left[i].toDouble(), right[i].toDouble())
+                val o = CHANNELS * (start + i)
+                out[o] = limiter.left.toSample()
+                out[o + 1] = limiter.right.toSample()
             }
             start += n
         }
     }
 
+    private fun Double.toSample() = (this * Short.MAX_VALUE).roundToInt().toShort()
+
     private fun drain() {
         val commands = pending.exchange(emptyList())
         for (i in commands.indices) {
             when (val c = commands[i]) {
-                is Command.Play -> sfx.play(c.sound, c.gain, c.behind, c.stretch)
+                is Command.Play -> sfx.play(c.sound, c.gain, c.behind, c.stretch, if (limiter.loudness == Loudness.HEADPHONES) c.pan else 0.0)
                 is Command.SetCrowd -> setCrowd(c.level)
                 Command.Silence -> silenceAll()
+                is Command.Headphones -> limiter.loudness = if (c.on) Loudness.HEADPHONES else Loudness.SPEAKERS
             }
         }
     }
@@ -116,7 +135,7 @@ class Mixer(seed: Long) : SoundSink {
         var i = voices.size - 1
         while (i >= 0) {
             val v = voices[i]
-            v.mix(scratch, n)
+            v.mix(left, right, n)
             if (v.done) {
                 if (v === crowd) crowd = null
                 voices.removeAt(i)

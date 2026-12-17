@@ -11,6 +11,12 @@ import kotlin.math.sin
 
 // From prototype/test/limiter.test.mjs: what the master chain must and must not do to the cues. The trial measured its
 // Web Audio compressor; here the limiter is our own, so the same three claims are checked on it, and on the mixer.
+// One sample on both channels, on the speaker: the left one that comes out.
+private fun Limiter.process(x: Double): Double {
+    process(x, x)
+    return left
+}
+
 class LimiterTest {
     private fun db(x: Double) = 20 * log10(x)
 
@@ -39,7 +45,7 @@ class LimiterTest {
     fun theCompressorAloneBringsASustainedLoudInputUnderTheKneeWithinTenMilliseconds() {
         val limiter = Limiter()
         repeat(frames(0.01)) { limiter.process(2.0) }
-        repeat(1000) { assertTrue(limiter.process(2.0) <= KNEE, "still above the knee") }
+        repeat(1000) { assertTrue(limiter.process(2.0) <= Loudness.SPEAKERS.knee, "still above the knee") }
     }
 
     // A tone is measured by its peaks, not by the samples near its zero crossings: the static curve says how far a tone
@@ -75,7 +81,7 @@ class LimiterTest {
     fun nothingGetsPastTheCeilingAndTheSampleBendsInSmoothlyAboveTheKnee() {
         for (x in listOf(1.0, 3.0, 10.0, 1000.0)) {
             val out = Limiter().process(x)
-            assertTrue(out > 0.5 && out <= CEILING, "$x came out as $out")
+            assertTrue(out > 0.5 && out <= Loudness.SPEAKERS.ceiling, "$x came out as $out")
             assertEquals(-out, Limiter().process(-x), 1e-12)
         }
         val justAbove = Limiter().process(0.5 / MASTER_GAIN + 0.01)

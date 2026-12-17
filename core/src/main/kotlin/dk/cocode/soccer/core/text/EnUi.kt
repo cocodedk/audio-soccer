@@ -29,6 +29,8 @@ internal object EnUi : UiStrings {
         else -> "${percentOf(rate)} percent"
     }
     override fun speechVolume(volume: Float) = "Speech volume: " + if (volume == FULL_VOLUME) "full" else "${percentOf(volume)} percent"
+    override fun sound(headphones: Boolean) =
+        if (headphones) "Sound: for headphones, louder, from left and right" else "Sound: for the phone's speaker"
     override val resume = "Resume"
     override val paused = "Paused"
     override val giveUp = "Give up this round"

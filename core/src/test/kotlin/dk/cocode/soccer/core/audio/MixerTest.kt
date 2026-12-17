@@ -49,7 +49,7 @@ class MixerTest {
         val mixer = Mixer(1)
         repeat(20) { mixer.play(Sound.CHIME) }
         val out = mixer.renderSeconds(0.16) // before the second note comes in
-        val knee = KNEE * Short.MAX_VALUE
+        val knee = Loudness.SPEAKERS.knee * Short.MAX_VALUE
         val settled = out.between(0.04, 0.16).peak()
         assertTrue(settled > 0.1 * Short.MAX_VALUE, "the chimes are heard")
         assertTrue(settled <= knee, "the compressor has not settled: $settled")
@@ -99,22 +99,22 @@ class MixerTest {
     fun renderFillsOnlyTheFramesAsked() {
         val mixer = Mixer(1)
         mixer.play(Sound.TAP)
-        val out = ShortArray(4000) { 77 }
+        val out = ShortArray(8000) { 77 }
         mixer.render(out, 3000)
-        assertTrue(out.copyOfRange(3000, 4000).all { it.toInt() == 77 })
-        assertTrue(out.copyOfRange(0, 3000).any { it.toInt() != 77 })
+        assertTrue(out.copyOfRange(6000, 8000).all { it.toInt() == 77 })
+        assertTrue(out.copyOfRange(0, 6000).any { it.toInt() != 77 })
     }
 
     @Test
     fun aLongRenderEqualsTheSameTimeInSmallBlocks() {
-        val whole = playOnce(Sound.GOAL, 1.0) // 44100 frames: several chunks
+        val whole = Mixer(1).apply { play(Sound.GOAL) }.renderStereo(1.0) // 44100 frames: several chunks
         val mixer = Mixer(1)
         mixer.play(Sound.GOAL)
         val parts = ShortArray(whole.size)
-        val block = ShortArray(441)
+        val block = ShortArray(882)
         for (i in 0 until 100) {
             mixer.render(block, 441)
-            block.copyInto(parts, i * 441)
+            block.copyInto(parts, i * 882)
         }
         assertArrayEquals(whole, parts)
     }
@@ -147,7 +147,7 @@ class MixerTest {
     @Test
     fun soundsPlayedFromSeveralThreadsAreAllKept() {
         val mixer = Mixer(1)
-        val block = ShortArray(1)
+        val block = ShortArray(2)
         val threads = List(4) { thread { repeat(250) { mixer.play(Sound.POST) } } }
         repeat(500) { mixer.render(block, 1) } // draining while the others push
         threads.forEach { it.join() }

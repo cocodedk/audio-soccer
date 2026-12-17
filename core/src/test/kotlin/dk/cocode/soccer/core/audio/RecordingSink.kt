@@ -7,16 +7,18 @@ import org.junit.jupiter.api.Assertions.assertTrue
 
 // A sink that writes down what it is asked to play and when (the test's own clock, advanced by run()), and the crowd levels.
 class RecordingSink : SoundSink {
-    class Played(val t: Double, val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double)
+    class Played(val t: Double, val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double, val pan: Double)
 
     var t = 0.0
     val plays = mutableListOf<Played>()
     val crowds = mutableListOf<Double>()
     var silences = 0
 
-    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double) {
-        plays += Played(t, sound, gain, behind, stretch)
+    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double) {
+        plays += Played(t, sound, gain, behind, stretch, pan)
     }
+
+    override fun headphones(on: Boolean) = Unit
 
     override fun crowd(level: Double) {
         crowds += level

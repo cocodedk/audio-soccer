@@ -29,6 +29,7 @@ const val FANFARE_GAIN = 0.6 // a won round's fanfare (Game's onWon), which soun
 private const val STEP_EVERY = 0.35
 private const val KEEPER_STEP_EVERY = 0.42
 private const val ROLLING = 0.3 // m/s: a ball faster than this rattles, a slower one counts as still and ticks
+private const val PAN_SPAN = 10.0 // m to the side from which a sound is in one ear only (with headphones; the sink clamps)
 
 private const val TICK_SLOWEST = 0.8 // s between ticks at TICK_SLOW_FROM or further
 private const val TICK_FASTEST = 0.1 // s between ticks where the ball can be taken
@@ -41,8 +42,10 @@ private fun tickEvery(d: Double): Double =
     TICK_FASTEST + clamp((d - DRIBBLE_DIST) / (TICK_SLOW_FROM - DRIBBLE_DIST), 0.0, 1.0) * (TICK_SLOWEST - TICK_FASTEST)
 
 // Turns the world into sound each frame (ball rattle or tick, footsteps, board brush, goal chime, keeper steps, crowd swell)
-// and plays the sound of each world event. From prototype/js/soundscape.js, speakers path only: nothing is panned, so a sound's
-// gain is the trial's own gain times distanceGain of how far it is from the player, fixed when it is triggered. A ball more
+// and plays the sound of each world event. From prototype/js/soundscape.js, speakers path: a sound's gain is the trial's own
+// gain times distanceGain of how far it is from the player, fixed when it is triggered. With headphones the sink also pans it
+// by how far it is to the player's left or right (the player faces the goal: y grows to the right); Android has no HRTF for
+// game audio (docs/DESIGN.md), so this is the only change from the speaker. A ball more
 // than BEHIND m behind the player plays dull (behind), with a makeup gain for what the lowpass takes from the rattle and the
 // tick. Everything goes to the sink; the sink does the rendering, and ramps the crowd by itself.
 class Soundscape(private val sink: SoundSink) {
@@ -75,9 +78,9 @@ class Soundscape(private val sink: SoundSink) {
         for (e in events) event(e, w)
     }
 
-    // A sound at `at`, heard by the player: the distance fixes its gain.
+    // A sound at `at`, heard by the player: the distance fixes its gain, the side its pan.
     private fun spatial(sound: Sound, w: World, at: Vec, gain: Double, behind: Boolean = false, stretch: Double = 1.0) {
-        sink.play(sound, gain * distanceGain(dist(w.player, at)), behind, stretch)
+        sink.play(sound, gain * distanceGain(dist(w.player, at)), behind, stretch, pan = (at.y - w.player.y) / PAN_SPAN)
     }
 
     // A sound of the ball: dull when it is behind the player, with the makeup that gives back what the lowpass takes.

@@ -3,6 +3,7 @@ package dk.cocode.soccer.platform
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import dk.cocode.soccer.core.audio.CHANNELS
 import dk.cocode.soccer.core.audio.Mixer
 import dk.cocode.soccer.core.audio.Sound
 import org.junit.Assert.assertEquals
@@ -27,7 +28,7 @@ class AudioOutTest : AudioTestBase() {
         val write = firstWrite()
         val format = write.track.format
         assertEquals(44100, format.sampleRate)
-        assertEquals(AudioFormat.CHANNEL_OUT_MONO, format.channelMask)
+        assertEquals(AudioFormat.CHANNEL_OUT_STEREO, format.channelMask)
         assertEquals(AudioFormat.ENCODING_PCM_16BIT, format.encoding)
         val attributes = ReflectionHelpers.getField<AudioAttributes>(write.track, "mAttributes")
         assertEquals(AudioAttributes.USAGE_GAME, attributes.usage)
@@ -38,7 +39,7 @@ class AudioOutTest : AudioTestBase() {
 
     @Test
     fun writesTwentyMillisecondsAtATime() {
-        assertEquals(882, firstWrite().samples.size)
+        assertEquals(CHANNELS * 882, firstWrite().samples.size) // 20 ms, left and right
     }
 
     @Test

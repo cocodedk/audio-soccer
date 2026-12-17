@@ -32,26 +32,43 @@ internal const val MASTER_GAIN = 0.93
 
 // A soft ceiling after the master gain, because the compressor has no lookahead: until its gain has come down (the 3 ms
 // attack) the loud first samples of a sudden mix pass at full level. A safety stage for those milliseconds only, not a
-// stand-in for the compressor. Below KNEE a sample passes unchanged (ordinary cues peak under 0.4 after the master
-// gain); above it the sample bends smoothly towards CEILING and never reaches it.
-internal const val KNEE = 0.5
-internal const val CEILING = 0.85
+// stand-in for the compressor. Below knee a sample passes unchanged (ordinary cues peak under 0.4 after the master
+// gain); above it the sample bends smoothly towards ceiling and never reaches it.
+// boost multiplies the mix after the compressor, so the compressor acts as it does on the speaker. With headphones (the
+// tester, 2026-12-17: the game was too quiet in them) the mix is twice as loud, +6 dB, which still fits under full scale:
+// the compressor holds a sustained sound near 0.39, 0.78 when doubled, so the headphones knee sits above that.
+internal enum class Loudness(val boost: Double, val knee: Double, val ceiling: Double) {
+    SPEAKERS(1.0, 0.5, 0.85),
+    HEADPHONES(2.0, 0.85, 0.99),
+}
 
+// One gain for both channels, so a loud sound in one ear never shifts where the other sounds seem to be.
 internal class Limiter {
     private var gain = 1.0
     private var peak = 0.0
+    var loudness = Loudness.SPEAKERS
+
+    // The pair the last process() gave.
+    var left = 0.0
+        private set
+    var right = 0.0
+        private set
 
     // A sample that is not a number (or is infinite) counts as silence: left in the peak hold, one would be there for good.
-    fun process(sample: Double): Double {
-        val x = if (sample.isFinite()) sample else 0.0
-        peak = max(abs(x), peak * PEAK_DECAY)
+    fun process(l: Double, r: Double) {
+        val a = if (l.isFinite()) l else 0.0
+        val b = if (r.isFinite()) r else 0.0
+        peak = max(max(abs(a), abs(b)), peak * PEAK_DECAY)
         val target = if (peak > THRESHOLD) (THRESHOLD / peak).pow(1 - 1 / RATIO) else 1.0
         gain += (target - gain) * if (target < gain) ATTACK else RELEASE
-        return ceiling(x * gain * MASTER_GAIN)
+        val g = gain * MASTER_GAIN * loudness.boost
+        left = ceiling(a * g)
+        right = ceiling(b * g)
     }
 
     private fun ceiling(x: Double): Double {
+        val l = loudness
         val level = abs(x)
-        return if (level <= KNEE) x else sign(x) * (KNEE + (CEILING - KNEE) * tanh((level - KNEE) / (CEILING - KNEE)))
+        return if (level <= l.knee) x else sign(x) * (l.knee + (l.ceiling - l.knee) * tanh((level - l.knee) / (l.ceiling - l.knee)))
     }
 }

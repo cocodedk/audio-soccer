@@ -66,6 +66,9 @@ class SettingsTest {
         assertEquals(1f, settings.speechVolume.first())
         settings.setSpeechVolume(0.6f)
         assertEquals(0.6f, settings.speechVolume.first())
+        assertEquals(false, settings.headphones.first())
+        settings.setHeadphones(true)
+        assertEquals(true, settings.headphones.first())
     }
 
     @Test

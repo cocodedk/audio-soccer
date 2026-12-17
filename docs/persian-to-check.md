@@ -18,6 +18,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | voiceEngine(name) | Voice: {name} | صدا: {name} |
 | speechSpeed(rate) | Speech speed: as set on the phone; normal; 150 percent | سرعت گفتار: طبق تنظیم گوشی؛ عادی؛ ۱۵۰ درصد |
 | speechVolume(volume) | Speech volume: full; 80 percent | بلندی گفتار: کامل؛ ۸۰ درصد |
+| sound(headphones) | Sound: for the phone's speaker; Sound: for headphones, louder, from left and right | صدا: برای بلندگوی گوشی؛ صدا: برای هدفون، بلندتر، از چپ و راست |
 | resume | Resume | ادامه |
 | giveUp | Give up this round | رها کردن این دور |
 | noEngine | This phone has no speech engine, so the game cannot speak. Install one, for example eSpeak. After installing it, open the speech engine's own app once, so it can get its voices ready. Then open the game again. | این گوشی موتور گفتار ندارد، برای همین بازی نمی‌تواند حرف بزند. یکی نصب کنید، مثلاً eSpeak. بعد از نصب، یک بار برنامه خود موتور گفتار را باز کنید تا صدایش آماده شود. بعد بازی را دوباره باز کنید. |
