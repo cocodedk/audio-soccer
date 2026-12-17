@@ -50,7 +50,7 @@ class SessionReturnTest {
         assertEquals(listOf(r.en.paused, r.en.resume), r.spoken.takeLast(2))
         r.session.menu(MenuInput.Next)
         r.leaveAndReturn()
-        assertEquals(listOf(r.en.paused, r.en.giveUp), r.spoken.takeLast(2))
+        assertEquals(listOf(r.en.paused, r.en.settings), r.spoken.takeLast(2))
     }
 
     @Test

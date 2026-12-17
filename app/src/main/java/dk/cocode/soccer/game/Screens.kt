@@ -12,12 +12,16 @@ sealed interface Screen {
     data class HandOver(val level: Int) : Screen // waiting for the screen reader to go off
     data class Play(val level: Int) : Screen
     data class Paused(val level: Int) : Screen
+    data object PausedSettings : Screen // Settings, opened from the pause menu
     data class Summary(val result: LevelResult) : Screen
 }
 
 // The form a screen change takes in the SoccerEvent log, which the end-to-end script reads: "Play(level=2)".
 internal val Screen.logName: String
     get() = if (this is Screen.Summary) "Summary(level=${result.level})" else toString()
+
+// Settings, from Home or from the pause menu.
+internal val Screen.isSettings: Boolean get() = this == Screen.Settings || this == Screen.PausedSettings
 
 // Play and Learn make sound: the audio output runs on them and on nothing else.
 internal val Screen.makesSound: Boolean get() = this is Screen.Play || this === Screen.Learn

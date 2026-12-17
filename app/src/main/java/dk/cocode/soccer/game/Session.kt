@@ -67,7 +67,7 @@ class Session(
         override val voice = this@Session.voice
 
         override fun nextEngine() = talk.nextEngine { up ->
-            if (!up) stage.noEngine() else if (stage.current == Screen.Settings) stage.saySetting()
+            if (!up) stage.noEngine() else if (stage.current.isSettings) stage.saySetting()
         }
     }
 
@@ -122,7 +122,7 @@ class Session(
         Screen.Home -> !reader.on.value
         Screen.NoEngine -> false
         is Screen.Play -> true.also { run.pause() }
-        is Screen.Paused -> true.also { run.resume() }
+        is Screen.Paused, Screen.PausedSettings -> true.also { run.resume() }
         else -> true.also { home() }
     }
 

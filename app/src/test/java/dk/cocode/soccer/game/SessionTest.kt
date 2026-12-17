@@ -106,7 +106,7 @@ class SessionTest {
         r.now += 50
         for (id in 1..3) r.touch(Phase.UP, id, 50f + id, 300f)
         assertEquals(Screen.Paused(2), r.screen)
-        assertEquals(listOf(r.en.resume, r.en.giveUp, r.en.backToMenu), r.items)
+        assertEquals(listOf(r.en.resume, r.en.settings, r.en.giveUp, r.en.backToMenu), r.items)
         assertEquals(listOf(r.en.paused, r.en.resume), r.spoken.takeLast(2))
         assertEquals(listOf("start", "stop"), r.audio.calls)
     }
