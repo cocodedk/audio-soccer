@@ -23,7 +23,7 @@ class PlayGesturesTest {
         assertEquals(Vec.ZERO, r.dir)
         r.move(1, 210, 340, 60)
         assertEquals(forward, r.dir)
-        r.move(1, 260, 400, 400) // the direction is measured from the landing point, not the last move
+        r.move(1, 260, 400, 400) // the direction is measured from the point the finger drags behind it, not the last move
         assertEquals(right, r.dir)
         r.move(1, 205, 402, 450) // back inside the dead zone: stands still but is still the steering finger
         assertEquals(Vec.ZERO, r.dir)
@@ -32,6 +32,17 @@ class PlayGesturesTest {
         r.up(1, 200, 300, 600)
         assertEquals(Vec.ZERO, r.dir)
         assertEquals(emptyList<PlayInput>(), r.got, "a drag is never a kick")
+    }
+
+    @Test
+    fun afterALongDragAShortMoveBackTurnsTheRun() {
+        r.down(1, 200, 400, 0)
+        r.move(1, 400, 400, 100) // far to the right: where it landed is dragged along to 48 dp behind
+        assertEquals(right, r.dir)
+        r.move(1, 330, 400, 200) // 22 dp back from it: inside the dead zone, so the player stands
+        assertEquals(Vec.ZERO, r.dir)
+        r.move(1, 300, 400, 300) // 52 dp back: running left, where a fixed landing point would still say right
+        assertEquals(Vec(0.0, -1.0), r.dir)
     }
 
     @Test

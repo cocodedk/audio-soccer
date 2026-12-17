@@ -2,13 +2,15 @@ package dk.cocode.soccer.core.input
 
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.snap8
+import kotlin.math.hypot
 
 enum class PlayInput { KICK, WHERE, PAUSE }
 
 // The play rules of prototype/phone/js/gestures.js. One finger steers by dragging: the first to move DEAD_DP becomes
 // the steering finger, dir is its drag from where it landed (screen up runs toward the goal, right runs to the player's
-// right) and lifting it stops the run. Other fingers can tap meanwhile: a finger joins the tap of the fingers that
-// landed within CHORD_MS before it, and the tap is reported once all of them are up, so two fingers together are one
+// right) and lifting it stops the run. Where it landed follows the steering finger, never more than LEASH_DP behind it,
+// so turning back is a short move however far the finger has gone (#39: turns felt slow after a long run). Other
+// fingers can tap meanwhile: a finger joins the tap of the fingers that landed within CHORD_MS before it, and the tap is reported once all of them are up, so two fingers together are one
 // WHERE, never two KICKs. The steering finger never counts as a tap.
 //
 // Each call returns at most one input. A tap whose last finger timed out is returned by the next on() or tick() (call
@@ -20,7 +22,7 @@ class PlayGestures {
         var taps = 0
     }
 
-    private class Finger(val id: Int, val x0: Float, val y0: Float, val t0: Long, var chord: Chord?) {
+    private class Finger(val id: Int, var x0: Float, var y0: Float, val t0: Long, var chord: Chord?) {
         var x = x0
         var y = y0
     }
@@ -68,9 +70,20 @@ class PlayGestures {
         f.x = t.x
         f.y = t.y
         // The steering finger is no tap candidate any more, so only the others need the distance test.
+        if (f === steering) leash(f)
         if (f === steering || !pastDead(t.x - f.x0, t.y - f.y0)) return expire(t.tMs)
-        if (steering == null) steering = f
+        if (steering == null) steering = f.also(::leash)
         return drop(f, false) ?: expire(t.tMs)
+    }
+
+    // Brings where the finger landed to within LEASH_DP of it, along the line between them.
+    private fun leash(f: Finger) {
+        val dx = f.x - f.x0
+        val dy = f.y - f.y0
+        val d = hypot(dx, dy)
+        if (d <= LEASH_DP) return
+        f.x0 = f.x - dx * LEASH_DP / d
+        f.y0 = f.y - dy * LEASH_DP / d
     }
 
     private fun up(t: Touch): PlayInput? {

@@ -48,6 +48,17 @@ test('a drag inside the dead zone is no steer, beyond it steers from where the f
   assert.deepEqual(taps, [], 'a drag is never a kick');
 });
 
+test('after a long drag a short move back turns the run', () => {
+  const { g } = play();
+  g.down(1, 200, 400, 0);
+  g.move(1, 400, 400, 100); // far to the right: where it landed is dragged along to 48 px behind
+  assert.deepEqual(g.steer(), { x: 0, y: 1 });
+  g.move(1, 330, 400, 200); // 22 px back from it: inside the dead zone, so the player stands
+  assert.deepEqual(g.steer(), NONE);
+  g.move(1, 300, 400, 300); // 52 px back: running left, where a fixed landing point would still say right
+  assert.deepEqual(g.steer(), { x: 0, y: -1 });
+});
+
 test('a tap while another finger steers is a kick, and the steering goes on', () => {
   const { g, taps } = play();
   g.down(1, 200, 500, 0);
