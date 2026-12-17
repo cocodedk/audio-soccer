@@ -1,6 +1,7 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.platform.SPEECH_RATES
+import dk.cocode.soccer.platform.SPEECH_VOLUMES
 import dk.cocode.soccer.platform.VoiceDial
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -43,7 +44,12 @@ class SessionSpeedTest {
         assertEquals(0.2f, r.dial!!.volume)
         assertEquals(0.2f, r.prefs.speechVolumeNow())
         assertEquals(r.en.speechVolume(0.2f), r.spoken.last())
-        r.choose(r.en.speechVolume(0.2f))
-        assertEquals(1f, r.dial!!.volume)
+    }
+
+    @Test
+    fun theLastVolumeIsFollowedByFull() {
+        val dial = VoiceDial()
+        repeat(SPEECH_VOLUMES.size) { dial.nextVolume() }
+        assertEquals(1f, dial.volume)
     }
 }
