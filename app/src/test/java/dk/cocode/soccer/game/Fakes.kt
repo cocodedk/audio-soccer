@@ -92,8 +92,13 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
     val behinds = mutableListOf<Boolean>()
     val stretches = mutableListOf<Double>()
     var silences = 0
+    var headphones: Boolean? = null // the last Sound setting it was given
 
-    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double) {
+    override fun headphones(on: Boolean) {
+        headphones = on
+    }
+
+    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double) {
         plays += sound
         behinds += behind
         stretches += stretch
@@ -114,12 +119,17 @@ class FakePrefs(
     records: Records = Records(),
     speechRate: Float? = null,
     speechVolume: Float = 1f,
+    headphones: Boolean = false,
 ) : Prefs {
     private val langs = MutableStateFlow(lang)
     private val engines = MutableStateFlow(engine)
     private val kept = MutableStateFlow(records)
     private val rates = MutableStateFlow(speechRate)
     private val volumes = MutableStateFlow(speechVolume)
+    private val phones = MutableStateFlow(headphones)
+    override val headphones: Flow<Boolean> = phones
+
+    fun headphonesNow() = phones.value
     override val lang: Flow<Lang> = langs
     override val enginePkg: Flow<String?> = engines
     override val records: Flow<Records> = kept
@@ -146,6 +156,11 @@ class FakePrefs(
     override suspend fun setSpeechVolume(volume: Float) {
         if (failWrites) throw IOException("disk full")
         volumes.value = volume
+    }
+
+    override suspend fun setHeadphones(on: Boolean) {
+        if (failWrites) throw IOException("disk full")
+        phones.value = on
     }
 
     override suspend fun setSpeechRate(rate: Float?) {

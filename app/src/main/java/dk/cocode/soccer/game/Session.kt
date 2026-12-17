@@ -41,7 +41,7 @@ class Session(
     log: (String) -> Unit = { Log.d("SoccerEvent", it) },
 ) {
     private var visible = true // false while the app is in the background
-    private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }) { stage.saySetting() }
+    private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink) { stage.saySetting() }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private var learn: Learn? = null
 

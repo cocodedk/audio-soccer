@@ -24,6 +24,7 @@ private val LANG = stringPreferencesKey("lang")
 private val ENGINE = stringPreferencesKey("engine")
 private val SPEECH_RATE = floatPreferencesKey("speechRate")
 private val SPEECH_VOLUME = floatPreferencesKey("speechVolume")
+private val HEADPHONES = booleanPreferencesKey("headphones")
 private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
 private fun allWonKey(level: Int) = booleanPreferencesKey("allWon$level")
 
@@ -61,6 +62,8 @@ class Settings internal constructor(
 
     override val speechVolume: Flow<Float> = prefs.map { it[SPEECH_VOLUME] ?: SPEECH_VOLUMES.first() }.distinctUntilChanged()
 
+    override val headphones: Flow<Boolean> = prefs.map { it[HEADPHONES] ?: false }.distinctUntilChanged()
+
     override val records: Flow<Records> = prefs.map { p ->
         val levels = 1..LEVEL_COUNT
         Records(
@@ -83,6 +86,10 @@ class Settings internal constructor(
 
     override suspend fun setSpeechVolume(volume: Float) {
         store.edit { it[SPEECH_VOLUME] = volume }
+    }
+
+    override suspend fun setHeadphones(on: Boolean) {
+        store.edit { it[HEADPHONES] = on }
     }
 
     override suspend fun setRecords(records: Records) {

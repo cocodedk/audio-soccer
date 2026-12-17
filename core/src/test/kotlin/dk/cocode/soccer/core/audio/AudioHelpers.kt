@@ -7,10 +7,17 @@ import kotlin.math.sqrt
 
 // Shared helpers for the audio tests.
 
-fun Mixer.renderSeconds(seconds: Double): ShortArray {
+// Left and right interleaved, as render() gives them.
+fun Mixer.renderStereo(seconds: Double): ShortArray {
     val frames = frames(seconds)
-    return ShortArray(frames).also { render(it, frames) }
+    return ShortArray(CHANNELS * frames).also { render(it, frames) }
 }
+
+// The left channel only: on the speaker both are the same.
+fun Mixer.renderSeconds(seconds: Double): ShortArray = renderStereo(seconds).channel(0)
+
+// One channel of an interleaved pair: 0 left, 1 right.
+fun ShortArray.channel(c: Int): ShortArray = ShortArray(size / CHANNELS) { this[CHANNELS * it + c] }
 
 // One sound on a fresh mixer, rendered for the given time.
 fun playOnce(

@@ -20,6 +20,7 @@ class StringsTest {
                 when (it) {
                     String::class.java -> arg
                     java.lang.Float::class.java, java.lang.Float.TYPE -> 1.5f
+                    java.lang.Boolean.TYPE -> true
                     else -> 2
                 }
             }
@@ -159,5 +160,7 @@ class StringsTest {
         assertEquals(listOf("سرعت گفتار: طبق تنظیم گوشی", "سرعت گفتار: عادی", "سرعت گفتار: ۲۵۰ درصد"), listOf(null, 1f, 2.5f).map(fa::speechSpeed))
         assertEquals(listOf("Speech volume: full", "Speech volume: 40 percent"), listOf(1f, 0.4f).map(en::speechVolume))
         assertEquals(listOf("بلندی گفتار: کامل", "بلندی گفتار: ۴۰ درصد"), listOf(1f, 0.4f).map(fa::speechVolume))
+        assertEquals(listOf("Sound: for the phone's speaker", "Sound: for headphones, louder, from left and right"), listOf(false, true).map(en::sound))
+        assertEquals(listOf("صدا: برای بلندگوی گوشی", "صدا: برای هدفون، بلندتر، از چپ و راست"), listOf(false, true).map(fa::sound))
     }
 }

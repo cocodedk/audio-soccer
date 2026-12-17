@@ -47,6 +47,19 @@ class SessionSpeedTest {
     }
 
     @Test
+    fun theSoundItemSwitchesToHeadphonesAndBackAndTheKeptOneIsUsedFromTheStart() {
+        val r = Rig(headphones = true)
+        assertEquals(true, r.sink.headphones)
+        r.choose(r.en.settings)
+        r.choose(r.en.sound(true))
+        assertEquals(false, r.sink.headphones)
+        assertEquals(false, r.prefs.headphonesNow())
+        assertEquals(r.en.sound(false), r.spoken.last())
+        r.choose(r.en.sound(false))
+        assertEquals(true, r.prefs.headphonesNow())
+    }
+
+    @Test
     fun theLastVolumeIsFollowedByFull() {
         val dial = VoiceDial()
         repeat(SPEECH_VOLUMES.size) { dial.nextVolume() }

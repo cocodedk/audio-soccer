@@ -23,6 +23,7 @@ interface UiStrings {
     fun voiceEngine(name: String): String // the Settings item, with the current speech engine
     fun speechSpeed(rate: Float?): String // the Settings item, with the speech rate chosen: null is the phone's own
     fun speechVolume(volume: Float): String // the Settings item, with the share of full volume chosen
+    fun sound(headphones: Boolean): String // the Settings item: the game's sounds made for the speaker or for headphones
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

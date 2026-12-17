@@ -12,16 +12,18 @@ private val WHISTLE_HZ = doubleArrayOf(2900.0, 3060.0)
 private val FANFARE_HZ = doubleArrayOf(392.0, 523.0, 659.0, 784.0) // G4 C5 E5 G5
 private const val FANFARE_STEP = 0.11 // s between the notes of its run
 
-// The recipes of prototype/js/sfx.js, speakers path only (no panner, so mono). Each one adds the voices of one sound to
-// the mixer's list (each noise voice with a generator of its own from rng); the volume and the lowpass for a sound from behind belong to the whole call. The gains, times and
+// The recipes of prototype/js/sfx.js, speakers path (no HRTF panner: a pan from -1 to 1 for headphones instead). Each one adds the voices of one sound to
+// the mixer's list (each noise voice with a generator of its own from rng); the volume, the pan and the lowpass for a sound from behind belong to the whole call. The gains, times and
 // frequencies are the trial's. Used on the render thread only.
 internal class Sfx(private val rng: Random, private val voices: MutableList<Voice>) {
     private var volume = 1.0
     private var behind = false
+    private var pan = 0.0
 
-    fun play(sound: Sound, volume: Double, behind: Boolean, stretch: Double) {
+    fun play(sound: Sound, volume: Double, behind: Boolean, stretch: Double, pan: Double) {
         this.volume = volume
         this.behind = behind
+        this.pan = pan
         when (sound) {
             Sound.RATTLE -> rattle()
             Sound.TICK -> tick()
@@ -49,7 +51,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         at: Double = 0.0,
         attack: Double = 0.002,
     ) {
-        voices += NoiseBurst(Random(rng.nextLong()), Biquad(type, freq, q), Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, behind)
+        voices += NoiseBurst(Random(rng.nextLong()), Biquad(type, freq, q), Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, behind, pan)
     }
 
     // An oscillator gliding exponentially from f0 to f1 over dur, with an attack and an exponential decay.
@@ -62,7 +64,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         at: Double = 0.0,
         attack: Double = 0.003,
     ) {
-        voices += Tone(f0, f1, dur, wave, Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, behind)
+        voices += Tone(f0, f1, dur, wave, Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, behind, pan)
     }
 
     // Metallic grains of the ball's rattle, plus one mid-range grain that still gets through the lowpass of a ball
@@ -151,7 +153,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
     private fun whistle() {
         for (f in WHISTLE_HZ) {
             voices += Tone(
-                f, f, 0.36, SINE, Envelope(0.055, 0.02, 0.28, 0.06), 0, volume, behind,
+                f, f, 0.36, SINE, Envelope(0.055, 0.02, 0.28, 0.06), 0, volume, behind, pan,
                 vibratoHz = 27.0, vibratoDepth = 110.0,
             )
         }

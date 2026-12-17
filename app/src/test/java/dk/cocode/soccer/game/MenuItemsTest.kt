@@ -20,7 +20,7 @@ class MenuItemsTest {
         override fun home() { calls += "home" }
         override fun nextLanguage() { calls += "language" }
         override fun nextEngine() { calls += "engine" }
-        override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
+        override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink()) { calls += "said" }
         override fun resume() { calls += "resume" }
         override fun giveUp() { calls += "giveUp" }
         override fun hearAgain() { calls += "hearAgain" }
@@ -46,9 +46,10 @@ class MenuItemsTest {
 
     @Test
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
-        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", ui.backToMenu)
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
-        assertEquals(listOf("language", "engine", "said", "said", "home"), (0..4).map { choose(Screen.Settings, it) })
+        assertEquals(listOf("language", "engine", "said", "said", "said", "home"), (0..5).map { choose(Screen.Settings, it) })
+        assertEquals(true, choices.voice.headphones)
         assertEquals(1f, choices.voice.dial.rate)
         assertEquals(0.8f, choices.voice.dial.volume)
     }
@@ -59,8 +60,8 @@ class MenuItemsTest {
         val chosen = listOf("resume", "open PausedSettings", "giveUp", "home")
         assertEquals(chosen, (0..3).map { choose(Screen.Paused(1), it) })
         val settings = options(Screen.PausedSettings)
-        assertEquals(options(Screen.Settings).subList(2, 4).map { it.text } + ui.resume, settings.map { it.text })
-        assertEquals(listOf("said", "said", "resume"), (0..2).map { choose(Screen.PausedSettings, it) })
+        assertEquals(options(Screen.Settings).subList(2, 5).map { it.text } + ui.resume, settings.map { it.text })
+        assertEquals(listOf("said", "said", "said", "resume"), (0..3).map { choose(Screen.PausedSettings, it) })
     }
 
     @Test

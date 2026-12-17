@@ -44,10 +44,14 @@ internal class Envelope(gain: Double, attack: Double, hold: Double, decay: Doubl
 // One sound source in the mix. delay is the wait before it starts (the trial's `at`), gain its place in the sound's volume,
 // behind puts the 2000 Hz lowpass of a sound heard from behind on it (the trial puts one filter on the whole sound; as the
 // filter is linear, one on each voice gives the same sum). Only the render thread touches a voice.
-internal abstract class Voice(private var delay: Int, private val gain: Double, behind: Boolean) {
+// pan: -1 (left ear only) to 1 (right ear only): the near ear keeps the full level and the far one loses the pan's share,
+// so a sound in the middle is as loud in each ear as on the speaker.
+internal abstract class Voice(private var delay: Int, private val gain: Double, behind: Boolean, pan: Double) {
     private val dull = if (behind) Biquad(FilterType.LOWPASS, DULL_HZ, 1.0) else null
     private var fade = 1.0
     private var fadeStep = 0.0
+    private val toLeft = 1 - pan.coerceAtLeast(0.0)
+    private val toRight = 1 + pan.coerceAtMost(0.0)
 
     var done = false
         private set
@@ -71,8 +75,8 @@ internal abstract class Voice(private var delay: Int, private val gain: Double, 
         fadeStep = 1.0 / frames(FADE_SECONDS)
     }
 
-    // Adds the first n samples of the voice into buf.
-    fun mix(buf: FloatArray, n: Int) {
+    // Adds the first n samples of the voice into left and right.
+    fun mix(left: FloatArray, right: FloatArray, n: Int) {
         var i = 0
         while (i < n && !done) {
             fade -= fadeStep
@@ -83,7 +87,9 @@ internal abstract class Voice(private var delay: Int, private val gain: Double, 
             } else {
                 var s = next() * gain
                 if (dull != null) s = dull.process(s)
-                buf[i] += (s * fade).toFloat()
+                s *= fade
+                left[i] += (s * toLeft).toFloat()
+                right[i] += (s * toRight).toFloat()
             }
             i++
         }
@@ -98,7 +104,8 @@ internal class NoiseBurst(
     delay: Int,
     gain: Double,
     behind: Boolean,
-) : Voice(delay, gain, behind) {
+    pan: Double,
+) : Voice(delay, gain, behind, pan) {
     override fun next(): Double = filter.process(rng.noise()) * envelope.step()
 }
 
@@ -117,9 +124,10 @@ internal class Tone(
     delay: Int,
     gain: Double,
     behind: Boolean,
+    pan: Double,
     private val vibratoHz: Double = 0.0,
     private val vibratoDepth: Double = 0.0,
-) : Voice(delay, gain, behind) {
+) : Voice(delay, gain, behind, pan) {
     private val glideRatio = (f1 / f0).pow(1.0 / frames(glide).coerceAtLeast(1))
     private var freq = f0
     private var phase = 0.0 // in cycles, 0 until 1
@@ -146,7 +154,7 @@ internal class Tone(
 
 // The crowd bed: noise through the trial's band and low filters, at a level that moves in a straight ramp to each
 // new target. It plays until a ramp to 0 has run out.
-internal class Crowd(private val rng: Random) : Voice(0, 1.0, false) {
+internal class Crowd(private val rng: Random) : Voice(0, 1.0, false, 0.0) {
     private val band = Biquad(FilterType.BANDPASS, 650.0, 0.5)
     private val low = Biquad(FilterType.LOWPASS, 550.0, 1.0)
     private var level = 0.0

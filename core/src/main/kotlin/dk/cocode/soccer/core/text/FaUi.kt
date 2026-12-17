@@ -28,6 +28,7 @@ internal object FaUi : UiStrings {
         else -> digits("${percentOf(rate)} درصد")
     }
     override fun speechVolume(volume: Float) = "بلندی گفتار: " + if (volume == FULL_VOLUME) "کامل" else digits("${percentOf(volume)} درصد")
+    override fun sound(headphones: Boolean) = if (headphones) "صدا: برای هدفون، بلندتر، از چپ و راست" else "صدا: برای بلندگوی گوشی"
     override val resume = "ادامه"
     override val paused = "مکث"
     override val giveUp = "رها کردن این دور"
