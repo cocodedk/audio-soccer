@@ -12,6 +12,7 @@ sealed interface Screen {
     data class HandOver(val level: Int) : Screen // waiting for the screen reader to go off
     data class Play(val level: Int) : Screen
     data class Paused(val level: Int) : Screen
+    data object PausedSettings : Screen // Settings, opened from the pause menu
     data class Summary(val result: LevelResult) : Screen
 }
 

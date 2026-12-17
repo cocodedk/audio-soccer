@@ -30,6 +30,12 @@ class SessionBackTest {
         assertTrue(r.session.back()) // back on the pause menu goes on with the round
         assertEquals(Screen.Play(1), r.screen)
         assertTrue(r.session.back())
+        r.choose(r.en.settings)
+        assertEquals(Screen.PausedSettings, r.screen)
+        assertEquals(r.en.speechSpeed(null), r.spoken.last())
+        assertTrue(r.session.back()) // and so does back on its Settings
+        assertEquals(Screen.Play(1), r.screen)
+        assertTrue(r.session.back())
         r.choose(r.en.backToMenu)
         assertEquals(Screen.Home, r.screen)
         r.choose(r.en.howToPlay)

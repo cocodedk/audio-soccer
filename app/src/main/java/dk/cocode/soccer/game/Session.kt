@@ -122,7 +122,7 @@ class Session(
         Screen.Home -> !reader.on.value
         Screen.NoEngine -> false
         is Screen.Play -> true.also { run.pause() }
-        is Screen.Paused -> true.also { run.resume() }
+        is Screen.Paused, Screen.PausedSettings -> true.also { run.resume() }
         else -> true.also { home() }
     }
 

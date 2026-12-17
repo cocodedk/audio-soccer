@@ -54,9 +54,13 @@ class MenuItemsTest {
     }
 
     @Test
-    fun pausedHasResumeGiveUpAndBack() {
-        assertEquals(listOf(ui.resume, ui.giveUp, ui.backToMenu), options(Screen.Paused(1)).map { it.text })
-        assertEquals(listOf("resume", "giveUp", "home"), (0..2).map { choose(Screen.Paused(1), it) })
+    fun pausedHasResumeSettingsGiveUpAndBackAndItsSettingsEndInResume() {
+        assertEquals(listOf(ui.resume, ui.settings, ui.giveUp, ui.backToMenu), options(Screen.Paused(1)).map { it.text })
+        val chosen = listOf("resume", "open PausedSettings", "giveUp", "home")
+        assertEquals(chosen, (0..3).map { choose(Screen.Paused(1), it) })
+        val settings = options(Screen.PausedSettings)
+        assertEquals(options(Screen.Settings).subList(2, 4).map { it.text } + ui.resume, settings.map { it.text })
+        assertEquals(listOf("said", "said", "resume"), (0..2).map { choose(Screen.PausedSettings, it) })
     }
 
     @Test

@@ -17,7 +17,7 @@ class PlayGesturesTest {
     private val right = Vec(0.0, 1.0)
 
     @Test
-    fun aDragInsideTheDeadZoneIsNoSteerBeyondItSteersFromWhereTheFingerLandedLiftingKeepsTheRunUntilAFingerIsHeld() {
+    fun aDragInsideTheDeadZoneIsNoSteerBeyondItSteersFromWhereTheFingerLandedLiftingStops() {
         r.down(1, 200, 400, 0)
         r.move(1, 200, 400 - (DEAD_DP.toInt() - 4), 30)
         assertEquals(Vec.ZERO, r.dir)
@@ -30,33 +30,8 @@ class PlayGesturesTest {
         r.move(1, 200, 300, 500)
         assertEquals(forward, r.dir)
         r.up(1, 200, 300, 600)
-        assertEquals(forward, r.dir)
-        r.down(2, 500, 100, 900)
-        r.tick(900 + TAP_MS)
-        assertEquals(forward, r.dir, "a finger resting no longer than a tap")
-        r.tick(901 + TAP_MS)
-        assertEquals(Vec.ZERO, r.dir, "held still, it stops the run")
+        assertEquals(Vec.ZERO, r.dir)
         assertEquals(emptyList<PlayInput>(), r.got, "a drag is never a kick")
-    }
-
-    @Test
-    fun aDragBackIntoTheDeadZoneOrAHeldFingerStopsTheRunATapDoesNot() {
-        r.down(1, 200, 400, 0)
-        r.move(1, 200, 300, 40)
-        r.move(1, 202, 398, 80)
-        r.up(1, 202, 398, 120)
-        assertEquals(Vec.ZERO, r.dir)
-        r.down(2, 200, 400, 1000)
-        r.move(2, 260, 400, 1040)
-        r.up(2, 260, 400, 1080)
-        assertEquals(right, r.dir)
-        r.tap(3, 2000)
-        assertEquals(right, r.dir)
-        assertEquals(listOf(KICK), r.got)
-        r.down(4, 200, 400, 3000)
-        r.up(4, 200, 400, 3001 + TAP_MS) // held, and lifted before a tick saw it
-        assertEquals(Vec.ZERO, r.dir)
-        assertEquals(listOf(KICK), r.got)
     }
 
     @Test

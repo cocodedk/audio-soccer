@@ -62,7 +62,8 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
 }
 
 // Take a still or slow ball within DRIBBLE_DIST. In possession and within CONTROL_DIST, tap it on
-// in the direction you run whenever you catch up with it or turn, so it stays about 1 m ahead.
+// in the direction you run whenever you catch up with it or turn, so it stays about 1 m ahead. Stop, and
+// the ball stops with you, so it is still close enough to take along when you set off another way.
 fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     val b = w.ball
     val d = dist(w.player, b)
@@ -75,7 +76,11 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
         if (w.playerMoving) tap(w, dir, events) else w.ballVel = Vec.ZERO
         return
     }
-    if (!w.playerMoving || d >= CONTROL_DIST) return
+    if (!w.playerMoving) {
+        w.ballVel = Vec.ZERO
+        return
+    }
+    if (d >= CONTROL_DIST) return
     // A turn taps at once; repeated taps the same way wait TAP_GAP (a ball pinned on a board).
     val last = w.lastTapDir
     val turned = last == null || dir.x * last.x + dir.y * last.y < 0.7
@@ -87,7 +92,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
 // Right is held (Up and Down are ignored). Aim help acts only when that line already crosses x = 40
 // within the mouth +- AIM_MARGIN: it is then corrected to cross no further than AIM_INSIDE_POST inside
 // the nearer post. Everywhere else, lining up with the goal is the player's job. Any ball you have
-// (within LOSE_DIST) can be kicked, so a dribbled ball still rolling on after you stop is yours to shoot.
+// (within LOSE_DIST) can be kicked.
 fun kickDir(b: Vec, dir: Vec): Vec {
     val a = sign(dir.y) * KICK_ANGLE
     var dx = cos(a)

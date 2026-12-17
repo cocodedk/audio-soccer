@@ -97,9 +97,7 @@ internal class Round(
     }
 
     fun frame(dt: Double) {
-        val before = gestures.dir
         gestures.tick(nowMs())?.let(::play)
-        if (gestures.dir != before) dir = gestures.dir // a finger held still has stopped the run a lifted one left going
         val playing = game.phase == Phase.PLAY
         val events = game.update(dt, dir)
         // A data class's toString starts with its name, which R8 leaves alone ("Kick(x=…" logs as "event Kick").

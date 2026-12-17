@@ -38,25 +38,33 @@ internal fun optionsFor(
     c: Choices,
 ): List<Option> {
     val back = Option(ui.backToMenu, c::home)
+    val resume = Option(ui.resume, c::resume)
     return when (screen) {
         Screen.Home -> ui.levelNames.mapIndexed { i, name -> Option(levelLabel(i + 1, name)) { c.startLevel(i + 1) } } + listOf(
             Option(ui.learnSounds) { c.open(Screen.Learn) },
             Option(ui.howToPlay) { c.open(Screen.Help) },
             Option(ui.settings) { c.open(Screen.Settings) },
         )
-        Screen.Settings -> listOf(
-            Option(ui.language, c::nextLanguage),
-            Option(ui.voiceEngine(engineLabel()), c::nextEngine),
-            Option(ui.speechSpeed(c.voice.dial.rate), c.voice::nextRate),
-            Option(ui.speechVolume(c.voice.dial.volume), c.voice::nextVolume),
+        Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
+            speech(ui, c) + back
+        // A round holds the strings of its language, so mid-round only the speech's speed and volume change.
+        Screen.PausedSettings -> speech(ui, c) + resume
+        is Screen.Paused -> listOf(
+            resume,
+            Option(ui.settings) { c.open(Screen.PausedSettings) },
+            Option(ui.giveUp, c::giveUp),
             back,
         )
-        is Screen.Paused -> listOf(Option(ui.resume, c::resume), Option(ui.giveUp, c::giveUp), back)
         is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), back)
         Screen.Help, Screen.Learn, is Screen.HandOver -> listOf(back)
         Screen.NoEngine, is Screen.Play -> emptyList()
     }
 }
+
+private fun speech(ui: UiStrings, c: Choices) = listOf(
+    Option(ui.speechSpeed(c.voice.dial.rate), c.voice::nextRate),
+    Option(ui.speechVolume(c.voice.dial.volume), c.voice::nextVolume),
+)
 
 // The text a screen shows above its options.
 internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen) {
