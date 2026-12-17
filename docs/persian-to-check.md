@@ -40,7 +40,7 @@ still the same words.
 | levelNames\[2] | Beat the keeper | شکست دادن دروازه‌بان |
 | learnSounds | Learn the sounds | آشنایی با صداها |
 | howToPlayLines\[0] | Put a finger anywhere on the screen and drag it the way you want to run. | انگشتتان را هر جای صفحه بگذارید و به سمتی که می‌خواهید بدوید بکشید. |
-| howToPlayLines\[1] | Up the screen is toward the goal. When you lift your finger, you keep running. Touch and hold the screen to stop. | بالای صفحه به سمت دروازه است. وقتی انگشتتان را برمی‌دارید، به دویدن ادامه می‌دهید. برای ایستادن، انگشتتان را روی صفحه نگه دارید. |
+| howToPlayLines\[1] | Up the screen is toward the goal. Keep your finger down to keep running, and lift it to stop. | بالای صفحه به سمت دروازه است. تا انگشتتان روی صفحه است می‌دوید، و برای ایستادن آن را بردارید. |
 | howToPlayLines\[2] | Tap to kick, with any finger, even while you steer. | برای شوت، با هر انگشتی ضربه بزنید، حتی وقتی دارید هدایت می‌کنید. |
 | howToPlayLines\[3] | Tap with two fingers to hear where you are. | با دو انگشت ضربه بزنید تا بشنوید کجا هستید. |
 | howToPlayLines\[5] | A kick goes straight up the pitch. Line up with the goal, within about twenty metres, and kick. | شوت مستقیم به سمت جلوی زمین می‌رود. با دروازه هم‌راستا شوید، تا حدود بیست متر، و شوت بزنید. |
@@ -48,7 +48,7 @@ still the same words.
 | backToMenu | Back to menu | برگشت به منو |
 | hearAgain | Hear again | شنیدن دوباره |
 | handOver | Turn your screen reader off now. | حالا صفحه‌خوان را خاموش کنید. |
-| dragIntro\[0] | Put a finger anywhere on the screen and drag it the way you want to run. Up the screen is toward the goal. When you lift your finger, you keep running. Touch and hold the screen to stop. | انگشتتان را هر جای صفحه بگذارید و به سمتی که می‌خواهید بدوید بکشید. بالای صفحه به سمت دروازه است. وقتی انگشتتان را برمی‌دارید، به دویدن ادامه می‌دهید. برای ایستادن، انگشتتان را روی صفحه نگه دارید. |
+| dragIntro\[0] | Put a finger anywhere on the screen and drag it the way you want to run. Up the screen is toward the goal. Keep your finger down to keep running, and lift it to stop. | انگشتتان را هر جای صفحه بگذارید و به سمتی که می‌خواهید بدوید بکشید. بالای صفحه به سمت دروازه است. تا انگشتتان روی صفحه است می‌دوید، و برای ایستادن آن را بردارید. |
 | dragIntro\[1] | Tap to kick, with any finger, even while you steer. | برای شوت، با هر انگشتی ضربه بزنید، حتی وقتی دارید هدایت می‌کنید. |
 
 ## Store texts

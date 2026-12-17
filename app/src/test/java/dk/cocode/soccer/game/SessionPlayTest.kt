@@ -2,7 +2,6 @@ package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.cues.Buzz
-import dk.cocode.soccer.core.input.Phase
 import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.Vec
@@ -60,23 +59,6 @@ class SessionPlayTest {
         r.frames(1.0)
         assertEquals(x + 4.0, r.player.x, 0.2)
         assertTrue(Sound.STEP in r.sink.plays)
-    }
-
-    @Test
-    fun aSwipeLiftedKeepsTheRunGoingUntilAFingerIsHeldStill() {
-        val r = Rig()
-        r.start(2)
-        val x = r.player.x
-        r.touch(Phase.DOWN, 1, 200f, 400f)
-        r.touch(Phase.MOVE, 1, 200f, 300f)
-        r.touch(Phase.UP, 1, 200f, 300f)
-        r.frames(1.0)
-        assertEquals(x + 4.0, r.player.x, 0.2)
-        r.touch(Phase.DOWN, 2, 200f, 400f)
-        r.frames(0.5)
-        val held = r.player.x
-        r.frames(0.5)
-        assertEquals(held, r.player.x, 0.0)
     }
 
     @Test
