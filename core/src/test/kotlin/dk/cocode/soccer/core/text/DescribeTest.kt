@@ -86,7 +86,7 @@ class DescribeTest {
     // gives a fresh copy to kick without disturbing the one that was asked.
     private fun dribbled(y0: Double, key: String, secs: Double) = createWorld(Vec(30.0, y0), Vec(30.0, y0), hasBall = true).also {
         run(it, secs, arrows(key))
-        run(it, 0.2) // stop; the ball rolls on a little and stays yours
+        run(it, 0.2) // stop; the ball stops with you and stays yours
     }
 
     // Kicking as W told does what it promised. Returns whether the advice differed from the player-based one.

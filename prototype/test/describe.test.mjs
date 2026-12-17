@@ -62,7 +62,7 @@ test('W after a sideways dribble: kicking as told does what it promised', () => 
     for (let secs = 0.5; secs <= 2.5; secs += 0.25) {
       const w = createWorld({ player: { x: 30, y: y0 }, ball: { x: 30, y: y0 }, hasBall: true });
       run(w, secs, { dir: arrowsToDir([key]) });
-      run(w, 0.2); // stop; the ball rolls on a little and stays yours
+      run(w, 0.2); // stop; the ball stops with you and stays yours
       assert.ok(w.hasBall, `${key} ${secs}s still has the ball`);
       const said = whereText(w).match(/Goal, [^.]*/)[0];
       if (said !== guideText(w.player)) differed++;

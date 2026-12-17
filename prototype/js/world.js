@@ -76,7 +76,8 @@ export function updatePossession(w, dir, events) {
     else { b.vx = 0; b.vy = 0; }
     return;
   }
-  if (!p.moving || d >= C.CONTROL_DIST) return;
+  if (!p.moving) { b.vx = 0; b.vy = 0; return; } // stop, and the ball stops with you
+  if (d >= C.CONTROL_DIST) return;
   // A turn taps at once; repeated taps the same way wait TAP_GAP (a ball pinned on a board).
   const last = w.lastTapDir;
   const turned = !last || dir.x * last.x + dir.y * last.y < 0.7;
@@ -88,7 +89,7 @@ export function updatePossession(w, dir, events) {
 // Right is held (Up and Down are ignored). Aim help acts only when that line already crosses x = 40
 // within the mouth +- AIM_MARGIN: it is then corrected to cross no further than AIM_INSIDE_POST inside
 // the nearer post. Everywhere else, lining up with the goal is the player's job. Any ball you have
-// (within LOSE_DIST) can be kicked, so a dribbled ball still rolling on after you stop is yours to shoot.
+// (within LOSE_DIST) can be kicked.
 export function kickDir(b, dir) {
   const a = Math.sign(dir.y) * C.KICK_ANGLE;
   let dx = Math.cos(a), dy = Math.sin(a);

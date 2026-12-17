@@ -49,6 +49,16 @@ class DribbleTest {
     }
 
     @Test
+    fun stopAndTheBallStopsWithYouSoASidestepAfterItKeepsTheBall() {
+        val w = createWorld(Vec(30.0, 10.0), Vec(30.5, 10.0), hasBall = true)
+        run(w, 0.5, arrows("Up"))
+        run(w, 1.0)
+        assertTrue(dist(w.ball, w.player) < CONTROL_DIST)
+        run(w, 1.0, arrows("Right"))
+        assertTrue(w.hasBall)
+    }
+
+    @Test
     fun turningKeepsTheBallAndADribbledBallStopsNearYou() {
         val w = createWorld(Vec(5.0, 10.0), Vec(5.5, 10.0), hasBall = true)
         run(w, 1.0, arrows("Up"))

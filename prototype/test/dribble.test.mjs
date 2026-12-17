@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arrowsToDir, createWorld, step, DRIBBLE_DIST } from '../js/world.js';
+import { arrowsToDir, createWorld, step, CONTROL_DIST, DRIBBLE_DIST } from '../js/world.js';
 import { close, run, types } from './helpers.mjs';
 
 test('dribble: a still ball is taken within 0.8 m, not beyond, and not when fast', () => {
@@ -25,6 +25,15 @@ test('dribble: running with the ball taps it about 1 m ahead and keeps it', () =
   assert.ok(taps >= 5 && taps <= 10, `taps ${taps}`);
   assert.ok(maxGap > 0.8 && maxGap < 1.4, `gap ${maxGap}`);
   close(w.player.x, 17, 0.1);
+});
+
+test('dribble: stop, and the ball stops with you, so a sidestep after it keeps the ball', () => {
+  const w = createWorld({ player: { x: 30, y: 10 }, ball: { x: 30.5, y: 10 }, hasBall: true });
+  run(w, 0.5, { dir: { x: 1, y: 0 } });
+  run(w, 1);
+  assert.ok(Math.hypot(w.ball.x - w.player.x, w.ball.y - w.player.y) < CONTROL_DIST);
+  run(w, 1, { dir: { x: 0, y: 1 } });
+  assert.equal(w.hasBall, true);
 });
 
 test('dribble: turning keeps the ball, and a dribbled ball stops near you', () => {
