@@ -19,7 +19,7 @@ private const val INTRO_WAIT_MS = 60000L // how long an intro line may wait behi
 // The level being played, from its start to its summary, and the screens that go with it: Play, Paused, HandOver (a level
 // or a pause that waits for the screen reader to go off) and Summary. The records a level leaves go to the book. The first
 // level a run starts is led in by the drag intro, spoken on the Play screen before the round exists: the level begins once
-// its lines have ended, and a finger meanwhile does nothing, for there is no round to take it.
+// its lines have ended, or at once when a finger lands (#55): that finger does nothing else, for there was no round to take it.
 internal class Run(
     private val stage: Stage,
     private val talk: Talk,
@@ -103,6 +103,10 @@ internal class Run(
     }
 
     fun touch(phase: Phase, t: Touch) {
+        if (introLevel != null) {
+            if (phase == Phase.DOWN && talk.queue.isSaying(INTRO_KEY)) talk.clear()
+            return
+        }
         round?.touch(phase, t)
     }
 

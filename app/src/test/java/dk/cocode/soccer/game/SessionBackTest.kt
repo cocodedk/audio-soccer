@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.input.Phase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,5 +42,18 @@ class SessionBackTest {
         r.choose(r.en.howToPlay)
         assertTrue(r.session.back())
         assertEquals(Screen.Home, r.screen)
+    }
+
+    // The gesture that pauses also resumes (#56): three fingers tapped together on the pause menu.
+    @Test
+    fun aThreeFingerTapOnThePauseMenuResumes() {
+        val r = Rig()
+        r.start(1)
+        r.session.back()
+        assertEquals(Screen.Paused(1), r.screen)
+        (1..3).forEach { r.touch(Phase.DOWN, it, 100f * it, 300f) }
+        r.now += 50
+        (1..3).forEach { r.touch(Phase.UP, it, 100f * it, 300f) }
+        assertEquals(Screen.Play(1), r.screen)
     }
 }

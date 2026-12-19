@@ -8,6 +8,7 @@ import dk.cocode.soccer.core.cues.Cues
 import dk.cocode.soccer.core.cues.LineUp
 import dk.cocode.soccer.core.game.Action
 import dk.cocode.soccer.core.game.Game
+import dk.cocode.soccer.core.game.GUIDE_KEY
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.Phase
 import dk.cocode.soccer.core.game.Records
@@ -34,7 +35,7 @@ internal class Round(
     val level: Int,
     records: Records, // the player's, as the level starts
     rand: Random,
-    talk: Talk,
+    private val talk: Talk,
     private val nowMs: () -> Long,
     sink: SoundSink,
     private val haptics: Haptics,
@@ -58,15 +59,19 @@ internal class Round(
         newRound()
     }
 
-    // A finger's event, in dp, on the clock of nowMs. The gestures steer and tap.
+    // A finger's event, in dp, on the clock of nowMs. The gestures steer and tap; a run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
         gestures.on(phase, t)?.let(::play)
         dir = gestures.dir
+        if (dir != Vec.ZERO) cutGuide()
     }
+
+    // Cuts off the round's start line or the resume line if it is being said; true if it was. A tap then does nothing else.
+    private fun cutGuide(): Boolean = talk.queue.isSaying(GUIDE_KEY).also { if (it) talk.clear() }
 
     fun play(input: PlayInput) {
         when (input) {
-            PlayInput.KICK -> game.action(Action.KICK)
+            PlayInput.KICK -> if (!cutGuide()) game.action(Action.KICK)
             PlayInput.WHERE -> game.action(Action.WHERE)
             PlayInput.PAUSE -> onPause()
         }
