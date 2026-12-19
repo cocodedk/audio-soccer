@@ -1,6 +1,7 @@
 {
   "skillOverrides": {
     "done-to-merged": "on",
-    "fdroid-release": "on"
+    "fdroid-release": "on",
+    "blast-install": "off"
   }
 }
