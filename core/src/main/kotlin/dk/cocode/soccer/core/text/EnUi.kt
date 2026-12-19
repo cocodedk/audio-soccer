@@ -11,6 +11,7 @@ internal object EnUi : UiStrings {
         "Beat the keeper",
     )
     override val learnSounds = "Learn the sounds"
+    override val headphoneCheck = "Headphone check: left ear, then right ear"
     override val howToPlay = "How to play"
     override val howToPlayLines = listOf(
         "Put a finger anywhere on the screen and drag it the way you want to run.",

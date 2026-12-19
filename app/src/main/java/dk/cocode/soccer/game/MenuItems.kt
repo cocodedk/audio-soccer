@@ -46,7 +46,7 @@ internal fun optionsFor(
             Option(ui.settings) { c.open(Screen.Settings) },
         )
         Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
-            sound(ui, c) + back
+            sound(ui, c) + headphoneCheck(ui, c) + back
         // A round holds the strings of its language, so mid-round only the speech's speed and volume change.
         Screen.PausedSettings -> sound(ui, c) + resume
         is Screen.Paused -> listOf(
@@ -56,7 +56,7 @@ internal fun optionsFor(
             back,
         )
         is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), back)
-        Screen.Help, Screen.Learn, is Screen.HandOver -> listOf(back)
+        Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
         Screen.NoEngine, is Screen.Play -> emptyList()
     }
 }
@@ -66,6 +66,10 @@ private fun sound(ui: UiStrings, c: Choices) = listOf(
     Option(ui.speechVolume(c.voice.dial.volume), c.voice::nextVolume),
     Option(ui.sound(c.voice.headphones), c.voice::nextSound),
 )
+
+// The left and right test, offered only while Sound is for headphones: on the speaker both ears hear the same.
+private fun headphoneCheck(ui: UiStrings, c: Choices) =
+    if (c.voice.headphones) listOf(Option(ui.headphoneCheck) { c.open(Screen.HeadphoneCheck) }) else emptyList()
 
 // The text a screen shows above its options.
 internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen) {

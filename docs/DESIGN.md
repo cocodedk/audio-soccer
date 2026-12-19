@@ -140,6 +140,8 @@ speaker player lacks. They only make it easier to hear. The browser has 3D place
 On Android it would need a library (see the last section), so it comes after v1, if players ask. Until then the
 app's **Sound** setting has a headphones choice (#38, asked for by a tester): every speaker cue stays, each sound is
 panned left or right by its side of the player, and the game's sounds are twice as loud (+6 dB; speech is not changed).
+While it is on, Settings also offers a **Headphone check** (#49, the prototype's headphoneCheck): "Left" and three
+kicks in the left ear, then "Right" and three in the right, so a player can tell if the headphones are on the wrong way round.
 
 **Volume.** A limiter sits on the whole mix (the browser trial uses a hard limiter at -7.5 dB, ratio 20:1, followed by
 a fixed master gain), and the loudest one-shots (goal roar, whistle, net, post, hard kicks) are capped close to

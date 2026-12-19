@@ -16,6 +16,7 @@ interface UiStrings {
     val greeting: String // spoken on Home when the screen reader is off
     val levelNames: List<String> // the three level items, in order
     val learnSounds: String
+    val headphoneCheck: String // the Settings item, shown while Sound is for headphones: a kick in each ear
     val howToPlay: String // the menu item
     val howToPlayLines: List<String> // what it says: the phone gestures
     val settings: String

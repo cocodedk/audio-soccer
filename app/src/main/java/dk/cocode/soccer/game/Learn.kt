@@ -17,8 +17,12 @@ private const val READER_WAIT_BASE = 1.0 // seconds a name is given to be heard 
 private const val READER_WAIT_PER_CHAR = 0.1
 private const val SPOT = 5.0 // m: the ball ahead of the listener, or behind
 private const val BOARD_DISTANCE = 3.0 // m from the listener to the board knocked
+private const val CHECK_KICK_GAIN = 0.9 // the headphone check's kicks, as in the prototype
+private const val LEFT_EAR = -1.0 // pans of the check's kicks: all in one ear
+private const val RIGHT_EAR = 1.0
 
-// The sound tour of "Learn the sounds", from prototype/js/learn.js, speakers path (no panning): each step is named,
+// The sound tour of "Learn the sounds", from prototype/js/learn.js, speakers path (no panning), or with check the
+// headphone check (headphoneCheck there: "Left" and kicks in the left ear, then the right). Each step is named,
 // the name is given time to be heard, then its sound plays. Driven by update(dt) once a frame. A sound is a time in
 // seconds after the name and what to do then. isSaying asks the speech queue; readerOn says the player's own screen
 // reader speaks the lines, so the queue is silent and the wait is a guess as long as the trial's.
@@ -28,12 +32,13 @@ internal class Learn(
     private val isSaying: (String) -> Boolean,
     private val sink: SoundSink,
     private val readerOn: () -> Boolean,
+    private val check: Boolean = false,
 ) {
     private class Cue(val at: Double, val go: () -> Unit)
 
     private class Step(val name: String, val length: Double, val cues: List<Cue>)
 
-    private val steps = listOf(
+    private val steps = if (check) listOf(side(strings.callLeft, LEFT_EAR), side(strings.callRight, RIGHT_EAR)) else listOf(
         Step(strings.learnCalls, 3.2, listOf(strings.callAhead, strings.callLeft, strings.callRight, strings.callBehind)
             .mapIndexed { i, word -> Cue(i * 0.8) { say(menuLine(word)) } }),
         Step(strings.learnTarget, 0.0, emptyList()),
@@ -49,6 +54,9 @@ internal class Learn(
     private var naming = false
     private var clock = 0.0 // seconds into the name, then into the sounds
     private var fired = 0
+
+    private fun side(word: String, pan: Double) =
+        Step(word, 1.0, listOf(0.0, 0.25, 0.5).map { Cue(it) { sink.play(Sound.KICK, CHECK_KICK_GAIN, pan = pan) } })
 
     private fun ticks(behind: Boolean): List<Cue> {
         val gain = TICK_GAIN * (if (behind) TICK_BEHIND_MAKEUP else 1.0) * distanceGain(SPOT)
@@ -90,7 +98,7 @@ internal class Learn(
             name()
             return false
         }
-        say(menuLine(strings.learnEnd))
+        if (!check) say(menuLine(strings.learnEnd))
         return true
     }
 }

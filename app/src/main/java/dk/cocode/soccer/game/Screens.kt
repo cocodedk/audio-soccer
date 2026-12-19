@@ -8,6 +8,7 @@ sealed interface Screen {
     data object Settings : Screen
     data object Help : Screen
     data object Learn : Screen
+    data object HeadphoneCheck : Screen // the left and right test, opened from Settings
     data object NoEngine : Screen // no speech engine, or it will not start: nothing the game says can be heard
     data class HandOver(val level: Int) : Screen // waiting for the screen reader to go off
     data class Play(val level: Int) : Screen
@@ -20,5 +21,8 @@ sealed interface Screen {
 internal val Screen.logName: String
     get() = if (this is Screen.Summary) "Summary(level=${result.level})" else toString()
 
-// Play and Learn make sound: the audio output runs on them and on nothing else.
-internal val Screen.makesSound: Boolean get() = this is Screen.Play || this === Screen.Learn
+// The sound tour and the headphone check: both run a Learn.
+internal val Screen.isTour: Boolean get() = this === Screen.Learn || this === Screen.HeadphoneCheck
+
+// Play and the tours make sound: the audio output runs on them and on nothing else.
+internal val Screen.makesSound: Boolean get() = this is Screen.Play || isTour

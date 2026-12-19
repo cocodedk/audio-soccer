@@ -28,7 +28,7 @@ internal class Fingers(
         if (!stage.ready || reader.on.value) return
         when (stage.current) {
             is Screen.Play -> run.touch(phase, t)
-            Screen.Learn -> if (phase == Phase.DOWN) home()
+            Screen.Learn, Screen.HeadphoneCheck -> if (phase == Phase.DOWN) home()
             else -> menuGestures.on(phase, t)?.let(stage::menu)
         }
     }
