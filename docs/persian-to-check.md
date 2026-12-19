@@ -12,7 +12,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 |---|---|---|
 | greeting | Audio Soccer. Hold a finger on the screen to hear the options, or swipe to move through them. Tap to hear the option again, double-tap to choose. | فوتبال صوتی. برای شنیدن گزینه‌ها انگشتتان را روی صفحه نگه دارید، یا انگشت را بکشید تا بین آن‌ها جابه‌جا شوید. برای شنیدن دوباره‌ی گزینه یک بار ضربه بزنید، و برای انتخاب دو بار. |
 | howToPlay | How to play | راهنمای بازی |
-| howToPlayLines\[4] | Tap with three fingers to pause. | با سه انگشت ضربه بزنید تا بازی مکث کند. |
+| howToPlayLines\[4] | Tap with three fingers to pause, and again to go on playing. | با سه انگشت ضربه بزنید تا بازی مکث کند، و دوباره تا بازی ادامه پیدا کند. |
 | settings | Settings | تنظیمات |
 | language | Language: English | زبان: فارسی |
 | voiceEngine(name) | Voice: {name} | صدا: {name} |

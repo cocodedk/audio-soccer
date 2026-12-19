@@ -19,10 +19,10 @@ class GameEventsTest {
     fun eachRoundStartsWithItsIntroAsAHighLineAndNothingElse() {
         val h = GameHarness()
         h.game.startLevel(2)
-        assertEquals(listOf(Line("Round 1. Score a goal.", Priority.HIGH)), h.said)
+        assertEquals(listOf(Line("Round 1. Score a goal.", Priority.HIGH, key = GUIDE_KEY)), h.said)
         h.game.action(Action.GIVE_UP)
         h.nextRound()
-        assertEquals(Line("Round 2. Score a goal.", Priority.HIGH), h.said.last())
+        assertEquals(Line("Round 2. Score a goal.", Priority.HIGH, key = GUIDE_KEY), h.said.last())
         val fa = GameHarness(lang = Lang.FA)
         fa.game.startLevel(1)
         assertEquals(listOf("دور ۱. توپ را پیدا کنید."), fa.texts())

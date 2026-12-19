@@ -79,7 +79,7 @@ class Game(
         phase = Phase.PLAY
         clock = false
         kickQueued = false
-        say(Line(startLine(level, round, strings), Priority.HIGH))
+        say(Line(startLine(level, round, strings), Priority.HIGH, key = GUIDE_KEY))
     }
 
     fun startLevel(n: Int) {
@@ -195,6 +195,6 @@ class Game(
     fun resume() {
         if (phase != Phase.PAUSED) return
         phase = resumeTo
-        say(Line(if (resumeTo == Phase.BETWEEN) strings.nextRound else whereLine(), Priority.HIGH))
+        say(Line(if (resumeTo == Phase.BETWEEN) strings.nextRound else whereLine(), Priority.HIGH, key = GUIDE_KEY))
     }
 }

@@ -18,7 +18,7 @@ internal object EnUi : UiStrings {
         "Up the screen is toward the goal. Keep your finger down to keep running, and lift it to stop.",
         "Tap to kick, with any finger, even while you steer.",
         "Tap with two fingers to hear where you are.",
-        "Tap with three fingers to pause.",
+        "Tap with three fingers to pause, and again to go on playing.",
         "A kick goes straight up the pitch. Line up with the goal, within about twenty metres, and kick.",
     )
     override val settings = "Settings"

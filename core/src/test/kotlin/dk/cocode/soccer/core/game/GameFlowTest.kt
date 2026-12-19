@@ -65,7 +65,7 @@ class GameFlowTest {
         assertEquals(listOf(time, at, said), listOf(h.game.time, h.world.player, h.said.size))
         h.game.resume()
         assertEquals(Phase.PLAY, h.game.phase)
-        assertEquals(Line(h.strings.whereRound(1, ROUNDS, whereText(h.world, h.strings)), Priority.HIGH), h.said.last())
+        assertEquals(Line(h.strings.whereRound(1, ROUNDS, whereText(h.world, h.strings)), Priority.HIGH, key = GUIDE_KEY), h.said.last())
         h.game.pause()
         h.game.pause() // pausing a paused game changes nothing
         h.game.resume()
@@ -82,7 +82,7 @@ class GameFlowTest {
         h.tick(5.0)
         assertEquals(1, h.game.round, "the pause does not run down")
         h.game.resume()
-        assertEquals(Line("Next round in a moment.", Priority.HIGH), h.said.last())
+        assertEquals(Line("Next round in a moment.", Priority.HIGH, key = GUIDE_KEY), h.said.last())
         assertEquals(Phase.BETWEEN, h.game.phase)
         h.nextRound()
         assertEquals(listOf(Phase.PLAY, 2), listOf(h.game.phase, h.game.round))
@@ -109,6 +109,6 @@ class GameFlowTest {
         assertEquals(listOf(3, 1, Phase.PLAY), listOf(h.game.level, h.game.round, h.game.phase))
         assertEquals(emptyList<RoundStats>(), h.game.rounds)
         assertEquals(Vec(KEEPER_X, GOAL.y), h.world.keeper?.pos)
-        assertEquals(Line("Round 1. Beat the keeper.", Priority.HIGH), h.said.last())
+        assertEquals(Line("Round 1. Beat the keeper.", Priority.HIGH, key = GUIDE_KEY), h.said.last())
     }
 }
