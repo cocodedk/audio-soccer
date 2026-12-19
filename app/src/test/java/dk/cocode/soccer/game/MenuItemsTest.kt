@@ -115,6 +115,7 @@ class MenuItemsTest {
         assertEquals(ui.headphoneCheck, options(Screen.Settings)[5].text)
         assertEquals("open HeadphoneCheck", choose(Screen.Settings, 5))
         assertEquals(ui.backToMenu, options(Screen.Settings).last().text)
+        assertEquals("home", choose(Screen.Settings, 6))
         assertTrue(options(Screen.PausedSettings).none { it.text == ui.headphoneCheck })
         assertEquals("home", choose(Screen.HeadphoneCheck, 0))
     }
