@@ -91,6 +91,7 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
     val plays = mutableListOf<Sound>()
     val behinds = mutableListOf<Boolean>()
     val stretches = mutableListOf<Double>()
+    val pans = mutableListOf<Double>()
     var silences = 0
     var headphones: Boolean? = null // the last Sound setting it was given
 
@@ -102,6 +103,7 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
         plays += sound
         behinds += behind
         stretches += stretch
+        pans += pan
         onPlay(sound)
     }
 

@@ -10,6 +10,7 @@ internal object FaUi : UiStrings {
         "شکست دادن دروازه‌بان",
     )
     override val learnSounds = "آشنایی با صداها"
+    override val headphoneCheck = "آزمایش هدفون: اول گوش چپ، بعد گوش راست"
     override val howToPlay = "راهنمای بازی"
     override val howToPlayLines = listOf(
         "انگشتتان را هر جای صفحه بگذارید و به سمتی که می‌خواهید بدوید بکشید.",

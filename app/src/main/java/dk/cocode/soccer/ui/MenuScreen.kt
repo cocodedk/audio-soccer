@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dk.cocode.soccer.game.Screen
+import dk.cocode.soccer.game.isTour
 import dk.cocode.soccer.game.Session
 
 private val Polite = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
@@ -43,7 +44,7 @@ fun MenuScreen(session: Session, insets: WindowInsets = WindowInsets.safeDrawing
             // The hand-over line and the no-engine text are announced as they appear; the sound tour's lines as each is said.
             val announced = screen is Screen.HandOver || screen == Screen.NoEngine
             body.forEach { Text(it, modifier = if (announced) Polite else Modifier) }
-            if (screen == Screen.Learn) Text(said, modifier = Polite)
+            if (screen.isTour) Text(said, modifier = Polite)
             items.forEachIndexed { i, text ->
                 val frame = if (!readerOn && i == focus) BorderStroke(6.dp, Palette.accent) else null
                 Button(

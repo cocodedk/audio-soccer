@@ -16,12 +16,22 @@ class LearnTest {
     private var speaking = false
     private var readerOn = false
     private val sink = FakeSink { events += "play $it" }
-    private val learn = Learn(s, { events += "say ${it.text}"; lines += it }, { speaking }, sink) { readerOn }
+    private val learn = Learn(s, { events += "say ${it.text}"; lines += it }, { speaking }, sink, { readerOn })
 
     private fun runToEnd(dt: Double = 0.05): Int {
         var frames = 0
         while (!learn.update(dt)) frames++
         return frames
+    }
+
+    @Test
+    fun theHeadphoneCheckKicksInTheLeftEarThenTheRightAndEndsQuietly() {
+        val check = Learn(s, { events += "say ${it.text}" }, { false }, sink, { false }, check = true)
+        check.start()
+        while (!check.update(0.05)) Unit
+        val kicks = List(3) { "play KICK" }
+        assertEquals(listOf("say ${s.callLeft}") + kicks + listOf("say ${s.callRight}") + kicks, events)
+        assertEquals(listOf(-1.0, -1.0, -1.0, 1.0, 1.0, 1.0), sink.pans)
     }
 
     @Test

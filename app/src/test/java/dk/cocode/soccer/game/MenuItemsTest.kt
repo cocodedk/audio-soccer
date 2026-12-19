@@ -48,7 +48,7 @@ class MenuItemsTest {
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
         val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
-        assertEquals(listOf("language", "engine", "said", "said", "said", "home"), (0..5).map { choose(Screen.Settings, it) })
+        assertEquals(listOf("language", "engine", "said", "said", "said", "open HeadphoneCheck"), (0..5).map { choose(Screen.Settings, it) }) // Sound turned on the check
         assertEquals(true, choices.voice.headphones)
         assertEquals(1f, choices.voice.dial.rate)
         assertEquals(0.8f, choices.voice.dial.volume)
@@ -110,8 +110,19 @@ class MenuItemsTest {
     }
 
     @Test
-    fun onlyPlayAndLearnMakeSound() {
-        assertTrue(Screen.Play(1).makesSound && Screen.Learn.makesSound)
+    fun withHeadphonesSettingsOffersTheHeadphoneCheckButNotWhilePaused() {
+        options(Screen.Settings)[4].choose() // Sound: for headphones
+        assertEquals(ui.headphoneCheck, options(Screen.Settings)[5].text)
+        assertEquals("open HeadphoneCheck", choose(Screen.Settings, 5))
+        assertEquals(ui.backToMenu, options(Screen.Settings).last().text)
+        assertEquals("home", choose(Screen.Settings, 6))
+        assertTrue(options(Screen.PausedSettings).none { it.text == ui.headphoneCheck })
+        assertEquals("home", choose(Screen.HeadphoneCheck, 0))
+    }
+
+    @Test
+    fun onlyPlayAndTheToursMakeSound() {
+        assertTrue(Screen.Play(1).makesSound && Screen.Learn.makesSound && Screen.HeadphoneCheck.makesSound)
         assertTrue(listOf(Screen.Home, Screen.Paused(1), Screen.Settings, Screen.Help, Screen.NoEngine).none { it.makesSound })
     }
 }

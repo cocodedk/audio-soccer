@@ -27,6 +27,29 @@ class SessionLearnTest {
     }
 
     @Test
+    fun theHeadphoneCheckRunsFromSettingsAndReturnsThere() {
+        val r = Rig(headphones = true)
+        r.choose(r.en.settings)
+        r.choose(r.en.headphoneCheck)
+        assertEquals(Screen.HeadphoneCheck, r.screen)
+        assertEquals(listOf("start"), r.audio.calls)
+        r.frames(5.0)
+        assertEquals(Screen.Settings, r.screen)
+        assertEquals(listOf("start", "stop"), r.audio.calls)
+        assertEquals(6, r.sink.plays.count { it == Sound.KICK })
+    }
+
+    @Test
+    fun aTouchDuringTheHeadphoneCheckGoesHome() {
+        val r = Rig(headphones = true)
+        r.choose(r.en.settings)
+        r.choose(r.en.headphoneCheck)
+        r.touch(Phase.DOWN, 1, 200f, 300f)
+        assertEquals(Screen.Home, r.screen)
+        assertEquals(listOf("start", "stop"), r.audio.calls)
+    }
+
+    @Test
     fun anyTouchDuringTheTourReturnsHome() {
         val r = Rig()
         r.choose(r.en.learnSounds)

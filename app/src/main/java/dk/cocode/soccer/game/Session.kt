@@ -143,7 +143,7 @@ class Session(
         talk.clear()
         fingers.reset()
         run.pause()
-        if (stage.current == Screen.Learn) stage.show(Screen.Home)
+        if (stage.current.isTour) stage.show(Screen.Home)
     }
 
     // One frame of dtSec seconds: the speech queue, then what the screen has running.
@@ -153,6 +153,7 @@ class Session(
         when (stage.current) {
             is Screen.Play -> run.frame(dt)
             Screen.Learn -> if (learn?.update(dt) == true) stage.show(Screen.Home) // the tour is over
+            Screen.HeadphoneCheck -> if (learn?.update(dt) == true) stage.show(Screen.Settings)
             else -> fingers.tick()
         }
         val s = stage.current
@@ -182,11 +183,11 @@ class Session(
             sink.silence()
             if (now.makesSound) audio.start() else audio.stop()
         }
-        learn = if (now == Screen.Learn) startTour() else null
+        learn = if (now.isTour) startTour(check = now == Screen.HeadphoneCheck) else null
     }
 
-    private fun startTour(): Learn {
+    private fun startTour(check: Boolean): Learn {
         talk.clear()
-        return Learn(talk.strings, talk::say, talk.queue::isSaying, sink, reader.on::value).also { it.start() }
+        return Learn(talk.strings, talk::say, talk.queue::isSaying, sink, reader.on::value, check).also { it.start() }
     }
 }
