@@ -18,7 +18,7 @@ import kotlin.random.Random
 const val ROUNDS = 3
 
 // The key of the round's start line and the resume line: the shell lets a tap or a run cut them off (#55).
-const val GUIDE_KEY = "guide"
+const val GUIDE_KEY = "round-guide" // not "guide": the cues use that for the aiming call near the goal
 
 // What ends a round of a level: the player getting the ball, or a goal.
 internal enum class End { TAKE, GOAL }
