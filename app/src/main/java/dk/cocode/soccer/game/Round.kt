@@ -65,10 +65,10 @@ internal class Round(
     }
 
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
-    // which steer and tap; the buttons' run comes first. A run begun cuts off the guidance (#55).
+    // which steer and tap; while a finger is on the pad, its run is the one. A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
         if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::play)
-        dir = pad.dir.takeIf { it != Vec.ZERO } ?: gestures.dir
+        dir = if (pad.holding) pad.dir else gestures.dir
         if (dir != Vec.ZERO) cutGuide()
     }
 

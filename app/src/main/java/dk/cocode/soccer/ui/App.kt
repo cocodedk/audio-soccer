@@ -10,6 +10,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import dk.cocode.soccer.game.Screen
 import dk.cocode.soccer.game.Session
@@ -43,7 +45,10 @@ fun App(session: Session) {
     }
     SoccerTheme {
         // The surface gives the text its colour (white on black), which a bare background does not.
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        // Its size reaches the session from layout too, for a screen reader's player, whose menus have no layer of touches.
+        val density = LocalDensity.current.density
+        val sized = Modifier.fillMaxSize().onSizeChanged { session.resize(it.width / density, it.height / density) }
+        Surface(sized, color = MaterialTheme.colorScheme.background) {
             when (screen) {
                 is Screen.Play -> PlayScreen(session)
                 Screen.Arrange -> ArrangeScreen(session)

@@ -63,9 +63,10 @@ class ArrangeTest {
         assertEquals(Pad.DEFAULT, r.session.pad.pad)
     }
 
-    // The tester arranges with his screen reader on: its double-tap and hold hands the drag over, and the lines go to the screen.
+    // The tester arranges with his screen reader on: its double-tap and hold hands the drag over, and the lines are kept as
+    // the last line, which the arrange screen shows for the reader to announce.
     @Test
-    fun withAScreenReaderTheDragStillWorksAndItsLinesAreShown() {
+    fun withAScreenReaderTheDragStillWorksAndItsLinesAreTheLastLine() {
         val r = arrange(readerOn = true)
         assertEquals(Screen.Arrange, r.screen)
         r.touch(Phase.DOWN, 1, 200f, 120f)
