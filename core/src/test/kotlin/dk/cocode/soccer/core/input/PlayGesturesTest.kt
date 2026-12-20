@@ -5,7 +5,10 @@ import dk.cocode.soccer.core.input.PlayInput.PAUSE
 import dk.cocode.soccer.core.input.PlayInput.WHERE
 import dk.cocode.soccer.core.sim.Vec
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.sqrt
 
 // The play rules of prototype/phone/js/gestures.js, case for case (prototype/test/phone-gestures.test.mjs). Its snap8 case
@@ -23,10 +26,10 @@ class PlayGesturesTest {
         assertEquals(Vec.ZERO, r.dir)
         r.move(1, 210, 340, 60)
         assertEquals(forward, r.dir)
-        r.move(1, 260, 400, 400) // the direction is measured from the point the finger drags behind it, not the last move
-        assertEquals(right, r.dir)
-        r.move(1, 205, 402, 450) // back inside the dead zone: stands still but is still the steering finger
-        assertEquals(Vec.ZERO, r.dir)
+        r.move(1, 260, 400, 400) // a sharp turn: the run starts again from where the finger turned, so down and right
+        assertEquals(Vec(-sqrt(0.5), sqrt(0.5)), r.dir)
+        r.move(1, 205, 402, 450) // turned back to the left: runs left at once, and is still the steering finger
+        assertEquals(Vec(0.0, -1.0), r.dir)
         r.move(1, 200, 300, 500)
         assertEquals(forward, r.dir)
         r.up(1, 200, 300, 600)
@@ -39,22 +42,41 @@ class PlayGesturesTest {
         r.down(1, 200, 400, 0)
         r.move(1, 400, 400, 100) // far to the right: where it landed is dragged along to 48 dp behind
         assertEquals(right, r.dir)
-        r.move(1, 330, 400, 200) // 22 dp back from it: inside the dead zone, so the player stands
-        assertEquals(Vec.ZERO, r.dir)
-        r.move(1, 300, 400, 300) // 52 dp back: running left, where a fixed landing point would still say right
+        r.move(1, 380, 400, 200) // 20 dp back: not yet a turn, still running right
+        assertEquals(right, r.dir)
+        r.move(1, 375, 400, 300) // 25 dp back from where it turned: running left, with no stop on the way
         assertEquals(Vec(0.0, -1.0), r.dir)
+    }
+
+    // #76: after a run up, any way 60 degrees or more off it runs once the finger has gone DEAD_DP that way, in steps of any
+    // size; a wobble to the side turns nothing.
+    @Test
+    fun aSharpTurnRunsTheNewWayAfterTheDeadZoneAndAWobbleDoesNot() {
+        val cases = listOf(Triple(4, -1, right), Triple(2, 0, right), Triple(0, 2, Vec(-1.0, 0.0)), Triple(-2, 0, Vec(0.0, -1.0)))
+        for ((sx, sy, want) in cases) { // the first: about 66 degrees off the run, which the wobble tilts a little
+            r.reset()
+            r.down(1, 200, 600, 0)
+            for (i in 1..50) r.move(1, 200, 600 - 2 * i, i.toLong()) // 100 dp up
+            r.move(1, 210, 500, 51) // a 10 dp wobble straight to the side
+            assertEquals(forward, r.dir)
+            r.move(1, 210, 490, 52)
+            val steps = ceil(DEAD_DP / hypot(sx.toFloat(), sy.toFloat())).toInt()
+            val seen = (1..steps).map { r.move(1, 210 + sx * it, 490 + sy * it, 52L + it); r.dir }
+            assertEquals(want, seen.last(), "after ${DEAD_DP.toInt()} dp")
+            assertTrue(want != seen[steps - 2], "not before")
+            assertTrue(Vec.ZERO !in seen, "no stop on the way")
+        }
     }
 
     @Test
     fun screenUpIsTowardTheGoalAndScreenRightIsTheRight() {
-        r.down(1, 200, 400, 0)
-        r.move(1, 150, 400, 20)
-        assertEquals(Vec(0.0, -1.0), r.dir)
-        r.move(1, 200, 450, 40)
-        assertEquals(Vec(-1.0, 0.0), r.dir)
-        r.move(1, 250, 350, 60)
         val d = sqrt(0.5)
-        assertEquals(Vec(d, d), r.dir)
+        for ((x, y, want) in listOf(Triple(150, 400, Vec(0.0, -1.0)), Triple(200, 450, Vec(-1.0, 0.0)), Triple(250, 350, Vec(d, d)))) {
+            r.reset()
+            r.down(1, 200, 400, 0)
+            r.move(1, x, y, 20)
+            assertEquals(want, r.dir)
+        }
     }
 
     @Test

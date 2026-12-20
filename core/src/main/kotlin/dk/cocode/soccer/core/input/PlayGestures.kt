@@ -9,7 +9,9 @@ enum class PlayInput { KICK, WHERE, PAUSE }
 // The play rules of prototype/phone/js/gestures.js. One finger steers by dragging: the first to move DEAD_DP becomes
 // the steering finger, dir is its drag from where it landed (screen up runs toward the goal, right runs to the player's
 // right) and lifting it stops the run. Where it landed follows the steering finger, never more than LEASH_DP behind it,
-// so turning back is a short move however far the finger has gone (#39: turns felt slow after a long run). Other
+// so turning back is a short move however far the finger has gone (#39: turns felt slow after a long run). A sharp turn
+// (TURN_COS or more away from the run) moves where it landed to where the finger turned, so the new way runs once the
+// finger has gone DEAD_DP that way (#76: a turn to the side took 80 dp, a turn back 72 dp with a stop on the way). Other
 // fingers can tap meanwhile: a finger joins the tap of the fingers that landed within CHORD_MS before it, and the tap is reported once all of them are up, so two fingers together are one
 // WHERE, never two KICKs. The steering finger never counts as a tap.
 //
@@ -25,6 +27,10 @@ class PlayGestures {
     private class Finger(val id: Int, var x0: Float, var y0: Float, val t0: Long, var chord: Chord?) {
         var x = x0
         var y = y0
+        var tx = x0 // see turn()
+        var ty = y0
+        var hx = 0f // the run at (tx, ty)
+        var hy = 0f
     }
 
     private val fingers = ArrayList<Finger>()
@@ -67,14 +73,37 @@ class PlayGestures {
 
     private fun move(t: Touch): PlayInput? {
         val f = find(t.id) ?: return null
+        if (f === steering) turn(f, t.x, t.y)
         f.x = t.x
         f.y = t.y
         // The steering finger is no tap candidate any more, so only the others need the distance test.
         if (f === steering) leash(f)
         if (f === steering || !pastDead(t.x - f.x0, t.y - f.y0)) return expire(t.tMs)
-        if (steering == null) steering = f.also(::leash)
+        if (steering == null) steering = f.also(::leash).also { mark(it, t.x, t.y) }
         return drop(f, false) ?: expire(t.tMs)
     }
+
+    // A move to (x, y) the way the finger runs keeps (tx, ty) and the run there, (hx, hy), up with it. Once the finger has
+    // gone DEAD_DP from there in a way TURN_COS or more off that run, the run starts again from there. The run there, not
+    // the run now: the leash turns the run toward the finger as it goes. Called before the finger's position is updated.
+    private fun turn(f: Finger, x: Float, y: Float) {
+        val onRun = !pastDead(f.x - f.x0, f.y - f.y0) || along(x - f.x, y - f.y, f.hx, f.hy)
+        val turned = !onRun && pastDead(x - f.tx, y - f.ty) && !along(x - f.tx, y - f.ty, f.hx, f.hy)
+        if (turned) {
+            f.x0 = f.tx
+            f.y0 = f.ty
+        }
+        if (onRun || turned) mark(f, x, y)
+    }
+
+    private fun mark(f: Finger, x: Float, y: Float) {
+        f.tx = x
+        f.ty = y
+        f.hx = x - f.x0
+        f.hy = y - f.y0
+    }
+
+    private fun along(ax: Float, ay: Float, bx: Float, by: Float) = ax * bx + ay * by >= TURN_COS * hypot(ax, ay) * hypot(bx, by)
 
     // Brings where the finger landed to within LEASH_DP of it, along the line between them.
     private fun leash(f: Finger) {
