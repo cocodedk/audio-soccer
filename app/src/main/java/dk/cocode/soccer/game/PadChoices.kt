@@ -1,7 +1,6 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.input.Arrow
-import dk.cocode.soccer.core.input.ArrowSize
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.platform.Prefs
@@ -37,9 +36,6 @@ internal class PadChoices(
     // Where the buttons are on that screen: none while they are off.
     fun boxes(): Map<Arrow, Box> = if (on) pad.boxes(widthDp, heightDp) else emptyMap()
 
-    // Whether buttons cover each other on that screen, as a bigger size can make them.
-    fun crowded() = pad.crowded(widthDp, heightDp)
-
     fun load() {
         scope.launch {
             on = prefs.arrows.first()
@@ -54,10 +50,6 @@ internal class PadChoices(
         changed()
     }
 
-    fun nextSize() {
-        place(pad.copy(size = ArrowSize.entries[(pad.size.ordinal + 1) % ArrowSize.entries.size]))
-        changed()
-    }
 
     // A pad drawn but not kept: a button being dragged.
     fun show(now: Pad) {
