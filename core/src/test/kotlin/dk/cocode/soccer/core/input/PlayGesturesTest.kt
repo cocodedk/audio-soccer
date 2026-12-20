@@ -53,7 +53,7 @@ class PlayGesturesTest {
     @Test
     fun aSharpTurnRunsTheNewWayAfterTheDeadZoneAndAWobbleDoesNot() {
         val cases = listOf(Triple(4, -1, right), Triple(2, 0, right), Triple(0, 2, Vec(-1.0, 0.0)), Triple(-2, 0, Vec(0.0, -1.0)))
-        for ((sx, sy, want) in cases) { // the first: 76 degrees off the run
+        for ((sx, sy, want) in cases) { // the first: about 66 degrees off the run, which the wobble tilts a little
             r.reset()
             r.down(1, 200, 600, 0)
             for (i in 1..50) r.move(1, 200, 600 - 2 * i, i.toLong()) // 100 dp up
@@ -63,6 +63,7 @@ class PlayGesturesTest {
             val steps = ceil(DEAD_DP / hypot(sx.toFloat(), sy.toFloat())).toInt()
             val seen = (1..steps).map { r.move(1, 210 + sx * it, 490 + sy * it, 52L + it); r.dir }
             assertEquals(want, seen.last(), "after ${DEAD_DP.toInt()} dp")
+            assertTrue(want != seen[steps - 2], "not before")
             assertTrue(Vec.ZERO !in seen, "no stop on the way")
         }
     }
