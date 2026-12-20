@@ -29,6 +29,7 @@ class World(
     var scored = false
     var speed = PLAYER_SPEED // how fast the player runs (the speed drill raises it)
     var rolls = false // the speed drill's ball: it rolls without slowing, and is taken at any speed
+    var reach = DRIBBLE_DIST // a free ball is taken within this distance
 }
 
 fun createWorld(player: Vec, ball: Vec, hasBall: Boolean = false, keeper: Boolean = false): World =
@@ -71,7 +72,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     val d = dist(w.player, b)
     if (w.hasBall && d > LOSE_DIST) w.hasBall = false
     if (!w.hasBall) {
-        if (d >= DRIBBLE_DIST || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
+        if (d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
         w.hasBall = true
         w.shot = false
         events.add(Event.Take(b.x, b.y))

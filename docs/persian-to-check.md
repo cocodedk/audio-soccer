@@ -27,10 +27,12 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | bestTime(time), in FaGame.kt | Best {time} seconds. (after a level's name on the menu) | بهترین زمان {time} ثانیه. |
 | newRecord(time), in FaGame.kt | New record: {time} seconds. (in the level summary) | رکورد جدید: {time} ثانیه. |
 | allWon, in FaGame.kt, reworded #61 | Every round won. (in the summary, and after a level's name once it happened) | همهٔ دورها را بردید. |
-| levelNames[3], in FaUi.kt, new #61 | Speed drill: catch the rolling ball | تمرین سرعت: توپ غلتان را بگیرید |
-| levelTask(4), in FaGame.kt, new #61 | Catch the ball before it reaches your goal. It gets faster each round. | توپ را پیش از رسیدن به دروازهٔ خودتان بگیرید. هر دور تندتر می‌شود. |
-| levelMiss(4), in FaGame.kt, new #61 | missed | گرفته نشد |
-| ballPast, in FaGame.kt, new #61 | The ball got past you. | توپ از شما رد شد. |
+| speedDrill, in FaUi.kt, new #66 | Speed drill: stop the rolling ball | تمرین سرعت: توپ غلتان را متوقف کنید |
+| stage(n), in FaUi.kt, new #66 | Stage {n} (an item of the drill's menu) | سطح {n} |
+| drillTask, in FaGame.kt, new #66 | Stop the ball before it reaches your goal. | توپ را پیش از رسیدن به دروازهٔ خودتان متوقف کنید. |
+| stageIntro(stage, task), in FaGame.kt, new #66 | Stage {stage}. {task} | سطح {stage}. {task} |
+| stageResult(stage, time), in FaGame.kt, new #66 | Stage {stage}: stopped in {time} seconds. / Stage {stage}: missed. | سطح {stage}: در {time} ثانیه متوقف شد. / سطح {stage}: از دست رفت. |
+| ballPast, in FaGame.kt, new #66 | The ball reached your goal. | توپ به دروازهٔ شما رسید. |
 
 ## Reused word for word from the trial
 

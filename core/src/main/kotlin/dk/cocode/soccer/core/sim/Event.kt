@@ -15,6 +15,7 @@ sealed interface Event {
     data class Post(val x: Double, val y: Double, val speed: Double) : Event
     data class Save(val x: Double, val y: Double, val speed: Double) : Event
     data class Goal(val x: Double, val y: Double, val speed: Double) : Event
+    data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)
 
     // wide: which side of the goal a kicked ball went past (LEFT or RIGHT), null for any other end-wall hit.
     data class EndWall(val x: Double, val y: Double, val speed: Double, val wide: Side?) : Event

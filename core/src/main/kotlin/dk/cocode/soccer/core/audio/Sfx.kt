@@ -11,6 +11,9 @@ private val CLANG_HZ = doubleArrayOf(523.0, 1287.0, 2093.0, 3011.0)
 private val WHISTLE_HZ = doubleArrayOf(2900.0, 3060.0)
 private val FANFARE_HZ = doubleArrayOf(392.0, 523.0, 659.0, 784.0) // G4 C5 E5 G5
 private const val FANFARE_STEP = 0.11 // s between the notes of its run
+private const val PAST_HZ = 1760.0 // the drill's short, sharp beep as the ball rolls past the player (#66): A6, 80 ms
+private const val PAST_DUR = 0.08
+private const val PAST_GAIN = 0.5
 
 // The recipes of prototype/js/sfx.js, speakers path (no HRTF panner: a pan from -1 to 1 for headphones instead). Each one adds the voices of one sound to
 // the mixer's list (each noise voice with a generator of its own from rng); the volume, the pan and the lowpass for a sound from behind belong to the whole call. The gains, times and
@@ -38,6 +41,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.SAVE -> save()
             Sound.GOAL -> goal()
             Sound.FANFARE -> fanfare()
+            Sound.PAST -> tone(PAST_HZ, PAST_HZ, PAST_DUR, PAST_GAIN, attack = 0.002)
         }
     }
 

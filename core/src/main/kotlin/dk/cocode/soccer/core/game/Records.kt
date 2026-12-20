@@ -8,11 +8,12 @@ import dk.cocode.soccer.core.text.GameStrings
 // precision a time is spoken in, and the levels whose rounds were all won in one go. The trial has no records.
 data class Records(val best: Map<Int, Int> = emptyMap(), val allWon: Set<Int> = emptySet())
 
-// A finished level (the drill keeps no best time: its catches only get quicker as the ball does): its summary line, with "New record: 7.4 seconds." when its best time fell (a level's first win counts)
+// A finished level (a drill stage keeps no records: it is one round, played as often as the player likes): its summary line, with "New record: 7.4 seconds." when its best time fell (a level's first win counts)
 // and "Every round won." when they were, and the records it leaves. Only won rounds count, and a time that sounds the
 // same as the best does not beat it.
 internal fun levelResult(level: Int, rounds: List<RoundStats>, before: Records, s: GameStrings): LevelResult {
-    val fastest = if (levelSpec(level).drill) null else rounds.filter { it.success }.minOfOrNull { tenthsOf(it.time) }
+    if (levelSpec(level).drill) return LevelResult(level, rounds, summarySpeech(level, rounds, s), before)
+    val fastest = rounds.filter { it.success }.minOfOrNull { tenthsOf(it.time) }
     val newBest = fastest?.takeIf { it < (before.best[level] ?: Int.MAX_VALUE) }
     val allWon = rounds.all { it.success }
     val records = Records(

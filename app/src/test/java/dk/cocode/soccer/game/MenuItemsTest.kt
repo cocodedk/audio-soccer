@@ -39,9 +39,16 @@ class MenuItemsTest {
     fun homeHasTheLevelsThenLearnHelpAndSettings() {
         val o = options(Screen.Home)
         val levels = ui.levelNames.mapIndexed { i, name -> "${i + 1} $name" } // what levelLabel made of each
-        assertEquals(levels + listOf(ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
-        assertEquals(listOf("level 1", "level 2", "level 3", "level 4"), (0..3).map { choose(Screen.Home, it) })
-        assertEquals(listOf("open Learn", "open Help", "open Settings"), (4..6).map { choose(Screen.Home, it) })
+        assertEquals(levels + listOf(ui.speedDrill, ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
+        assertEquals(listOf("level 1", "level 2", "level 3"), (0..2).map { choose(Screen.Home, it) })
+        assertEquals(listOf("open Drill", "open Learn", "open Help", "open Settings"), (3..6).map { choose(Screen.Home, it) })
+    }
+
+    @Test
+    fun theDrillListsEveryStageOpenThenBack() {
+        val o = options(Screen.Drill)
+        assertEquals((1..10).map { ui.stage(it) } + ui.backToMenu, o.map { it.text })
+        assertEquals(listOf("level 4", "level 13", "home"), listOf(0, 9, 10).map { choose(Screen.Drill, it) })
     }
 
     @Test
@@ -68,6 +75,7 @@ class MenuItemsTest {
     fun summaryHasHearAgainAndBack() {
         assertEquals(listOf(ui.hearAgain, ui.backToMenu), options(Screen.Summary(result)).map { it.text })
         assertEquals(listOf("hearAgain", "home"), (0..1).map { choose(Screen.Summary(result), it) })
+        assertEquals("open Drill", choose(Screen.Summary(result.copy(level = 4)), 1)) // a drill stage goes back to the stages
     }
 
     @Test

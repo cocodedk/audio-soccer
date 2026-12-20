@@ -1,48 +1,79 @@
 package dk.cocode.soccer.core.game
 
+import dk.cocode.soccer.core.cues.Cues
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.PLAYER_SPEED
+import dk.cocode.soccer.core.sim.POST_LEFT
+import dk.cocode.soccer.core.sim.POST_RIGHT
 import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.close
 import dk.cocode.soccer.core.sim.seeded
 import dk.cocode.soccer.core.sim.step
+import dk.cocode.soccer.core.speech.Line
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.math.hypot
+import kotlin.math.pow
 
-// The speed drill (#61), level 4.
+// The speed drill (#61, #66): ten one-round stages, levels 4 to 13.
 class DrillTest {
     @Test
-    fun eachStageRollsTheBallFasterAtTheGoalAndThePlayerRunsTwoFasterThanIt() {
+    fun eachStageRollsTheBallTenPercentFasterAtThePlayersGoalAndThePlayerRunsTwoFasterThanIt() {
         val rand = seeded(1)
-        val speeds = (1..DRILL_STAGES).map { setupRound(4, rand, it).toWorld() }.map { -it.ballVel.x to it.speed }
-        assertEquals(listOf(2.0 to 4.0, 3.0 to 5.0, 4.0 to 6.0, 5.0 to 7.0, 6.0 to 8.0), speeds)
+        for (stage in 1..DRILL_STAGES) {
+            val w = setupRound(drillLevel(stage), rand).toWorld()
+            val speed = hypot(w.ballVel.x, w.ballVel.y)
+            close(speed, 3.0 * 1.1.pow(stage - 1), 1e-9)
+            close(w.speed, speed + 2, 1e-9)
+            val y = w.ball.y + w.ballVel.y / -w.ballVel.x * w.ball.x // where it crosses the player's goal line
+            assertTrue(y in POST_LEFT..POST_RIGHT, "stage $stage crosses at $y")
+        }
         assertEquals(PLAYER_SPEED, setupRound(2, rand).toWorld().speed) // the levels keep their speed
+        assertEquals(1, levelSpec(13).rounds)
     }
 
     @Test
-    fun theDrillsBallRollsWithoutSlowingAndIsTakenAtAnySpeed() {
-        val w = setupRound(4, seeded(1), DRILL_STAGES).toWorld()
+    fun theDrillsBallRollsWithoutSlowingIsTakenAtAnySpeedFromAFootballsReachAndBeepsAsItPasses() {
+        val w = setupRound(13, seeded(1)).toWorld()
+        val v = w.ballVel
         step(w, 1.0)
-        assertEquals(-6.0, w.ballVel.x)
-        w.player = Vec(w.ball.x - 0.5, w.ball.y)
-        assertTrue(step(w, 0.01).any { it is Event.Take })
+        assertEquals(v, w.ballVel)
+        w.player = Vec(w.ball.x - 1.1, w.ball.y)
+        assertTrue(step(w, 0.001).any { it is Event.Take })
+        val past = setupRound(4, seeded(1)).toWorld()
+        past.player = Vec(past.ball.x - 0.5, 1.0) // to the side, so the ball rolls by
+        assertTrue((1..100).flatMap { step(past, 0.01) }.any { it is Event.Past })
     }
 
     @Test
-    fun aBallThatGetsPastEndsTheDrillAndAWonStageGoesOn() {
+    fun aStageIsOneRoundSummedUpByItsStage() {
         val h = GameHarness()
-        h.game.startLevel(4)
+        h.game.startLevel(5)
+        assertEquals("Stage 2. Stop the ball before it reaches your goal.", h.texts().last())
         val start = h.world.ball
         h.tick(5.0)
         assertEquals(start, h.world.ball) // the ball waits for the player's first move
         h.tick(0.05, UP)
         h.tick(30.0)
-        assertEquals("The ball got past you.", h.texts().last())
-        h.nextRound()
+        assertEquals(listOf("The ball reached your goal.", "Stage 2: missed."), h.texts().takeLast(2))
         assertEquals(Phase.IDLE, h.game.phase)
-        assertEquals("Level 4 done. Times: missed.", h.done.single().summary)
-        assertTrue(moreRounds(4, listOf(h.game.rounds[0].copy(ending = Ending.SUCCESS))))
-        assertFalse(moreRounds(4, h.game.rounds))
+        assertEquals("Stage 2: missed.", h.done.single().summary)
+        assertEquals("Stage 2: stopped in 4.2 seconds.", summarySpeech(5, listOf(h.game.rounds[0].copy(ending = Ending.SUCCESS, time = 4.2)), h.strings))
+    }
+
+    @Test
+    fun inTheDrillOnlyRunningAwayFromTheBallIsSpokenAWordSpacedTwoSecondsApart() {
+        val said = mutableListOf<Line>()
+        val cues = Cues(GameHarness().strings, { said += it }, { false }) { 0L }
+        val w = setupRound(4, seeded(1)).toWorld()
+        w.player = Vec(10.0, 15.0)
+        w.ball = Vec(30.0, 15.0)
+        cues.reset(w)
+        w.player = Vec(10.5, 15.0) // toward the ball: nothing
+        cues.update(w)
+        w.player = Vec(10.0, 15.0) // away from it: one word toward it
+        cues.update(w)
+        assertEquals(listOf("ahead" to 2000L), said.map { it.text to it.gapMs }) // the speech queue spaces them
     }
 }
