@@ -49,8 +49,8 @@ class DrillTest {
         val beeps = (1..100).map { step(past, 0.01).count { it is Event.Past } }
         assertEquals(1, beeps.sum())
         assertEquals(1, beeps.indexOf(1) / 10) // in the second tenth of a second: 0.5 m at 3 m/s
-        past.player = Vec(past.ball.x + 0.1, 1.0) // the player running past the ball is no beep
-        assertTrue(step(past, 0.01, Vec(-1.0, 0.0)).none { it is Event.Past })
+        past.player = Vec(past.ball.x - 0.02, 1.0) // both move in the step, and the ball ends up behind the player: a beep
+        assertTrue(step(past, 0.01, Vec(1.0, 0.0)).any { it is Event.Past })
     }
 
     @Test
