@@ -1,7 +1,7 @@
 # Persian to check before release
 
 Every Persian string the Android app has that the browser trial did not already have, next to its English. They are in
-`core/src/main/kotlin/dk/cocode/soccer/core/text/FaUi.kt`, except the records lines and the speed drill's lines, which are in `FaGame.kt`. Please read them and say what to change.
+`core/src/main/kotlin/dk/cocode/soccer/core/text/`, and each row names its file. Please read them and say what to change.
 
 Written for a screen reader user: formal "شما", the same words as the trial (صفحه‌خوان، شوت بزنید، دروازه‌بان، مکث),
 and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product name.
