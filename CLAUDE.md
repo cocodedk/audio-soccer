@@ -53,3 +53,8 @@ JDK 17 (the host default may be newer): `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-
 runs the coverage gate, lint and the debug APK. The Android SDK path goes in `local.properties`
 (not committed). `pre-commit` and `pre-push` source `~/.soccer-env.sh` when it exists, so JAVA_HOME can
 live there.
+
+## The tester
+Questions to the tester go in a short Google Form on the owner's Gmail account (the account is in the private notes), one
+answer box per question, its link sent by email from Outlook, never listed in the email body; he is blind and missed
+questions buried in a thread (owner, 2026-12-20). What works for him decides: ask him, and change the way if he says so.
