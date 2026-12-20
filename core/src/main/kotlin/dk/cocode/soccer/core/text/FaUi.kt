@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.ArrowSize
 
 // فارسی: the same lines as EnUi. Formal "شما", plain everyday Persian, and a ZWNJ (U+200C) where Persian needs it. Lines
@@ -17,6 +18,11 @@ internal object FaUi : UiStrings {
     override fun arrowSize(size: ArrowSize) =
         "اندازهٔ دکمه‌های جهت: " + when (size) { ArrowSize.NORMAL -> "معمولی"; ArrowSize.LARGE -> "بزرگ"; ArrowSize.LONG -> "بلند"; ArrowSize.LONGER -> "بلندتر" }
     override val arrange = "چیدن دکمه‌های جهت"
+    override val arrangeIntro =
+        "هر دکمهٔ جهت را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد بکشید. وقتی تمام شد برگردید."
+    override fun arrowName(a: Arrow) = when (a) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست" }
+    override fun placed(name: String) = "$name گذاشته شد."
+    override fun cantPlace(name: String) = "اینجا نمی‌شود: روی $name می‌افتد."
     override val learnSounds = "آشنایی با صداها"
     override val headphoneCheck = "آزمایش هدفون: اول گوش چپ، بعد گوش راست"
     override val howToPlay = "راهنمای بازی"

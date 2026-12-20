@@ -27,7 +27,7 @@ fun PlayScreen(session: Session, insets: WindowInsets = WindowInsets.safeDrawing
             Box(Modifier.weight(1f).fillMaxWidth()) { PitchView { pitch.value } }
             Text(said)
         }
-        ArrowButtons(session.pad::boxes)
+        ArrowButtons(session.pad.pad.takeIf { session.pad.on }, session.ui::arrowName)
         Box(Modifier.fillMaxSize().touchSurface(session))
     }
 }

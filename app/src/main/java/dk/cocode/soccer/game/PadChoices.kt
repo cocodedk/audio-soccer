@@ -6,6 +6,9 @@ import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.platform.Prefs
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -19,24 +22,26 @@ internal class PadChoices(
 ) {
     var on = false
         private set
-    var pad = Pad.DEFAULT
+    private val shown = MutableStateFlow(Pad.DEFAULT)
+    val pads: StateFlow<Pad> = shown.asStateFlow() // the pad as drawn, a button mid-drag included
+    val pad: Pad get() = shown.value
+    var widthDp = 0f // the screen the touches come from
         private set
-    private var widthDp = 0f // the screen the touches come from
-    private var heightDp = 0f
+    var heightDp = 0f
+        private set
 
     fun resize(widthDp: Float, heightDp: Float) {
         this.widthDp = widthDp
         this.heightDp = heightDp
     }
 
-    // Where the buttons are on that screen, or on one widthDp by heightDp: none while they are off.
-    fun boxes(widthDp: Float = this.widthDp, heightDp: Float = this.heightDp): Map<Arrow, Box> =
-        if (on) pad.boxes(widthDp, heightDp) else emptyMap()
+    // Where the buttons are on that screen: none while they are off.
+    fun boxes(): Map<Arrow, Box> = if (on) pad.boxes(widthDp, heightDp) else emptyMap()
 
     fun load() {
         scope.launch {
             on = prefs.arrows.first()
-            pad = prefs.pad.first()
+            shown.value = prefs.pad.first()
         }
     }
 
@@ -52,8 +57,13 @@ internal class PadChoices(
         changed()
     }
 
+    // A pad drawn but not kept: a button being dragged.
+    fun show(now: Pad) {
+        shown.value = now
+    }
+
     fun place(now: Pad) {
-        pad = now
+        show(now)
         scope.launch { save { prefs.setPad(now) } }
     }
 }

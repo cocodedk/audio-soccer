@@ -44,7 +44,11 @@ fun App(session: Session) {
     SoccerTheme {
         // The surface gives the text its colour (white on black), which a bare background does not.
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            if (screen is Screen.Play) PlayScreen(session) else MenuScreen(session)
+            when (screen) {
+                is Screen.Play -> PlayScreen(session)
+                Screen.Arrange -> ArrangeScreen(session)
+                else -> MenuScreen(session)
+            }
         }
     }
 }

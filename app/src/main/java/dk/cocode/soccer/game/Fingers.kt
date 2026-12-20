@@ -19,6 +19,7 @@ internal class Fingers(
     private val reader: Reader,
     private val nowMs: () -> Long,
     private val home: () -> Unit,
+    private val arranger: Arranger,
 ) {
     private var heightDp = DEFAULT_HEIGHT_DP
     private val menuGestures = MenuGestures({ stage.options.size }, { heightDp })
@@ -29,7 +30,9 @@ internal class Fingers(
     }
 
     fun touch(phase: Phase, t: Touch) {
-        if (!stage.ready || reader.on.value) return
+        if (!stage.ready) return
+        if (stage.current == Screen.Arrange) return arranger.touch(phase, t) // a screen reader's drag too (#62)
+        if (reader.on.value) return
         when (stage.current) {
             is Screen.Play -> run.touch(phase, t)
             Screen.Learn, Screen.HeadphoneCheck -> if (phase == Phase.DOWN) home()
@@ -50,6 +53,7 @@ internal class Fingers(
     fun reset() {
         menuGestures.reset()
         taps.reset()
+        arranger.reset()
         run.reset()
     }
 }

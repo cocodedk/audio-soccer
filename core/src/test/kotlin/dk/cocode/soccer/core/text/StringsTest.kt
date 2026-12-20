@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.ArrowSize
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -23,6 +24,7 @@ class StringsTest {
                     java.lang.Float::class.java, java.lang.Float.TYPE -> 1.5f
                     java.lang.Boolean.TYPE -> true
                     ArrowSize::class.java -> ArrowSize.LONGER
+                    Arrow::class.java -> Arrow.UP
                     else -> 2
                 }
             }

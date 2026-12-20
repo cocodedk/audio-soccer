@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.ArrowSize
 
 import kotlin.math.roundToInt
@@ -23,6 +24,10 @@ interface UiStrings {
     fun arrows(on: Boolean): String // the Settings item that turns the arrow buttons on and off
     fun arrowSize(size: ArrowSize): String // the Settings item that cycles their size
     val arrange: String // the Settings item that opens the screen to place them
+    val arrangeIntro: String // said on that screen
+    fun arrowName(a: Arrow): String // a button, "the up button"
+    fun placed(name: String): String // a button let go where it may stay
+    fun cantPlace(name: String): String // a button let go on top of the one named, so it went back
     val headphoneCheck: String // the Settings item, shown while Sound is for headphones: a kick in each ear
     val howToPlay: String // the menu item
     val howToPlayLines: List<String> // what it says: the phone gestures

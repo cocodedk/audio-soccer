@@ -77,7 +77,7 @@ class Session(
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
     private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, pad::boxes)
-    private val fingers = Fingers(stage, run, reader, nowMs, ::home)
+    private val fingers = Fingers(stage, run, reader, nowMs, ::home, Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) })
     private val mutableAwake = MutableStateFlow(false)
 
     val screen: StateFlow<Screen> get() = stage.screen
@@ -87,6 +87,7 @@ class Session(
     val focus: StateFlow<Int> get() = stage.focus
     val body: StateFlow<List<String>> get() = stage.body
     val lastLine: StateFlow<String> get() = talk.lastLine
+    internal val ui get() = talk.ui
     val pitch: StateFlow<Pitch?> get() = run.pitch
     val screenReaderOn: StateFlow<Boolean> get() = reader.on
 
@@ -127,6 +128,7 @@ class Session(
         Screen.NoEngine -> false
         is Screen.Play -> true.also { run.pause() }
         is Screen.Paused, Screen.PausedSettings -> true.also { run.resume() }
+        Screen.Arrange -> true.also { choices.open(Screen.Settings) }
         is Screen.Summary -> true.also { if (isDrill(screen.result.level)) choices.open(Screen.Drill) else home() }
         else -> true.also { home() }
     }

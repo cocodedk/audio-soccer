@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.ArrowSize
 
 // English: the lines of the menus, settings, hand-over and pause screens, and how to play. From prototype/js/i18n/
@@ -18,6 +19,11 @@ internal object EnUi : UiStrings {
     override fun arrowSize(size: ArrowSize) =
         "Arrow button size: " + when (size) { ArrowSize.NORMAL -> "normal"; ArrowSize.LARGE -> "large"; ArrowSize.LONG -> "long"; ArrowSize.LONGER -> "longer" }
     override val arrange = "Arrange the arrow buttons"
+    override val arrangeIntro =
+        "Drag each arrow button to where you want it. With a screen reader, double-tap and hold a button, then drag. Go back when you are done."
+    override fun arrowName(a: Arrow) = when (a) { Arrow.UP -> "the up button"; Arrow.DOWN -> "the down button"; Arrow.LEFT -> "the left button"; Arrow.RIGHT -> "the right button" }
+    override fun placed(name: String) = "${name.replaceFirstChar { it.uppercase() }} is placed."
+    override fun cantPlace(name: String) = "You can't put it here: it would cover $name."
     override val learnSounds = "Learn the sounds"
     override val headphoneCheck = "Headphone check: left ear, then right ear"
     override val howToPlay = "How to play"
