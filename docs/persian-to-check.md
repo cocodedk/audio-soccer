@@ -27,6 +27,13 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | bestTime(time), in FaGame.kt | Best {time} seconds. (after a level's name on the menu) | بهترین زمان {time} ثانیه. |
 | newRecord(time), in FaGame.kt | New record: {time} seconds. (in the level summary) | رکورد جدید: {time} ثانیه. |
 | allWon, in FaGame.kt, reworded #61 | Every round won. (in the summary, and after a level's name once it happened) | همهٔ دورها را بردید. |
+| arrows(on), in FaUi.kt, new #62 | Arrow buttons: on / Arrow buttons: off | دکمه‌های جهت: روشن / دکمه‌های جهت: خاموش |
+| arrowSize(size, crowded), in FaUi.kt, new #62 | Arrow button size: normal / large / long / longer, then ". Some buttons now overlap. Arrange them again." when they do | اندازهٔ دکمه‌های جهت: معمولی / بزرگ / بلند / بلندتر، و ". حالا چند دکمه روی هم افتاده‌اند. دوباره آن‌ها را بچینید." |
+| arrange, in FaUi.kt, new #62 | Arrange the arrow buttons | چیدن دکمه‌های جهت |
+| arrangeIntro, in FaUi.kt, new #62 | Drag each arrow button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture. | هر دکمهٔ جهت را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید. |
+| arrowName(a), in FaUi.kt, new #62 | the up / down / left / right button | دکمهٔ بالا / پایین / چپ / راست |
+| placed(name), in FaUi.kt, new #62 | The up button is placed. | {name} گذاشته شد. |
+| cantPlace(name), in FaUi.kt, new #62 | You can't put it here: it would cover the left button. | اینجا نمی‌شود گذاشت: روی {name} می‌افتد. |
 | speedDrill, in FaUi.kt, new #66 | Speed drill: stop the rolling ball | تمرین سرعت: توپ غلتان را متوقف کنید |
 | stage(n), in FaUi.kt, new #66 | Stage {n} (an item of the drill's menu) | سطح {n} |
 | drillTask, in FaGame.kt, new #66 | Stop the ball before it reaches your goal. | توپ را پیش از رسیدن به دروازهٔ خودتان متوقف کنید. |
