@@ -4,7 +4,7 @@
 
 - The first Android release and the F-Droid listing are being prepared; no download exists yet. The app page will link to them when they are ready.
 - The app needs Android 7.0 or newer and a speech engine such as eSpeak NG. It has no internet permission, no ads and no tracking.
-- Four levels: find the ball, score a goal and beat the keeper (three rounds each), and a speed drill of five rounds where a ball rolls at your goal, faster each round.
+- Three levels: find the ball, score a goal and beat the keeper (three rounds each), and a speed drill of ten stages, each one ball rolling at your goal, each stage faster than the one before.
 - Made by Babak Bandpey, Cocode (https://cocode.dk). Source code under the Apache-2.0 licence.
 
 ## Pages
