@@ -24,5 +24,5 @@ class ArrowPad(private val boxes: () -> Map<Arrow, Box>) {
 
     fun reset() = fingers.clear()
 
-    private fun at(t: Touch): Arrow? = boxes().entries.firstOrNull { it.value.contains(t.x, t.y) }?.key
+    private fun at(t: Touch): Arrow? = boxes().hit(t.x, t.y)?.key
 }

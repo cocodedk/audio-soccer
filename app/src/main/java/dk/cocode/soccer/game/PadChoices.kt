@@ -8,7 +8,6 @@ import dk.cocode.soccer.platform.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -23,7 +22,7 @@ internal class PadChoices(
     var on = false
         private set
     private val shown = MutableStateFlow(Pad.DEFAULT)
-    val pads: StateFlow<Pad> = shown.asStateFlow() // the pad as drawn, a button mid-drag included
+    val pads: StateFlow<Pad> = shown // the pad as drawn, a button mid-drag included
     val pad: Pad get() = shown.value
     var widthDp = 0f // the screen the touches come from
         private set
@@ -37,6 +36,9 @@ internal class PadChoices(
 
     // Where the buttons are on that screen: none while they are off.
     fun boxes(): Map<Arrow, Box> = if (on) pad.boxes(widthDp, heightDp) else emptyMap()
+
+    // Whether buttons cover each other on that screen, as a bigger size can make them.
+    fun crowded() = pad.crowded(widthDp, heightDp)
 
     fun load() {
         scope.launch {

@@ -15,6 +15,9 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
     fun overlaps(o: Box) = left < o.right && o.left < right && top < o.bottom && o.top < bottom
 }
 
+// The button a point is on, and its box: the first in Arrow order where buttons overlap.
+fun Map<Arrow, Box>.hit(x: Float, y: Float): Map.Entry<Arrow, Box>? = entries.firstOrNull { it.value.contains(x, y) }
+
 // Where a button's centre is, as fractions of the screen's width and height, so a layout fits any screen.
 data class Spot(val x: Float, val y: Float)
 
@@ -36,6 +39,9 @@ data class Pad(val spots: Map<Arrow, Spot>, val size: ArrowSize) {
     fun moved(a: Arrow, x: Float, y: Float, widthDp: Float, heightDp: Float) =
         copy(spots = spots + (a to Spot((x / widthDp).coerceIn(0f, 1f), (y / heightDp).coerceIn(0f, 1f))))
 
+    // Whether any two buttons cover each other: a size grown on a crowded layout (they are then arranged again).
+    fun crowded(widthDp: Float, heightDp: Float) = Arrow.entries.any { clash(it, widthDp, heightDp) != null }
+
     // A button that button a covers, or null when it is clear of them all.
     fun clash(a: Arrow, widthDp: Float, heightDp: Float): Arrow? {
         val b = box(a, widthDp, heightDp)
@@ -47,13 +53,14 @@ data class Pad(val spots: Map<Arrow, Spot>, val size: ArrowSize) {
         (listOf(size.name) + Arrow.entries.flatMap { spots.getValue(it).let { s -> listOf("${s.x}", "${s.y}") } }).joinToString(" ")
 
     companion object {
-        // Left and right side by side low on the left, up above down on the right: one hand for each way of running.
+        // Up above down in the top half, left and right side by side in the bottom half: clear of each other at every size
+        // on a phone of 360 x 640 dp or more.
         val DEFAULT = Pad(
             mapOf(
-                Arrow.LEFT to Spot(0.15f, 0.75f),
-                Arrow.RIGHT to Spot(0.45f, 0.75f),
-                Arrow.UP to Spot(0.8f, 0.6f),
-                Arrow.DOWN to Spot(0.8f, 0.85f),
+                Arrow.UP to Spot(0.5f, 0.15f),
+                Arrow.DOWN to Spot(0.5f, 0.36f),
+                Arrow.LEFT to Spot(0.25f, 0.75f),
+                Arrow.RIGHT to Spot(0.75f, 0.75f),
             ),
             ArrowSize.NORMAL,
         )

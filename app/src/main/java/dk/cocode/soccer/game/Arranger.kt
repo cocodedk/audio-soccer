@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.input.Phase
 import dk.cocode.soccer.core.input.Touch
+import dk.cocode.soccer.core.input.hit
 import dk.cocode.soccer.core.text.UiStrings
 
 // Placing the arrow buttons (#62). A finger that lands on a button names it and takes it along; letting go leaves it there,
@@ -33,7 +34,7 @@ internal class Arranger(private val pad: PadChoices, private val ui: () -> UiStr
     }
 
     private fun pick(t: Touch) {
-        val (arrow, box) = pad.boxes().entries.firstOrNull { it.value.contains(t.x, t.y) } ?: return
+        val (arrow, box) = pad.boxes().hit(t.x, t.y) ?: return
         drag = Drag(t.id, arrow, pad.pad, (box.left + box.right) / 2 - t.x, (box.top + box.bottom) / 2 - t.y)
         say(ui().arrowName(arrow))
     }

@@ -20,12 +20,12 @@ import dk.cocode.soccer.core.input.Pad
 private const val GLYPH_SP = 48
 private const val BORDER_DP = 3
 
-// The arrow buttons (#62) of pad, none if it is null, on a screen the size of this one: a yellow frame and arrow each, for
+// The arrow buttons (#62) of pad, on a screen the size of this one: a yellow frame and arrow each, for
 // players who see some of the screen, and its name for a screen reader. The touches go to the layer above them.
 @Composable
-fun ArrowButtons(pad: Pad?, name: (Arrow) -> String) {
+fun ArrowButtons(pad: Pad, name: (Arrow) -> String) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        for ((arrow, b) in pad?.boxes(maxWidth.value, maxHeight.value).orEmpty()) {
+        for ((arrow, b) in pad.boxes(maxWidth.value, maxHeight.value)) {
             Box(
                 Modifier.offset(b.left.dp, b.top.dp).size((b.right - b.left).dp, (b.bottom - b.top).dp).border(BORDER_DP.dp, Palette.accent)
                     .semantics { contentDescription = name(arrow) },

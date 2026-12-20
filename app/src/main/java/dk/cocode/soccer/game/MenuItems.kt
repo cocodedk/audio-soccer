@@ -82,7 +82,7 @@ private fun headphoneCheck(ui: UiStrings, c: Choices) =
 
 // The arrow buttons (#62): on or off, and while on their size and the screen to arrange them.
 private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on), c.pad::toggle)) +
-    if (c.pad.on) listOf(Option(ui.arrowSize(c.pad.pad.size), c.pad::nextSize), Option(ui.arrange) { c.open(Screen.Arrange) }) else emptyList()
+    if (c.pad.on) listOf(Option(ui.arrowSize(c.pad.pad.size, c.pad.crowded()), c.pad::nextSize), Option(ui.arrange) { c.open(Screen.Arrange) }) else emptyList()
 
 // The text a screen shows above its options.
 internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen) {
