@@ -8,6 +8,7 @@ internal object FaUi : UiStrings {
         "پیدا کردن توپ",
         "گل زدن",
         "شکست دادن دروازه‌بان",
+        "تمرین سرعت: توپ غلتان را بگیرید",
     )
     override val learnSounds = "آشنایی با صداها"
     override val headphoneCheck = "آزمایش هدفون: اول گوش چپ، بعد گوش راست"

@@ -21,7 +21,7 @@ class SessionRecordsTest {
     @Test
     fun theRecordsKeptOnThePhoneAreReadOnTheLevelOptions() {
         val r = Rig(records = Records(mapOf(2 to 74), setOf(2)))
-        assertEquals(listOf("Find the ball", "Score a goal. Best 7.4 seconds. All three rounds won."), r.items.take(2))
+        assertEquals(listOf("Find the ball", "Score a goal. Best 7.4 seconds. Every round won."), r.items.take(2))
     }
 
     // Home is built before a slow engine is up, so the records reach it only through the load's callback.
@@ -39,14 +39,14 @@ class SessionRecordsTest {
         assertTrue(summary, "New record:" !in summary)
         assertEquals(Records(mapOf(1 to 1, 2 to 74), setOf(1, 2)), r.prefs.recordsNow())
         r.choose(r.en.backToMenu)
-        assertEquals("Score a goal. Best 7.4 seconds. All three rounds won.", r.items[1])
+        assertEquals("Score a goal. Best 7.4 seconds. Every round won.", r.items[1])
     }
 
     @Test
     fun aLevelThatSetsARecordSaysSoKeepsItAndShowsItOnItsOption() {
         val r = Rig()
         val summary = r.findThreeBalls()
-        assertTrue(summary, "New record:" in summary && summary.endsWith("All three rounds won."))
+        assertTrue(summary, "New record:" in summary && summary.endsWith("Every round won."))
         val best = checkNotNull(r.prefs.recordsNow().best[1])
         assertEquals(setOf(1), r.prefs.recordsNow().allWon)
         r.choose(r.en.backToMenu)

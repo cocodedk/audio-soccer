@@ -25,12 +25,16 @@ const val GUIDE_KEY = "round-guide" // not "guide": the cues use that for the ai
 // What ends a round of a level: the player getting the ball, or a goal.
 internal enum class End { TAKE, GOAL }
 
-internal class LevelSpec(val keeper: Boolean, val endsOn: End)
+// drill: the speed drill, DRILL_STAGES rounds that end at the first ball that gets past.
+internal class LevelSpec(val keeper: Boolean, val endsOn: End, val drill: Boolean = false) {
+    val rounds: Int get() = if (drill) DRILL_STAGES else ROUNDS
+}
 
 private val LEVELS = listOf(
     LevelSpec(keeper = false, endsOn = End.TAKE),
     LevelSpec(keeper = false, endsOn = End.GOAL),
     LevelSpec(keeper = true, endsOn = End.GOAL),
+    LevelSpec(keeper = false, endsOn = End.TAKE, drill = true),
 )
 
 // How many levels there are, numbered from 1.
@@ -38,19 +42,32 @@ val LEVEL_COUNT: Int = LEVELS.size
 
 internal fun levelSpec(level: Int): LevelSpec = LEVELS[level - 1]
 
-internal class RoundSetup(val player: Vec, val ball: Vec, val hasBall: Boolean, val keeper: Boolean)
+internal class RoundSetup(
+    val player: Vec,
+    val ball: Vec,
+    val hasBall: Boolean,
+    val keeper: Boolean,
+    val ballVel: Vec = Vec.ZERO,
+    val speed: Double = PLAYER_SPEED,
+    val rolls: Boolean = false,
+)
 
-internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, keeper)
+internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, keeper).also {
+    it.ballVel = ballVel
+    it.speed = speed
+    it.rolls = rolls
+}
 
 // Starting positions for one round, drawn in the trial's order. Level 1: player and a still ball at least 15 m apart.
-// Levels 2 and 3: the player starts with the ball somewhere in their own half.
+// Levels 2 and 3: the player starts with the ball somewhere in their own half. Level 4, the drill: see drillSetup.
 private const val PLAYER_EDGE = 3.0 // level 1: the player starts at least this far from every edge
 private const val BALL_EDGE = 2.0 // and the ball this far
 private const val MIN_GAP = 15.0 // with at least this much between them
 private const val START_LOW = 6.0 // levels 2 and 3: x and y between these, in the player's own half
 private const val START_HIGH = 24.0
 
-internal fun setupRound(level: Int, rand: Random): RoundSetup {
+internal fun setupRound(level: Int, rand: Random, round: Int = 1): RoundSetup {
+    if (levelSpec(level).drill) return drillSetup(round, rand)
     if (level == 1) {
         val player = Vec(rand.nextDouble(PLAYER_EDGE, PITCH_L - PLAYER_EDGE), rand.nextDouble(PLAYER_EDGE, PITCH_W - PLAYER_EDGE))
         var ball: Vec
@@ -82,11 +99,17 @@ data class RoundStats(
     val success: Boolean get() = ending == Ending.SUCCESS
 }
 
-// How a round ended: won, given up (G), or the time cap.
+// How a round ended: won, given up (G), or the time cap (or, in the drill, the ball got past).
 enum class Ending { SUCCESS, GIVE_UP, TIMEOUT }
 
 // What a finished level hands the shell: its closed rounds, the summary line that was spoken and the records it leaves.
 data class LevelResult(val level: Int, val rounds: List<RoundStats>, val summary: String, val records: Records)
+
+// Another round follows while the level has rounds left; the drill stops at the first round not won.
+internal fun moreRounds(level: Int, closed: List<RoundStats>): Boolean {
+    val spec = levelSpec(level)
+    return closed.size < spec.rounds && (!spec.drill || closed.last().success)
+}
 
 internal fun newStats(setup: RoundSetup) = RoundStats(dist(setup.ball, setup.player), setup.ball.x < setup.player.x)
 

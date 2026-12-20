@@ -47,10 +47,11 @@ interface GameStrings {
     val voy: String
     val noKick: String
     val timeUp: String
+    val ballPast: String // the drill's ball reached the player's goal
     val gaveUp: String
     val nextRound: String
 
-    // levels.js: the three levels are numbered 1 to 3
+    // levels.js: the levels are numbered from 1 (4, the speed drill, is not in the trial)
     fun levelTask(level: Int): String
     fun levelMiss(level: Int): String
     fun roundIntro(round: Int, task: String): String
@@ -58,7 +59,7 @@ interface GameStrings {
     fun summaryTimes(head: String, list: String): String
     val summarySep: String
 
-    // records, which the trial does not have: a level's best time on its menu option, a new one and all three rounds won in
+    // records, which the trial does not have: a level's best time on its menu option, a new one and every round won in
     // the summary (and on the option)
     fun bestTime(time: String): String
     fun newRecord(time: String): String

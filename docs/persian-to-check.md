@@ -93,3 +93,8 @@ and the site with «‌ی» (برنامه‌ی); say if one of the two should be
 | ui.skip (fa-ui.js) | Skip to the levels | پرش به مرحله‌ها |
 | ui.canvasLabel (fa-ui.js), reworded | Top-down picture of the pitch, for low-vision players and a sighted friend. You attack to the right; your left is the top board. | تصویر زمین از بالا، برای بازیکنان کم‌بینا و یک دوست بینا. شما به سمت راست حمله می‌کنید؛ سمت چپ شما، دیواره بالایی است. |
 | ui.back (fa-phone.js) | Back to the Audio Soccer trial | بازگشت به آزمایش فوتبال صوتی |
+| levelNames[3] (FaUi.kt), new #61 | Speed drill: catch the rolling ball | تمرین سرعت: توپ غلتان را بگیرید |
+| levelTask(4) (FaGame.kt), new #61 | Catch the ball before it reaches your goal. It gets faster each round. | توپ را پیش از رسیدن به دروازهٔ خودتان بگیرید. هر دور تندتر می‌شود. |
+| levelMiss(4) (FaGame.kt), new #61 | missed | گرفته نشد |
+| ballPast (FaGame.kt), new #61 | The ball got past you. | توپ از شما رد شد. |
+| allWon (FaGame.kt), reworded #61 | Every round won. | همهٔ دورها را بردید. |

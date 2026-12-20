@@ -14,7 +14,7 @@ internal fun percentOf(share: Float) = (share * PERCENT).roundToInt()
 // voice check and the results table have no strings here. The words of the game itself are in GameStrings.
 interface UiStrings {
     val greeting: String // spoken on Home when the screen reader is off
-    val levelNames: List<String> // the three level items, in order
+    val levelNames: List<String> // the level items, in order
     val learnSounds: String
     val headphoneCheck: String // the Settings item, shown while Sound is for headphones: a kick in each ear
     val howToPlay: String // the menu item

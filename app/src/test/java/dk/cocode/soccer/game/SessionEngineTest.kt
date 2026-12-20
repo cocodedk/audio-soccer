@@ -124,7 +124,7 @@ class SessionEngineTest {
     @Test
     fun persianWithoutVoiceSpeaksEnglish() {
         val r = Rig(lang = Lang.FA, voices = setOf(Lang.EN))
-        assertEquals(r.en.levelNames, r.items.take(3))
+        assertEquals(r.en.levelNames, r.items.take(4))
         assertEquals(listOf(r.en.englishOnly, r.en.greeting), r.spoken)
         assertEquals(1, r.spoken.count { it == r.en.englishOnly })
         assertEquals(listOf(voice(ESPEAK.pkg, "EN")), r.logged("voice")) // the language it speaks, not the one asked for
@@ -134,7 +134,7 @@ class SessionEngineTest {
     fun persianWithAVoiceSpeaksPersian() {
         val r = Rig(lang = Lang.FA)
         assertEquals(listOf(r.fa.greeting), r.spoken)
-        assertEquals(r.fa.levelNames, r.items.take(3))
+        assertEquals(r.fa.levelNames, r.items.take(4))
     }
 
     // Found by playing it on an emulator; see Talk.nextLanguage.
