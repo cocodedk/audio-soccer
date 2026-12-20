@@ -45,7 +45,7 @@ class ArrowsTest {
         assertEquals("0.25 0.25 0.5 0.36 0.25 0.75 0.75 0.75", pad.encode())
         assertEquals(pad, Pad.decode(pad.encode()))
         assertEquals(pad, Pad.decode("LONG " + pad.encode())) // kept by 0.1.7, with a size
-        for (bad in listOf(null, "", "0.1 x 0 0 0 0 0 0", "0.1", "A B 0 0 0 0 0 0 0 0", "NaN 0 0 0 0 0 0 0", "2 0 0 0 0 0 0 0")) assertEquals(Pad.DEFAULT, Pad.decode(bad))
+        for (bad in listOf(null, "", "0.1 x 0 0 0 0 0 0", "0.1", "A B 0 0 0 0 0 0 0 0", "HUGE 0 0 0 0 0 0 0 0", "NaN 0 0 0 0 0 0 0", "2 0 0 0 0 0 0 0")) assertEquals(Pad.DEFAULT, Pad.decode(bad))
     }
 
     @Test

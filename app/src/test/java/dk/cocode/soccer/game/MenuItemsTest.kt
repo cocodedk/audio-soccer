@@ -127,6 +127,9 @@ class MenuItemsTest {
         assertEquals(listOf("Arrow buttons: on", ui.arrange), options(Screen.Settings).subList(5, 7).map { it.text })
         assertEquals("open Arrange", choose(Screen.Settings, 6))
         assertTrue(options(Screen.Arrange).isEmpty())
+        assertEquals(listOf(true, true, false), listOf(Screen.Play(1), Screen.Arrange, Screen.Settings).map(choices.pad::hidesBar))
+        choose(Screen.Settings, 5) // off
+        assertEquals(false, choices.pad.hidesBar(Screen.Play(1)))
     }
 
     @Test

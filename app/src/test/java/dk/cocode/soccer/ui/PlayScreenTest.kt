@@ -2,6 +2,9 @@ package dk.cocode.soccer.ui
 
 import android.view.View
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.cancel
 import androidx.compose.ui.test.TouchInjectionScope
@@ -86,16 +89,21 @@ class PlayScreenTest {
         assertTrue(r.player.x > x + 3)
     }
 
-    // With the arrow buttons on, App hides the navigation bar while a round is played (#80).
+    // HideNavigationBar hides the bar while asked, and brings it back after (#80); when, is PadChoices.hidesBar.
     @Test
-    fun hidingTheNavigationBarHidesIt() {
+    fun theNavigationBarIsHiddenWhileAskedAndBackAfter() {
         lateinit var view: View
+        var hide by mutableStateOf(true)
         compose.setContent {
             view = LocalView.current
-            HideNavigationBar(true)
+            HideNavigationBar(hide)
         }
         compose.waitForIdle()
-        assertEquals(false, ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.navigationBars()))
+        fun shown() = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.navigationBars())
+        assertEquals(false, shown())
+        hide = false
+        compose.waitForIdle()
+        assertEquals(true, shown())
     }
 
     // Compose hands a cancelled finger over as a lift that is already consumed: the session has to be told it was cancelled.

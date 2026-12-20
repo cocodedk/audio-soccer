@@ -33,6 +33,9 @@ internal class PadChoices(
         this.heightDp = heightDp
     }
 
+    // Whether the navigation bar is hidden on a screen: where the buttons are, while they are on (the tester, #80).
+    fun hidesBar(screen: Screen) = on && (screen is Screen.Play || screen == Screen.Arrange)
+
     // Where the buttons are on that screen: none while they are off.
     fun boxes(): Map<Arrow, Box> = if (on) pad.boxes(widthDp, heightDp) else emptyMap()
 

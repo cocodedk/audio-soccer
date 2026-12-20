@@ -7,6 +7,8 @@ enum class Arrow(val forward: Int, val right: Int, val glyph: String) { UP(1, 0,
 // Each button is this many dp square: the tester found the normal size right and the bigger ones of no use (#80).
 const val BUTTON_DP = 96f
 
+private val OLD_SIZES = setOf("NORMAL", "LARGE", "LONG", "LONGER") // the sizes 0.1.7 kept in a pad's line
+
 // A rectangle on the screen, in dp, y growing down.
 data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     fun contains(x: Float, y: Float) = x in left..right && y in top..bottom
@@ -59,11 +61,12 @@ data class Pad(val spots: Map<Arrow, Spot>) {
         )
 
         // A pad kept by encode, or the default when there is none or it cannot be read. A line kept by 0.1.7 starts with
-        // the size, which is passed over.
+        // one of its sizes, which is passed over.
         fun decode(line: String?): Pad = runCatching {
             val parts = checkNotNull(line).split(" ")
             val n = parts.takeLast(2 * Arrow.entries.size).map { it.toFloat() }
-            check(parts.size - n.size in 0..1 && n.size == 2 * Arrow.entries.size && n.all { it in 0f..1f })
+            val old = parts.dropLast(n.size)
+            check(n.size == 2 * Arrow.entries.size && (old.isEmpty() || old.single() in OLD_SIZES) && n.all { it in 0f..1f })
             Pad(Arrow.entries.mapIndexed { i, a -> a to Spot(n[2 * i], n[2 * i + 1]) }.toMap())
         }.getOrDefault(DEFAULT)
     }
