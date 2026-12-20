@@ -93,6 +93,7 @@ With the screen reader off, the game speaks its own menus:
 During play:
 
 - Drag a finger anywhere on the screen to run. Up the screen is toward the goal.
+- Or turn on Arrow buttons in Settings: hold a button to run that way, and arrange the buttons where you want them.
 - Tap to kick.
 - Tap with two fingers to hear where you are.
 - Tap with three fingers to pause.
