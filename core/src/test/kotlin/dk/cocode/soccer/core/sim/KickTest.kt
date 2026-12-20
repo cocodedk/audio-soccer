@@ -23,7 +23,7 @@ class KickTest {
 
     @Test
     fun spaceKicksStraightUpThePitchEverywhereWithNoAimAtTheGoalFromTheAttackingThird() {
-        for (x in listOf(5.0, 15.0, 25.0, 30.0, 35.0)) {
+        for (x in listOf(5.0, 15.0, 25.0, 45.0, 55.0)) {
             val k = kickFrom(x, 4.0)
             assertTrue(k.ev.has<Event.Kick>())
             close(k.w.ballVel.y, 0.0)

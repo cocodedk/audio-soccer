@@ -73,7 +73,7 @@ test('a found ball records start distance, start side, time, efficiency and the 
   const r = game.snapshot().stats.rounds[0];
   assert.equal(r.success, true);
   assert.equal(r.gaveUp, false);
-  assert.ok(r.startDist >= 10);
+  assert.ok(r.startDist >= 15);
   close(r.startDist, Math.hypot(ball.x - player.x, ball.y - player.y), 1e-9);
   assert.equal(r.startBehind, ball.x < player.x);
   assert.ok(r.efficiency > 0.6 && r.efficiency <= 1.1, `efficiency ${r.efficiency}`);
@@ -159,7 +159,7 @@ test('level 3 start lines explain the keeper; level 2 says about twenty metres; 
 test('level 2: a kick that stops short, then is taken and dribbled in, is recorded short, not goal', () => {
   const { game, done } = newGame(2);
   game.startLevel(2);
-  Object.assign(game.world.player, { x: 2.5, y: 10 }); Object.assign(game.world.ball, { x: 3, y: 10 });
+  Object.assign(game.world.player, { x: 2.5, y: 15 }); Object.assign(game.world.ball, { x: 3, y: 15 });
   game.update(0.05, UP);
   game.action('kick'); game.update(0.05, NONE);
   const shots = game.snapshot().stats.current.shots;

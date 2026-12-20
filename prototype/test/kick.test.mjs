@@ -12,7 +12,7 @@ const kickFrom = (x, y, keys = []) => {
 const crossing = (b) => b.y + (b.vy / b.vx) * (PITCH_L - b.x);
 
 test('Space kicks straight up the pitch everywhere, with no aim at the goal from the attacking third', () => {
-  for (const x of [5, 15, 25, 30, 35]) {
+  for (const x of [5, 15, 25, 45, 55]) {
     const { b, ev } = kickFrom(x, 4);
     assert.ok(types(ev).includes('kick'));
     close(b.vy, 0); close(b.vx, KICK_SPEED, 0.1); // one step of friction has already acted
@@ -34,7 +34,7 @@ test('Left or Right held angles the kick 15 degrees toward that side; Up and Dow
 test('a kick never goes backward, whatever is held and wherever the ball is', () => {
   const sets = [[], ['ArrowUp'], ['ArrowDown'], ['ArrowLeft'], ['ArrowRight'], ['ArrowDown', 'ArrowRight'], ['ArrowDown', 'ArrowLeft']];
   for (const keys of sets) {
-    for (const [x, y] of [[2, 10], [20, 1], [30, 19], [38, 8], [39.5, 10]]) {
+    for (const [x, y] of [[2, 15], [20, 1], [40, 29], [58, 12], [59.5, 15]]) {
       const { b } = kickFrom(x, y, keys);
       assert.ok(b.vx > 0, `${keys} from ${x},${y}: vx ${b.vx}`);
     }
@@ -70,8 +70,8 @@ test('aim help acts on an angled line too, and an angled line far out is not cor
 });
 
 test('kickDir is a unit vector pointing up the pitch', () => {
-  for (const [y, side] of [[10, 0], [4, 1], [8, -1], [12.4, 1]]) {
-    const d = kickDir({ x: 33, y }, { x: 0, y: side });
+  for (const [y, side] of [[15, 0], [9, 1], [12.25, -1], [18.15, 1]]) {
+    const d = kickDir({ x: 53, y }, { x: 0, y: side });
     close(Math.hypot(d.x, d.y), 1, 1e-9);
     assert.ok(d.x > 0);
   }
