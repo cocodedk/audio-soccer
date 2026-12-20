@@ -29,6 +29,8 @@ class PlayGestures {
         var y = y0
         var tx = x0 // see turn()
         var ty = y0
+        var hx = 0f // the run at (tx, ty)
+        var hy = 0f
     }
 
     private val fingers = ArrayList<Finger>()
@@ -77,25 +79,28 @@ class PlayGestures {
         // The steering finger is no tap candidate any more, so only the others need the distance test.
         if (f === steering) leash(f)
         if (f === steering || !pastDead(t.x - f.x0, t.y - f.y0)) return expire(t.tMs)
-        if (steering == null) steering = f.also(::leash).also { it.tx = t.x; it.ty = t.y }
+        if (steering == null) steering = f.also(::leash).also { mark(it, t.x, t.y) }
         return drop(f, false) ?: expire(t.tMs)
     }
 
-    // A move to (x, y) the way the finger runs keeps (tx, ty) up with it. Once the finger has gone DEAD_DP from there in a
-    // way TURN_COS or more off the run, the run starts again from there. Called before the finger's position is updated.
+    // A move to (x, y) the way the finger runs keeps (tx, ty) and the run there, (hx, hy), up with it. Once the finger has
+    // gone DEAD_DP from there in a way TURN_COS or more off that run, the run starts again from there. The run there, not
+    // the run now: the leash turns the run toward the finger as it goes. Called before the finger's position is updated.
     private fun turn(f: Finger, x: Float, y: Float) {
-        val rx = f.x - f.x0
-        val ry = f.y - f.y0
-        val onRun = !pastDead(rx, ry) || along(x - f.x, y - f.y, rx, ry)
-        val turned = !onRun && pastDead(x - f.tx, y - f.ty) && !along(x - f.tx, y - f.ty, rx, ry)
+        val onRun = !pastDead(f.x - f.x0, f.y - f.y0) || along(x - f.x, y - f.y, f.hx, f.hy)
+        val turned = !onRun && pastDead(x - f.tx, y - f.ty) && !along(x - f.tx, y - f.ty, f.hx, f.hy)
         if (turned) {
             f.x0 = f.tx
             f.y0 = f.ty
         }
-        if (onRun || turned) {
-            f.tx = x
-            f.ty = y
-        }
+        if (onRun || turned) mark(f, x, y)
+    }
+
+    private fun mark(f: Finger, x: Float, y: Float) {
+        f.tx = x
+        f.ty = y
+        f.hx = x - f.x0
+        f.hy = y - f.y0
     }
 
     private fun along(ax: Float, ay: Float, bx: Float, by: Float) = ax * bx + ay * by >= TURN_COS * hypot(ax, ay) * hypot(bx, by)

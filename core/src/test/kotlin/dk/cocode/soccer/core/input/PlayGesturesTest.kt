@@ -7,6 +7,8 @@ import dk.cocode.soccer.core.sim.Vec
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.sqrt
 
 // The play rules of prototype/phone/js/gestures.js, case for case (prototype/test/phone-gestures.test.mjs). Its snap8 case
@@ -46,17 +48,21 @@ class PlayGesturesTest {
         assertEquals(Vec(0.0, -1.0), r.dir)
     }
 
-    // #76: after a run up, any new way runs once the finger has gone DEAD_DP that way; a small wobble turns nothing.
+    // #76: after a run up, any way 60 degrees or more off it runs once the finger has gone DEAD_DP that way, in steps of any
+    // size; a wobble to the side turns nothing.
     @Test
     fun aSharpTurnRunsTheNewWayAfterTheDeadZoneAndAWobbleDoesNot() {
-        for ((sx, sy, want) in listOf(Triple(2, 0, right), Triple(0, 2, Vec(-1.0, 0.0)), Triple(-2, 0, Vec(0.0, -1.0)))) {
+        val cases = listOf(Triple(4, -1, right), Triple(2, 0, right), Triple(0, 2, Vec(-1.0, 0.0)), Triple(-2, 0, Vec(0.0, -1.0)))
+        for ((sx, sy, want) in cases) { // the first: 76 degrees off the run
             r.reset()
             r.down(1, 200, 600, 0)
             for (i in 1..50) r.move(1, 200, 600 - 2 * i, i.toLong()) // 100 dp up
-            r.move(1, 203, 498, 51) // a wobble to the side
+            r.move(1, 210, 500, 51) // a 10 dp wobble straight to the side
             assertEquals(forward, r.dir)
-            val seen = (1..13).map { r.move(1, 203 + sx * it, 498 + sy * it, 51L + it); r.dir }
-            assertEquals(want, seen.last(), "after 26 dp")
+            r.move(1, 210, 490, 52)
+            val steps = ceil(DEAD_DP / hypot(sx.toFloat(), sy.toFloat())).toInt()
+            val seen = (1..steps).map { r.move(1, 210 + sx * it, 490 + sy * it, 52L + it); r.dir }
+            assertEquals(want, seen.last(), "after ${DEAD_DP.toInt()} dp")
             assertTrue(Vec.ZERO !in seen, "no stop on the way")
         }
     }
