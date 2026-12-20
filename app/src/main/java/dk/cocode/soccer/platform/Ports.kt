@@ -1,5 +1,6 @@
 package dk.cocode.soccer.platform
 
+import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.cues.Buzz
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.speech.Voice
@@ -56,10 +57,14 @@ interface Prefs {
     val speechRate: Flow<Float?> // null: the phone's own
     val speechVolume: Flow<Float> // a share of full volume, full if none was chosen
     val headphones: Flow<Boolean> // the Sound setting: false (the phone's speaker) if none was chosen
+    val arrows: Flow<Boolean> // the arrow buttons: off if none was chosen
+    val pad: Flow<Pad> // where the arrow buttons are and their size: Pad.DEFAULT if none was kept
     suspend fun setLang(lang: Lang)
     suspend fun setEngine(pkg: String)
     suspend fun setRecords(records: Records)
     suspend fun setSpeechRate(rate: Float?)
     suspend fun setSpeechVolume(volume: Float)
     suspend fun setHeadphones(on: Boolean)
+    suspend fun setArrows(on: Boolean)
+    suspend fun setPad(pad: Pad)
 }

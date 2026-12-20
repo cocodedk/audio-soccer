@@ -25,7 +25,7 @@ fun Modifier.touchSurface(session: Session): Modifier = pointerInput(session) {
                     change.positionChanged() -> Phase.MOVE
                     else -> continue
                 }
-                session.resize(size.height / density)
+                session.resize(size.width / density, size.height / density)
                 session.touch(phase, Touch(change.id.value.toInt(), change.position.x / density, change.position.y / density, change.uptimeMillis))
                 change.consume()
             }

@@ -25,7 +25,7 @@ import dk.cocode.soccer.game.Screen
 import dk.cocode.soccer.game.isTour
 import dk.cocode.soccer.game.Session
 
-private val Polite = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+internal val Polite = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
 
 // Every screen but the pitch: its text, then its options as buttons filling the screen in equal bands, which are the bands the
 // touch-to-hear menu works on. A screen reader's player chooses a button as any other (onClick). With none on, a layer over the

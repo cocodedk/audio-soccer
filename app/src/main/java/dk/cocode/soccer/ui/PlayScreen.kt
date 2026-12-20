@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dk.cocode.soccer.game.Session
 
-// A round: the pitch and the last thing said, under a layer that takes every touch (the whole screen is the control). What is
+// A round: the pitch, the last thing said and the arrow buttons when they are on, under a layer that takes every touch (the whole screen is the control). What is
 // drawn keeps clear of the system bars (insets); the layer of touches does not need to. App keeps the screen on.
 @Composable
 fun PlayScreen(session: Session, insets: WindowInsets = WindowInsets.safeDrawing) {
@@ -27,6 +27,7 @@ fun PlayScreen(session: Session, insets: WindowInsets = WindowInsets.safeDrawing
             Box(Modifier.weight(1f).fillMaxWidth()) { PitchView { pitch.value } }
             Text(said)
         }
+        if (session.pad.on) ArrowButtons(session.pad.pad, session.ui::arrowName)
         Box(Modifier.fillMaxSize().touchSurface(session))
     }
 }

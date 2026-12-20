@@ -1,5 +1,7 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.input.Arrow
+import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.input.Phase
@@ -30,6 +32,7 @@ internal class Run(
     private val haptics: Haptics,
     private val log: (String) -> Unit,
     private val book: RecordBook,
+    private val arrows: () -> Map<Arrow, Box>, // the arrow buttons, as Round takes them
 ) {
     private var round: Round? = null
     private var introLevel: Int? = null // the level waiting for the intro to end
@@ -47,7 +50,7 @@ internal class Run(
     }
 
     private fun begin(n: Int) {
-        val r = Round(n, book.records, rand, talk, nowMs, sink, haptics, log, ::pause, ::done)
+        val r = Round(n, book.records, rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows)
         round = r
         r.start()
         mutablePitch.value = r.pitch

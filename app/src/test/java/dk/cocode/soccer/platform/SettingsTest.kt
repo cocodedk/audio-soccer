@@ -1,5 +1,7 @@
 package dk.cocode.soccer.platform
 
+import dk.cocode.soccer.core.input.ArrowSize
+import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -69,6 +71,13 @@ class SettingsTest {
         assertEquals(false, settings.headphones.first())
         settings.setHeadphones(true)
         assertEquals(true, settings.headphones.first())
+        assertEquals(false, settings.arrows.first())
+        settings.setArrows(true)
+        assertEquals(true, settings.arrows.first())
+        assertEquals(Pad.DEFAULT, settings.pad.first())
+        val long = Pad.DEFAULT.copy(size = ArrowSize.LONG)
+        settings.setPad(long)
+        assertEquals(long, settings.pad.first())
     }
 
     @Test

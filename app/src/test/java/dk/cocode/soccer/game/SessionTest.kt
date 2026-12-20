@@ -115,7 +115,7 @@ class SessionTest {
     fun engineItemCyclesInstalledEngines() {
         val r = Rig()
         r.choose(r.en.settings)
-        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.speechSpeed(null), r.en.speechVolume(1f), r.en.sound(false), r.en.backToMenu), r.items)
+        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.speechSpeed(null), r.en.speechVolume(1f), r.en.sound(false), r.en.arrows(false), r.en.backToMenu), r.items)
         val first = r.speech
         r.choose(r.en.voiceEngine(ESPEAK.label))
         assertEquals(GOOGLE.pkg, r.speech.pkg)
@@ -166,7 +166,7 @@ class SessionTest {
         val r = Rig()
         r.session.play(PlayInput.KICK)
         r.session.steer(Vec.ZERO)
-        r.session.resize(800f)
+        r.session.resize(400f, 800f)
         assertEquals(Screen.Home, r.screen)
     }
 }

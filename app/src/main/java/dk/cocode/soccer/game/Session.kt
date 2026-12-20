@@ -43,6 +43,7 @@ class Session(
 ) {
     private var visible = true // false while the app is in the background
     private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink) { stage.saySetting() }
+    internal val pad = PadChoices(prefs, scope, { talk.save(it) }) { stage.saySetting() }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private var learn: Learn? = null
 
@@ -66,6 +67,7 @@ class Session(
         }
 
         override val voice = this@Session.voice
+        override val pad = this@Session.pad
 
         override fun nextEngine() = talk.nextEngine { up ->
             if (!up) stage.noEngine() else if (stage.current == Screen.Settings) stage.saySetting()
@@ -74,8 +76,8 @@ class Session(
 
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
-    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book)
-    private val fingers = Fingers(stage, run, reader, nowMs, ::home)
+    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, pad::boxes)
+    private val fingers = Fingers(stage, run, reader, nowMs, ::home, Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) })
     private val mutableAwake = MutableStateFlow(false)
 
     val screen: StateFlow<Screen> get() = stage.screen
@@ -85,6 +87,7 @@ class Session(
     val focus: StateFlow<Int> get() = stage.focus
     val body: StateFlow<List<String>> get() = stage.body
     val lastLine: StateFlow<String> get() = talk.lastLine
+    internal val ui get() = talk.ui
     val pitch: StateFlow<Pitch?> get() = run.pitch
     val screenReaderOn: StateFlow<Boolean> get() = reader.on
 
@@ -96,12 +99,16 @@ class Session(
         stage.refresh()
         book.load(stage::refresh)
         voice.load()
+        pad.load()
         stage.connect()
         scope.launch { reader.on.drop(1).collect(::readerChanged) }
     }
 
-    // The height of the screen the touches come from, in dp: the menu's bands are equal parts of it.
-    fun resize(heightDp: Float) = fingers.resize(heightDp)
+    // The screen the touches come from, in dp: the menu's bands are equal parts of its height; the arrow buttons sit on it.
+    fun resize(widthDp: Float, heightDp: Float) {
+        fingers.resize(heightDp)
+        pad.resize(widthDp, heightDp)
+    }
 
     // The app is going away: the speech engine is let go.
     fun close() = talk.close()
@@ -110,11 +117,8 @@ class Session(
     fun touch(phase: Phase, t: Touch) = fingers.touch(phase, t)
 
     fun menu(input: MenuInput) = stage.menu(input)
-
     fun choose(index: Int) = stage.choose(index)
-
     fun play(input: PlayInput) = run.play(input)
-
     fun steer(dir: Vec) = run.steer(dir)
 
     // The system's back: true if the session took it, false on a screen with nowhere to go back to. On Home it leaves the app only
@@ -124,6 +128,7 @@ class Session(
         Screen.NoEngine -> false
         is Screen.Play -> true.also { run.pause() }
         is Screen.Paused, Screen.PausedSettings -> true.also { run.resume() }
+        Screen.Arrange -> true.also { choices.open(Screen.Settings) }
         is Screen.Summary -> true.also { if (isDrill(screen.result.level)) choices.open(Screen.Drill) else home() }
         else -> true.also { home() }
     }

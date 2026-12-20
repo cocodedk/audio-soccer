@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.preferences.preferencesDataStore
 import dk.cocode.soccer.core.game.LEVEL_COUNT
 import dk.cocode.soccer.core.game.Records
@@ -25,6 +26,8 @@ private val ENGINE = stringPreferencesKey("engine")
 private val SPEECH_RATE = floatPreferencesKey("speechRate")
 private val SPEECH_VOLUME = floatPreferencesKey("speechVolume")
 private val HEADPHONES = booleanPreferencesKey("headphones")
+private val ARROWS = booleanPreferencesKey("arrows")
+private val PAD = stringPreferencesKey("pad")
 private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
 private fun allWonKey(level: Int) = booleanPreferencesKey("allWon$level")
 
@@ -64,6 +67,10 @@ class Settings internal constructor(
 
     override val headphones: Flow<Boolean> = prefs.map { it[HEADPHONES] ?: false }.distinctUntilChanged()
 
+    override val arrows: Flow<Boolean> = prefs.map { it[ARROWS] ?: false }.distinctUntilChanged()
+
+    override val pad: Flow<Pad> = prefs.map { Pad.decode(it[PAD]) }.distinctUntilChanged()
+
     override val records: Flow<Records> = prefs.map { p ->
         val levels = 1..LEVEL_COUNT
         Records(
@@ -90,6 +97,14 @@ class Settings internal constructor(
 
     override suspend fun setHeadphones(on: Boolean) {
         store.edit { it[HEADPHONES] = on }
+    }
+
+    override suspend fun setArrows(on: Boolean) {
+        store.edit { it[ARROWS] = on }
+    }
+
+    override suspend fun setPad(pad: Pad) {
+        store.edit { it[PAD] = pad.encode() }
     }
 
     override suspend fun setRecords(records: Records) {

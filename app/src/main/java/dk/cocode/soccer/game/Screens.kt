@@ -10,6 +10,7 @@ sealed interface Screen {
     data object Learn : Screen
     data object HeadphoneCheck : Screen // the left and right test, opened from Settings
     data object Drill : Screen // the speed drill's stages, opened from Home
+    data object Arrange : Screen // where the arrow buttons go, opened from Settings (#62)
     data object NoEngine : Screen // no speech engine, or it will not start: nothing the game says can be heard
     data class HandOver(val level: Int) : Screen // waiting for the screen reader to go off
     data class Play(val level: Int) : Screen

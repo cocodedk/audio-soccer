@@ -9,7 +9,8 @@ import dk.cocode.soccer.platform.Reader
 
 private const val DEFAULT_HEIGHT_DP = 640f
 
-// The fingers on the screen of a player with no screen reader, and what the screen up does with them: the round takes them for
+// The fingers on the screen of a player with no screen reader (on the arrange screen with one too, #62), and what the screen
+// up does with them: the arrange screen drags the arrow buttons, the round takes them for
 // steering and tapping, the sound tour ends on a touch, and a menu hears them through the touch-to-hear recognizer, whose bands
 // are equal parts of the height it is told (resize). On the pause menu a three-finger tap also resumes, as it paused (#56).
 // home() leaves the sound tour. nowMs is the clock of Touch.tMs.
@@ -19,6 +20,7 @@ internal class Fingers(
     private val reader: Reader,
     private val nowMs: () -> Long,
     private val home: () -> Unit,
+    private val arranger: Arranger,
 ) {
     private var heightDp = DEFAULT_HEIGHT_DP
     private val menuGestures = MenuGestures({ stage.options.size }, { heightDp })
@@ -29,7 +31,9 @@ internal class Fingers(
     }
 
     fun touch(phase: Phase, t: Touch) {
-        if (!stage.ready || reader.on.value) return
+        if (!stage.ready) return
+        if (stage.current == Screen.Arrange) return arranger.touch(phase, t) // a screen reader's drag too (#62)
+        if (reader.on.value) return
         when (stage.current) {
             is Screen.Play -> run.touch(phase, t)
             Screen.Learn, Screen.HeadphoneCheck -> if (phase == Phase.DOWN) home()
@@ -50,6 +54,7 @@ internal class Fingers(
     fun reset() {
         menuGestures.reset()
         taps.reset()
+        arranger.reset()
         run.reset()
     }
 }
