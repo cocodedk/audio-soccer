@@ -27,8 +27,7 @@ private const val LONG_WAIT_MS = 20000L // the level summary may wait this long 
 // What the player can do in a round. (The trial's H, help, has no phone gesture.)
 enum class Action { KICK, WHERE, GIVE_UP }
 
-// IDLE: no level, or one that is finished. PLAY: a round. BETWEEN: the pause between rounds. PAUSED: paused from
-// PLAY or BETWEEN.
+// IDLE: no level, or one that is finished. PLAY: a round. BETWEEN: the pause between rounds. PAUSED: from PLAY or BETWEEN.
 enum class Phase { IDLE, PLAY, BETWEEN, PAUSED }
 
 // One play session, from prototype/js/game.js: level and round flow, the world step, and the world events turned into
@@ -68,12 +67,11 @@ class Game(
     private var clock = false // the round clock starts at the first arrow press (or kick)
 
     private fun side(s: Side) = if (s == Side.LEFT) strings.dirLeft else strings.dirRight
-
-    private fun whereLine() = strings.whereRound(round, ROUNDS, whereText(checkNotNull(world), strings))
+    private fun whereLine() = strings.whereRound(round, levelSpec(level).rounds, whereText(checkNotNull(world), strings))
 
     private fun nextRound() {
         round += 1
-        val setup = setupRound(level, rand)
+        val setup = setupRound(level, rand, round)
         world = setup.toWorld()
         stats = newStats(setup)
         phase = Phase.PLAY
@@ -104,10 +102,11 @@ class Game(
         onLevelDone(result)
     }
 
-    // A ball hitting the end wall in front of the goal (levels 2 and 3): a shot is counted and called wide; a dribbled
-    // one is called too, at a lower rate.
+    // In the drill, the ball reaching the player's own end ends the round. A ball hitting the end wall in front of the goal
+    // (levels 2 and 3): a shot is counted and called wide; a dribbled one is called too, at a lower rate.
     private fun endWall(e: Event.EndWall) {
-        if (level < 2 || e.x != PITCH_L) return
+        if (levelSpec(level).drill && e.x == 0.0) return endRound(Ending.TIMEOUT, strings.ballPast)
+        if (levelSpec(level).endsOn != End.GOAL || e.x != PITCH_L) return
         if (e.wide != null) {
             stats.wide += 1
             say(Line(strings.wide(side(e.wide)), key = "wide", gapMs = 1000))
@@ -144,6 +143,7 @@ class Game(
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
         val w = checkNotNull(world)
         if (!clock && (dir.x != 0.0 || dir.y != 0.0 || kickQueued)) clock = true
+        if (!clock && levelSpec(level).drill) return // the drill's ball waits for the player's first move
         if (clock) stats.time += dt
         val n = max(1, ceil(dt / SUB_STEP).toInt())
         val h = dt / n
@@ -168,7 +168,7 @@ class Game(
         } else if (phase == Phase.BETWEEN) {
             wait -= frame
             if (wait <= 0) {
-                if (round < ROUNDS) nextRound() else finishLevel()
+                if (moreRounds(level, closed)) nextRound() else finishLevel()
             }
         }
         return events

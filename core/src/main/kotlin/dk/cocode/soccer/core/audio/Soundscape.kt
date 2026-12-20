@@ -4,6 +4,8 @@ import dk.cocode.soccer.core.cues.BEHIND
 import dk.cocode.soccer.core.cues.beaconEvery
 import dk.cocode.soccer.core.cues.distanceGain
 import dk.cocode.soccer.core.cues.nearBoard
+import dk.cocode.soccer.core.game.End
+import dk.cocode.soccer.core.game.levelSpec
 import dk.cocode.soccer.core.sim.DRIBBLE_DIST
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.GOAL
@@ -148,12 +150,12 @@ class Soundscape(private val sink: SoundSink) {
         }
     }
 
-    // A gentle swell only: the crowd must never cover the ball's tick. No bed in level 1.
+    // A gentle swell only: the crowd must never cover the ball's tick. No bed where a round ends on taking the ball (level 1 and the drill).
     private fun crowd(w: World) {
         val nowHot = w.ball.x > 2 * THIRD
         if (nowHot == hot) return
         hot = nowHot
-        sink.crowd(if (level == 1) 0.0 else if (nowHot) 0.07 else 0.045)
+        sink.crowd(if (levelSpec(level).endsOn == End.TAKE) 0.0 else if (nowHot) 0.07 else 0.045)
     }
 
     private fun event(e: Event, w: World) {

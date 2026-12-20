@@ -47,12 +47,13 @@ internal object EnGame : GameStrings {
     override val voy = "Voy!"
     override val noKick = "You need the ball to kick"
     override val timeUp = "Time is up."
+    override val ballPast = "The ball got past you."
     override val gaveUp = "Round given up."
     override val nextRound = "Next round in a moment."
 
-    // levels.js: the three levels are numbered 1 to 3
-    override fun levelTask(level: Int) = listOf("Find the ball.", "Score a goal.", "Beat the keeper.")[level - 1]
-    override fun levelMiss(level: Int) = listOf("not found", "not scored", "not scored")[level - 1]
+    // levels.js: the levels are numbered from 1 (4, the speed drill, is not in the trial)
+    override fun levelTask(level: Int) = listOf("Find the ball.", "Score a goal.", "Beat the keeper.", "Catch the ball before it reaches your goal. It gets faster each round.")[level - 1]
+    override fun levelMiss(level: Int) = listOf("not found", "not scored", "not scored", "missed")[level - 1]
     override fun roundIntro(round: Int, task: String) = "Round $round. $task"
     override fun summaryDone(level: Int) = "Level $level done."
     override fun summaryTimes(head: String, list: String) = "$head Times: $list."
@@ -61,7 +62,7 @@ internal object EnGame : GameStrings {
     // records: new, not from the trial
     override fun bestTime(time: String) = "Best $time seconds."
     override fun newRecord(time: String) = "New record: $time seconds."
-    override val allWon = "All three rounds won."
+    override val allWon = "Every round won."
 
     // the sound tour
     override val learnEnd = "That is all the sounds."

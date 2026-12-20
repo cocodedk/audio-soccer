@@ -42,9 +42,9 @@ class RecordsTest {
     fun theSummaryAddsANewRecordAndAllThreeWonInBothLanguages() {
         val rounds = listOf(won(9.04), won(7.43), won(8.0))
         val first = levelResult(2, rounds, Records(), en)
-        assertEquals("Level 2 done. Times: 9.0, 7.4, 8.0. New record: 7.4 seconds. All three rounds won.", first.summary)
+        assertEquals("Level 2 done. Times: 9.0, 7.4, 8.0. New record: 7.4 seconds. Every round won.", first.summary)
         assertEquals(Records(mapOf(2 to 74), setOf(2)), first.records)
-        assertEquals("مرحله ۲ تمام شد. زمان‌ها: ۹٫۰، ۷٫۴، ۸٫۰. رکورد جدید: ۷٫۴ ثانیه. هر سه دور را بردید.", levelResult(2, rounds, Records(), fa).summary)
+        assertEquals("مرحله ۲ تمام شد. زمان‌ها: ۹٫۰، ۷٫۴، ۸٫۰. رکورد جدید: ۷٫۴ ثانیه. همهٔ دورها را بردید.", levelResult(2, rounds, Records(), fa).summary)
         val slower = levelResult(2, listOf(won(9.0), lost(1.0), won(8.0)), first.records, en)
         assertEquals("Level 2 done. Times: 9.0, not scored, 8.0.", slower.summary)
         assertEquals(first.records, slower.records)
@@ -55,7 +55,7 @@ class RecordsTest {
         val r = Records(mapOf(2 to 74, 3 to 210), setOf(3))
         assertEquals("Find the ball", levelOption(1, "Find the ball", r, en), "no records: the name alone")
         assertEquals("Score a goal. Best 7.4 seconds.", levelOption(2, "Score a goal", r, en))
-        assertEquals("Beat the keeper. Best 21.0 seconds. All three rounds won.", levelOption(3, "Beat the keeper", r, en))
+        assertEquals("Beat the keeper. Best 21.0 seconds. Every round won.", levelOption(3, "Beat the keeper", r, en))
         assertEquals("گل زدن. بهترین زمان ۷٫۴ ثانیه.", levelOption(2, "گل زدن", r, fa))
     }
 
@@ -76,6 +76,6 @@ class RecordsTest {
         assertTrue(best < 990)
         assertEquals(Records(mapOf(1 to best, 2 to 74), setOf(1)), result.records)
         assertEquals(result.summary, h.said.last().text)
-        assertTrue("New record:" in result.summary && result.summary.endsWith("All three rounds won."), result.summary)
+        assertTrue("New record:" in result.summary && result.summary.endsWith("Every round won."), result.summary)
     }
 }

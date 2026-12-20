@@ -103,7 +103,7 @@ fun moveBall(w: World, dt: Double, events: MutableList<Event>) {
         w.shot = false
         return
     }
-    val f = max(0.0, speed - decelAt(speed) * dt) / speed
+    val f = if (w.rolls) 1.0 else max(0.0, speed - decelAt(speed) * dt) / speed
     val slowed = Vec(v.x * f, v.y * f)
     val prev = w.ball
     w.ballVel = slowed

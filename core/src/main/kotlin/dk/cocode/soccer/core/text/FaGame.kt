@@ -49,12 +49,13 @@ internal object FaGame : GameStrings {
     override val voy = "میام!"
     override val noKick = "برای شوت زدن باید توپ داشته باشید"
     override val timeUp = "وقت تمام شد."
+    override val ballPast = "توپ از شما رد شد."
     override val gaveUp = "دور را رها کردید."
     override val nextRound = "دور بعد چند لحظه دیگر شروع می‌شود."
 
-    // levels.js: the three levels are numbered 1 to 3
-    override fun levelTask(level: Int) = listOf("توپ را پیدا کنید.", "گل بزنید.", "دروازه‌بان را شکست بدهید.")[level - 1]
-    override fun levelMiss(level: Int) = listOf("پیدا نشد", "گل نشد", "گل نشد")[level - 1]
+    // levels.js: the levels are numbered from 1 (4, the speed drill, is not in the trial)
+    override fun levelTask(level: Int) = listOf("توپ را پیدا کنید.", "گل بزنید.", "دروازه‌بان را شکست بدهید.", "توپ را پیش از رسیدن به دروازهٔ خودتان بگیرید. هر دور تندتر می‌شود.")[level - 1]
+    override fun levelMiss(level: Int) = listOf("پیدا نشد", "گل نشد", "گل نشد", "گرفته نشد")[level - 1]
     override fun roundIntro(round: Int, task: String) = digits("دور $round. $task")
     override fun summaryDone(level: Int) = digits("مرحله $level تمام شد.")
     override fun summaryTimes(head: String, list: String) = digits("$head زمان‌ها: $list.")
@@ -63,7 +64,7 @@ internal object FaGame : GameStrings {
     // records: new, not from the trial (docs/persian-to-check.md)
     override fun bestTime(time: String) = digits("بهترین زمان $time ثانیه.")
     override fun newRecord(time: String) = digits("رکورد جدید: $time ثانیه.")
-    override val allWon = "هر سه دور را بردید."
+    override val allWon = "همهٔ دورها را بردید."
 
     // the sound tour
     override val learnEnd = "صداها همین‌ها بود."

@@ -5,14 +5,14 @@ import dk.cocode.soccer.core.sim.tenthsText
 import dk.cocode.soccer.core.text.GameStrings
 
 // What the player has done best, kept on the phone: for each level its fastest won round in whole tenths of a second, the
-// precision a time is spoken in, and the levels whose three rounds were all won in one go. The trial has no records.
+// precision a time is spoken in, and the levels whose rounds were all won in one go. The trial has no records.
 data class Records(val best: Map<Int, Int> = emptyMap(), val allWon: Set<Int> = emptySet())
 
-// A finished level: its summary line, with "New record: 7.4 seconds." when its best time fell (a level's first win counts)
-// and "All three rounds won." when they were, and the records it leaves. Only won rounds count, and a time that sounds the
+// A finished level (the drill keeps no best time: its catches only get quicker as the ball does): its summary line, with "New record: 7.4 seconds." when its best time fell (a level's first win counts)
+// and "Every round won." when they were, and the records it leaves. Only won rounds count, and a time that sounds the
 // same as the best does not beat it.
 internal fun levelResult(level: Int, rounds: List<RoundStats>, before: Records, s: GameStrings): LevelResult {
-    val fastest = rounds.filter { it.success }.minOfOrNull { tenthsOf(it.time) }
+    val fastest = if (levelSpec(level).drill) null else rounds.filter { it.success }.minOfOrNull { tenthsOf(it.time) }
     val newBest = fastest?.takeIf { it < (before.best[level] ?: Int.MAX_VALUE) }
     val allWon = rounds.all { it.success }
     val records = Records(
@@ -23,7 +23,7 @@ internal fun levelResult(level: Int, rounds: List<RoundStats>, before: Records, 
     return LevelResult(level, rounds, (listOf(summarySpeech(level, rounds, s)) + news).joinToString(" "), records)
 }
 
-// A level's option on the menu: its name, then its records, "Score a goal. Best 7.4 seconds. All three rounds won." Just the
+// A level's option on the menu: its name, then its records, "Score a goal. Best 7.4 seconds. Every round won." Just the
 // name while it has none.
 fun levelOption(level: Int, name: String, records: Records, s: GameStrings): String {
     val best = records.best[level]?.let { s.bestTime(tenthsText(it)) }

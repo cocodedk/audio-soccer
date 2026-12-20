@@ -27,6 +27,8 @@ class World(
     var lastTap = Double.NEGATIVE_INFINITY
     var lastTapDir: Vec? = null
     var scored = false
+    var speed = PLAYER_SPEED // how fast the player runs (the speed drill raises it)
+    var rolls = false // the speed drill's ball: it rolls without slowing, and is taken at any speed
 }
 
 fun createWorld(player: Vec, ball: Vec, hasBall: Boolean = false, keeper: Boolean = false): World =
@@ -35,8 +37,8 @@ fun createWorld(player: Vec, ball: Vec, hasBall: Boolean = false, keeper: Boolea
 fun movePlayer(w: World, dir: Vec, dt: Double, events: MutableList<Event>) {
     val p = w.player
     val r = PLAYER_RADIUS
-    val nx = p.x + dir.x * PLAYER_SPEED * dt
-    val ny = p.y + dir.y * PLAYER_SPEED * dt
+    val nx = p.x + dir.x * w.speed * dt
+    val ny = p.y + dir.y * w.speed * dt
     val x = clamp(nx, r, PITCH_L - r)
     val y = clamp(ny, r, PITCH_W - r)
     val bump = when {
@@ -69,7 +71,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     val d = dist(w.player, b)
     if (w.hasBall && d > LOSE_DIST) w.hasBall = false
     if (!w.hasBall) {
-        if (d >= DRIBBLE_DIST || hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED) return
+        if (d >= DRIBBLE_DIST || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
         w.hasBall = true
         w.shot = false
         events.add(Event.Take(b.x, b.y))
@@ -85,7 +87,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     val last = w.lastTapDir
     val turned = last == null || dir.x * last.x + dir.y * last.y < 0.7
     if (!turned && w.t - w.lastTap < TAP_GAP) return
-    if (w.ballVel.x * dir.x + w.ballVel.y * dir.y < PLAYER_SPEED) tap(w, dir, events)
+    if (w.ballVel.x * dir.x + w.ballVel.y * dir.y < w.speed) tap(w, dir, events)
 }
 
 // Space never kicks backward: straight up the pitch (+x), or KICK_ANGLE toward the side while Left or
