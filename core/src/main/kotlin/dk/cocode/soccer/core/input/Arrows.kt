@@ -1,8 +1,8 @@
 package dk.cocode.soccer.core.input
 
 // The on-screen arrow buttons (#62), for players who find holding a button easier than steering with a swipe: each runs
-// one way, forward toward the goal (screen up), back, or to the player's left or right.
-enum class Arrow(val forward: Int, val right: Int) { UP(1, 0), DOWN(-1, 0), LEFT(0, -1), RIGHT(0, 1) }
+// one way, forward toward the goal (screen up), back, or to the player's left or right. glyph is what the button shows.
+enum class Arrow(val forward: Int, val right: Int, val glyph: String) { UP(1, 0, "↑"), DOWN(-1, 0, "↓"), LEFT(0, -1, "←"), RIGHT(0, 1, "→") }
 
 // The sizes a player can choose, in dp: long is the length across the way a button points (up and down are wide, left and
 // right are tall), deep the other side. The tester expects mainly to make them longer (#62).

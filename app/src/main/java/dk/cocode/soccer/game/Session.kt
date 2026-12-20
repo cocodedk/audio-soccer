@@ -43,7 +43,7 @@ class Session(
 ) {
     private var visible = true // false while the app is in the background
     private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink) { stage.saySetting() }
-    private val pad = PadChoices(prefs, scope, { talk.save(it) }) { stage.saySetting() }
+    internal val pad = PadChoices(prefs, scope, { talk.save(it) }) { stage.saySetting() }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private var learn: Learn? = null
 
@@ -76,7 +76,7 @@ class Session(
 
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
-    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book)
+    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, pad::boxes)
     private val fingers = Fingers(stage, run, reader, nowMs, ::home)
     private val mutableAwake = MutableStateFlow(false)
 
@@ -103,8 +103,11 @@ class Session(
         scope.launch { reader.on.drop(1).collect(::readerChanged) }
     }
 
-    // The height of the screen the touches come from, in dp: the menu's bands are equal parts of it.
-    fun resize(heightDp: Float) = fingers.resize(heightDp)
+    // The screen the touches come from, in dp: the menu's bands are equal parts of its height; the arrow buttons sit on it.
+    fun resize(widthDp: Float, heightDp: Float) {
+        fingers.resize(heightDp)
+        pad.resize(widthDp, heightDp)
+    }
 
     // The app is going away: the speech engine is let go.
     fun close() = talk.close()
@@ -113,11 +116,8 @@ class Session(
     fun touch(phase: Phase, t: Touch) = fingers.touch(phase, t)
 
     fun menu(input: MenuInput) = stage.menu(input)
-
     fun choose(index: Int) = stage.choose(index)
-
     fun play(input: PlayInput) = run.play(input)
-
     fun steer(dir: Vec) = run.steer(dir)
 
     // The system's back: true if the session took it, false on a screen with nowhere to go back to. On Home it leaves the app only

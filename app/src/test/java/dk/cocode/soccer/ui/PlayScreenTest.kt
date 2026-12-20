@@ -6,10 +6,12 @@ import androidx.compose.ui.test.cancel
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.up
 import androidx.compose.ui.unit.dp
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.game.Rig
 import dk.cocode.soccer.game.Screen
 import org.junit.Assert.assertEquals
@@ -63,6 +65,19 @@ class PlayScreenTest {
         play(r, WindowInsets(top = 100.dp))
         val x = r.player.x
         compose.onRoot().performTouchInput { dragUp(endY = 5f) }
+        r.frames(1.0)
+        assertTrue(r.player.x > x + 3)
+    }
+
+    // The arrow buttons (#62): drawn when they are on, and a finger held on one runs that way.
+    @Test
+    fun aFingerHeldOnTheDrawnUpButtonRunsTowardTheGoal() {
+        val r = Rig(arrows = true)
+        play(r)
+        compose.onNodeWithText(Arrow.DOWN.glyph).assertExists()
+        val up = compose.onNodeWithText(Arrow.UP.glyph).fetchSemanticsNode().boundsInRoot.center
+        val x = r.player.x
+        compose.onRoot().performTouchInput { down(up) }
         r.frames(1.0)
         assertTrue(r.player.x > x + 3)
     }

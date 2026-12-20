@@ -1,5 +1,8 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.input.Arrow
+import dk.cocode.soccer.core.input.Box
+import dk.cocode.soccer.core.input.ArrowPad
 import dk.cocode.soccer.core.audio.FANFARE_GAIN
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
@@ -42,12 +45,14 @@ internal class Round(
     private val log: (String) -> Unit,
     private val onPause: () -> Unit,
     onDone: (LevelResult) -> Unit,
+    arrows: () -> Map<Arrow, Box>, // where the arrow buttons are, none while they are off (#62)
 ) {
     private val game = Game(rand, talk.strings, talk::say, onDone, records) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, nowMs)
     private val soundscape = Soundscape(sink)
     private val lineUp = LineUp()
     private val gestures = PlayGestures()
+    private val pad = ArrowPad(arrows)
     private var dir = Vec.ZERO
     private var world: World? = null
     private var sinceLog = 0.0
@@ -59,10 +64,11 @@ internal class Round(
         newRound()
     }
 
-    // A finger's event, in dp, on the clock of nowMs. The gestures steer and tap; a run begun cuts off the guidance (#55).
+    // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
+    // which steer and tap; the buttons' run comes first. A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
-        gestures.on(phase, t)?.let(::play)
-        dir = gestures.dir
+        if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::play)
+        dir = pad.dir.takeIf { it != Vec.ZERO } ?: gestures.dir
         if (dir != Vec.ZERO) cutGuide()
     }
 
@@ -84,6 +90,7 @@ internal class Round(
     // The screen changed, or the player was taken away: a finger still down must not act on what comes next.
     fun reset() {
         gestures.reset()
+        pad.reset()
         dir = Vec.ZERO
     }
 

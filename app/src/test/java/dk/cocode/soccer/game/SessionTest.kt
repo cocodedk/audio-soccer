@@ -166,7 +166,7 @@ class SessionTest {
         val r = Rig()
         r.session.play(PlayInput.KICK)
         r.session.steer(Vec.ZERO)
-        r.session.resize(800f)
+        r.session.resize(400f, 800f)
         assertEquals(Screen.Home, r.screen)
     }
 }

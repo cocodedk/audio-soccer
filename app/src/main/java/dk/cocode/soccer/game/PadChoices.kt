@@ -1,6 +1,8 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.ArrowSize
+import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.platform.Prefs
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +21,17 @@ internal class PadChoices(
         private set
     var pad = Pad.DEFAULT
         private set
+    private var widthDp = 0f // the screen the touches come from
+    private var heightDp = 0f
+
+    fun resize(widthDp: Float, heightDp: Float) {
+        this.widthDp = widthDp
+        this.heightDp = heightDp
+    }
+
+    // Where the buttons are on that screen, or on one widthDp by heightDp: none while they are off.
+    fun boxes(widthDp: Float = this.widthDp, heightDp: Float = this.heightDp): Map<Arrow, Box> =
+        if (on) pad.boxes(widthDp, heightDp) else emptyMap()
 
     fun load() {
         scope.launch {

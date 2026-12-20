@@ -33,13 +33,14 @@ class Rig(
     speechRate: Float? = null, // the speech rate kept on the phone
     speechVolume: Float = 1f, // the speech volume kept on the phone
     headphones: Boolean = false, // the Sound setting kept on the phone
+    arrows: Boolean = false, // the arrow buttons kept on the phone
 ) {
     val speeches = mutableListOf<FakeSpeech>()
     val reader = FakeReader(readerOn)
     val haptics = FakeHaptics()
     val audio = FakeAudio()
     val sink = FakeSink()
-    val prefs = FakePrefs(lang, savedEngine, failWrites, records, speechRate, speechVolume, headphones)
+    val prefs = FakePrefs(lang, savedEngine, failWrites, records, speechRate, speechVolume, headphones, arrows)
     val log = mutableListOf<String>()
     var dial: VoiceDial? = null // the one the session hands its engines
     var now = 0L
