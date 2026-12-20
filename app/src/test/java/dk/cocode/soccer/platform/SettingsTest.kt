@@ -1,6 +1,6 @@
 package dk.cocode.soccer.platform
 
-import dk.cocode.soccer.core.input.ArrowSize
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -75,9 +75,9 @@ class SettingsTest {
         settings.setArrows(true)
         assertEquals(true, settings.arrows.first())
         assertEquals(Pad.DEFAULT, settings.pad.first())
-        val long = Pad.DEFAULT.copy(size = ArrowSize.LONG)
-        settings.setPad(long)
-        assertEquals(long, settings.pad.first())
+        val moved = Pad.DEFAULT.moved(Arrow.UP, 10f, 10f, 100f, 100f)
+        settings.setPad(moved)
+        assertEquals(moved, settings.pad.first())
     }
 
     @Test

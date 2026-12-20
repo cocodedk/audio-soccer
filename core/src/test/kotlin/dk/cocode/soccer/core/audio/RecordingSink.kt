@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.audio
 
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.close
@@ -27,6 +28,8 @@ class RecordingSink : SoundSink {
     override fun silence() {
         silences += 1
     }
+
+    override fun wind(held: Set<Arrow>) = Unit
 
     fun of(sound: Sound) = plays.filter { it.sound == sound }
 

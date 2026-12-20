@@ -40,12 +40,12 @@ internal class Round(
     rand: Random,
     private val talk: Talk,
     private val nowMs: () -> Long,
-    sink: SoundSink,
+    private val sink: SoundSink,
     private val haptics: Haptics,
     private val log: (String) -> Unit,
     private val onPause: () -> Unit,
     onDone: (LevelResult) -> Unit,
-    arrows: () -> Map<Arrow, Box>, // where the arrow buttons are, none while they are off (#62)
+    private val arrows: () -> Map<Arrow, Box>, // where the arrow buttons are, none while they are off (#62)
 ) {
     private val game = Game(rand, talk.strings, talk::say, onDone, records) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, nowMs)
@@ -65,10 +65,10 @@ internal class Round(
     }
 
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
-    // which steer and tap; while a finger is on the pad, its run is the one. A run begun cuts off the guidance (#55).
+    // which tap, and steer only while the buttons are off (the tester, #80). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
-        if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::play)
-        dir = if (pad.holding) pad.dir else gestures.dir
+        if (pad.on(phase, t)) sink.wind(pad.held) else gestures.on(phase, t)?.let(::play) // the held buttons' wind (#80)
+        dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
         if (dir != Vec.ZERO) cutGuide()
     }
 
@@ -91,6 +91,7 @@ internal class Round(
     fun reset() {
         gestures.reset()
         pad.reset()
+        sink.wind(emptySet())
         dir = Vec.ZERO
     }
 

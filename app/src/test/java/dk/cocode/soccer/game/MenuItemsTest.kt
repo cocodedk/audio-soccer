@@ -120,16 +120,16 @@ class MenuItemsTest {
         assertEquals("Summary(level=2)", Screen.Summary(result).logName)
     }
 
-    // The arrow buttons (#62): turned on, Settings offers their size and the screen to arrange them.
+    // The arrow buttons (#62): turned on, Settings offers the screen to arrange them.
     @Test
-    fun turningTheArrowButtonsOnOffersTheirSizeAndTheArrangeScreen() {
+    fun turningTheArrowButtonsOnOffersTheArrangeScreen() {
         assertEquals("said", choose(Screen.Settings, 5))
-        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", ui.arrange), options(Screen.Settings).subList(5, 8).map { it.text })
-        assertEquals(listOf("said", "open Arrange"), (6..7).map { choose(Screen.Settings, it) })
-        assertEquals("Arrow button size: large", options(Screen.Settings)[6].text)
-        repeat(3) { options(Screen.Settings)[6].choose() }
-        assertEquals("Arrow button size: normal", options(Screen.Settings)[6].text) // round again
+        assertEquals(listOf("Arrow buttons: on", ui.arrange), options(Screen.Settings).subList(5, 7).map { it.text })
+        assertEquals("open Arrange", choose(Screen.Settings, 6))
         assertTrue(options(Screen.Arrange).isEmpty())
+        assertEquals(listOf(true, true, false), listOf(Screen.Play(1), Screen.Arrange, Screen.Settings).map(choices.pad::hidesBar))
+        choose(Screen.Settings, 5) // off
+        assertEquals(false, choices.pad.hidesBar(Screen.Play(1)))
     }
 
     @Test

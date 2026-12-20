@@ -16,13 +16,13 @@ class ArrowPad(private val boxes: () -> Map<Arrow, Box>) {
         Phase.UP, Phase.CANCEL -> fingers.containsKey(t.id).also { fingers.remove(t.id) }
     }
 
-    // Whether a finger is the pad's: the run is then the pad's alone, a standstill included.
-    val holding: Boolean get() = fingers.isNotEmpty()
+    // The buttons a finger is on now.
+    val held: Set<Arrow> get() = fingers.values.filterNotNull().toSet()
 
     val dir: Vec
         get() {
-            val held = fingers.values.filterNotNull().toSet()
-            return snap8(held.sumOf { it.forward }.toDouble(), held.sumOf { it.right }.toDouble())
+            val now = held
+            return snap8(now.sumOf { it.forward }.toDouble(), now.sumOf { it.right }.toDouble())
         }
 
     fun reset() = fingers.clear()

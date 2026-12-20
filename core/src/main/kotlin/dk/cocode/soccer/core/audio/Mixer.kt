@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.audio
 
+import dk.cocode.soccer.core.input.Arrow
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.math.min
@@ -26,6 +27,9 @@ interface SoundSink {
 
     // Fades out everything that sounds, the crowd bed too. For the moment the game stops: a pause, a menu, the background.
     fun silence()
+
+    // The arrow buttons a finger is on now (#80): each sounds its wind until it is no longer in the set.
+    fun wind(held: Set<Arrow>)
 }
 
 // Frames mixed at a time, so a render of any length needs no more than this one scratch buffer.
@@ -36,6 +40,7 @@ private sealed interface Command {
     class SetCrowd(val level: Double) : Command
     data object Silence : Command
     class Headphones(val on: Boolean) : Command
+    class SetWind(val held: Set<Arrow>) : Command
 }
 
 // Mixes every sound into stereo 16-bit samples, left and right interleaved: voices, then the limiter. play(), crowd() and silence() may come from any
@@ -53,6 +58,7 @@ class Mixer(seed: Long) : SoundSink {
     private val left = FloatArray(CHUNK)
     private val right = FloatArray(CHUNK)
     private var crowd: Crowd? = null
+    private val winds = arrayOfNulls<Wind>(Arrow.entries.size) // by the arrow's ordinal
 
     internal val voiceCount get() = voices.size
 
@@ -73,6 +79,8 @@ class Mixer(seed: Long) : SoundSink {
 
     // Fades everything that sounds out over 60 ms; sounds played after it are not touched.
     override fun silence() = push(Command.Silence)
+
+    override fun wind(held: Set<Arrow>) = push(Command.SetWind(held))
 
     private fun push(command: Command) {
         while (true) {
@@ -106,10 +114,11 @@ class Mixer(seed: Long) : SoundSink {
         val commands = pending.exchange(emptyList())
         for (i in commands.indices) {
             when (val c = commands[i]) {
-                is Command.Play -> sfx.play(c.sound, c.gain, c.behind, c.stretch, if (limiter.loudness == Loudness.HEADPHONES) c.pan else 0.0)
+                is Command.Play -> sfx.play(c.sound, c.gain, c.behind, c.stretch, panned(c.pan))
                 is Command.SetCrowd -> setCrowd(c.level)
                 Command.Silence -> silenceAll()
                 is Command.Headphones -> limiter.loudness = if (c.on) Loudness.HEADPHONES else Loudness.SPEAKERS
+                is Command.SetWind -> setWind(c.held)
             }
         }
     }
@@ -117,6 +126,7 @@ class Mixer(seed: Long) : SoundSink {
     // The crowd bed fades with the rest, and a crowd() after it starts a new bed, as the trial's stopAll() does.
     private fun silenceAll() {
         crowd = null
+        winds.fill(null)
         for (i in voices.indices) voices[i].fadeOut()
     }
 
@@ -129,6 +139,25 @@ class Mixer(seed: Long) : SoundSink {
             voices += bed
         }
         bed.ramp(level)
+    }
+
+    // A pan is heard only with headphones; on the speaker both ears hear the same.
+    private fun panned(pan: Double) = if (limiter.loudness == Loudness.HEADPHONES) pan else 0.0
+
+    // A wind let go ramps down and ends itself; a wind held anew starts its own voice; a wind still held goes on.
+    private fun setWind(held: Set<Arrow>) {
+        for (a in Arrow.entries) {
+            val w = winds[a.ordinal]
+            if (w != null && a !in held) {
+                w.ramp(0.0)
+                winds[a.ordinal] = null
+            } else if (w == null && a in held) {
+                val new = Wind(Random(rng.nextLong()), a, panned(a.right * WIND_SIDE_PAN))
+                winds[a.ordinal] = new
+                voices += new
+                new.ramp(WIND_LEVEL)
+            }
+        }
     }
 
     private fun mixVoices(n: Int) {

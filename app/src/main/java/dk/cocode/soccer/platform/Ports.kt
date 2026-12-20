@@ -58,7 +58,7 @@ interface Prefs {
     val speechVolume: Flow<Float> // a share of full volume, full if none was chosen
     val headphones: Flow<Boolean> // the Sound setting: false (the phone's speaker) if none was chosen
     val arrows: Flow<Boolean> // the arrow buttons: off if none was chosen
-    val pad: Flow<Pad> // where the arrow buttons are and their size: Pad.DEFAULT if none was kept
+    val pad: Flow<Pad> // where the arrow buttons are: Pad.DEFAULT if none was kept
     suspend fun setLang(lang: Lang)
     suspend fun setEngine(pkg: String)
     suspend fun setRecords(records: Records)

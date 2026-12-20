@@ -22,12 +22,9 @@ class ArrowsTest {
     fun eachButtonIsItsSizeAroundItsSpotKeptWholeOnTheScreenAndTheDefaultsDoNotOverlap() {
         val pad = Pad.DEFAULT
         assertEquals(Box(52f, 552f, 148f, 648f), pad.box(LEFT, w, h).rounded())
-        val long = pad.copy(size = ArrowSize.LONGER)
-        assertEquals(Box(72f, 64f, 328f, 176f), long.box(UP, w, h).rounded()) // wide
-        assertEquals(Box(144f, 64f, 400f, 176f), long.moved(UP, 390f, 120f, w, h).box(UP, w, h).rounded()) // kept inside the edge
-        assertEquals(112f to 256f, long.box(LEFT, w, h).let { it.right - it.left to it.bottom - it.top }) // tall
+        assertEquals(Box(304f, 72f, 400f, 168f), pad.moved(UP, 390f, 120f, w, h).box(UP, w, h).rounded()) // kept inside the edge
         assertEquals(Box(0f, 0f, 50f, 50f), pad.box(UP, 50f, 50f)) // never bigger than the screen
-        for (size in ArrowSize.entries) for ((sw, sh) in listOf(w to h, 360f to 640f)) assertFalse(pad.copy(size = size).crowded(sw, sh))
+        for ((sw, sh) in listOf(w to h, 360f to 640f)) assertTrue(Arrow.entries.all { pad.clash(it, sw, sh) == null })
         assertEquals(setOf(UP, DOWN, LEFT, RIGHT), pad.boxes(w, h).keys)
     }
 
@@ -38,17 +35,17 @@ class ArrowsTest {
         val moved = Pad.DEFAULT.moved(RIGHT, 150f, 600f, w, h)
         assertEquals(Spot(0.375f, 0.75f), moved.spots[RIGHT])
         assertEquals(LEFT, moved.clash(RIGHT, w, h))
-        assertTrue(moved.crowded(w, h))
         assertEquals(Spot(1f, 0f), Pad.DEFAULT.moved(UP, 500f, -9f, w, h).spots[UP]) // a spot stays on the screen
         assertFalse(Box(0f, 0f, 10f, 10f).overlaps(Box(10f, 0f, 20f, 10f))) // touching edges is no overlap
     }
 
     @Test
     fun aPadIsKeptAsOneLineAndAnUnreadableOneIsTheDefault() {
-        val pad = Pad.DEFAULT.copy(size = ArrowSize.LONG).moved(UP, 100f, 200f, w, h)
-        assertEquals("LONG 0.25 0.25 0.5 0.36 0.25 0.75 0.75 0.75", pad.encode())
+        val pad = Pad.DEFAULT.moved(UP, 100f, 200f, w, h)
+        assertEquals("0.25 0.25 0.5 0.36 0.25 0.75 0.75 0.75", pad.encode())
         assertEquals(pad, Pad.decode(pad.encode()))
-        for (bad in listOf(null, "", "HUGE 0 0 0 0 0 0 0 0", "LONG 0.1 x 0 0 0 0 0 0", "LONG 0.1", "NORMAL NaN 0 0 0 0 0 0 0", "NORMAL 2 0 0 0 0 0 0 0")) assertEquals(Pad.DEFAULT, Pad.decode(bad))
+        assertEquals(pad, Pad.decode("LONG " + pad.encode())) // kept by 0.1.7, with a size
+        for (bad in listOf(null, "", "0.1 x 0 0 0 0 0 0", "0.1", "A B 0 0 0 0 0 0 0 0", "HUGE 0 0 0 0 0 0 0 0", "NaN 0 0 0 0 0 0 0", "2 0 0 0 0 0 0 0")) assertEquals(Pad.DEFAULT, Pad.decode(bad))
     }
 
     @Test
@@ -68,12 +65,10 @@ class ArrowsTest {
         assertEquals(Vec(0.0, 1.0), pad.dir)
         assertTrue(pad.on(Phase.DOWN, Touch(4, 100f, 600f, 70))) // left and right together
         assertEquals(Vec.ZERO, pad.dir)
-        assertTrue(pad.holding)
         assertTrue(pad.on(Phase.CANCEL, Touch(4, 100f, 600f, 80)))
         assertTrue(pad.on(Phase.UP, Touch(3, 300f, 600f, 90)))
         assertFalse(pad.on(Phase.UP, Touch(3, 300f, 600f, 99)))
         pad.reset()
-        assertFalse(pad.holding)
         assertEquals(Vec.ZERO, pad.dir)
         assertNull(ArrowPad { emptyMap() }.on(Phase.DOWN, Touch(1, 100f, 600f, 0)).takeIf { it })
     }

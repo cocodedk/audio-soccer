@@ -1,7 +1,6 @@
 package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.input.Arrow
-import dk.cocode.soccer.core.input.ArrowSize
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
@@ -21,7 +20,6 @@ interface UiStrings {
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String
     fun arrows(on: Boolean): String // the Settings item that turns the arrow buttons on and off
-    fun arrowSize(size: ArrowSize, crowded: Boolean): String // the Settings item that cycles their size, and says when they overlap
     val arrange: String // the Settings item that opens the screen to place them
     val arrangeIntro: String // said on that screen
     fun arrowName(a: Arrow): String // a button, "the up button"

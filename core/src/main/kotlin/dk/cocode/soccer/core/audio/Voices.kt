@@ -14,10 +14,6 @@ private const val FADE_SECONDS = 0.06
 
 private const val DULL_HZ = 2000.0 // behind: keeps the tick's 2.5 kHz tone and the rattle's mid grain
 
-// How long the crowd bed takes to reach a new level: the trial's ordinary swells run 1.2 to 2 s (its goal swell 0.3 s,
-// but SoundSink has one ramp).
-private const val CROWD_RAMP_SECONDS = 1.2
-
 internal fun frames(seconds: Double) = (seconds * SAMPLE_RATE).roundToInt()
 
 // The trial's gain envelope: an exponential ramp from FLOOR up to the gain, held for hold seconds if asked (the whistle),
@@ -109,7 +105,7 @@ internal class NoiseBurst(
     override fun next(): Double = filter.process(rng.noise()) * envelope.step()
 }
 
-private fun Random.noise() = nextDouble() * 2 - 1
+internal fun Random.noise() = nextDouble() * 2 - 1
 
 internal enum class Wave { SINE, TRIANGLE }
 
@@ -149,33 +145,5 @@ internal class Tone(
         if (phase >= 1.0) phase -= 1.0
         freq *= glideRatio
         return s * e
-    }
-}
-
-// The crowd bed: noise through the trial's band and low filters, at a level that moves in a straight ramp to each
-// new target. It plays until a ramp to 0 has run out.
-internal class Crowd(private val rng: Random) : Voice(0, 1.0, false, 0.0) {
-    private val band = Biquad(FilterType.BANDPASS, 650.0, 0.5)
-    private val low = Biquad(FilterType.LOWPASS, 550.0, 1.0)
-    private var level = 0.0
-    private var target = 0.0
-    private var step = 0.0
-    private var left = 0
-
-    fun ramp(to: Double) {
-        target = to
-        left = frames(CROWD_RAMP_SECONDS)
-        step = (to - level) / left
-    }
-
-    override fun next(): Double {
-        if (left > 0) {
-            level += step
-            if (--left == 0) {
-                level = target
-                if (target == 0.0) end()
-            }
-        }
-        return low.process(band.process(rng.noise())) * level
     }
 }

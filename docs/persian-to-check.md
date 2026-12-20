@@ -28,7 +28,6 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | newRecord(time), in FaGame.kt | New record: {time} seconds. (in the level summary) | رکورد جدید: {time} ثانیه. |
 | allWon, in FaGame.kt, reworded #61 | Every round won. (in the summary, and after a level's name once it happened) | همهٔ دورها را بردید. |
 | arrows(on), in FaUi.kt, new #62 | Arrow buttons: on / Arrow buttons: off | دکمه‌های جهت: روشن / دکمه‌های جهت: خاموش |
-| arrowSize(size, crowded), in FaUi.kt, new #62 | Arrow button size: normal / large / long / longer, then ". Some buttons now overlap. Arrange them again." when they do | اندازهٔ دکمه‌های جهت: معمولی / بزرگ / بلند / بلندتر، و ". حالا چند دکمه روی هم افتاده‌اند. دوباره آن‌ها را بچینید." |
 | arrange, in FaUi.kt, new #62 | Arrange the arrow buttons | چیدن دکمه‌های جهت |
 | arrangeIntro, in FaUi.kt, new #62 | Drag each arrow button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture. | هر دکمهٔ جهت را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید. |
 | arrowName(a), in FaUi.kt, new #62 | the up / down / left / right button | دکمهٔ بالا / پایین / چپ / راست |
