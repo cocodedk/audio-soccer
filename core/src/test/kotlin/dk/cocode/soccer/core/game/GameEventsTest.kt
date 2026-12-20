@@ -44,7 +44,7 @@ class GameEventsTest {
     fun aGoalEndsTheRoundAndSaysGoal() {
         val h = GameHarness(2)
         h.game.startLevel(2)
-        h.place(Vec(35.0, 10.0), Vec(35.5, 10.0))
+        h.place(Vec(55.0, 15.0), Vec(55.5, 15.0))
         h.game.action(Action.KICK)
         val events = mutableListOf<Event>()
         repeat(60) { events += h.game.update(0.05, Vec.ZERO) }
@@ -57,7 +57,7 @@ class GameEventsTest {
     fun aPostSaysPostAtNormalPriority() {
         val h = GameHarness(2)
         h.game.startLevel(2)
-        h.place(Vec(10.0, 10.0), Vec(39.9, 8.5), Vec(5.0, 0.0))
+        h.place(Vec(10.0, 10.0), Vec(59.9, 12.75), Vec(5.0, 0.0))
         h.tick(0.2)
         assertTrue(Line("Post!", key = "post", gapMs = 800) in h.said)
     }
@@ -66,15 +66,15 @@ class GameEventsTest {
     fun aWideShotToTheRightSaysWideRightAndADribbledBallAgainstTheEndWallSaysWideOfTheGoal() {
         val shot = GameHarness(2)
         shot.game.startLevel(2)
-        shot.place(Vec(29.5, 16.0), Vec(30.0, 16.0))
+        shot.place(Vec(49.5, 21.0), Vec(50.0, 21.0))
         shot.kick()
         shot.tick(2.0)
         assertTrue(Line("Wide right", key = "wide", gapMs = 1000) in shot.said)
         assertEquals(1, shot.game.stats.wide)
-        for ((y, side) in listOf(3.0 to "left", 17.0 to "right")) {
+        for ((y, side) in listOf(9.0 to "left", 21.0 to "right")) {
             val h = GameHarness(2)
             h.game.startLevel(2)
-            h.place(Vec(10.0, 10.0), Vec(39.9, y), Vec(5.0, 0.0))
+            h.place(Vec(10.0, 10.0), Vec(59.9, y), Vec(5.0, 0.0))
             h.tick(0.2)
             assertTrue(Line("Wide $side of the goal", key = "wide", gapMs = 2500) in h.said, side)
             assertEquals(0, h.game.stats.wide, "a dribbled ball is called, not counted")
@@ -85,7 +85,7 @@ class GameEventsTest {
     fun endWallsAreOnlyCalledInLevels2And3AndOnlyAtTheGoalEnd() {
         val one = GameHarness()
         one.game.startLevel(1)
-        one.place(Vec(10.0, 10.0), Vec(39.9, 3.0), Vec(5.0, 0.0))
+        one.place(Vec(10.0, 10.0), Vec(59.9, 9.0), Vec(5.0, 0.0))
         one.tick(0.2)
         assertEquals(1, one.said.size, "level 1 says only its intro")
         val two = GameHarness(2)
@@ -99,7 +99,7 @@ class GameEventsTest {
     fun theKeepersVoyIsSaidInAHighPitch() {
         val h = GameHarness(3)
         h.game.startLevel(3)
-        h.place(Vec(35.5, 10.0), Vec(36.0, 10.0))
+        h.place(Vec(55.5, 15.0), Vec(56.0, 15.0))
         h.game.update(0.05, Vec.ZERO)
         assertEquals(Line("Voy!", pitch = 1.4f), h.said.last())
     }

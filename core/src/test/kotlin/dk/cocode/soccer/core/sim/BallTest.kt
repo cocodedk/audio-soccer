@@ -10,25 +10,25 @@ import kotlin.math.tan
 class BallTest {
     @Test
     fun aimedInCoversTheMouthPlusMinusOneMetre() {
-        assertEquals(7.5, AIM_LOW)
-        assertEquals(12.5, AIM_HIGH)
-        assertTrue(aimedIn(7.5) && aimedIn(10.0) && aimedIn(12.5))
-        assertFalse(aimedIn(7.49) || aimedIn(12.51))
+        assertEquals(11.75, AIM_LOW)
+        assertEquals(18.25, AIM_HIGH)
+        assertTrue(aimedIn(11.75) && aimedIn(15.0) && aimedIn(18.25))
+        assertFalse(aimedIn(11.74) || aimedIn(18.26))
     }
 
     @Test
     fun crossingYIsWhereTheLineMeetsTheGoalLine() {
-        close(crossingY(30.0, 10.0, 0.0), 10.0)
-        close(crossingY(30.0, 10.0, KICK_ANGLE), 10 + 10 * tan(KICK_ANGLE))
-        close(crossingY(30.0, 10.0, -KICK_ANGLE), 10 - 10 * tan(KICK_ANGLE))
+        close(crossingY(50.0, 15.0, 0.0), 15.0)
+        close(crossingY(50.0, 15.0, KICK_ANGLE), 15 + 10 * tan(KICK_ANGLE))
+        close(crossingY(50.0, 15.0, -KICK_ANGLE), 15 - 10 * tan(KICK_ANGLE))
     }
 
     @Test
     fun goalSideIsAheadWhenAStraightKickGoesInElseWhichWayTheGoalLies() {
-        assertEquals(GoalSide.AHEAD, goalSide(10.0))
-        assertEquals(GoalSide.AHEAD, goalSide(12.5))
-        assertEquals(GoalSide.LEFT, goalSide(15.0))
-        assertEquals(GoalSide.RIGHT, goalSide(3.0))
+        assertEquals(GoalSide.AHEAD, goalSide(15.0))
+        assertEquals(GoalSide.AHEAD, goalSide(18.25))
+        assertEquals(GoalSide.LEFT, goalSide(22.0))
+        assertEquals(GoalSide.RIGHT, goalSide(8.0))
     }
 
     @Test

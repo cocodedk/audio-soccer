@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { distanceGain, beaconEvery, sideWord, nearBoard, createSideCaller, SIDE_GAP } from '../js/speakers.js';
-import { guideText, SHOT_RANGE } from '../js/world.js';
+import { guideText, SHOT_RANGE, PITCH_L, GOAL } from '../js/world.js';
 import { getSoundMode, speakersOn, setSoundMode, SOUND_MODES } from '../js/soundmode.js';
 import { close } from './helpers.mjs';
 
@@ -68,18 +68,18 @@ test('side word for the ball, once ahead is heard: ahead within 1.5 m far off, 0
 });
 
 test('side word for the goal: ahead exactly when a straight kick lines up, at any distance', () => {
-  for (const x of [5, 10, 15, 20, 25, 30, 35]) {
-    for (let y = 0.5; y <= 19.5; y += 0.25) {
+  for (const x of [25, 30, 35, 40, 45, 50, 55]) {
+    for (let y = 0.5; y <= 29.5; y += 0.25) {
       const ball = { x, y }, text = guideText({ x: x - 0.5, y }, ball), word = sideWord({ x: x - 0.5, y }, ball, true);
-      if (40 - x <= SHOT_RANGE) assert.equal(word === 'ahead', /straight ahead/.test(text), `${x},${y} ${text}`);
+      if (PITCH_L - x <= SHOT_RANGE) assert.equal(word === 'ahead', /straight ahead/.test(text), `${x},${y} ${text}`);
       else assert.match(text, /too far to shoot/, 'beyond range W says so, whatever the word');
       assert.ok(['ahead', 'left', 'right'].includes(word), 'the goal is never behind, and always has a word');
-      if (word === 'left') assert.ok(y > 10);
-      if (word === 'right') assert.ok(y < 10);
+      if (word === 'left') assert.ok(y > GOAL.y);
+      if (word === 'right') assert.ok(y < GOAL.y);
     }
   }
-  assert.equal(sideWord({ x: 5, y: 10 }, { x: 5.5, y: 10 }, true), 'ahead', 'far off and lined up: ahead stops a sideways run');
-  assert.equal(sideWord({ x: 5, y: 3 }, { x: 5.5, y: 3 }, true), 'right', 'far off, the sides still steer');
+  assert.equal(sideWord({ x: 25, y: 15 }, { x: 25.5, y: 15 }, true), 'ahead', 'far off and lined up: ahead stops a sideways run');
+  assert.equal(sideWord({ x: 25, y: 8 }, { x: 25.5, y: 8 }, true), 'right', 'far off, the sides still steer');
 });
 
 test('near board: within BOARD_NEAR of the left or right board, else none', () => {
@@ -87,7 +87,7 @@ test('near board: within BOARD_NEAR of the left or right board, else none', () =
   assert.equal(nearBoard({ y: 0.3 }), 'left');
   assert.equal(nearBoard({ y: 1.5 }), null);
   assert.equal(nearBoard({ y: 10 }), null);
-  assert.equal(nearBoard({ y: 18.6 }), 'right');
+  assert.equal(nearBoard({ y: 28.6 }), 'right');
 });
 
 test('side caller: one word per 1.5 s, never the same word twice in a row', () => {

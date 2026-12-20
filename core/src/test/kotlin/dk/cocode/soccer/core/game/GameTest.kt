@@ -76,7 +76,7 @@ class GameTest {
         h.walkToBall()
         val r = h.game.rounds[0]
         assertEquals(Ending.SUCCESS, r.ending)
-        assertTrue(r.startDist >= 10)
+        assertTrue(r.startDist >= 15)
         close(r.startDist, dist(ball, player))
         assertEquals(ball.x < player.x, r.startBehind)
         val efficiency = checkNotNull(r.efficiency)
@@ -88,7 +88,7 @@ class GameTest {
     fun level2AWideShotIsCountedCalledAndRecorded() {
         val h = GameHarness(2)
         h.game.startLevel(2)
-        h.place(Vec(29.5, 4.0), Vec(30.0, 4.0))
+        h.place(Vec(49.5, 9.0), Vec(50.0, 9.0))
         h.game.update(0.05, UP) // the first press starts the clock
         h.kick()
         h.tick(2.0)
@@ -103,7 +103,7 @@ class GameTest {
     fun level3ASaveIsCountedAndSaidAndEfficiencyIsOnlyForLevel1() {
         val h = GameHarness(3)
         h.game.startLevel(3)
-        h.place(Vec(29.5, 10.0), Vec(30.0, 10.0))
+        h.place(Vec(49.5, 15.0), Vec(50.0, 15.0))
         h.kick()
         h.tick(2.0)
         val s = h.game.stats
@@ -136,7 +136,7 @@ class GameTest {
     fun level2AKickThatStopsShortThenIsTakenAndDribbledInIsRecordedShortNotGoal() {
         val h = GameHarness(2)
         h.game.startLevel(2)
-        h.place(Vec(2.5, 10.0), Vec(3.0, 10.0))
+        h.place(Vec(2.5, 15.0), Vec(3.0, 15.0))
         h.game.update(0.05, UP)
         h.kick()
         val shots = h.game.stats.shots

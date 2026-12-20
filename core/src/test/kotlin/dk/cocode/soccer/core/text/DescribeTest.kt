@@ -43,33 +43,33 @@ class DescribeTest {
 
     @Test
     fun guideTooFarToShootBeyondTheShotRange() {
-        assertEquals("Goal, 30 metres, too far to shoot", guideText(Vec(10.0, 10.0), en))
+        assertEquals("Goal, 50 metres, too far to shoot", guideText(Vec(10.0, 15.0), en))
         assertTrue(guideText(Vec(PITCH_L - SHOT_RANGE - 0.1, GOAL.y), en).endsWith("too far to shoot"))
         assertTrue(guideText(Vec(PITCH_L - SHOT_RANGE + 0.1, GOAL.y), en).endsWith("straight ahead"))
     }
 
     @Test
     fun guideStraightAheadExactlyWhenAStraightKickScoresWithAimHelp() {
-        for (y in listOf(7.5, 8.0, 10.0, 12.0, 12.5)) assertTrue(guideText(Vec(31.0, y), en).endsWith("straight ahead"), "y $y")
-        for (y in listOf(7.4, 12.6, 3.0, 17.0)) assertFalse(guideText(Vec(31.0, y), en).contains("straight ahead"), "y $y")
+        for (y in listOf(11.75, 12.0, 15.0, 18.0, 18.25)) assertTrue(guideText(Vec(51.0, y), en).endsWith("straight ahead"), "y $y")
+        for (y in listOf(11.65, 18.35, 8.0, 22.0)) assertFalse(guideText(Vec(51.0, y), en).contains("straight ahead"), "y $y")
     }
 
     @Test
     fun guideSlightlyLeftOrRightExactlyWhenTheMatching15DegreeKickScoresOtherwiseMetresToMove() {
-        // 10 m out a 15 degree kick moves the line 2.68 m, so from y 4.82 upward the right kick reaches the window
-        assertTrue(guideText(Vec(30.0, 5.0), en).endsWith("slightly right"))
-        assertTrue(guideText(Vec(30.0, 7.4), en).endsWith("slightly right"))
-        assertTrue(guideText(Vec(30.0, 4.7), en).endsWith("move 3 metres right"))
-        assertTrue(guideText(Vec(30.0, 15.0), en).endsWith("slightly left"))
-        assertTrue(guideText(Vec(30.0, 15.3), en).endsWith("move 3 metres left"))
-        assertEquals("Goal, 10 metres, move 6 metres right", guideText(Vec(34.0, 2.0), en))
-        assertEquals("Goal, 10 metres, move 6 metres left", guideText(Vec(34.0, 18.5), en))
+        // 10 m out a 15 degree kick moves the line 2.68 m, so from y 9.07 upward the right kick reaches the window
+        assertTrue(guideText(Vec(50.0, 9.25), en).endsWith("slightly right"))
+        assertTrue(guideText(Vec(50.0, 11.65), en).endsWith("slightly right"))
+        assertTrue(guideText(Vec(50.0, 8.95), en).endsWith("move 3 metres right"))
+        assertTrue(guideText(Vec(50.0, 20.75), en).endsWith("slightly left"))
+        assertTrue(guideText(Vec(50.0, 21.05), en).endsWith("move 3 metres left"))
+        assertEquals("Goal, 10 metres, move 5 metres right", guideText(Vec(54.0, 7.0), en))
+        assertEquals("Goal, 10 metres, move 5 metres left", guideText(Vec(54.0, 23.0), en))
     }
 
     @Test
     fun guideAgreesWithTheKickWhatItPromisesIsWhatTheKickDoes() {
-        for (x in listOf(20.0, 25.0, 30.0, 35.0)) {
-            for (y in (2..38).map { it / 2.0 }) { // 1 to 19 in halves
+        for (x in listOf(40.0, 45.0, 50.0, 55.0)) {
+            for (y in (2..58).map { it / 2.0 }) { // 1 to 29 in halves
                 val text = guideText(Vec(x, y), en)
                 val side = if (y > GOAL.y) -1 else 1
                 val straight = aimedIn(crossingY(x, y, 0.0))
@@ -79,12 +79,12 @@ class DescribeTest {
                 else assertTrue(!straight && !angled, "$x,$y $text")
             }
         }
-        for (y in listOf(7.5, 8.2, 12.4)) assertTrue(kickFrom(30.0, y), "a straight kick scores from y $y")
+        for (y in listOf(11.75, 12.45, 18.15)) assertTrue(kickFrom(50.0, y), "a straight kick scores from y $y")
     }
 
     // The world after a sideways dribble and a stop; the simulation is deterministic, so building it again
     // gives a fresh copy to kick without disturbing the one that was asked.
-    private fun dribbled(y0: Double, key: String, secs: Double) = createWorld(Vec(30.0, y0), Vec(30.0, y0), hasBall = true).also {
+    private fun dribbled(y0: Double, key: String, secs: Double) = createWorld(Vec(50.0, y0), Vec(50.0, y0), hasBall = true).also {
         run(it, secs, arrows(key))
         run(it, 0.2) // stop; the ball stops with you and stays yours
     }
@@ -111,7 +111,7 @@ class DescribeTest {
     // has to be judged from the ball (where the kick leaves), not from the player.
     @Test
     fun wAfterASidewaysDribbleKickingAsToldDoesWhatItPromised() {
-        val differed = listOf(3.0 to "Right", 17.0 to "Left").sumOf { (y0, key) ->
+        val differed = listOf(8.0 to "Right", 22.0 to "Left").sumOf { (y0, key) ->
             (2..10).count { adviceHolds(y0, key, it * 0.25) } // 0.5 to 2.5 s
         }
         assertTrue(differed > 0, "some stops leave the ball where the player-based advice would be wrong")
@@ -119,13 +119,13 @@ class DescribeTest {
 
     @Test
     fun whereSaysPlaceBallGoalAndKeeperInEnglish() {
-        val w = createWorld(Vec(20.0, 1.0), Vec(20.0, 4.0), hasBall = false, keeper = true)
+        val w = createWorld(Vec(38.0, 1.0), Vec(38.0, 4.0), hasBall = false, keeper = true)
         assertEquals(
-            "Middle third, by the left board. Ball 3 o'clock, 3 metres. Goal, 22 metres, move 7 metres right. Keeper 1 o'clock, 22 metres.",
+            "Middle third, by the left board. Ball 3 o'clock, 3 metres. Goal, 26 metres, move 11 metres right. Keeper 1 o'clock, 26 metres.",
             whereText(w, en),
         )
-        val mine = createWorld(Vec(34.0, 10.0), Vec(34.5, 10.0), hasBall = true)
+        val mine = createWorld(Vec(54.0, 15.0), Vec(54.5, 15.0), hasBall = true)
         assertEquals("Attacking third, centre. Ball at your feet. Goal, 6 metres, straight ahead.", whereText(mine, en))
-        assertEquals("Defending third, by the right board. Ball 9 o'clock, 5 metres. Goal, 41 metres, too far to shoot.", whereText(createWorld(Vec(0.5, 19.0), Vec(0.5, 14.0)), en))
+        assertEquals("Defending third, by the right board. Ball 9 o'clock, 5 metres. Goal, 61 metres, too far to shoot.", whereText(createWorld(Vec(0.5, 29.0), Vec(0.5, 24.0)), en))
     }
 }

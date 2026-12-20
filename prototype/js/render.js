@@ -2,9 +2,12 @@
 // what the sound already says: the pitch, the player, the ball and the keeper. labels() gives the words
 // drawn on it ({ left, right, attack, you, keeper }) in the current language. size() gives the canvas's
 // size in CSS pixels: the phone test, which turns its canvas with CSS, passes the size before turning.
+import { PITCH_L, PITCH_W, GOAL, GOAL_WIDTH, POST_LEFT, THIRD } from './constants.js';
+
 const TURF = '#1E5A47', TURF2 = '#22654F', CHALK = '#F1F5EF', BOARD = '#A9C2CF', AMBER = '#F5B436';
 const HOME = '#F4F7F2', NAVY = '#16233A';
-const FRAME = { x0: -3.5, x1: 43.5, y0: -3, y1: 23 };
+const FRAME = { x0: -3.5, x1: PITCH_L + 3.5, y0: -3, y1: PITCH_W + 3 };
+const STRIPES = 10; // mown bands along the pitch
 const MIN_LABEL = 14; // CSS px: no label on the picture is drawn smaller
 
 export function createRenderer(cv, labels, size = () => cv.getBoundingClientRect()) {
@@ -29,29 +32,30 @@ export function createRenderer(cv, labels, size = () => cv.getBoundingClientRect
     c.direction = 'ltr'; // not the page's (resizing resets it): a Persian label is one right-to-left run either way
     c.fillStyle = TURF; c.fillRect(0, 0, cv.width, cv.height);
     c.fillStyle = TURF2;
-    for (let i = 1; i < 10; i += 2) c.fillRect(X(i * 4), Y(0), 4 * s, 20 * s);
+    const band = PITCH_L / STRIPES;
+    for (let i = 1; i < STRIPES; i += 2) c.fillRect(X(i * band), Y(0), band * s, PITCH_W * s);
     c.strokeStyle = CHALK; c.lineWidth = Math.max(1.5, 0.12 * s);
-    c.strokeRect(X(0), Y(0), 40 * s, 20 * s);
-    c.beginPath(); c.moveTo(X(20), Y(0)); c.lineTo(X(20), Y(20)); c.stroke();
-    circle(20, 10, 3); c.stroke();
-    c.beginPath(); c.arc(X(40), Y(10), 5 * s, Math.PI / 2, Math.PI * 1.5); c.stroke();
+    c.strokeRect(X(0), Y(0), PITCH_L * s, PITCH_W * s);
+    c.beginPath(); c.moveTo(X(PITCH_L / 2), Y(0)); c.lineTo(X(PITCH_L / 2), Y(PITCH_W)); c.stroke();
+    circle(PITCH_L / 2, PITCH_W / 2, 3); c.stroke();
+    c.beginPath(); c.arc(X(GOAL.x), Y(GOAL.y), 5 * s, Math.PI / 2, Math.PI * 1.5); c.stroke();
     c.setLineDash([0.4 * s, 0.4 * s]);
-    [40 / 3, 80 / 3].forEach((x) => { c.beginPath(); c.moveTo(X(x), Y(0)); c.lineTo(X(x), Y(20)); c.stroke(); });
+    [THIRD, 2 * THIRD].forEach((x) => { c.beginPath(); c.moveTo(X(x), Y(0)); c.lineTo(X(x), Y(PITCH_W)); c.stroke(); });
     c.setLineDash([]);
-    c.strokeRect(X(40), Y(8.5), 1.2 * s, 3 * s);
+    c.strokeRect(X(PITCH_L), Y(POST_LEFT), 1.2 * s, GOAL_WIDTH * s);
     c.fillStyle = BOARD;
-    c.fillRect(X(0), Y(-0.55), 40 * s, 0.55 * s);
-    c.fillRect(X(0), Y(20), 40 * s, 0.55 * s);
+    c.fillRect(X(0), Y(-0.55), PITCH_L * s, 0.55 * s);
+    c.fillRect(X(0), Y(PITCH_W), PITCH_L * s, 0.55 * s);
     c.fillStyle = CHALK; c.font = font(700, 0.95); c.textBaseline = 'middle';
     const { left, right, attack } = labels();
     c.textAlign = 'left';
     c.fillText(left, X(0.2), Y(-1.75));
-    c.fillText(right, X(0.2), Y(21.75));
+    c.fillText(right, X(0.2), Y(PITCH_W + 1.75));
     // On a narrow picture the attack label gives way to its arrow (its last word), so it never runs into the left label.
     const row = c.measureText(left).width + c.measureText(attack).width + 12 * dpr;
     const words = attack.split(' ');
     c.textAlign = 'right';
-    c.fillText(row <= X(39.8) - X(0.2) ? attack : words[words.length - 1], X(39.8), Y(-1.75));
+    c.fillText(row <= X(PITCH_L - 0.2) - X(0.2) ? attack : words[words.length - 1], X(PITCH_L - 0.2), Y(-1.75));
   }
 
   // A label in the current font and alignment, with a dark halo, so the chalk lines and stripes behind it never

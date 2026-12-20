@@ -16,14 +16,14 @@ class KickTest {
         return Kicked(w, step(w, DT, arrows(*keys), true))
     }
 
-    // Where the kicked ball's line crosses x = 40.
+    // Where the kicked ball's line crosses the goal line, x = PITCH_L.
     private fun crossing(k: Kicked): Double = k.w.ball.y + (k.w.ballVel.y / k.w.ballVel.x) * (PITCH_L - k.w.ball.x)
 
     private fun slope(vararg keys: String): Double = kickFrom(10.0, 10.0, *keys).w.ballVel.let { it.y / it.x }
 
     @Test
     fun spaceKicksStraightUpThePitchEverywhereWithNoAimAtTheGoalFromTheAttackingThird() {
-        for (x in listOf(5.0, 15.0, 25.0, 30.0, 35.0)) {
+        for (x in listOf(5.0, 15.0, 25.0, 45.0, 55.0)) {
             val k = kickFrom(x, 4.0)
             assertTrue(k.ev.has<Event.Kick>())
             close(k.w.ballVel.y, 0.0)
@@ -51,7 +51,7 @@ class KickTest {
             listOf("Down", "Right"), listOf("Down", "Left"),
         )
         for (keys in sets) {
-            for ((x, y) in listOf(2.0 to 10.0, 20.0 to 1.0, 30.0 to 19.0, 38.0 to 8.0, 39.5 to 10.0)) {
+            for ((x, y) in listOf(2.0 to 15.0, 20.0 to 1.0, 40.0 to 29.0, 58.0 to 12.0, 59.5 to 15.0)) {
                 val vx = kickFrom(x, y, *keys.toTypedArray()).w.ballVel.x
                 assertTrue(vx > 0, "$keys from $x,$y: vx $vx")
             }
@@ -60,21 +60,21 @@ class KickTest {
 
     @Test
     fun aimHelpALineThatAlreadyCrossesWithinTheMouthPlusMinus1mIsCorrectedToJustInsideThePost() {
-        fun at(y: Double, x: Double = 35.0) = crossing(kickFrom(x, y))
-        close(at(10.0), 10.0, 1e-6) // already in the goal: untouched
-        close(at(9.5), 9.5, 1e-6)
-        close(at(8.0), 8.9, 1e-6) // wide of the post by 0.5 m: pulled in to 0.4 m inside it
-        close(at(8.6), 8.9, 1e-6) // inside the post by 0.1 m
-        close(at(7.6), 8.9, 1e-6)
-        close(at(12.4), 11.1, 1e-6)
-        close(at(11.3), 11.1, 1e-6)
-        close(at(11.0), 11.0, 1e-6)
+        fun at(y: Double, x: Double = 55.0) = crossing(kickFrom(x, y))
+        close(at(15.0), 15.0, 1e-6) // already in the goal: untouched
+        close(at(14.5), 14.5, 1e-6)
+        close(at(12.25), 13.15, 1e-6) // wide of the post by 0.5 m: pulled in to 0.4 m inside it
+        close(at(12.85), 13.15, 1e-6) // inside the post by 0.1 m
+        close(at(11.85), 13.15, 1e-6)
+        close(at(18.15), 16.85, 1e-6)
+        close(at(17.05), 16.85, 1e-6)
+        close(at(16.75), 16.75, 1e-6)
     }
 
     @Test
     fun aimHelpLeavesALineAloneThatIsMoreThan1mOutsideTheMouth() {
-        for (y in listOf(7.4, 5.0, 1.0, 12.6, 15.0, 19.0)) {
-            val k = kickFrom(35.0, y)
+        for (y in listOf(11.65, 9.0, 1.0, 18.35, 21.0, 29.0)) {
+            val k = kickFrom(55.0, y)
             close(k.w.ballVel.y, 0.0)
             close(crossing(k), y, 1e-6)
         }
@@ -82,18 +82,18 @@ class KickTest {
 
     @Test
     fun aimHelpActsOnAnAngledLineTooAndAnAngledLineFarOutIsNotCorrected() {
-        val near = kickFrom(32.0, 8.0, "Right") // 8 + 8 tan 15 = 10.14: in the goal already
-        close(crossing(near), 8 + 8 * tan(KICK_ANGLE), 1e-6)
-        val edge = kickFrom(32.0, 10.0, "Right") // 10 + 2.14 = 12.14: pulled in to 11.1
-        close(crossing(edge), 11.1, 1e-6)
-        val far = kickFrom(20.0, 10.0, "Right").w.ballVel // 10 + 5.4 = 15.4: no help, wide
+        val near = kickFrom(52.0, 13.0, "Right") // 13 + 8 tan 15 = 15.14: in the goal already
+        close(crossing(near), 13 + 8 * tan(KICK_ANGLE), 1e-6)
+        val edge = kickFrom(52.0, 16.0, "Right") // 16 + 2.14 = 18.14: pulled in to 16.85
+        close(crossing(edge), 16.85, 1e-6)
+        val far = kickFrom(40.0, 15.0, "Right").w.ballVel // 15 + 5.4 = 20.4: no help, wide
         close(far.y / far.x, tan(KICK_ANGLE), 1e-9)
     }
 
     @Test
     fun kickDirIsAUnitVectorPointingUpThePitch() {
-        for ((y, side) in listOf(10.0 to 0.0, 4.0 to 1.0, 8.0 to -1.0, 12.4 to 1.0)) {
-            val d = kickDir(Vec(33.0, y), Vec(0.0, side))
+        for ((y, side) in listOf(15.0 to 0.0, 9.0 to 1.0, 12.25 to -1.0, 18.15 to 1.0)) {
+            val d = kickDir(Vec(53.0, y), Vec(0.0, side))
             close(hypot(d.x, d.y), 1.0, 1e-9)
             assertTrue(d.x > 0)
         }
@@ -101,7 +101,7 @@ class KickTest {
 
     @Test
     fun aStraightShotFromOutsideTheMouthHitsTheEndWallAndIsCalledWide() {
-        val w = createWorld(Vec(29.5, 4.0), Vec(30.0, 4.0), hasBall = true)
+        val w = createWorld(Vec(49.5, 9.0), Vec(50.0, 9.0), hasBall = true)
         step(w, DT, Vec.ZERO, true)
         val ev = run(w, 2.0)
         assertFalse(ev.has<Event.Goal>())
@@ -110,7 +110,7 @@ class KickTest {
 
     @Test
     fun aStraightShotFromCentre14mOutIsAGoalYouCannotKickABallYouDoNotHave() {
-        val w = createWorld(Vec(25.5, 10.0), Vec(26.0, 10.0), hasBall = true)
+        val w = createWorld(Vec(45.5, 15.0), Vec(46.0, 15.0), hasBall = true)
         step(w, DT, Vec.ZERO, true)
         assertTrue(run(w, 5.0).has<Event.Goal>())
         val none = createWorld(Vec(10.0, 10.0), Vec(30.0, 10.0))

@@ -86,7 +86,7 @@ export function updatePossession(w, dir, events) {
 }
 
 // Space never kicks backward: straight up the pitch (+x), or KICK_ANGLE toward the side while Left or
-// Right is held (Up and Down are ignored). Aim help acts only when that line already crosses x = 40
+// Right is held (Up and Down are ignored). Aim help acts only when that line already crosses the goal line
 // within the mouth +- AIM_MARGIN: it is then corrected to cross no further than AIM_INSIDE_POST inside
 // the nearer post. Everywhere else, lining up with the goal is the player's job. Any ball you have
 // (within LOSE_DIST) can be kicked.

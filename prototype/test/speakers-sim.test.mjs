@@ -62,7 +62,7 @@ test('with every word heard at once, obeying them takes the ball too', () => {
   }
 });
 
-// With the ball, from where level 2 and 3 rounds start (player x 4 to 16, any y, all beyond SHOT_RANGE):
+// With the ball, from where level 2 and 3 rounds start (player x 6 to 24, y 6 to 24, all beyond SHOT_RANGE):
 // obeying the calls for the goal must bring the ball into range lined up with the goal. 'ahead' has to come
 // out of range too, or a sideways run never stops (right, left, right... for the whole round).
 function steer(start, secs = 20) {
@@ -80,7 +80,7 @@ function steer(start, secs = 20) {
 }
 
 test('with the ball, obeying the calls from a level 2 or 3 start brings it into range lined up', () => {
-  for (let x = 4; x <= 16; x += 2) for (let y = 2; y <= 18; y += 1) {
+  for (let x = 6; x <= 24; x += 3) for (let y = 6; y <= 24; y += 2) {
     assert.notEqual(steer({ x, y }), null, `start ${x}, ${y}`);
   }
 });

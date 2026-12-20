@@ -27,7 +27,7 @@ html[lang="fa"] .v-title { font-family: var(--body); font-weight: 700; font-size
    the frame's height. The 50vh is for a browser without container units. */
 .v-frame { flex: 1; min-height: 0; position: relative; container-type: size }
 .v-frame canvas { position: absolute; left: 50%; top: 50%; max-width: none; width: 50vh;
-  width: min(100cqh, 100cqw * 47 / 26); transform: translate(-50%, -50%) rotate(-90deg) }
+  width: min(100cqh, 100cqw * 67 / 36); transform: translate(-50%, -50%) rotate(-90deg) }
 .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #F4F7F2; border: 3px solid #F5B436 }
 .dot.ball { width: 10px; height: 10px; background: #F5B436; border: 0 }
 .v-call { margin-inline-start: auto; padding: 2px 12px; border-radius: 999px; background: #F5B436; color: #16233A; font-size: 1.1rem }

@@ -86,9 +86,9 @@ class SpeakersTest {
     @Test
     fun sideWordForTheGoalIsAheadExactlyWhenAStraightKickLinesUpAtAnyDistance() {
         val en = gameStrings(Lang.EN)
-        for (x in listOf(5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0)) {
+        for (x in listOf(5.0, 15.0, 30.0, 40.0, 45.0, 50.0, 55.0)) {
             var y = 0.5
-            while (y <= 19.5) {
+            while (y <= 29.5) {
                 val ball = Vec(x, y)
                 val player = Vec(x - 0.5, y)
                 val text = guideText(player, en, ball)
@@ -101,7 +101,7 @@ class SpeakersTest {
                 y += 0.25
             }
         }
-        assertEquals(SideWord.AHEAD, sideWord(Vec(5.0, 10.0), Vec(5.5, 10.0), true), "far off and lined up: ahead stops a sideways run")
+        assertEquals(SideWord.AHEAD, sideWord(Vec(5.0, 15.0), Vec(5.5, 15.0), true), "far off and lined up: ahead stops a sideways run")
         assertEquals(SideWord.RIGHT, sideWord(Vec(5.0, 3.0), Vec(5.5, 3.0), true), "far off, the sides still steer")
     }
 
@@ -111,7 +111,7 @@ class SpeakersTest {
         assertEquals(Side.LEFT, nearBoard(Vec(0.0, 0.3)))
         assertNull(nearBoard(Vec(0.0, 1.5)))
         assertNull(nearBoard(Vec(0.0, 10.0)))
-        assertEquals(Side.RIGHT, nearBoard(Vec(0.0, 18.6)))
+        assertEquals(Side.RIGHT, nearBoard(Vec(0.0, 28.6)))
     }
 
     @Test

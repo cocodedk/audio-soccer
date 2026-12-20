@@ -4,10 +4,10 @@ import {
   BALL_BOUNCE, POST_BOUNCE, SAVE_BOUNCE, KEEPER_X, KEEPER_REACH, AIM_MARGIN,
 } from './constants.js';
 
-// Where a ball at (x, y) kicked at `angle` (radians, positive toward the player's right) crosses x = 40.
+// Where a ball at (x, y) kicked at `angle` (radians, positive toward the player's right) crosses the goal line.
 export const crossingY = (x, y, angle) => y + Math.tan(angle) * (PITCH_L - x);
 
-// Aim help takes a line that crosses x = 40 within the mouth +- AIM_MARGIN (y 7.5 to 12.5) into the goal.
+// Aim help takes a line that crosses the goal line within the mouth +- AIM_MARGIN into the goal.
 export const AIM_LOW = POST_LEFT - AIM_MARGIN, AIM_HIGH = POST_RIGHT + AIM_MARGIN;
 export const aimedIn = (y) => y >= AIM_LOW && y <= AIM_HIGH;
 
@@ -25,7 +25,7 @@ export function rollDistance(v0, vMin = 0) {
   return d;
 }
 
-// What happens to a ball crossing the line x = 40 at height y: 'post', 'goal' or 'wall'.
+// What happens to a ball crossing the goal line at height y: 'post', 'goal' or 'wall'.
 export function lineOutcome(y) {
   if (Math.abs(y - POST_LEFT) <= POST_TOLERANCE || Math.abs(y - POST_RIGHT) <= POST_TOLERANCE) return 'post';
   if (y > POST_LEFT && y < POST_RIGHT) return 'goal';

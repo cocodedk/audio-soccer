@@ -66,7 +66,8 @@ around sound from the start. In outline (the builder should check the IBSA rules
 we don't need to follow them exactly):
 
 - Four outfield players and a goalkeeper per side. The pitch is small, about 40 × 20 m, with boards
-  along both sidelines, so the ball rarely goes out.
+  along both sidelines, so the ball rarely goes out. The game's pitch is 1.5 times that, 60 × 30 m with
+  a 4.5 m goal: the tester found the first 40 × 20 m pitch and 3 m goal too small (#52).
 - The ball rattles when it moves.
 - A player going for the ball calls out "voy!" ("I'm going"), so others hear the challenge coming.
 - Three voices guide each team: the goalkeeper in the defending third, the coach in the middle

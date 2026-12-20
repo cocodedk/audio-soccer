@@ -12,8 +12,9 @@ import { beaconEvery } from './speakers.js';
 import { loadClips, playClip, SIDE_WORDS } from './clips.js';
 import { getLang, t } from './i18n/index.js';
 import { GOAL } from './world.js';
+import { PITCH_L, PITCH_W, BY_BOARD } from './constants.js';
 
-const ME = { x: 20, y: 10 };
+const ME = { x: PITCH_L / 2, y: PITCH_W / 2 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let run = 0;
 
@@ -40,7 +41,7 @@ const ahead = { x: ME.x + 5, y: ME.y }, behind = { x: ME.x - 5, y: ME.y };
 const ticks = (at) => [0, 600, 1200].forEach((ms) => later(() => play('tick', tickOpts(ME.x, at)), ms));
 const rolling = () => {
   for (let i = 0; i < 14; i++) {
-    const at = { x: ME.x + 4, y: 4 + i * 12 / 13 };
+    const at = { x: ME.x + 4, y: ME.y - 6 + i * 12 / 13 };
     later(() => play('rattle', ballOpts(ME.x, at, 0.8, 2)), i * 100);
   }
 };
@@ -48,7 +49,7 @@ const knock = (y) => () => play('board', { at: { x: ME.x, y }, gain: 1 });
 const feet = () => [0, 350, 700, 1050].forEach((ms) => later(() => play('step', { gain: 0.22 }), ms));
 
 // Where the listener stands for the quickening chimes, and where they play (so only the rate changes).
-const NEAR_GOAL = { x: 34, y: 10 };
+const NEAR_GOAL = { x: GOAL.x - 6, y: GOAL.y };
 
 // The goal chime from 30, 18 and 6 m: two seconds apart, then one second, then half a second.
 const chimes = () => {
@@ -74,8 +75,8 @@ const steps = () => [
   { name: t('learn.roll'), go: rolling, ms: 1700, pan: true },
   { name: t('learn.chime'), go: () => play('chime', chimeOpts(GOAL)), ms: 1500, pan: true },
   { name: t('learn.chimeNear'), at: NEAR_GOAL, go: chimes, ms: 4500, speakers: true },
-  { name: t(speakersOn() ? 'learn.board' : 'learn.boardL'), at: { x: ME.x, y: 3 }, go: knock(0), ms: 900 },
-  { name: t('learn.boardR'), at: { x: ME.x, y: 17 }, go: knock(20), ms: 900, pan: true },
+  { name: t(speakersOn() ? 'learn.board' : 'learn.boardL'), at: { x: ME.x, y: BY_BOARD }, go: knock(0), ms: 900 },
+  { name: t('learn.boardR'), at: { x: ME.x, y: PITCH_W - BY_BOARD }, go: knock(PITCH_W), ms: 900, pan: true },
   { name: t('learn.feet'), go: feet, ms: 1500 },
   { name: t('learn.voy'), go: () => say(t('voy'), { priority: 'high', pitch: 1.4 }), ms: 1200 },
 ].filter((x) => (speakersOn() ? !x.pan : !x.speakers));

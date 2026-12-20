@@ -58,17 +58,17 @@ class KeeperTest {
     @Test
     fun headOnAStraightCentredShotFrom8To12mIsAlwaysSaved() {
         for (settle in listOf(false, true)) {
-            val got = outcomes(200, 11, settle, { emptyList() }) { r -> r.nextDouble(28.0, 32.0) to 10.0 }
+            val got = outcomes(200, 11, settle, { emptyList() }) { r -> r.nextDouble(48.0, 52.0) to 15.0 }
             assertEquals(setOf("save"), got, "settled $settle")
         }
     }
 
     @Test
     fun standSlightlyOffToOneSideAndHoldThatArrowAlwaysAGoalFrom10m() {
-        // y 7.5 to 8.6, 10 m out, Right: the 15 degree line crosses at 10.2 to 11.3 and aim help pulls it inside the post
+        // y 11.75 to 12.85, 10 m out, Right: the 15 degree line crosses at 14.4 to 15.5, inside the mouth and beyond the keeper's reach
         for (settle in listOf(false, true)) {
-            assertEquals(setOf("goal"), outcomes(200, 12, settle, { listOf("Right") }) { r -> 30.0 to r.nextDouble(7.5, 8.6) })
-            assertEquals(setOf("goal"), outcomes(200, 13, settle, { listOf("Left") }) { r -> 30.0 to r.nextDouble(11.4, 12.5) })
+            assertEquals(setOf("goal"), outcomes(200, 12, settle, { listOf("Right") }) { r -> 50.0 to r.nextDouble(11.75, 12.85) })
+            assertEquals(setOf("goal"), outcomes(200, 13, settle, { listOf("Left") }) { r -> 50.0 to r.nextDouble(17.15, 18.25) })
         }
     }
 
@@ -86,11 +86,11 @@ class KeeperTest {
     }
 
     @Test
-    fun fromTheCentreLeftScoresFrom8To9mButGoesWideFrom95mOutTo12m() {
-        for (x in listOf(32.0, 31.5, 31.0)) assertEquals("goal", settled(x, 10.0, "Left"), "x $x")
-        for (x in listOf(30.5, 30.0, 29.0, 28.0)) assertEquals("wide", settled(x, 10.0, "Left"), "x $x")
-        for (x in listOf(32.0, 31.0)) assertEquals("goal", settled(x, 10.0, "Right"), "x $x")
-        for (x in listOf(30.0, 28.0)) assertEquals("wide", settled(x, 10.0, "Right"), "x $x")
+    fun fromTheCentreLeftScoresFrom10To12mButGoesWideFrom13mOutTo18m() {
+        for (x in listOf(50.0, 49.0, 48.0)) assertEquals("goal", settled(x, 15.0, "Left"), "x $x")
+        for (x in listOf(47.0, 46.0, 44.0, 42.0)) assertEquals("wide", settled(x, 15.0, "Left"), "x $x")
+        for (x in listOf(50.0, 48.0)) assertEquals("goal", settled(x, 15.0, "Right"), "x $x")
+        for (x in listOf(46.0, 42.0)) assertEquals("wide", settled(x, 15.0, "Right"), "x $x")
     }
 
     @Test
@@ -99,14 +99,14 @@ class KeeperTest {
         val k = w.keeper!!
         assertEquals(KEEPER_X, k.pos.x)
         run(w, 1.0)
-        assertTrue(abs(k.pos.y - (10 - KEEPER_SPEED)) < 0.05, "after 1 s ${k.pos.y}")
+        assertTrue(abs(k.pos.y - (15 - KEEPER_SPEED)) < 0.05, "after 1 s ${k.pos.y}")
         run(w, 4.0)
         assertEquals(KEEPER_MIN_Y, k.pos.y)
-        w.ball = Vec(w.ball.x, 10.0)
+        w.ball = Vec(w.ball.x, 15.0)
         w.ballVel = Vec.ZERO
         run(w, 4.0)
-        assertTrue(abs(k.pos.y - 10) < 0.01, "settles on the ball")
-        w.ball = Vec(w.ball.x, 19.0)
+        assertTrue(abs(k.pos.y - 15) < 0.01, "settles on the ball")
+        w.ball = Vec(w.ball.x, 29.0)
         w.ballVel = Vec.ZERO
         run(w, 10.0)
         assertEquals(KEEPER_MAX_Y, k.pos.y)
@@ -114,9 +114,9 @@ class KeeperTest {
 
     @Test
     fun theKeeperStopsTheMomentAShotIsKickedShoutsVoyAndFollowsAgainAfterTheSave() {
-        val w = createWorld(Vec(29.5, 10.0), Vec(30.0, 10.0), hasBall = true, keeper = true)
+        val w = createWorld(Vec(49.5, 15.0), Vec(50.0, 15.0), hasBall = true, keeper = true)
         val k = w.keeper!!
-        k.pos = Vec(k.pos.x, 9.0) // not yet on the ball: he is still walking to it
+        k.pos = Vec(k.pos.x, 14.0) // not yet on the ball: he is still walking to it
         step(w, DT, Vec.ZERO, true)
         val y0 = k.pos.y
         assertFalse(k.moving)
@@ -126,23 +126,23 @@ class KeeperTest {
         val rest = run(w, 2.0)
         assertTrue(rest.has<Event.Goal>(), "a straight shot 1 m from where he stopped is a goal")
         // a save clears the shot flag, and he tracks the ball again
-        val s = createWorld(Vec(29.5, 10.0), Vec(30.0, 10.0), hasBall = true, keeper = true)
+        val s = createWorld(Vec(49.5, 15.0), Vec(50.0, 15.0), hasBall = true, keeper = true)
         step(s, DT, Vec.ZERO, true)
         assertTrue(run(s, 2.0).has<Event.Save>())
         assertFalse(s.shot)
         s.ballVel = Vec.ZERO
-        s.ball = Vec(s.ball.x, 8.0)
+        s.ball = Vec(s.ball.x, 13.0)
         run(s, 1.0)
-        assertTrue(s.keeper!!.pos.y < 10 - 1, "keeper follows again: ${s.keeper!!.pos.y}")
+        assertTrue(s.keeper!!.pos.y < 15 - 1, "keeper follows again: ${s.keeper!!.pos.y}")
     }
 
     @Test
     fun voyIsShoutedOncePerApproachAndRearmsWhenTheBallLeaves() {
-        val w = createWorld(Vec(30.0, 10.0), Vec(35.0, 10.0), keeper = true)
+        val w = createWorld(Vec(50.0, 15.0), Vec(55.0, 15.0), keeper = true)
         val k = w.keeper!!
         assertEquals(1, run(w, 1.0).ofType<Event.Voy>().size)
         assertFalse(k.voyArmed)
-        w.ball = Vec(20.0, 10.0)
+        w.ball = Vec(40.0, 15.0)
         w.ballVel = Vec.ZERO
         run(w, 0.1)
         assertTrue(k.voyArmed)
@@ -150,7 +150,7 @@ class KeeperTest {
 
     @Test
     fun aSavePushesTheBallWellOutSoDribblingIntoTheKeeperDoesNotSaveAgainAndAgain() {
-        val w = createWorld(Vec(36.0, 10.0), Vec(36.5, 10.0), hasBall = true, keeper = true)
+        val w = createWorld(Vec(56.0, 15.0), Vec(56.5, 15.0), hasBall = true, keeper = true)
         val ev = run(w, 4.0, arrows("Up"))
         val saves = ev.ofType<Event.Save>().size
         assertTrue(saves in 1..3, "saves $saves")

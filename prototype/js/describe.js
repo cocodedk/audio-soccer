@@ -1,7 +1,7 @@
 // Pure text descriptions: clock positions, thirds, where-am-I, the goal guide. No DOM, no audio. The
 // words come from the i18n tables: every text function takes a language code, English by default.
 import { tr } from './i18n/tables.js';
-import { GOAL, THIRD, DRIBBLE_DIST, PITCH_L, KICK_SPEED, TAKE_MAX_SPEED, KICK_ANGLE } from './constants.js';
+import { GOAL, THIRD, DRIBBLE_DIST, PITCH_L, PITCH_W, BY_BOARD, KICK_SPEED, TAKE_MAX_SPEED, KICK_ANGLE } from './constants.js';
 import { crossingY, aimedIn, goalSide, rollDistance, AIM_LOW, AIM_HIGH } from './ball.js';
 
 // How far a kick reaches the goal line with the speed of a real shot (it slows to a pass below
@@ -36,7 +36,7 @@ export function thirdIndex(x) {
 export const thirdName = (i, lang = 'en') => tr(lang, `thirds.${i}`);
 
 export function sideText(y, lang = 'en') {
-  return tr(lang, `side.${y < 3 ? 'left' : y > 17 ? 'right' : 'centre'}`);
+  return tr(lang, `side.${y < BY_BOARD ? 'left' : y > PITCH_W - BY_BOARD ? 'right' : 'centre'}`);
 }
 
 // "Middle third, by the left board. Ball 2 o'clock, 3 metres. Goal, 23 metres, slightly right."

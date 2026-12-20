@@ -5,7 +5,7 @@ import { kickRecord, settleKick, closeKicks, kickText } from '../js/kicks.js';
 const kick = (x, y) => ({ type: 'kick', x, y });
 
 test('a kick records distance to the line, signed offset from the goal centre, and the arrow held', () => {
-  assert.deepEqual(kickRecord(kick(22, 12.1), { x: 0, y: 0 }), { dist: 18, offset: 12.1 - 10, aim: 'straight', outcome: null });
+  assert.deepEqual(kickRecord(kick(42, 17.1), { x: 0, y: 0 }), { dist: 18, offset: 17.1 - 15, aim: 'straight', outcome: null });
   assert.equal(kickRecord(kick(30, 7), { x: 0, y: -1 }).aim, 'left');
   assert.equal(kickRecord(kick(30, 7), { x: 0.7, y: 0.7 }).aim, 'right');
   assert.ok(kickRecord(kick(30, 7), { x: 0, y: 0 }).offset < 0, 'left of centre is negative');

@@ -8,10 +8,10 @@ import kotlin.math.tan
 // Pure ball physics, from prototype/js/ball.js: friction, side boards, end walls, goal, posts and
 // keeper saves. The ball's state lives in World (ball, ballVel, shot).
 
-// Where a ball at (x, y) kicked at `angle` (radians, positive toward the player's right) crosses x = 40.
+// Where a ball at (x, y) kicked at `angle` (radians, positive toward the player's right) crosses the goal line.
 fun crossingY(x: Double, y: Double, angle: Double): Double = y + tan(angle) * (PITCH_L - x)
 
-// Aim help takes a line that crosses x = 40 within the mouth +- AIM_MARGIN (y 7.5 to 12.5) into the goal.
+// Aim help takes a line that crosses the goal line within the mouth +- AIM_MARGIN into the goal.
 const val AIM_LOW = POST_LEFT - AIM_MARGIN
 const val AIM_HIGH = POST_RIGHT + AIM_MARGIN
 
@@ -37,7 +37,7 @@ fun rollDistance(v0: Double, vMin: Double = 0.0): Double {
     return d
 }
 
-// What happens to a ball crossing the line x = 40 at height y.
+// What happens to a ball crossing the goal line at height y.
 enum class LineOutcome { POST, GOAL, WALL }
 
 fun lineOutcome(y: Double): LineOutcome = when {
@@ -60,7 +60,7 @@ private fun sideBoards(w: World, speed: Double, events: MutableList<Event>) {
     }
 }
 
-// The ball crossed x = 40 this step, coming from `prev`: it is a post, a save, a goal or the end wall.
+// The ball crossed the goal line this step, coming from `prev`: it is a post, a save, a goal or the end wall.
 private fun goalLine(w: World, prev: Vec, speed: Double, events: MutableList<Event>) {
     val b = w.ball
     val v = w.ballVel
