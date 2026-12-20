@@ -49,13 +49,17 @@ internal object FaGame : GameStrings {
     override val voy = "میام!"
     override val noKick = "برای شوت زدن باید توپ داشته باشید"
     override val timeUp = "وقت تمام شد."
-    override val ballPast = "توپ از شما رد شد."
+    override val drillTask = "توپ را پیش از رسیدن به دروازهٔ خودتان متوقف کنید."
+    override fun stageIntro(stage: Int, task: String) = digits("سطح $stage. $task")
+    override fun stageResult(stage: Int, time: String?) =
+        digits(if (time == null) "سطح $stage: متوقف نشد." else "سطح $stage: در $time ثانیه متوقف شد.")
+    override val ballPast = "توپ به دروازهٔ شما رسید."
     override val gaveUp = "دور را رها کردید."
     override val nextRound = "دور بعد چند لحظه دیگر شروع می‌شود."
 
-    // levels.js: the levels are numbered from 1 (4, the speed drill, is not in the trial)
-    override fun levelTask(level: Int) = listOf("توپ را پیدا کنید.", "گل بزنید.", "دروازه‌بان را شکست بدهید.", "توپ را پیش از رسیدن به دروازهٔ خودتان بگیرید. هر دور تندتر می‌شود.")[level - 1]
-    override fun levelMiss(level: Int) = listOf("پیدا نشد", "گل نشد", "گل نشد", "گرفته نشد")[level - 1]
+    // levels.js: the levels are numbered from 1 (the drill's stages have their own lines)
+    override fun levelTask(level: Int) = listOf("توپ را پیدا کنید.", "گل بزنید.", "دروازه‌بان را شکست بدهید.")[level - 1]
+    override fun levelMiss(level: Int) = listOf("پیدا نشد", "گل نشد", "گل نشد")[level - 1]
     override fun roundIntro(round: Int, task: String) = digits("دور $round. $task")
     override fun summaryDone(level: Int) = digits("مرحله $level تمام شد.")
     override fun summaryTimes(head: String, list: String) = digits("$head زمان‌ها: $list.")

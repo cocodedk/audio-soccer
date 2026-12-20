@@ -48,10 +48,13 @@ interface GameStrings {
     val noKick: String
     val timeUp: String
     val ballPast: String // the drill's ball reached the player's goal
+    val drillTask: String // the speed drill's task, after the stage
+    fun stageIntro(stage: Int, task: String): String // "Stage 3. Stop the ball…"
+    fun stageResult(stage: Int, time: String?): String // the summary of a stage: its time, or null when missed
     val gaveUp: String
     val nextRound: String
 
-    // levels.js: the levels are numbered from 1 (4, the speed drill, is not in the trial)
+    // levels.js: the levels are numbered from 1 (the drill's stages have their own lines)
     fun levelTask(level: Int): String
     fun levelMiss(level: Int): String
     fun roundIntro(round: Int, task: String): String

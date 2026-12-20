@@ -67,11 +67,11 @@ class Game(
     private var clock = false // the round clock starts at the first arrow press (or kick)
 
     private fun side(s: Side) = if (s == Side.LEFT) strings.dirLeft else strings.dirRight
-    private fun whereLine() = strings.whereRound(round, levelSpec(level).rounds, whereText(checkNotNull(world), strings))
+    private fun whereLine() = whereLine(level, round, whereText(checkNotNull(world), strings), strings)
 
     private fun nextRound() {
         round += 1
-        val setup = setupRound(level, rand, round)
+        val setup = setupRound(level, rand)
         world = setup.toWorld()
         stats = newStats(setup)
         phase = Phase.PLAY

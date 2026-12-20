@@ -15,7 +15,7 @@ class SessionTest {
         val r = Rig()
         assertEquals(Screen.Home, r.screen)
         assertEquals(listOf(r.en.greeting), r.spoken)
-        assertEquals(r.en.levelNames + listOf(r.en.learnSounds, r.en.howToPlay, r.en.settings), r.items)
+        assertEquals(r.en.levelNames + listOf(r.en.speedDrill, r.en.learnSounds, r.en.howToPlay, r.en.settings), r.items)
     }
 
     @Test

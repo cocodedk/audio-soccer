@@ -2,6 +2,7 @@ package dk.cocode.soccer.game
 
 import android.util.Log
 import dk.cocode.soccer.core.audio.SoundSink
+import dk.cocode.soccer.core.game.isDrill
 import dk.cocode.soccer.core.input.MenuInput
 import dk.cocode.soccer.core.input.Phase
 import dk.cocode.soccer.core.input.PlayInput
@@ -118,11 +119,12 @@ class Session(
 
     // The system's back: true if the session took it, false on a screen with nowhere to go back to. On Home it leaves the app only
     // for a screen reader's player: a self-voicing one drags in from the edge, the back gesture, and must not lose the app unheard.
-    fun back(): Boolean = when (stage.current) {
+    fun back(): Boolean = when (val screen = stage.current) {
         Screen.Home -> !reader.on.value
         Screen.NoEngine -> false
         is Screen.Play -> true.also { run.pause() }
         is Screen.Paused, Screen.PausedSettings -> true.also { run.resume() }
+        is Screen.Summary -> true.also { if (isDrill(screen.result.level)) choices.open(Screen.Drill) else home() }
         else -> true.also { home() }
     }
 

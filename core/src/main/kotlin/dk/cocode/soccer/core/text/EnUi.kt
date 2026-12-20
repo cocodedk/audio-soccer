@@ -9,8 +9,9 @@ internal object EnUi : UiStrings {
         "Find the ball",
         "Score a goal",
         "Beat the keeper",
-        "Speed drill: catch the rolling ball",
     )
+    override val speedDrill = "Speed drill: stop the rolling ball"
+    override fun stage(n: Int) = "Stage $n"
     override val learnSounds = "Learn the sounds"
     override val headphoneCheck = "Headphone check: left ear, then right ear"
     override val howToPlay = "How to play"

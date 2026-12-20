@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.cues
 
 import dk.cocode.soccer.core.sim.Side
+import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
@@ -10,6 +11,7 @@ import dk.cocode.soccer.core.text.thirdIndex
 import dk.cocode.soccer.core.text.thirdName
 
 private const val THIRD_HYSTERESIS = 0.5 // metres
+private const val WRONG_WAY_GAP_MS = 2000L // the drill's wrong-way word comes at most this often
 
 // Spoken cues that come from watching the world: thirds, the ball passing behind, the goal guide, and the side calls and board
 // calls. From prototype/js/cues.js. The words come from strings; every line goes to say, and the speech queue applies the
@@ -30,6 +32,7 @@ class Cues(
     private var board: AtBoard? = null
     private var offered: SideWord? = null // the side call last handed to say
     private val caller = SideCaller()
+    private var lastPlayer = Vec.ZERO // where the player was a frame ago (the drill's wrong-way word)
 
     fun reset(w: World) {
         board = nearBoard(w.player)?.let { AtBoard(it, false) }
@@ -37,9 +40,11 @@ class Cues(
         ballWasAhead = w.ball.x >= w.player.x
         caller.reset()
         offered = null
+        lastPlayer = w.player
     }
 
     fun update(w: World) {
+        if (w.rolls) return drill(w)
         val p = w.player
         val up = thirdIndex(p.x - THIRD_HYSTERESIS)
         val down = thirdIndex(p.x + THIRD_HYSTERESIS)
@@ -66,13 +71,26 @@ class Cues(
         val word = caller.next(sideWord(w.player, w.ball, w.hasBall, caller.heard), nowMs()) ?: return
         if (word == offered && isSaying("side")) return
         offered = word
-        val text = when (word) {
-            SideWord.AHEAD -> strings.callAhead
-            SideWord.LEFT -> strings.callLeft
-            SideWord.RIGHT -> strings.callRight
-            SideWord.BEHIND -> strings.callBehind
-        }
-        say(Line(text, Priority.LOW, cut = true, key = "side", waitMs = 800, onSpoken = { caller.spoke(word, nowMs()) }))
+        say(Line(text(word), Priority.LOW, cut = true, key = "side", waitMs = 800, onSpoken = { caller.spoke(word, nowMs()) }))
+    }
+
+    private fun text(word: SideWord) = when (word) {
+        SideWord.AHEAD -> strings.callAhead
+        SideWord.LEFT -> strings.callLeft
+        SideWord.RIGHT -> strings.callRight
+        SideWord.BEHIND -> strings.callBehind
+    }
+
+    // The speed drill (#66) speaks only when needed, as the tester asked: the board calls, and one word toward the ball when
+    // the player runs away from it, at most every WRONG_WAY_GAP_MS. (The ball passing is a beep, not a line.)
+    private fun drill(w: World) {
+        boardCall(w)
+        val p = w.player
+        val away = (p.x - lastPlayer.x) * (w.ball.x - p.x) + (p.y - lastPlayer.y) * (w.ball.y - p.y) < 0
+        lastPlayer = p
+        if (!away) return
+        val word = text(sideWord(p, w.ball, hasBall = false))
+        say(Line(word, Priority.LOW, cut = true, key = "side", waitMs = 800, gapMs = WRONG_WAY_GAP_MS))
     }
 
     // The board brush and knock can't say which side on one speaker, so a short line names the board when you come within

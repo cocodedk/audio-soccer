@@ -1,5 +1,8 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.game.DRILL_STAGES
+import dk.cocode.soccer.core.game.drillLevel
+import dk.cocode.soccer.core.game.isDrill
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.UiStrings
@@ -38,9 +41,11 @@ internal fun optionsFor(
     c: Choices,
 ): List<Option> {
     val back = Option(ui.backToMenu, c::home)
+    val toDrill = Option(ui.speedDrill) { c.open(Screen.Drill) }
     val resume = Option(ui.resume, c::resume)
     return when (screen) {
         Screen.Home -> ui.levelNames.mapIndexed { i, name -> Option(levelLabel(i + 1, name)) { c.startLevel(i + 1) } } + listOf(
+            Option(ui.speedDrill) { c.open(Screen.Drill) },
             Option(ui.learnSounds) { c.open(Screen.Learn) },
             Option(ui.howToPlay) { c.open(Screen.Help) },
             Option(ui.settings) { c.open(Screen.Settings) },
@@ -55,7 +60,10 @@ internal fun optionsFor(
             Option(ui.giveUp, c::giveUp),
             back,
         )
-        is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), back)
+        // A drill stage's summary goes back to the stages, so the next try is a swipe or two away.
+        is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), if (isDrill(screen.result.level)) toDrill else back)
+        // Every stage is open from the start, each one round, played as often as the player likes (#66).
+        Screen.Drill -> List(DRILL_STAGES) { Option(ui.stage(it + 1)) { c.startLevel(drillLevel(it + 1)) } } + back
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
         Screen.NoEngine, is Screen.Play -> emptyList()
     }
