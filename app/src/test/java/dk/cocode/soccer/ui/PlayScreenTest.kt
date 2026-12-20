@@ -1,5 +1,6 @@
 package dk.cocode.soccer.ui
 
+import android.view.View
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.cancel
@@ -10,7 +11,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.up
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.game.Rig
 import dk.cocode.soccer.game.Screen
@@ -80,6 +84,20 @@ class PlayScreenTest {
         compose.onRoot().performTouchInput { down(up) }
         r.frames(1.0)
         assertTrue(r.player.x > x + 3)
+    }
+
+    // With the arrow buttons on, the navigation bar is hidden while a round is played (#80).
+    @Test
+    fun withTheButtonsOnTheNavigationBarIsHidden() {
+        val r = Rig(arrows = true)
+        r.start(2)
+        lateinit var view: View
+        compose.setContent {
+            view = LocalView.current
+            SoccerTheme { PlayScreen(r.session, WindowInsets(0)) }
+        }
+        compose.waitForIdle()
+        assertEquals(false, ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.navigationBars()))
     }
 
     // Compose hands a cancelled finger over as a lift that is already consumed: the session has to be told it was cancelled.
