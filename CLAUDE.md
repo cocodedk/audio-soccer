@@ -55,6 +55,6 @@ runs the coverage gate, lint and the debug APK. The Android SDK path goes in `lo
 live there.
 
 ## The tester
-Questions to the tester go in a short Google Form on the owner's Gmail account (the account is in the private notes), one
-answer box per question, its link sent by email from Outlook, never listed in the email body; he is blind and missed
-questions buried in a thread (owner, 2026-12-20). What works for him decides: ask him, and change the way if he says so.
+Questions to the tester go by email from Outlook, in a short email that puts them first, numbered, one question each; he
+is blind, missed questions buried in a thread, and found a form harder than email because he forgets things (the tester,
+2026-12-20). No Telegram (owner, 2026-12-20). What works for him decides: ask him, and change the way if he says so.
