@@ -1,21 +1,17 @@
 package dk.cocode.soccer.game
 
-import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.cues.Buzz
-import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.platform.Audio
 import dk.cocode.soccer.platform.Engine
 import dk.cocode.soccer.platform.Haptics
-import dk.cocode.soccer.platform.Prefs
 import dk.cocode.soccer.platform.Reader
 import dk.cocode.soccer.platform.Speech
 import dk.cocode.soccer.platform.TtsState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import java.io.IOException
 
 // A speech engine that records what it is told. Each line it is given counts as spoken at once.
 class FakeSpeech(
@@ -112,93 +108,6 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
 
     override fun silence() {
         silences += 1
-    }
-}
-
-class FakePrefs(
-    lang: Lang = Lang.EN,
-    engine: String? = null,
-    var failWrites: Boolean = false,
-    records: Records = Records(),
-    speechRate: Float? = null,
-    speechVolume: Float = 1f,
-    headphones: Boolean = false,
-    arrows: Boolean = false,
-) : Prefs {
-    private val arrowsOn = MutableStateFlow(arrows)
-    private val pads = MutableStateFlow(Pad.DEFAULT)
-    override val arrows: Flow<Boolean> = arrowsOn
-    override val pad: Flow<Pad> = pads
-
-    fun arrowsNow() = arrowsOn.value
-
-    fun padNow() = pads.value
-
-    override suspend fun setArrows(on: Boolean) {
-        if (failWrites) throw IOException("disk full")
-        arrowsOn.value = on
-    }
-
-    override suspend fun setPad(pad: Pad) {
-        if (failWrites) throw IOException("disk full")
-        pads.value = pad
-    }
-
-    private val langs = MutableStateFlow(lang)
-    private val engines = MutableStateFlow(engine)
-    private val kept = MutableStateFlow(records)
-    private val rates = MutableStateFlow(speechRate)
-    private val volumes = MutableStateFlow(speechVolume)
-    private val phones = MutableStateFlow(headphones)
-    override val headphones: Flow<Boolean> = phones
-
-    fun headphonesNow() = phones.value
-    override val lang: Flow<Lang> = langs
-    override val enginePkg: Flow<String?> = engines
-    override val records: Flow<Records> = kept
-    override val speechRate: Flow<Float?> = rates
-
-    fun speechRateNow() = rates.value
-
-    override val speechVolume: Flow<Float> = volumes
-
-    fun speechVolumeNow() = volumes.value
-
-    fun recordsNow() = kept.value
-
-    fun langNow() = langs.value
-
-    fun enginePkgNow() = engines.value
-
-    // A write that fails changes nothing, as a DataStore whose file cannot be written.
-    override suspend fun setLang(lang: Lang) {
-        if (failWrites) throw IOException("disk full")
-        langs.value = lang
-    }
-
-    override suspend fun setSpeechVolume(volume: Float) {
-        if (failWrites) throw IOException("disk full")
-        volumes.value = volume
-    }
-
-    override suspend fun setHeadphones(on: Boolean) {
-        if (failWrites) throw IOException("disk full")
-        phones.value = on
-    }
-
-    override suspend fun setSpeechRate(rate: Float?) {
-        if (failWrites) throw IOException("disk full")
-        rates.value = rate
-    }
-
-    override suspend fun setEngine(pkg: String) {
-        if (failWrites) throw IOException("disk full")
-        engines.value = pkg
-    }
-
-    override suspend fun setRecords(records: Records) {
-        if (failWrites) throw IOException("disk full")
-        kept.value = records
     }
 }
 
