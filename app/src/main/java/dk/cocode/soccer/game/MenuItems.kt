@@ -41,7 +41,7 @@ internal fun optionsFor(
     c: Choices,
 ): List<Option> {
     val back = Option(ui.backToMenu, c::home)
-    val toDrill = Option(ui.backToMenu) { c.open(Screen.Drill) }
+    val toDrill = Option(ui.speedDrill) { c.open(Screen.Drill) }
     val resume = Option(ui.resume, c::resume)
     return when (screen) {
         Screen.Home -> ui.levelNames.mapIndexed { i, name -> Option(levelLabel(i + 1, name)) { c.startLevel(i + 1) } } + listOf(

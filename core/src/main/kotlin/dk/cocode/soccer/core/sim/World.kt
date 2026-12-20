@@ -151,10 +151,12 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     val events = mutableListOf<Event>()
     if (w.scored) return events
     w.t += dt
+    val ballAhead = w.ball.x >= w.player.x
     movePlayer(w, dir, dt, events)
     if (kick) kick(w, dir, events)
     updatePossession(w, dir, events)
     moveKeeper(w, dt, events)
     moveBall(w, dt, events)
+    if (w.rolls && ballAhead && w.ball.x < w.player.x) events.add(Event.Past(w.ball.x, w.ball.y)) // the drill's beep
     return events
 }

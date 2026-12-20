@@ -44,6 +44,24 @@ class SessionBackTest {
         assertEquals(Screen.Home, r.screen)
     }
 
+    // A speed drill stage is played again and again (#66): back from its summary goes to the stages, and says the first.
+    @Test
+    fun backFromAStagesSummaryGoesToTheStages() {
+        val r = Rig()
+        r.choose(r.en.speedDrill)
+        assertEquals(Screen.Drill, r.screen)
+        assertEquals(r.en.stage(1), r.spoken.last())
+        r.choose(r.en.stage(1))
+        r.beginRound()
+        r.runToBall()
+        r.frames(3.1)
+        assertTrue(r.screen is Screen.Summary)
+        assertTrue(r.session.back())
+        assertEquals(Screen.Drill, r.screen)
+        assertTrue(r.session.back())
+        assertEquals(Screen.Home, r.screen)
+    }
+
     // The gesture that pauses also resumes (#56): three fingers tapped together on the pause menu.
     @Test
     fun aThreeFingerTapOnThePauseMenuResumes() {

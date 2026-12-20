@@ -75,7 +75,9 @@ class MenuItemsTest {
     fun summaryHasHearAgainAndBack() {
         assertEquals(listOf(ui.hearAgain, ui.backToMenu), options(Screen.Summary(result)).map { it.text })
         assertEquals(listOf("hearAgain", "home"), (0..1).map { choose(Screen.Summary(result), it) })
-        assertEquals("open Drill", choose(Screen.Summary(result.copy(level = 4)), 1)) // a drill stage goes back to the stages
+        val stage = Screen.Summary(result.copy(level = 4)) // a drill stage goes back to the stages
+        assertEquals(listOf(ui.hearAgain, ui.speedDrill), options(stage).map { it.text })
+        assertEquals("open Drill", choose(stage, 1))
     }
 
     @Test

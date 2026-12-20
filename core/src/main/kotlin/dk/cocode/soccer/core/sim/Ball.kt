@@ -110,7 +110,6 @@ fun moveBall(w: World, dt: Double, events: MutableList<Event>) {
     w.ball = Vec(prev.x + slowed.x * dt, prev.y + slowed.y * dt)
     sideBoards(w, speed, events)
     val b = w.ball
-    if (w.rolls && prev.x >= w.player.x && b.x < w.player.x) events.add(Event.Past(b.x, b.y)) // the drill's beep
     if (b.x < 0) {
         w.ball = Vec(-b.x, b.y)
         w.ballVel = Vec(-w.ballVel.x * BALL_BOUNCE, w.ballVel.y)

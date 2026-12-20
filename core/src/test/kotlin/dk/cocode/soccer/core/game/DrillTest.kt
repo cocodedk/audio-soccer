@@ -10,6 +10,7 @@ import dk.cocode.soccer.core.sim.close
 import dk.cocode.soccer.core.sim.seeded
 import dk.cocode.soccer.core.sim.step
 import dk.cocode.soccer.core.speech.Line
+import dk.cocode.soccer.core.text.FaGame
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -39,11 +40,17 @@ class DrillTest {
         val v = w.ballVel
         step(w, 1.0)
         assertEquals(v, w.ballVel)
-        w.player = Vec(w.ball.x - 1.1, w.ball.y)
+        w.player = Vec(w.ball.x - 1.25, w.ball.y)
+        assertTrue(step(w, 0.001).none { it is Event.Take }) // just out of reach
+        w.player = Vec(w.ball.x - 1.15, w.ball.y)
         assertTrue(step(w, 0.001).any { it is Event.Take })
         val past = setupRound(4, seeded(1)).toWorld()
         past.player = Vec(past.ball.x - 0.5, 1.0) // to the side, so the ball rolls by
-        assertTrue((1..100).flatMap { step(past, 0.01) }.any { it is Event.Past })
+        val beeps = (1..100).map { step(past, 0.01).count { it is Event.Past } }
+        assertEquals(1, beeps.sum())
+        assertEquals(1, beeps.indexOf(1) / 10) // in the second tenth of a second: 0.5 m at 3 m/s
+        past.player = Vec(past.ball.x + 0.1, 1.0) // the player running past the ball is no beep
+        assertTrue(step(past, 0.01, Vec(-1.0, 0.0)).none { it is Event.Past })
     }
 
     @Test
@@ -59,6 +66,7 @@ class DrillTest {
         assertEquals(listOf("The ball reached your goal.", "Stage 2: not stopped."), h.texts().takeLast(2))
         assertEquals(Phase.IDLE, h.game.phase)
         assertEquals("Stage 2: not stopped.", h.done.single().summary)
+        assertEquals("سطح ۲: متوقف نشد.", FaGame.stageResult(2, null))
         assertEquals("Stage 2: stopped in 4.2 seconds.", summarySpeech(5, listOf(h.game.rounds[0].copy(ending = Ending.SUCCESS, time = 4.2)), h.strings))
     }
 
@@ -74,6 +82,6 @@ class DrillTest {
         cues.update(w)
         w.player = Vec(10.0, 15.0) // away from it: one word toward it
         cues.update(w)
-        assertEquals(listOf("ahead" to 2000L), said.map { it.text to it.gapMs }) // the speech queue spaces them
+        assertEquals(listOf(Triple("ahead", "side", 2000L)), said.map { Triple(it.text, it.key, it.gapMs) }) // the queue spaces them
     }
 }
