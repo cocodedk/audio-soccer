@@ -62,8 +62,8 @@ data class Pad(val spots: Map<Arrow, Spot>) {
         // the size, which is passed over.
         fun decode(line: String?): Pad = runCatching {
             val parts = checkNotNull(line).split(" ")
-            val n = parts.drop(parts.size - 2 * Arrow.entries.size).map { it.toFloat() }
-            check(parts.size - n.size in 0..1 && n.all { it in 0f..1f })
+            val n = parts.takeLast(2 * Arrow.entries.size).map { it.toFloat() }
+            check(parts.size - n.size in 0..1 && n.size == 2 * Arrow.entries.size && n.all { it in 0f..1f })
             Pad(Arrow.entries.mapIndexed { i, a -> a to Spot(n[2 * i], n[2 * i + 1]) }.toMap())
         }.getOrDefault(DEFAULT)
     }

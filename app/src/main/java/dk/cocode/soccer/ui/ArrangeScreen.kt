@@ -21,7 +21,6 @@ import dk.cocode.soccer.game.Session
 fun ArrangeScreen(session: Session, insets: WindowInsets = WindowInsets.safeDrawing) {
     val pad by session.pad.pads.collectAsState()
     val said by session.lastLine.collectAsState()
-    HideNavigationBar(true)
     Box(Modifier.fillMaxSize()) {
         Text(said, Modifier.windowInsetsPadding(insets).padding(16.dp).then(Polite))
         ArrowButtons(pad, session.ui::arrowName)

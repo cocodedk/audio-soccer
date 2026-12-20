@@ -22,7 +22,6 @@ import dk.cocode.soccer.game.Session
 fun PlayScreen(session: Session, insets: WindowInsets = WindowInsets.safeDrawing) {
     val pitch = session.pitch.collectAsState()
     val said by session.lastLine.collectAsState()
-    HideNavigationBar(session.pad.on)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(insets).padding(8.dp)) {
             Box(Modifier.weight(1f).fillMaxWidth()) { PitchView { pitch.value } }

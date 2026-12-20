@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// The arrow buttons the player chose (#62): whether they are on, and the pad, its size and where each button is. Loaded from
+// The arrow buttons the player chose (#62): whether they are on, and the pad: where each button is. Loaded from
 // prefs and saved there through save (Talk.save). changed is called after a choice made on the Settings menu, to say it.
 internal class PadChoices(
     private val prefs: Prefs,
@@ -49,7 +49,6 @@ internal class PadChoices(
         scope.launch { save { prefs.setArrows(now) } }
         changed()
     }
-
 
     // A pad drawn but not kept: a button being dragged.
     fun show(now: Pad) {

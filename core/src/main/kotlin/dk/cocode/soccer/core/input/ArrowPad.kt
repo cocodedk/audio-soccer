@@ -21,8 +21,8 @@ class ArrowPad(private val boxes: () -> Map<Arrow, Box>) {
 
     val dir: Vec
         get() {
-            val held = held
-            return snap8(held.sumOf { it.forward }.toDouble(), held.sumOf { it.right }.toDouble())
+            val now = held
+            return snap8(now.sumOf { it.forward }.toDouble(), now.sumOf { it.right }.toDouble())
         }
 
     fun reset() = fingers.clear()

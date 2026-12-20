@@ -86,15 +86,13 @@ class PlayScreenTest {
         assertTrue(r.player.x > x + 3)
     }
 
-    // With the arrow buttons on, the navigation bar is hidden while a round is played (#80).
+    // With the arrow buttons on, App hides the navigation bar while a round is played (#80).
     @Test
-    fun withTheButtonsOnTheNavigationBarIsHidden() {
-        val r = Rig(arrows = true)
-        r.start(2)
+    fun hidingTheNavigationBarHidesIt() {
         lateinit var view: View
         compose.setContent {
             view = LocalView.current
-            SoccerTheme { PlayScreen(r.session, WindowInsets(0)) }
+            HideNavigationBar(true)
         }
         compose.waitForIdle()
         assertEquals(false, ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.navigationBars()))

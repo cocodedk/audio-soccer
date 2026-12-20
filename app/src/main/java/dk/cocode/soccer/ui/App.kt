@@ -34,6 +34,7 @@ fun App(session: Session) {
     val screen by session.screen.collectAsState()
     val awake by session.awake.collectAsState()
     KeepScreenOn(awake)
+    HideNavigationBar(session.pad.on && (screen is Screen.Play || screen == Screen.Arrange))
     LaunchedEffect(session) {
         var last = 0L
         while (true) {

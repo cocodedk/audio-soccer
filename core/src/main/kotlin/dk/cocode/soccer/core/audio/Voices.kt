@@ -147,6 +147,3 @@ internal class Tone(
         return s * e
     }
 }
-
-// The crowd bed: noise through the trial's band and low filters, at a level that moves in a straight ramp to each
-// new target. It plays until a ramp to 0 has run out.

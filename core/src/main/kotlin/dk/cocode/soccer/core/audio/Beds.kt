@@ -10,7 +10,7 @@ private const val CROWD_RAMP_SECONDS = 1.2
 // A held arrow button's wind comes and goes this fast: at once to the ear, with no click.
 private const val WIND_RAMP_SECONDS = 0.05
 internal const val WIND_LEVEL = 0.25
-private const val WIND_SIDE_PAN = 0.8 // with headphones, left's wind is mostly in the left ear, right's in the right
+internal const val WIND_SIDE_PAN = 0.8 // with headphones, left's wind is mostly in the left ear, right's in the right
 private const val WIND_UP_HZ = 1800.0 // up is the brighter wind, down the darker, left and right between
 private const val WIND_DOWN_HZ = 350.0
 private const val WIND_SIDE_HZ = 800.0
@@ -43,6 +43,7 @@ internal abstract class Bed(protected val rng: Random, private val rampSeconds: 
     }
 }
 
+// The crowd: noise through the trial's band and low filters.
 internal class Crowd(rng: Random) : Bed(rng, CROWD_RAMP_SECONDS, 0.0) {
     private val band = Biquad(FilterType.BANDPASS, 650.0, 0.5)
     private val low = Biquad(FilterType.LOWPASS, 550.0, 1.0)
@@ -51,7 +52,7 @@ internal class Crowd(rng: Random) : Bed(rng, CROWD_RAMP_SECONDS, 0.0) {
 }
 
 // The wind of a held arrow button (the tester, #80): it tells the player a finger is on a button, and which one, for as
-// long as it is held. pan is windPan(arrow) with headphones, 0.0 on the speaker.
+// long as it is held. With headphones, left's wind is in the left ear and right's in the right (pan).
 internal class Wind(rng: Random, arrow: Arrow, pan: Double) : Bed(rng, WIND_RAMP_SECONDS, pan) {
     private val band = Biquad(
         FilterType.BANDPASS,
@@ -64,10 +65,4 @@ internal class Wind(rng: Random, arrow: Arrow, pan: Double) : Bed(rng, WIND_RAMP
     )
 
     override fun sample() = band.process(rng.noise())
-}
-
-internal fun windPan(a: Arrow) = when (a) {
-    Arrow.LEFT -> -WIND_SIDE_PAN
-    Arrow.RIGHT -> WIND_SIDE_PAN
-    Arrow.UP, Arrow.DOWN -> 0.0
 }

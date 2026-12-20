@@ -8,7 +8,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
-// While the arrow buttons are on, the navigation bar is hidden on the screens that show them, so they can be placed down to
+// While the arrow buttons are on, App hides the navigation bar on the screens that show them, so they can be placed down to
 // the bottom edge and a touch there is theirs (the tester, #80). Android lets no app switch the bar off: a swipe in from
 // the edge brings it back for a moment.
 @Composable

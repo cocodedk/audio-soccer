@@ -53,7 +53,6 @@ internal class Round(
     private val lineUp = LineUp()
     private val gestures = PlayGestures()
     private val pad = ArrowPad(arrows)
-    private var held = emptySet<Arrow>() // the buttons whose wind sounds
     private var dir = Vec.ZERO
     private var world: World? = null
     private var sinceLog = 0.0
@@ -68,9 +67,8 @@ internal class Round(
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
     // which tap, and steer only while the buttons are off (the tester, #80). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
-        if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::play)
+        if (pad.on(phase, t)) sink.wind(pad.held) else gestures.on(phase, t)?.let(::play) // the held buttons' wind (#80)
         dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
-        wind(pad.held)
         if (dir != Vec.ZERO) cutGuide()
     }
 
@@ -93,15 +91,8 @@ internal class Round(
     fun reset() {
         gestures.reset()
         pad.reset()
-        wind(emptySet())
+        sink.wind(emptySet())
         dir = Vec.ZERO
-    }
-
-    // Tells the mixer only when the held buttons change, not on every move of a finger.
-    private fun wind(now: Set<Arrow>) {
-        if (now == held) return
-        held = now
-        sink.wind(now)
     }
 
     fun pause() = game.pause()
@@ -109,7 +100,6 @@ internal class Round(
     // Goes on from a pause; says where the player is. The mixer was silenced, so the soundscape starts over.
     fun resume() {
         soundscape.reset(level)
-        held = emptySet() // the silence ended the wind: a finger still on a button sounds it again with its next move
         game.resume()
     }
 
