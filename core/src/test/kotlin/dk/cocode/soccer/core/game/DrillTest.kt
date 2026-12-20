@@ -32,6 +32,7 @@ class DrillTest {
         }
         assertEquals(PLAYER_SPEED, setupRound(2, rand).toWorld().speed) // the levels keep their speed
         assertEquals(1, levelSpec(13).rounds)
+        assertEquals(listOf(false, true, true), listOf(3, 4, 13).map(::isDrill))
     }
 
     @Test

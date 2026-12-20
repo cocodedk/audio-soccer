@@ -43,6 +43,7 @@ class Session(
 ) {
     private var visible = true // false while the app is in the background
     private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink) { stage.saySetting() }
+    private val pad = PadChoices(prefs, scope, { talk.save(it) }) { stage.saySetting() }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private var learn: Learn? = null
 
@@ -66,6 +67,7 @@ class Session(
         }
 
         override val voice = this@Session.voice
+        override val pad = this@Session.pad
 
         override fun nextEngine() = talk.nextEngine { up ->
             if (!up) stage.noEngine() else if (stage.current == Screen.Settings) stage.saySetting()
@@ -96,6 +98,7 @@ class Session(
         stage.refresh()
         book.load(stage::refresh)
         voice.load()
+        pad.load()
         stage.connect()
         scope.launch { reader.on.drop(1).collect(::readerChanged) }
     }

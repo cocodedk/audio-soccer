@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.input.ArrowSize
+
 // فارسی: the same lines as EnUi. Formal "شما", plain everyday Persian, and a ZWNJ (U+200C) where Persian needs it. Lines
 // taken word for word from prototype/js/i18n/fa-phone.js and fa.js; the new ones are in docs/persian-to-check.md.
 internal object FaUi : UiStrings {
@@ -11,6 +13,10 @@ internal object FaUi : UiStrings {
     )
     override val speedDrill = "تمرین سرعت: توپ غلتان را متوقف کنید"
     override fun stage(n: Int) = digits("سطح $n")
+    override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"
+    override fun arrowSize(size: ArrowSize) =
+        "اندازهٔ دکمه‌های جهت: " + when (size) { ArrowSize.NORMAL -> "معمولی"; ArrowSize.LARGE -> "بزرگ"; ArrowSize.LONG -> "بلند"; ArrowSize.LONGER -> "بلندتر" }
+    override val arrange = "چیدن دکمه‌های جهت"
     override val learnSounds = "آشنایی با صداها"
     override val headphoneCheck = "آزمایش هدفون: اول گوش چپ، بعد گوش راست"
     override val howToPlay = "راهنمای بازی"

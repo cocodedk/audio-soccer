@@ -82,7 +82,7 @@ class SessionSafetyTest {
         r.session.frame(0.016)
         assertEquals(said, r.spoken.size)
         // The next touch works as usual.
-        r.touch(Phase.DOWN, 2, 50f, 200f) // the second of five bands
+        r.touch(Phase.DOWN, 2, 50f, 150f) // the second of seven bands
         r.now += 400
         r.session.frame(0.016)
         assertEquals(r.en.voiceEngine(ESPEAK.label), r.spoken.last())

@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.input.ArrowSize
+
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100
@@ -18,6 +20,9 @@ interface UiStrings {
     val speedDrill: String // the Home item that opens the drill's stages
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String
+    fun arrows(on: Boolean): String // the Settings item that turns the arrow buttons on and off
+    fun arrowSize(size: ArrowSize): String // the Settings item that cycles their size
+    val arrange: String // the Settings item that opens the screen to place them
     val headphoneCheck: String // the Settings item, shown while Sound is for headphones: a kick in each ear
     val howToPlay: String // the menu item
     val howToPlayLines: List<String> // what it says: the phone gestures

@@ -21,6 +21,7 @@ class MenuItemsTest {
         override fun nextLanguage() { calls += "language" }
         override fun nextEngine() { calls += "engine" }
         override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink()) { calls += "said" }
+        override val pad = PadChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
         override fun resume() { calls += "resume" }
         override fun giveUp() { calls += "giveUp" }
         override fun hearAgain() { calls += "hearAgain" }
@@ -53,7 +54,7 @@ class MenuItemsTest {
 
     @Test
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
-        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", ui.backToMenu)
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Arrow buttons: off", ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
         assertEquals(listOf("language", "engine", "said", "said", "said", "open HeadphoneCheck"), (0..5).map { choose(Screen.Settings, it) }) // Sound turned on the check
         assertEquals(true, choices.voice.headphones)
@@ -119,13 +120,25 @@ class MenuItemsTest {
         assertEquals("Summary(level=2)", Screen.Summary(result).logName)
     }
 
+    // The arrow buttons (#62): turned on, Settings offers their size and the screen to arrange them.
+    @Test
+    fun turningTheArrowButtonsOnOffersTheirSizeAndTheArrangeScreen() {
+        assertEquals("said", choose(Screen.Settings, 5))
+        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", ui.arrange), options(Screen.Settings).subList(5, 8).map { it.text })
+        assertEquals(listOf("said", "open Arrange"), (6..7).map { choose(Screen.Settings, it) })
+        assertEquals("Arrow button size: large", options(Screen.Settings)[6].text)
+        repeat(3) { options(Screen.Settings)[6].choose() }
+        assertEquals("Arrow button size: normal", options(Screen.Settings)[6].text) // round again
+        assertTrue(options(Screen.Arrange).isEmpty())
+    }
+
     @Test
     fun withHeadphonesSettingsOffersTheHeadphoneCheckButNotWhilePaused() {
         options(Screen.Settings)[4].choose() // Sound: for headphones
         assertEquals(ui.headphoneCheck, options(Screen.Settings)[5].text)
         assertEquals("open HeadphoneCheck", choose(Screen.Settings, 5))
         assertEquals(ui.backToMenu, options(Screen.Settings).last().text)
-        assertEquals("home", choose(Screen.Settings, 6))
+        assertEquals("home", choose(Screen.Settings, 7))
         assertTrue(options(Screen.PausedSettings).none { it.text == ui.headphoneCheck })
         assertEquals("home", choose(Screen.HeadphoneCheck, 0))
     }

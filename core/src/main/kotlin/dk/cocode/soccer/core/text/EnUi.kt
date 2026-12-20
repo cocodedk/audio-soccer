@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.input.ArrowSize
+
 // English: the lines of the menus, settings, hand-over and pause screens, and how to play. From prototype/js/i18n/
 // en-phone.js where it has them, trimmed as the owner approved on 2026-11-13; the rest is new. The kicking tip is
 // the last line of how to play, not part of the intro.
@@ -12,6 +14,10 @@ internal object EnUi : UiStrings {
     )
     override val speedDrill = "Speed drill: stop the rolling ball"
     override fun stage(n: Int) = "Stage $n"
+    override fun arrows(on: Boolean) = if (on) "Arrow buttons: on" else "Arrow buttons: off"
+    override fun arrowSize(size: ArrowSize) =
+        "Arrow button size: " + when (size) { ArrowSize.NORMAL -> "normal"; ArrowSize.LARGE -> "large"; ArrowSize.LONG -> "long"; ArrowSize.LONGER -> "longer" }
+    override val arrange = "Arrange the arrow buttons"
     override val learnSounds = "Learn the sounds"
     override val headphoneCheck = "Headphone check: left ear, then right ear"
     override val howToPlay = "How to play"

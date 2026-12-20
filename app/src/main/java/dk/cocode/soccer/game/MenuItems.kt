@@ -26,6 +26,7 @@ internal interface Choices {
     fun nextLanguage()
     fun nextEngine()
     val voice: VoiceChoices // the speech's speed and volume
+    val pad: PadChoices // the arrow buttons
     fun resume()
     fun giveUp()
     fun hearAgain()
@@ -51,7 +52,7 @@ internal fun optionsFor(
             Option(ui.settings) { c.open(Screen.Settings) },
         )
         Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
-            sound(ui, c) + headphoneCheck(ui, c) + back
+            sound(ui, c) + headphoneCheck(ui, c) + arrows(ui, c) + back
         // A round holds the strings of its language, so mid-round only the speech's speed and volume change.
         Screen.PausedSettings -> sound(ui, c) + resume
         is Screen.Paused -> listOf(
@@ -65,7 +66,7 @@ internal fun optionsFor(
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
         Screen.Drill -> List(DRILL_STAGES) { Option(ui.stage(it + 1)) { c.startLevel(drillLevel(it + 1)) } } + back
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
-        Screen.NoEngine, is Screen.Play -> emptyList()
+        Screen.NoEngine, is Screen.Play, Screen.Arrange -> emptyList()
     }
 }
 
@@ -78,6 +79,10 @@ private fun sound(ui: UiStrings, c: Choices) = listOf(
 // The left and right test, offered only while Sound is for headphones: on the speaker both ears hear the same.
 private fun headphoneCheck(ui: UiStrings, c: Choices) =
     if (c.voice.headphones) listOf(Option(ui.headphoneCheck) { c.open(Screen.HeadphoneCheck) }) else emptyList()
+
+// The arrow buttons (#62): on or off, and while on their size and the screen to arrange them.
+private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on), c.pad::toggle)) +
+    if (c.pad.on) listOf(Option(ui.arrowSize(c.pad.pad.size), c.pad::nextSize), Option(ui.arrange) { c.open(Screen.Arrange) }) else emptyList()
 
 // The text a screen shows above its options.
 internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen) {
