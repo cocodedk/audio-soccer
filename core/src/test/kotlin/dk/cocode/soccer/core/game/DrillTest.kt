@@ -56,9 +56,9 @@ class DrillTest {
         assertEquals(start, h.world.ball) // the ball waits for the player's first move
         h.tick(0.05, UP)
         h.tick(30.0)
-        assertEquals(listOf("The ball reached your goal.", "Stage 2: missed."), h.texts().takeLast(2))
+        assertEquals(listOf("The ball reached your goal.", "Stage 2: not stopped."), h.texts().takeLast(2))
         assertEquals(Phase.IDLE, h.game.phase)
-        assertEquals("Stage 2: missed.", h.done.single().summary)
+        assertEquals("Stage 2: not stopped.", h.done.single().summary)
         assertEquals("Stage 2: stopped in 4.2 seconds.", summarySpeech(5, listOf(h.game.rounds[0].copy(ending = Ending.SUCCESS, time = 4.2)), h.strings))
     }
 

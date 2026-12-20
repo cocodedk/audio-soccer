@@ -52,7 +52,7 @@ internal object FaGame : GameStrings {
     override val drillTask = "توپ را پیش از رسیدن به دروازهٔ خودتان متوقف کنید."
     override fun stageIntro(stage: Int, task: String) = digits("سطح $stage. $task")
     override fun stageResult(stage: Int, time: String?) =
-        digits(if (time == null) "سطح $stage: از دست رفت." else "سطح $stage: در $time ثانیه متوقف شد.")
+        digits(if (time == null) "سطح $stage: متوقف نشد." else "سطح $stage: در $time ثانیه متوقف شد.")
     override val ballPast = "توپ به دروازهٔ شما رسید."
     override val gaveUp = "دور را رها کردید."
     override val nextRound = "دور بعد چند لحظه دیگر شروع می‌شود."

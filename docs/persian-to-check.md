@@ -31,7 +31,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | stage(n), in FaUi.kt, new #66 | Stage {n} (an item of the drill's menu) | سطح {n} |
 | drillTask, in FaGame.kt, new #66 | Stop the ball before it reaches your goal. | توپ را پیش از رسیدن به دروازهٔ خودتان متوقف کنید. |
 | stageIntro(stage, task), in FaGame.kt, new #66 | Stage {stage}. {task} | سطح {stage}. {task} |
-| stageResult(stage, time), in FaGame.kt, new #66 | Stage {stage}: stopped in {time} seconds. / Stage {stage}: missed. | سطح {stage}: در {time} ثانیه متوقف شد. / سطح {stage}: از دست رفت. |
+| stageResult(stage, time), in FaGame.kt, new #66 | Stage {stage}: stopped in {time} seconds. / Stage {stage}: not stopped. | سطح {stage}: در {time} ثانیه متوقف شد. / سطح {stage}: متوقف نشد. |
 | ballPast, in FaGame.kt, new #66 | The ball reached your goal. | توپ به دروازهٔ شما رسید. |
 
 ## Reused word for word from the trial
