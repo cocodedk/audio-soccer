@@ -49,15 +49,13 @@ class SessionArrowsTest {
         assertTrue(r.player.x > start.x + 1)
     }
 
-    // Left and right held together stand still, even while another finger swipes forward: the pad's run is the one.
+    // While the buttons are on, only they run the player (the tester, #80): a swipe elsewhere does nothing.
     @Test
-    fun whileAFingerIsOnTheButtonsTheirStandstillBeatsASwipe() {
+    fun whileTheButtonsAreOnASwipeDoesNotRunThePlayer() {
         val r = Rig(arrows = true)
         r.session.resize(400f, 800f)
         r.start(1)
         val start = r.player
-        r.touch(Phase.DOWN, 1, 100f, 600f)
-        r.touch(Phase.DOWN, 2, 300f, 600f)
         r.touch(Phase.DOWN, 3, 200f, 500f)
         r.touch(Phase.MOVE, 3, 200f, 400f)
         r.frames(0.5)

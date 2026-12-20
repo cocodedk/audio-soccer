@@ -65,12 +65,10 @@ class ArrowsTest {
         assertEquals(Vec(0.0, 1.0), pad.dir)
         assertTrue(pad.on(Phase.DOWN, Touch(4, 100f, 600f, 70))) // left and right together
         assertEquals(Vec.ZERO, pad.dir)
-        assertTrue(pad.holding)
         assertTrue(pad.on(Phase.CANCEL, Touch(4, 100f, 600f, 80)))
         assertTrue(pad.on(Phase.UP, Touch(3, 300f, 600f, 90)))
         assertFalse(pad.on(Phase.UP, Touch(3, 300f, 600f, 99)))
         pad.reset()
-        assertFalse(pad.holding)
         assertEquals(Vec.ZERO, pad.dir)
         assertNull(ArrowPad { emptyMap() }.on(Phase.DOWN, Touch(1, 100f, 600f, 0)).takeIf { it })
     }
