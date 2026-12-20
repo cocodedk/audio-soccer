@@ -1,6 +1,6 @@
 Audio Soccer is a football game you play by ear, made for blind and low-vision players.
 
-There are three levels. In the first you find the ball. In the second you take the ball to the goal and score. In the third you beat the keeper. Each level has three rounds. A fanfare plays for every round you win. Each level remembers your best time and whether you won all three rounds: the level's menu option tells you, and the summary at the end of the level tells you when you set a new record.
+There are four levels. In the first you find the ball. In the second you take the ball to the goal and score. In the third you beat the keeper. Each of these has three rounds. The fourth is a speed drill: a ball rolls toward your goal, faster each round, and you catch it before it gets there. A fanfare plays for every round you win. Each level remembers your best time and whether you won every round: the level's menu option tells you, and the summary at the end of the level tells you when you set a new record.
 
 You play on the phone's speaker, with the screen reader turned off. While the screen reader is on, the menus are ordinary buttons it reads, so you can set things up first. If the screen reader is still on when a level is about to start, the game asks you to turn it off and waits. When you are done, you turn it back on yourself.
 

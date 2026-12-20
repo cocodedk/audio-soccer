@@ -1,7 +1,7 @@
 # Audio Soccer
 
-Audio Soccer is a football game you play by ear, for blind and low-vision players. In three levels
-you find the ball, score a goal and beat the keeper.
+Audio Soccer is a football game you play by ear, for blind and low-vision players. In four levels
+you find the ball, score a goal, beat the keeper and catch a ball rolling at your goal in a speed drill.
 
 It is an Android app that speaks for itself, in English or Persian. A free trial of the same three
 levels plays in a web browser on a computer.

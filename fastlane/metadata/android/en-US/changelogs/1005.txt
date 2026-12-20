@@ -1,0 +1,1 @@
+Version 0.1.5, with changes asked for by a tester. The pitch is bigger: 60 by 30 metres, with a goal 4.5 metres wide. A new level, Speed drill: a ball rolls toward your goal, and you catch it before it gets there. The ball starts when you first move. It gets faster each round, and so do you. The drill ends when a ball gets past you.
