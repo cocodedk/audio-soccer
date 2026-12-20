@@ -40,7 +40,7 @@ internal class Round(
     rand: Random,
     private val talk: Talk,
     private val nowMs: () -> Long,
-    sink: SoundSink,
+    private val sink: SoundSink,
     private val haptics: Haptics,
     private val log: (String) -> Unit,
     private val onPause: () -> Unit,
@@ -53,6 +53,7 @@ internal class Round(
     private val lineUp = LineUp()
     private val gestures = PlayGestures()
     private val pad = ArrowPad(arrows)
+    private var held = emptySet<Arrow>() // the buttons whose wind sounds
     private var dir = Vec.ZERO
     private var world: World? = null
     private var sinceLog = 0.0
@@ -69,6 +70,7 @@ internal class Round(
     fun touch(phase: TouchPhase, t: Touch) {
         if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::play)
         dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
+        wind(pad.held)
         if (dir != Vec.ZERO) cutGuide()
     }
 
@@ -91,7 +93,15 @@ internal class Round(
     fun reset() {
         gestures.reset()
         pad.reset()
+        wind(emptySet())
         dir = Vec.ZERO
+    }
+
+    // Tells the mixer only when the held buttons change, not on every move of a finger.
+    private fun wind(now: Set<Arrow>) {
+        if (now == held) return
+        held = now
+        sink.wind(now)
     }
 
     fun pause() = game.pause()
@@ -99,6 +109,7 @@ internal class Round(
     // Goes on from a pause; says where the player is. The mixer was silenced, so the soundscape starts over.
     fun resume() {
         soundscape.reset(level)
+        held = emptySet() // the silence ended the wind: a finger still on a button sounds it again with its next move
         game.resume()
     }
 

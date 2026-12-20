@@ -16,9 +16,12 @@ class ArrowPad(private val boxes: () -> Map<Arrow, Box>) {
         Phase.UP, Phase.CANCEL -> fingers.containsKey(t.id).also { fingers.remove(t.id) }
     }
 
+    // The buttons a finger is on now.
+    val held: Set<Arrow> get() = fingers.values.filterNotNull().toSet()
+
     val dir: Vec
         get() {
-            val held = fingers.values.filterNotNull().toSet()
+            val held = held
             return snap8(held.sumOf { it.forward }.toDouble(), held.sumOf { it.right }.toDouble())
         }
 

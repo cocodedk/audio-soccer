@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.cues.Buzz
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.platform.Audio
 import dk.cocode.soccer.platform.Engine
@@ -91,6 +92,11 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
     val pans = mutableListOf<Double>()
     var silences = 0
     var headphones: Boolean? = null // the last Sound setting it was given
+    val winds = mutableListOf<Set<Arrow>>()
+
+    override fun wind(held: Set<Arrow>) {
+        winds += held
+    }
 
     override fun headphones(on: Boolean) {
         headphones = on

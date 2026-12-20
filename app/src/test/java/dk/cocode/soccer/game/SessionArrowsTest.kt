@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Phase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,10 +26,13 @@ class SessionArrowsTest {
         r.start(1)
         val start = r.player
         r.touch(Phase.DOWN, 1, 200f, 120f)
+        r.touch(Phase.MOVE, 1, 201f, 121f)
         r.frames(0.5)
         assertTrue(r.player.x > start.x + 1)
         assertEquals(start.y, r.player.y, 1e-9)
+        assertEquals(listOf(setOf(Arrow.UP)), r.sink.winds) // its wind, told once (#80)
         r.touch(Phase.UP, 1, 200f, 120f)
+        assertEquals(emptySet<Arrow>(), r.sink.winds.last())
         val stopped = r.player
         r.frames(0.5)
         assertEquals(stopped, r.player)
