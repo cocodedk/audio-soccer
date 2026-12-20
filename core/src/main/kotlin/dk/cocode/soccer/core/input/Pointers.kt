@@ -12,6 +12,7 @@ data class Touch(val id: Int, val x: Float, val y: Float, val tMs: Long)
 // Thresholds, in dp and ms, as in prototype/phone/js/gestures.js.
 internal const val DEAD_DP = 24f // a finger within this of where it landed has not moved
 internal const val LEASH_DP = 2 * DEAD_DP // the steering finger drags its starting point along at this distance
+internal const val TURN_COS = 0.5f // a move more than 60 degrees off the run is a turn (#76)
 internal const val TAP_MS = 300L // a finger lifted within this, without moving, is a tap
 internal const val CHORD_MS = 150L // fingers landing this close together belong to one tap
 internal const val SWIPE_DP = 60f // a stroke at least this long is a swipe
