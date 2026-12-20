@@ -84,7 +84,7 @@ test('a found ball records start distance, start side, time, efficiency and the 
 test('level 2: a wide shot is counted; level 3: a save is counted; efficiency only in level 1', () => {
   const { game } = newGame(2);
   game.startLevel(2);
-  Object.assign(game.world.player, { x: 29.5, y: 4 }); Object.assign(game.world.ball, { x: 30, y: 4 });
+  Object.assign(game.world.player, { x: 49.5, y: 9 }); Object.assign(game.world.ball, { x: 50, y: 9 });
   game.update(0.05, UP); // the first press starts the clock
   game.action('kick'); game.update(0.05, NONE);
   tick(game, 2);
@@ -95,7 +95,7 @@ test('level 2: a wide shot is counted; level 3: a save is counted; efficiency on
 
   const k = newGame(3).game;
   k.startLevel(3);
-  Object.assign(k.world.player, { x: 29.5, y: 10 }); Object.assign(k.world.ball, { x: 30, y: 10 });
+  Object.assign(k.world.player, { x: 49.5, y: 15 }); Object.assign(k.world.ball, { x: 50, y: 15 });
   k.action('kick'); k.update(0.05, NONE);
   tick(k, 2);
   const s = k.snapshot().stats.current;

@@ -2,12 +2,14 @@ package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.sim.AIM_HIGH
 import dk.cocode.soccer.core.sim.AIM_LOW
+import dk.cocode.soccer.core.sim.BY_BOARD
 import dk.cocode.soccer.core.sim.DRIBBLE_DIST
 import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.GoalSide
 import dk.cocode.soccer.core.sim.KICK_ANGLE
 import dk.cocode.soccer.core.sim.KICK_SPEED
 import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.TAKE_MAX_SPEED
 import dk.cocode.soccer.core.sim.THIRD
 import dk.cocode.soccer.core.sim.Vec
@@ -53,8 +55,8 @@ fun thirdIndex(x: Double): Int = if (x < THIRD) 0 else if (x < 2 * THIRD) 1 else
 fun thirdName(i: Int, s: GameStrings): String = s.thirds[i]
 
 fun sideText(y: Double, s: GameStrings): String = when {
-    y < 3 -> s.sideLeft
-    y > 17 -> s.sideRight
+    y < BY_BOARD -> s.sideLeft
+    y > PITCH_W - BY_BOARD -> s.sideRight
     else -> s.sideCentre
 }
 

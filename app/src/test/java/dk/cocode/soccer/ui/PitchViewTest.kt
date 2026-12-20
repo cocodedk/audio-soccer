@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.KEEPER_X
 import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.POST_LEFT
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.game.Pitch
@@ -21,10 +22,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private const val WIDTH = 200
-private const val HEIGHT = 400
+private const val WIDTH = 300
+private const val HEIGHT = 600
 
-// The drawing is read back from the pixels of a 200 x 400 bitmap (native graphics, see robolectric.properties): 10 px to the
+// The drawing is read back from the pixels of a 300 x 600 bitmap (native graphics, see robolectric.properties): 10 px to the
 // metre, the goal line along the top edge.
 @RunWith(RobolectricTestRunner::class)
 class PitchViewTest {
@@ -39,17 +40,17 @@ class PitchViewTest {
         assertEquals(0f, frame.at(Vec(PITCH_L, 0.0)).y, 0.01f) // the goal line is the top edge
         assertEquals(HEIGHT.toFloat(), frame.at(Vec(0.0, 0.0)).y, 0.01f)
         assertEquals(0f, frame.at(Vec(20.0, 0.0)).x, 0.01f) // the player's left is the left edge
-        assertEquals(WIDTH.toFloat(), frame.at(Vec(20.0, 20.0)).x, 0.01f)
-        assertEquals(100f, frame.at(GOAL).x, 0.01f) // the middle of the goal
+        assertEquals(WIDTH.toFloat(), frame.at(Vec(20.0, PITCH_W)).x, 0.01f)
+        assertEquals(150f, frame.at(GOAL).x, 0.01f) // the middle of the goal
     }
 
     @Test
     fun aWideCanvasLeavesRoomAtTheSides() {
-        val wide = PitchFrame(400f, 400f)
+        val wide = PitchFrame(600f, 600f)
         assertEquals(10f, wide.scale, 0.01f)
-        assertEquals(100f, wide.left, 0.01f)
+        assertEquals(150f, wide.left, 0.01f)
         assertEquals(0f, wide.top, 0.01f)
-        assertEquals(100f, wide.at(Vec(0.0, 0.0)).x, 0.01f)
+        assertEquals(150f, wide.at(Vec(0.0, 0.0)).x, 0.01f)
     }
 
     private fun draw(pitch: Pitch?): Bitmap {

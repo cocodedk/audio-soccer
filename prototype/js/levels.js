@@ -1,7 +1,7 @@
 // Levels, round setup, per-round stats and the lines spoken at the start and end of a level. The win
 // word is for the copied report; what is spoken and shown comes from the i18n tables (a language code
 // can be passed, English by default).
-import { PLAYER_SPEED } from './constants.js';
+import { PLAYER_SPEED, PITCH_L, PITCH_W } from './constants.js';
 import { tr, trList } from './i18n/tables.js';
 import { closeKicks } from './kicks.js';
 
@@ -14,19 +14,23 @@ export const LEVELS = {
 };
 
 const between = (rand, a, b) => a + rand() * (b - a);
+const PLAYER_EDGE = 3;  // level 1: the player starts at least this far from every edge
+const BALL_EDGE = 2;    // and the ball this far
+const MIN_GAP = 15;     // with at least this much between them
+const START_LOW = 6, START_HIGH = 24; // levels 2 and 3: x and y between these, in the player's own half
 
-// Starting positions for one round. Level 1: player and a still ball at least 10 m apart.
+// Starting positions for one round. Level 1: player and a still ball at least 15 m apart.
 // Levels 2 and 3: the player starts with the ball somewhere in their own half.
 export function setupRound(level, rand = Math.random) {
   if (level === 1) {
-    const player = { x: between(rand, 3, 37), y: between(rand, 3, 17) };
+    const player = { x: between(rand, PLAYER_EDGE, PITCH_L - PLAYER_EDGE), y: between(rand, PLAYER_EDGE, PITCH_W - PLAYER_EDGE) };
     let ball;
     do {
-      ball = { x: between(rand, 2, 38), y: between(rand, 2, 18) };
-    } while (Math.hypot(ball.x - player.x, ball.y - player.y) < 10);
+      ball = { x: between(rand, BALL_EDGE, PITCH_L - BALL_EDGE), y: between(rand, BALL_EDGE, PITCH_W - BALL_EDGE) };
+    } while (Math.hypot(ball.x - player.x, ball.y - player.y) < MIN_GAP);
     return { player, ball, hasBall: false, keeper: false };
   }
-  const player = { x: between(rand, 4, 16), y: between(rand, 4, 16) };
+  const player = { x: between(rand, START_LOW, START_HIGH), y: between(rand, START_LOW, START_HIGH) };
   return { player, ball: { x: player.x + 0.5, y: player.y }, hasBall: true, keeper: LEVELS[level].keeper };
 }
 

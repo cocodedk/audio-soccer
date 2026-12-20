@@ -50,9 +50,9 @@ class CuesTest {
     @Test
     fun aBoardCallIsALowPriorityLineWithAGapAndAShortWait() {
         val w = ballWorld(Vec(20.0, 10.0))
-        w.player = Vec(10.0, 18.0)
+        w.player = Vec(10.0, 28.0)
         cues.reset(w)
-        w.player = Vec(10.0, 19.0)
+        w.player = Vec(10.0, 29.0)
         cues.update(w)
         assertEquals(Line("right board", Priority.LOW, key = "board", gapMs = 3000, waitMs = 600), lines.first())
     }
@@ -61,13 +61,13 @@ class CuesTest {
     fun theThirdIsNamedWhenYouCrossIntoItWithHalfAMetreOfHysteresis() {
         val w = ballWorld(Vec(10.0, 10.0))
         cues.reset(w)
-        for (x in listOf(13.5, 13.9, 13.5, 12.8)) {
+        for (x in listOf(20.2, 20.6, 20.2, 19.4)) {
             w.player = Vec(x, 10.0)
             w.ball = Vec(x, 10.0)
             cues.update(w)
         }
         assertEquals(listOf(Line(en.thirds[1]), Line(en.thirds[0])), lines.filter { it.text in en.thirds })
-        w.player = Vec(30.0, 10.0) // a jump over a whole third lands in the right one
+        w.player = Vec(50.0, 15.0) // a jump over a whole third lands in the right one
         w.ball = w.player
         cues.update(w)
         assertEquals(en.thirds[2], lines.last { it.text in en.thirds }.text)
@@ -98,8 +98,8 @@ class CuesTest {
         w.player = Vec(14.0, 10.0)
         cues.update(w)
         assertEquals(emptyList<String>(), texts().filter { it == en.behind }, "you have the ball, so it is not behind you")
-        w.player = Vec(30.0, 4.0)
-        w.ball = Vec(30.5, 4.0)
+        w.player = Vec(50.0, 9.0)
+        w.ball = Vec(50.5, 9.0)
         cues.update(w)
         assertEquals(Line(guideText(w.player, en, w.ball), key = "guide", gapMs = 6000), lines.single { it.key == "guide" })
     }

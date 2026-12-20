@@ -34,13 +34,13 @@ class LineUpTest {
         w.ball = Vec(10.5, GOAL.y)
         assertEquals(Buzz.LINED_UP, lineUp.update(w, none))
         repeat(5) { assertNull(lineUp.update(w, none), "still lined up: quiet") }
-        w.ball = Vec(10.5, 12.6) // just outside the band, inside the slack: still lined up
+        w.ball = Vec(10.5, 18.35) // just outside the band, inside the slack: still lined up
         assertNull(lineUp.update(w, none))
-        w.ball = Vec(10.5, 12.4)
+        w.ball = Vec(10.5, 18.15)
         assertNull(lineUp.update(w, none), "wobbling at the edge does not buzz again")
-        w.ball = Vec(10.5, 13.5)
+        w.ball = Vec(10.5, 19.25)
         assertNull(lineUp.update(w, none))
-        w.ball = Vec(10.5, 12.0)
+        w.ball = Vec(10.5, 17.75)
         assertEquals(Buzz.LINED_UP, lineUp.update(w, none), "off the line and back on is a new change")
         w.hasBall = false
         assertNull(lineUp.update(w, none))
@@ -52,7 +52,7 @@ class LineUpTest {
     fun aNewRoundStartsAfreshWithoutBuzzingForWhatItStartsWith() {
         val w = createWorld(Vec(10.0, 4.0), Vec(10.5, 4.0), hasBall = true)
         lineUp.reset(w)
-        val next = createWorld(Vec(10.0, 10.0), Vec(10.5, 10.0), hasBall = true) // starts lined up
+        val next = createWorld(Vec(10.0, 15.0), Vec(10.5, 15.0), hasBall = true) // starts lined up
         lineUp.reset(next)
         assertNull(lineUp.update(next, none))
         val find = createWorld(Vec(10.0, 10.0), Vec(25.0, 10.0)) // level 1: the ball is somewhere else

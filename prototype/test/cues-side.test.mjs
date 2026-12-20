@@ -69,7 +69,7 @@ test('speakers mode names the board when you come near it or bump it, once, and 
   cues.update(w);
   await wait(60); finishAll();
   assert.deepEqual(boards(), ['left board'], 'a bump just after the call is not called again');
-  w.player.y = 18.8; w.player.touching = null;
+  w.player.y = 28.8; w.player.touching = null;
   cues.update(w);
   await wait(60); finishAll();
   assert.deepEqual(boards(), ['left board'], 'within the gap the next board call is dropped');

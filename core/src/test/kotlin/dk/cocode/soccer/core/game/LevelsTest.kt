@@ -26,14 +26,14 @@ class LevelsTest {
     private val fa = gameStrings(Lang.FA)
 
     @Test
-    fun level1StartsThePlayerAndAStillBallAtLeast10mApart() {
+    fun level1StartsThePlayerAndAStillBallAtLeast15mApart() {
         repeat(200) { seed ->
             val s = setupRound(1, seeded(seed))
             assertFalse(s.hasBall)
             assertFalse(s.keeper)
-            assertTrue(s.player.x in 3.0..37.0 && s.player.y in 3.0..17.0, "player ${s.player}")
-            assertTrue(s.ball.x in 2.0..38.0 && s.ball.y in 2.0..18.0, "ball ${s.ball}")
-            assertTrue(dist(s.player, s.ball) >= 10, "apart ${dist(s.player, s.ball)}")
+            assertTrue(s.player.x in 3.0..57.0 && s.player.y in 3.0..27.0, "player ${s.player}")
+            assertTrue(s.ball.x in 2.0..58.0 && s.ball.y in 2.0..28.0, "ball ${s.ball}")
+            assertTrue(dist(s.player, s.ball) >= 15, "apart ${dist(s.player, s.ball)}")
         }
     }
 
@@ -44,7 +44,7 @@ class LevelsTest {
                 val s = setupRound(level, seeded(seed))
                 assertTrue(s.hasBall)
                 assertEquals(level == 3, s.keeper)
-                assertTrue(s.player.x in 4.0..16.0 && s.player.y in 4.0..16.0, "player ${s.player}")
+                assertTrue(s.player.x in 6.0..24.0 && s.player.y in 6.0..24.0, "player ${s.player}")
                 assertEquals(Vec(s.player.x + 0.5, s.player.y), s.ball)
             }
         }
@@ -54,8 +54,8 @@ class LevelsTest {
     fun theDrawsGoInTheOrderTheTrialTookThem() {
         // seeded(11) gives 0.5115870486479253, 0.5299464082345366: x first, then y
         val s = setupRound(2, seeded(11))
-        close(s.player.x, 4 + 0.5115870486479253 * 12)
-        close(s.player.y, 4 + 0.5299464082345366 * 12)
+        close(s.player.x, 6 + 0.5115870486479253 * 18)
+        close(s.player.y, 6 + 0.5299464082345366 * 18)
     }
 
     @Test

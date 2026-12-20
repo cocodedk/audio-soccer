@@ -21,16 +21,16 @@ class WorldTest {
 
     @Test
     fun sideBoardsClampThePlayerAndBumpOncePerContact() {
-        val w = createWorld(Vec(20.0, 1.0), Vec(5.0, 15.0))
+        val w = createWorld(Vec(40.0, 1.0), Vec(5.0, 15.0))
         val ev = run(w, 1.0, arrows("Left"))
         close(w.player.y, PLAYER_RADIUS)
         assertEquals(listOf(Side.LEFT to 0.0), ev.ofType<Event.Bump>().map { it.side to it.y })
-        val ev2 = run(w, 6.0, arrows("Right"))
-        close(w.player.y, 20 - PLAYER_RADIUS)
+        val ev2 = run(w, 8.0, arrows("Right"))
+        close(w.player.y, PITCH_W - PLAYER_RADIUS)
         assertEquals(listOf(Side.RIGHT), ev2.ofType<Event.Bump>().map { it.side })
         val ev3 = run(w, 6.0, arrows("Up"))
-        close(w.player.x, 40 - PLAYER_RADIUS)
-        assertTrue(ev3.any { it is Event.Bump && it.side == Side.END && it.x == 40.0 })
+        close(w.player.x, PITCH_L - PLAYER_RADIUS)
+        assertTrue(ev3.any { it is Event.Bump && it.side == Side.END && it.x == PITCH_L })
     }
 
     @Test
@@ -60,7 +60,7 @@ class WorldTest {
 
     @Test
     fun theBallKnocksOffTheRightBoardAndTheEndWallBehindThePlayer() {
-        val w = createWorld(Vec(2.0, 2.0), Vec(20.0, 18.0))
+        val w = createWorld(Vec(2.0, 2.0), Vec(20.0, 28.0))
         w.ballVel = Vec(0.0, 8.0)
         val right = run(w, 1.0)
         assertTrue(right.ofType<Event.Board>().any { it.side == Side.RIGHT && it.y == PITCH_W })
@@ -74,17 +74,17 @@ class WorldTest {
 
     @Test
     fun lineOutcomeIsGoalBetweenThePostsPostWithin25cmWallOutside() {
-        assertEquals(LineOutcome.GOAL, lineOutcome(10.0))
-        assertEquals(LineOutcome.GOAL, lineOutcome(8.8))
-        assertEquals(LineOutcome.POST, lineOutcome(8.5))
-        assertEquals(LineOutcome.POST, lineOutcome(8.3))
-        assertEquals(LineOutcome.POST, lineOutcome(11.7))
-        assertEquals(LineOutcome.WALL, lineOutcome(8.2))
-        assertEquals(LineOutcome.WALL, lineOutcome(12.0))
+        assertEquals(LineOutcome.GOAL, lineOutcome(15.0))
+        assertEquals(LineOutcome.GOAL, lineOutcome(13.05))
+        assertEquals(LineOutcome.POST, lineOutcome(12.75))
+        assertEquals(LineOutcome.POST, lineOutcome(12.55))
+        assertEquals(LineOutcome.POST, lineOutcome(17.45))
+        assertEquals(LineOutcome.WALL, lineOutcome(12.45))
+        assertEquals(LineOutcome.WALL, lineOutcome(17.75))
     }
 
     private fun shoot(y: Double, keeper: Boolean = false): Pair<World, List<Event>> {
-        val w = createWorld(Vec(35.0, y), Vec(35.5, y), hasBall = true, keeper = keeper)
+        val w = createWorld(Vec(55.0, y), Vec(55.5, y), hasBall = true, keeper = keeper)
         w.ballVel = Vec(KICK_SPEED, 0.0) // straight along x
         w.shot = true
         w.hasBall = false
@@ -93,30 +93,30 @@ class WorldTest {
 
     @Test
     fun aShotBetweenThePostsIsAGoal() {
-        val (w, ev) = shoot(10.0)
+        val (w, ev) = shoot(15.0)
         assertTrue(ev.has<Event.Goal>())
         assertTrue(w.scored)
     }
 
     @Test
     fun aShotAtAPostClangsAndBouncesBack() {
-        val (w, ev) = shoot(8.45)
+        val (w, ev) = shoot(12.7)
         assertTrue(ev.has<Event.Post>())
         assertFalse(ev.has<Event.Goal>())
-        assertTrue(w.ball.x < 40)
+        assertTrue(w.ball.x < PITCH_L)
         assertEquals(POST_LEFT, ev.ofType<Event.Post>().first().y)
-        assertEquals(POST_RIGHT, shoot(11.55).second.ofType<Event.Post>().first().y)
+        assertEquals(POST_RIGHT, shoot(17.3).second.ofType<Event.Post>().first().y)
     }
 
     @Test
     fun aShotOutsideThePostsKnocksOffTheEndWallAndIsCalledWide() {
-        assertEquals(Side.LEFT, shoot(5.0).second.ofType<Event.EndWall>().first().wide)
-        assertEquals(Side.RIGHT, shoot(16.0).second.ofType<Event.EndWall>().first().wide)
+        assertEquals(Side.LEFT, shoot(9.0).second.ofType<Event.EndWall>().first().wide)
+        assertEquals(Side.RIGHT, shoot(21.0).second.ofType<Event.EndWall>().first().wide)
     }
 
     @Test
     fun theKeeperSavesAShotWithinReachAndShoutsVoy() {
-        val (w, ev) = shoot(10.0, keeper = true)
+        val (w, ev) = shoot(15.0, keeper = true)
         assertTrue(ev.has<Event.Voy>())
         assertTrue(ev.has<Event.Save>())
         assertFalse(w.scored)
@@ -125,7 +125,7 @@ class WorldTest {
 
     @Test
     fun noEventsAreEmittedOnceTheGoalIsScored() {
-        val (w, _) = shoot(10.0)
+        val (w, _) = shoot(15.0)
         val t = w.t
         assertEquals(emptyList<Event>(), step(w, DT, arrows("Up"), true))
         assertEquals(t, w.t)

@@ -118,7 +118,7 @@ class CuesSideTest {
         h.cues.update(w)
         h.finishAll()
         assertEquals(listOf("left board"), boards(), "a bump just after the call is not called again")
-        w.player = Vec(10.0, 18.8)
+        w.player = Vec(10.0, 28.8)
         w.playerTouching = null
         h.cues.update(w)
         h.finishAll()
@@ -142,7 +142,7 @@ class CuesSideTest {
         h.cues.update(w)
         h.finishAll()
         assertEquals(listOf("left board"), boards())
-        w.player = Vec(10.0, 18.8)
+        w.player = Vec(10.0, 28.8)
         h.cues.update(w)
         h.finishAll()
         assertEquals(listOf("left board", "right board"), boards())

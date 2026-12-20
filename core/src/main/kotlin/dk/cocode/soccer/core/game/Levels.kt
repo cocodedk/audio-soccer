@@ -1,6 +1,8 @@
 package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.KickRecord
+import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.PLAYER_SPEED
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
@@ -40,18 +42,24 @@ internal class RoundSetup(val player: Vec, val ball: Vec, val hasBall: Boolean, 
 
 internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, keeper)
 
-// Starting positions for one round, drawn in the trial's order. Level 1: player and a still ball at least 10 m apart.
+// Starting positions for one round, drawn in the trial's order. Level 1: player and a still ball at least 15 m apart.
 // Levels 2 and 3: the player starts with the ball somewhere in their own half.
+private const val PLAYER_EDGE = 3.0 // level 1: the player starts at least this far from every edge
+private const val BALL_EDGE = 2.0 // and the ball this far
+private const val MIN_GAP = 15.0 // with at least this much between them
+private const val START_LOW = 6.0 // levels 2 and 3: x and y between these, in the player's own half
+private const val START_HIGH = 24.0
+
 internal fun setupRound(level: Int, rand: Random): RoundSetup {
     if (level == 1) {
-        val player = Vec(rand.nextDouble(3.0, 37.0), rand.nextDouble(3.0, 17.0))
+        val player = Vec(rand.nextDouble(PLAYER_EDGE, PITCH_L - PLAYER_EDGE), rand.nextDouble(PLAYER_EDGE, PITCH_W - PLAYER_EDGE))
         var ball: Vec
         do {
-            ball = Vec(rand.nextDouble(2.0, 38.0), rand.nextDouble(2.0, 18.0))
-        } while (dist(ball, player) < 10)
+            ball = Vec(rand.nextDouble(BALL_EDGE, PITCH_L - BALL_EDGE), rand.nextDouble(BALL_EDGE, PITCH_W - BALL_EDGE))
+        } while (dist(ball, player) < MIN_GAP)
         return RoundSetup(player, ball, hasBall = false, keeper = false)
     }
-    val player = Vec(rand.nextDouble(4.0, 16.0), rand.nextDouble(4.0, 16.0))
+    val player = Vec(rand.nextDouble(START_LOW, START_HIGH), rand.nextDouble(START_LOW, START_HIGH))
     return RoundSetup(player, Vec(player.x + 0.5, player.y), hasBall = true, keeper = levelSpec(level).keeper)
 }
 

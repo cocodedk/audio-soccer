@@ -40,13 +40,13 @@ test('buzz: once when the ball comes into reach, a double buzz on lining up, nev
   w.ball.y = GOAL.y;
   assert.equal(buzz.update(w), LINED);
   for (let i = 0; i < 5; i++) assert.equal(buzz.update(w), null, 'still lined up: quiet');
-  w.ball.y = 12.6; // just outside the band, inside the slack: still lined up
+  w.ball.y = 18.35; // just outside the band, inside the slack: still lined up
   assert.equal(buzz.update(w), null);
-  w.ball.y = 12.4;
+  w.ball.y = 18.15;
   assert.equal(buzz.update(w), null, 'wobbling at the edge does not buzz again');
-  w.ball.y = 13.5;
+  w.ball.y = 19.25;
   assert.equal(buzz.update(w), null);
-  w.ball.y = 12;
+  w.ball.y = 17.75;
   assert.equal(buzz.update(w), LINED, 'off the line and back on is a new change');
   w.hasBall = false;
   assert.equal(buzz.update(w), null);

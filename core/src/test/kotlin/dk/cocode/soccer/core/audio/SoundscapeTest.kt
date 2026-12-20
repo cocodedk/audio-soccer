@@ -38,7 +38,7 @@ class SoundscapeTest {
 
     @Test
     fun theChimeComesFasterAsYouCloseInOnTheGoal() {
-        val w = ballWorld(Vec(39.5, 10.0), hasBall = true, player = Vec(39.0, 10.0))
+        val w = ballWorld(Vec(59.5, 15.0), hasBall = true, player = Vec(59.0, 15.0))
         sink.run(scape, w, 4.0)
         assertEvery(0.5, sink.times(Sound.CHIME).drop(1))
         close(0.25, sink.of(Sound.CHIME).last().stretch)
@@ -58,7 +58,7 @@ class SoundscapeTest {
         w.player = Vec(10.0, 1.0)
         sink.run(scape, w, 0.4)
         close(0.7, sink.of(Sound.BRUSH).last().gain)
-        w.player = Vec(10.0, 19.0)
+        w.player = Vec(10.0, 29.0)
         val brushes = sink.of(Sound.BRUSH).size
         sink.run(scape, w, 0.4)
         assertTrue(sink.of(Sound.BRUSH).size > brushes, "the right board too")
@@ -98,15 +98,15 @@ class SoundscapeTest {
         for (level in 2..3) {
             scape.reset(level)
             sink.crowds.clear()
-            val w = ballWorld(Vec(20.0, 10.0))
+            val w = ballWorld(Vec(30.0, 10.0))
             sink.run(scape, w, 0.1)
             assertEquals(listOf(0.045), sink.crowds)
             sink.run(scape, w, 0.1)
             assertEquals(listOf(0.045), sink.crowds, "only a change of third speaks to the sink")
-            w.ball = Vec(27.0, 10.0)
+            w.ball = Vec(41.0, 10.0)
             sink.run(scape, w, 0.1)
             assertEquals(listOf(0.045, 0.07), sink.crowds)
-            w.ball = Vec(26.0, 10.0)
+            w.ball = Vec(39.0, 10.0)
             sink.run(scape, w, 0.1)
             assertEquals(listOf(0.045, 0.07, 0.045), sink.crowds)
         }
