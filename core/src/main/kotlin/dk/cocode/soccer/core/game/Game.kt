@@ -67,7 +67,6 @@ class Game(
     private var clock = false // the round clock starts at the first arrow press (or kick)
 
     private fun side(s: Side) = if (s == Side.LEFT) strings.dirLeft else strings.dirRight
-
     private fun whereLine() = strings.whereRound(round, levelSpec(level).rounds, whereText(checkNotNull(world), strings))
 
     private fun nextRound() {
@@ -144,6 +143,7 @@ class Game(
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
         val w = checkNotNull(world)
         if (!clock && (dir.x != 0.0 || dir.y != 0.0 || kickQueued)) clock = true
+        if (!clock && levelSpec(level).drill) return // the drill's ball waits for the player's first move
         if (clock) stats.time += dt
         val n = max(1, ceil(dt / SUB_STEP).toInt())
         val h = dt / n

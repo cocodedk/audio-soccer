@@ -1,7 +1,7 @@
 # Persian to check before release
 
 Every Persian string the Android app has that the browser trial did not already have, next to its English. They are in
-`core/src/main/kotlin/dk/cocode/soccer/core/text/FaUi.kt`, except the three records lines, which are in `FaGame.kt`. Please read them and say what to change.
+`core/src/main/kotlin/dk/cocode/soccer/core/text/FaUi.kt`, except the records lines and the speed drill's lines, which are in `FaGame.kt`. Please read them and say what to change.
 
 Written for a screen reader user: formal "شما", the same words as the trial (صفحه‌خوان، شوت بزنید، دروازه‌بان، مکث),
 and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product name.
@@ -26,7 +26,11 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | englishOnly | This voice cannot speak Persian, so the game speaks English. | این صدا فارسی حرف نمی‌زند، برای همین بازی انگلیسی حرف می‌زند. |
 | bestTime(time), in FaGame.kt | Best {time} seconds. (after a level's name on the menu) | بهترین زمان {time} ثانیه. |
 | newRecord(time), in FaGame.kt | New record: {time} seconds. (in the level summary) | رکورد جدید: {time} ثانیه. |
-| allWon, in FaGame.kt | All three rounds won. (in the summary, and after a level's name once it happened) | هر سه دور را بردید. |
+| allWon, in FaGame.kt, reworded #61 | Every round won. (in the summary, and after a level's name once it happened) | همهٔ دورها را بردید. |
+| levelNames[3], in FaUi.kt, new #61 | Speed drill: catch the rolling ball | تمرین سرعت: توپ غلتان را بگیرید |
+| levelTask(4), in FaGame.kt, new #61 | Catch the ball before it reaches your goal. It gets faster each round. | توپ را پیش از رسیدن به دروازهٔ خودتان بگیرید. هر دور تندتر می‌شود. |
+| levelMiss(4), in FaGame.kt, new #61 | missed | گرفته نشد |
+| ballPast, in FaGame.kt, new #61 | The ball got past you. | توپ از شما رد شد. |
 
 ## Reused word for word from the trial
 
@@ -93,8 +97,3 @@ and the site with «‌ی» (برنامه‌ی); say if one of the two should be
 | ui.skip (fa-ui.js) | Skip to the levels | پرش به مرحله‌ها |
 | ui.canvasLabel (fa-ui.js), reworded | Top-down picture of the pitch, for low-vision players and a sighted friend. You attack to the right; your left is the top board. | تصویر زمین از بالا، برای بازیکنان کم‌بینا و یک دوست بینا. شما به سمت راست حمله می‌کنید؛ سمت چپ شما، دیواره بالایی است. |
 | ui.back (fa-phone.js) | Back to the Audio Soccer trial | بازگشت به آزمایش فوتبال صوتی |
-| levelNames[3] (FaUi.kt), new #61 | Speed drill: catch the rolling ball | تمرین سرعت: توپ غلتان را بگیرید |
-| levelTask(4) (FaGame.kt), new #61 | Catch the ball before it reaches your goal. It gets faster each round. | توپ را پیش از رسیدن به دروازهٔ خودتان بگیرید. هر دور تندتر می‌شود. |
-| levelMiss(4) (FaGame.kt), new #61 | missed | گرفته نشد |
-| ballPast (FaGame.kt), new #61 | The ball got past you. | توپ از شما رد شد. |
-| allWon (FaGame.kt), reworded #61 | Every round won. | همهٔ دورها را بردید. |

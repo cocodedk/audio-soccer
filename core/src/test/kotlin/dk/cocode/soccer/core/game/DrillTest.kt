@@ -33,6 +33,10 @@ class DrillTest {
     fun aBallThatGetsPastEndsTheDrillAndAWonStageGoesOn() {
         val h = GameHarness()
         h.game.startLevel(4)
+        val start = h.world.ball
+        h.tick(5.0)
+        assertEquals(start, h.world.ball) // the ball waits for the player's first move
+        h.tick(0.05, UP)
         h.tick(30.0)
         assertEquals("The ball got past you.", h.texts().last())
         h.nextRound()
