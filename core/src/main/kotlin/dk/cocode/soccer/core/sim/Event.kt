@@ -20,3 +20,6 @@ sealed interface Event {
     // wide: which side of the goal a kicked ball went past (LEFT or RIGHT), null for any other end-wall hit.
     data class EndWall(val x: Double, val y: Double, val speed: Double, val wide: Side?) : Event
 }
+
+// An event's name for a log, "Kick" of "Kick(x=…": a data class's toString starts with it, which R8 leaves alone.
+val Event.name: String get() = toString().substringBefore('(')

@@ -4,11 +4,14 @@ import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.game.LevelResult
+import dk.cocode.soccer.core.game.roundReport
+import dk.cocode.soccer.core.game.roundTitle
 import dk.cocode.soccer.core.input.Phase
 import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.platform.Haptics
+import dk.cocode.soccer.platform.Mail
 import dk.cocode.soccer.platform.Reader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +35,7 @@ internal class Run(
     private val haptics: Haptics,
     private val log: (String) -> Unit,
     private val book: RecordBook,
+    private val mail: Mail,
     private val arrows: () -> Map<Arrow, Box>, // the arrow buttons, as Round takes them
 ) {
     private var round: Round? = null
@@ -57,9 +61,22 @@ internal class Run(
     }
 
     private fun done(result: LevelResult) {
+        val logs = checkNotNull(round).logs.map { it.text }
         round = null
         book.keep(result.records)
-        stage.show(Screen.Summary(result))
+        stage.show(Screen.Summary(result, logs))
+    }
+
+    fun hearAgain() {
+        (stage.current as? Screen.Summary)?.let { talk.say(optionLine(it.result.summary)) }
+    }
+
+    // Writes an email to us with a round of the level just finished.
+    // Nothing is sent before they send it themselves in their email app (#79).
+    fun send(n: Int) {
+        val s = stage.current as? Screen.Summary ?: return
+        val text = roundReport(s.result.rounds[n - 1], s.logs[n - 1])
+        if (!mail.compose(roundTitle(s.result.level, n), text, talk.ui.noMail)) talk.say(optionLine(talk.ui.noMail))
     }
 
     fun pause() {

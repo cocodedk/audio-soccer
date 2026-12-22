@@ -122,7 +122,7 @@ class SessionPlayTest {
         assertEquals(1, summary.level)
         assertEquals(3, summary.rounds.size)
         assertEquals(summary.summary, r.spoken.last())
-        assertEquals(listOf(r.en.hearAgain, r.en.backToMenu), r.items)
+        assertEquals(listOf(r.en.hearAgain, r.en.backToMenu) + (1..3).map(r.en::sendRound), r.items)
         assertEquals(listOf(summary.summary), r.session.body.value)
         assertEquals("stop", r.audio.calls.last())
         assertEquals(r.audio.calls.count { it == "start" }, r.audio.calls.count { it == "stop" })

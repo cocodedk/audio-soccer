@@ -2,7 +2,8 @@ package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.game.LevelResult
 
-// Where the player is. Play, Paused and HandOver name the level; Summary holds what the level came to.
+// Where the player is. Play, Paused and HandOver name the level; Summary holds what the level came to,
+// and the log of each of its rounds, which the player may send us (#79).
 sealed interface Screen {
     data object Home : Screen
     data object Settings : Screen
@@ -16,7 +17,7 @@ sealed interface Screen {
     data class Play(val level: Int) : Screen
     data class Paused(val level: Int) : Screen
     data object PausedSettings : Screen // Settings, opened from the pause menu
-    data class Summary(val result: LevelResult) : Screen
+    data class Summary(val result: LevelResult, val logs: List<String>) : Screen
 }
 
 // The form a screen change takes in the SoccerEvent log, which the end-to-end script reads: "Play(level=2)".

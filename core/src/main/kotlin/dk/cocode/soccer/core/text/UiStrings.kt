@@ -39,6 +39,8 @@ interface UiStrings {
     val giveUp: String
     val backToMenu: String
     val hearAgain: String
+    fun sendRound(round: Int): String // on a level's summary: the round by email to us, one item for each (#79)
+    val noMail: String // the phone has no email app to send it with
     val handOver: String // shown while the screen reader is still on: turn it off
     val dragIntro: List<String> // spoken before the first round: run, stop, kick
     val noEngine: String

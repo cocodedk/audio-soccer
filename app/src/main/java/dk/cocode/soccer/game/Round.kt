@@ -15,12 +15,14 @@ import dk.cocode.soccer.core.game.GUIDE_KEY
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.Phase
 import dk.cocode.soccer.core.game.Records
+import dk.cocode.soccer.core.game.RoundLog
 import dk.cocode.soccer.core.input.PlayGestures
 import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.input.Phase as TouchPhase
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
+import dk.cocode.soccer.core.sim.name
 import dk.cocode.soccer.platform.Haptics
 import java.util.Locale
 import kotlin.random.Random
@@ -57,6 +59,8 @@ internal class Round(
     private var world: World? = null
     private var sinceLog = 0.0
 
+    val logs = mutableListOf<RoundLog>() // one for each round begun, for the player to send us if they like (#79)
+
     val pitch: Pitch? get() = game.world?.let { Pitch(it.player, it.ball, it.keeper?.pos, it.hasBall) }
 
     fun start() {
@@ -67,6 +71,7 @@ internal class Round(
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
     // which tap, and steer only while the buttons are off (the tester, #80). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
+        if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t)
         if (pad.on(phase, t)) sink.wind(pad.held) else gestures.on(phase, t)?.let(::play) // the held buttons' wind (#80)
         dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
         if (dir != Vec.ZERO) cutGuide()
@@ -113,10 +118,10 @@ internal class Round(
         gestures.tick(nowMs())?.let(::play)
         val playing = game.phase == Phase.PLAY
         val events = game.update(dt, dir)
-        // A data class's toString starts with its name, which R8 leaves alone ("Kick(x=…" logs as "event Kick").
-        for (e in events) log("event ${e.toString().substringBefore('(')}")
+        for (e in events) log("event ${e.name}")
         val w = game.world
         if (playing && w != null) {
+            logs.last().frame(game.time, w, dir, events)
             soundscape.update(w, dt, events)
             lineUp.update(w, events)?.let(haptics::buzz)
             if (game.phase == Phase.PLAY) cues.update(w)
@@ -128,6 +133,7 @@ internal class Round(
     private fun newRound() {
         val w = checkNotNull(game.world)
         world = w
+        logs += RoundLog()
         sinceLog = 0.0
         soundscape.reset(level)
         cues.reset(w)

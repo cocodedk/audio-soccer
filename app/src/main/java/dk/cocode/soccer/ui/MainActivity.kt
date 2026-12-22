@@ -10,6 +10,7 @@ import dk.cocode.soccer.core.audio.Mixer
 import dk.cocode.soccer.game.Session
 import dk.cocode.soccer.platform.AudioOut
 import dk.cocode.soccer.platform.Buzzer
+import dk.cocode.soccer.platform.EmailApp
 import dk.cocode.soccer.platform.ScreenReader
 import dk.cocode.soccer.platform.Settings
 import dk.cocode.soccer.platform.TtsVoice
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
             haptics = Buzzer(this),
             audio = AudioOut(mixer),
             sink = mixer,
+            mail = EmailApp(this),
             prefs = Settings(this),
             scope = lifecycleScope,
             nowMs = SystemClock::uptimeMillis,

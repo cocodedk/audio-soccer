@@ -13,7 +13,7 @@
 - [Android app, in Persian](https://soccer.cocode.dk/fa/app/): the same page in Persian
 - [Browser trial](https://soccer.cocode.dk/): play the three levels in a desktop browser with a keyboard, in English or Persian
 - [Phone controls test](https://soccer.cocode.dk/phone/): try the touch controls on a phone, with the screen reader off
-- [Privacy policy](https://soccer.cocode.dk/privacy/): the app collects nothing; settings and records stay on the phone
+- [Privacy policy](https://soccer.cocode.dk/privacy/): the app collects nothing; settings and records stay on the phone, and a round goes to the developer only if the player emails it
 - [Privacy policy, in Persian](https://soccer.cocode.dk/fa/privacy/): the same policy in Persian
 
 ## Source
