@@ -16,9 +16,9 @@ private const val FLUTTER_DEPTH = 0.45 // by this share of its level
 
 // The levels that make both as loud, the low and the bright half of each about even, and at least 50% louder than the
 // game's other sounds (the tester, #75).
-private const val SMOOTH_LOW = 0.9
-private const val ROUGH_LOW = 0.45
-private const val HISS = 0.1
+private const val SMOOTH_LOW = 1.35
+private const val ROUGH_LOW = 0.66
+private const val HISS = 0.15
 
 // A ball rolling without a gap (#75, #87), like the two ball sounds the tester suggested: a low rumble, which a ball behind
 // the player keeps, and a bright hiss over it, which a small phone speaker carries and which is gone from behind.
@@ -28,6 +28,8 @@ internal class Roll(rng: Random, sound: BallSound) : Bed(rng, ROLL_RAMP_SECONDS,
     private val hiss = Biquad(FilterType.BANDPASS, HISS_HZ, HISS_Q)
     private val dull = dullFilter()
     private var behind = false
+    private var dullness = 0.0 // 0 ahead, 1 behind: it glides between them, with no click
+    private val glide = 1.0 / frames(ROLL_RAMP_SECONDS)
     private var n = 0
 
     fun follow(gain: Double, behind: Boolean, pan: Double) {
@@ -40,7 +42,7 @@ internal class Roll(rng: Random, sound: BallSound) : Bed(rng, ROLL_RAMP_SECONDS,
         val noise = rng.noise()
         var s = low.process(noise) * (if (rough) ROUGH_LOW else SMOOTH_LOW) + hiss.process(noise) * HISS
         if (rough) s *= 1 + FLUTTER_DEPTH * sin(2 * PI * FLUTTER_HZ * n++ / SAMPLE_RATE)
-        val d = dull.process(s) // always run, so it is settled when the ball goes behind
-        return if (behind) d else s
+        dullness = (dullness + if (behind) glide else -glide).coerceIn(0.0, 1.0)
+        return s + (dull.process(s) - s) * dullness
     }
 }

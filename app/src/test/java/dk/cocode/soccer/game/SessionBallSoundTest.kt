@@ -104,7 +104,7 @@ class SessionBallSoundTest {
         r.frames(0.2)
         r.choose(r.en.resume)
         assertTrue(r.screen is Screen.Play)
-        assertEquals("start", r.audio.calls.last())
+        assertEquals(listOf("start", "stop", "start"), r.audio.calls) // the preview's audio is the round's: no stop between
     }
 
     // The drill's ball reaches the player's goal, which ends the round, while it still rolls.

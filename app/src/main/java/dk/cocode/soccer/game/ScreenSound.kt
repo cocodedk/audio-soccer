@@ -18,11 +18,11 @@ internal class ScreenSound(
     private var preview: BallPreview? = null
 
     fun screenChanged(before: Screen, now: Screen) {
-        stopPreview()
-        if (before.makesSound != now.makesSound) {
-            sink.silence()
-            if (now.makesSound) audio.start() else audio.stop()
-        }
+        val running = before.makesSound || preview != null
+        if (preview != null || running != now.makesSound) sink.silence()
+        preview = null
+        if (now.makesSound && !running) audio.start()
+        if (running && !now.makesSound) audio.stop()
         learn = if (now.isTour) startTour(check = now == Screen.HeadphoneCheck) else null
     }
 

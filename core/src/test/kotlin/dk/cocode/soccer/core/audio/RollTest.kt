@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.audio
 
+import dk.cocode.soccer.core.input.Arrow
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -39,7 +40,12 @@ class RollTest {
             "chime" to loudest(Sound.CHIME, CHIME_GAIN),
             "keeper" to loudest(Sound.KEEPER_STEP, 0.7),
             "tick" to loudest(Sound.TICK, TICK_GAIN),
-        )
+        ) + Arrow.entries.map { a -> // a held arrow button's wind, there for as long as the player runs
+            "wind $a" to Mixer(1).run {
+                wind(setOf(a))
+                renderSeconds(1.2).between(0.2, 1.2).rms()
+            }
+        }
         for (s in steady) for ((name, rms) in others) assertTrue(rolling(s).rms() >= 1.5 * rms, "$s ${rolling(s).rms()} $name $rms")
     }
 
