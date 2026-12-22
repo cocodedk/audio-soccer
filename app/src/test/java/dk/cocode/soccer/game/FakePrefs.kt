@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.text.Lang
@@ -18,7 +19,18 @@ class FakePrefs(
     speechVolume: Float = 1f,
     headphones: Boolean = false,
     arrows: Boolean = false,
+    ballSound: BallSound = BallSound.RATTLE,
 ) : Prefs {
+    private val balls = MutableStateFlow(ballSound)
+    override val ballSound: Flow<BallSound> = balls
+
+    fun ballSoundNow() = balls.value
+
+    override suspend fun setBallSound(sound: BallSound) {
+        if (failWrites) throw IOException("disk full")
+        balls.value = sound
+    }
+
     private val arrowsOn = MutableStateFlow(arrows)
     private val pads = MutableStateFlow(Pad.DEFAULT)
     override val arrows: Flow<Boolean> = arrowsOn

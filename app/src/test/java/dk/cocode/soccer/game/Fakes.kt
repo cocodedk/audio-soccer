@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.cues.Buzz
@@ -107,6 +108,18 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
 
     override fun wind(held: Set<Arrow>) {
         winds += held
+    }
+
+    val rolls = mutableListOf<BallSound>()
+    var rolling = false
+
+    override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
+        rolls += sound
+        rolling = true
+    }
+
+    override fun endRoll() {
+        rolling = false
     }
 
     override fun headphones(on: Boolean) {

@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.cues
 
 import dk.cocode.soccer.core.sim.BOARD_NEAR
+import dk.cocode.soccer.core.sim.DRIBBLE_DIST
 import dk.cocode.soccer.core.sim.GoalSide
 import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.Side
@@ -26,6 +27,16 @@ fun distanceGain(d: Double): Double = max(FLOOR, REF / (REF + ROLLOFF * (max(d, 
 // Seconds between goal chimes while you have the ball: 2 s from 30 m, 0.5 s within 6 m, linear between, so closing in on the
 // goal speeds the beeps up (like the still ball's tick).
 fun beaconEvery(d: Double): Double = clamp(0.5 + (d - 6) * 1.5 / 24, 0.5, 2.0)
+
+private const val TICK_SLOWEST = 0.8 // s between ticks at TICK_SLOW_FROM or further
+private const val TICK_FASTEST = 0.1 // s between ticks where the ball can be taken
+private const val TICK_SLOW_FROM = 20.0 // m
+
+// Seconds between the ticks of a still ball: TICK_SLOWEST at 20 m or more down to TICK_FASTEST at DRIBBLE_DIST, where the
+// ball is taken, linear between, so a player closing in hears the ticks speed up all the way to the ball (at 4 m/s a fixed
+// 0.8 s would be one tick per 3.2 m).
+internal fun tickEvery(d: Double): Double =
+    TICK_FASTEST + clamp((d - DRIBBLE_DIST) / (TICK_SLOW_FROM - DRIBBLE_DIST), 0.0, 1.0) * (TICK_SLOWEST - TICK_FASTEST)
 
 private const val LATERAL = 1.5 // once ahead is heard, the ball stays ahead within this many metres to either side,
 private const val NEAR_LATERAL = 0.5 // narrowing to this close by: under DRIBBLE_DIST, so obeying the calls takes it

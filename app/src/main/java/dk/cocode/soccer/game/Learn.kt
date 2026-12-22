@@ -15,11 +15,15 @@ import dk.cocode.soccer.core.text.GameStrings
 private const val NAME_KEY = "learn"
 private const val READER_WAIT_BASE = 1.0 // seconds a name is given to be heard in the screen reader's voice
 private const val READER_WAIT_PER_CHAR = 0.1
-private const val SPOT = 5.0 // m: the ball ahead of the listener, or behind
+internal const val SPOT = 5.0 // m: the ball ahead of the listener, or behind
 private const val BOARD_DISTANCE = 3.0 // m from the listener to the board knocked
 private const val CHECK_KICK_GAIN = 0.9 // the headphone check's kicks, as in the prototype
 private const val LEFT_EAR = -1.0 // pans of the check's kicks: all in one ear
 private const val RIGHT_EAR = 1.0
+
+// Whether a name begun clock seconds ago has been heard: the game knows when its own voice is done, and guesses for a screen reader.
+internal fun nameHeard(name: String, clock: Double, readerOn: Boolean, isSaying: () -> Boolean) =
+    if (readerOn) clock >= READER_WAIT_BASE + READER_WAIT_PER_CHAR * name.length else !isSaying()
 
 // The sound tour of "Learn the sounds", from prototype/js/learn.js, speakers path (no panning), or with check the
 // headphone check (headphoneCheck there: "Left" and kicks in the left ear, then the right). Each step is named,
@@ -86,8 +90,7 @@ internal class Learn(
         val step = steps.getOrNull(index) ?: return true
         clock += dt
         if (naming) {
-            val heard = if (readerOn()) clock >= READER_WAIT_BASE + READER_WAIT_PER_CHAR * step.name.length else !isSaying(NAME_KEY)
-            if (!heard) return false
+            if (!nameHeard(step.name, clock, readerOn()) { isSaying(NAME_KEY) }) return false
             naming = false
             clock = 0.0
         }

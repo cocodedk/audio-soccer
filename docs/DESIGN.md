@@ -153,7 +153,9 @@ the commentator further. The game never asks the player to turn the volume up.
 upper ones:
 
 1. **Ball**: a continuous rattle while it moves, faster when the ball is faster. Kicks, boards,
-   posts and net. Never ducked.
+   posts and net. Never ducked. In Settings the player can choose a steady sound without gaps in place of the rattle,
+   smooth or rough (#75, #87, asked for by a tester): both are made in code to resemble two sounds the tester sent, are as
+   loud at any speed, and are at least 50% louder than the sounds around them. Each is heard for a moment when chosen.
 2. **Immediate threats and calls**: "voy!", opponent footsteps close by, teammates calling for the
    ball.
 3. **Guide voices**: keeper, coach and goal guide calling short directions ("goal ahead, left!").

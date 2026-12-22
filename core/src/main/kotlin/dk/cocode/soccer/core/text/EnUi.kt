@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
 
 // English: the lines of the menus, settings, hand-over and pause screens, and how to play. From prototype/js/i18n/
@@ -43,6 +44,11 @@ internal object EnUi : UiStrings {
     override fun speechVolume(volume: Float) = "Speech volume: " + if (volume == FULL_VOLUME) "full" else "${percentOf(volume)} percent"
     override fun sound(headphones: Boolean) =
         if (headphones) "Sound: for headphones, louder, from left and right" else "Sound: for the phone's speaker"
+    override fun rollingBall(sound: BallSound) = "Rolling ball: " + when (sound) {
+        BallSound.RATTLE -> "rattle"
+        BallSound.SMOOTH -> "steady and smooth"
+        BallSound.ROUGH -> "steady and rough"
+    }
     override val resume = "Resume"
     override val paused = "Paused"
     override val giveUp = "Give up this round"

@@ -16,6 +16,9 @@ private const val HELP_WAIT_MS = 120000L
 // The key of the how-to-play lines in the speech queue: while one is there, they are being read.
 internal const val HELP_KEY = "help"
 
+// The key of the option being said.
+internal const val OPTION_KEY = "menu"
+
 internal class Option(val text: String, val choose: () -> Unit)
 
 // What choosing an option does: the session's side of the menus.
@@ -77,6 +80,7 @@ private fun sound(ui: UiStrings, c: Choices) = listOf(
     Option(ui.speechSpeed(c.voice.dial.rate), c.voice::nextRate),
     Option(ui.speechVolume(c.voice.dial.volume), c.voice::nextVolume),
     Option(ui.sound(c.voice.headphones), c.voice::nextSound),
+    Option(ui.rollingBall(c.voice.ball), c.voice::nextBall),
 )
 
 // The left and right test, offered only while Sound is for headphones: on the speaker both ears hear the same.
@@ -108,4 +112,4 @@ internal fun entryLines(screen: Screen, ui: UiStrings): List<Line> = when (scree
 internal fun menuLine(text: String) = Line(text, Priority.HIGH, waitMs = MENU_WAIT_MS)
 
 // An option the player's finger came to: it cuts off what was being said, as TalkBack does.
-internal fun optionLine(text: String) = Line(text, Priority.HIGH, cut = true, key = "menu", waitMs = MENU_WAIT_MS)
+internal fun optionLine(text: String) = Line(text, Priority.HIGH, cut = true, key = OPTION_KEY, waitMs = MENU_WAIT_MS)

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.math.hypot
 
 // The ball's sounds in prototype/js/soundscape.js, speakers path only: the tick of a still ball and the rattle of a rolling one.
 class SoundscapeBallTest {
@@ -94,5 +95,42 @@ class SoundscapeBallTest {
         val rattle = sink.of(Sound.RATTLE).single()
         assertTrue(rattle.behind)
         close(2 * distanceGain(2.0), rattle.gain)
+    }
+
+    // The steady sounds (#87): told where the ball is every frame while it rolls, as loud at any speed, and once when it stops.
+    @Test
+    fun aSteadyBallIsFollowedEveryFrameWithoutTheRattleUntilItIsStill() {
+        var choice = BallSound.SMOOTH
+        val steady = Soundscape(sink) { choice }.also { it.reset(2) }
+        val w = ballWorld(Vec(14.0, 15.0))
+        w.ballVel = Vec(5.0, 0.0)
+        sink.run(steady, w, 0.1)
+        assertEquals(10, sink.rolls.size)
+        close(distanceGain(hypot(4.0, 5.0)), sink.rolls.last().gain)
+        close(0.5, sink.rolls.last().pan)
+        assertFalse(sink.rolls.last().behind)
+        w.ballVel = Vec(14.0, 0.0)
+        w.ball = Vec(8.0, 10.0)
+        choice = BallSound.ROUGH // chosen in a pause
+        sink.run(steady, w, 0.01)
+        assertTrue(sink.rolls.last().behind)
+        assertEquals(BallSound.ROUGH, sink.rolls.last().sound)
+        close(ROLL_BEHIND_MAKEUP * distanceGain(2.0), sink.rolls.last().gain)
+        assertEquals(0, sink.rollEnds)
+        w.ballVel = Vec.ZERO
+        sink.run(steady, w, 0.1)
+        assertEquals(1, sink.rollEnds)
+        assertTrue(sink.of(Sound.RATTLE).isEmpty())
+    }
+
+    @Test
+    fun theRattleNeverRolls() {
+        val w = ballWorld(Vec(14.0, 10.0))
+        w.ballVel = Vec(5.0, 0.0)
+        sink.run(scape, w, 0.5)
+        w.ballVel = Vec.ZERO
+        sink.run(scape, w, 0.1)
+        assertTrue(sink.rolls.isEmpty())
+        assertEquals(0, sink.rollEnds)
     }
 }

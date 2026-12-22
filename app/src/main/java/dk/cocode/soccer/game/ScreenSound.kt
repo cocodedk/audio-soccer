@@ -1,0 +1,59 @@
+package dk.cocode.soccer.game
+
+import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.SoundSink
+import dk.cocode.soccer.platform.Audio
+
+// What sounds outside a round, and when the audio runs: on a screen that makes sound, and for as long as a ball chosen in
+// Settings is heard. It runs the sound tours and that preview.
+internal class ScreenSound(
+    private val audio: Audio,
+    private val sink: SoundSink,
+    private val talk: Talk,
+    private val readerOn: () -> Boolean,
+    private val ballSound: () -> BallSound,
+    private val option: () -> String, // the text of the option the cursor is on
+) {
+    private var learn: Learn? = null
+    private var preview: BallPreview? = null
+
+    fun screenChanged(before: Screen, now: Screen) {
+        stopPreview()
+        if (before.makesSound != now.makesSound) {
+            sink.silence()
+            if (now.makesSound) audio.start() else audio.stop()
+        }
+        learn = if (now.isTour) startTour(check = now == Screen.HeadphoneCheck) else null
+    }
+
+    private fun startTour(check: Boolean): Learn {
+        talk.clear()
+        return Learn(talk.strings, talk::say, talk.queue::isSaying, sink, readerOn, check).also { it.start() }
+    }
+
+    // Advances the tour on the screen by dt seconds. True once it is over.
+    fun tourOver(dt: Double): Boolean = learn?.update(dt) == true
+
+    // Lets the player hear the ball just chosen, once the option that names it has been said, while the cursor stays on it.
+    fun previewBall() {
+        if (preview == null) audio.start() else sink.silence()
+        val name = option()
+        preview = BallPreview(
+            sink,
+            ballSound(),
+            nameHeard = { nameHeard(name, it, readerOn()) { talk.queue.isSaying(OPTION_KEY) } },
+            wanted = { option() == name },
+        )
+    }
+
+    fun updatePreview(dt: Double) {
+        if (preview?.update(dt) == true) stopPreview()
+    }
+
+    fun stopPreview() {
+        if (preview == null) return
+        preview = null
+        sink.silence()
+        audio.stop()
+    }
+}
