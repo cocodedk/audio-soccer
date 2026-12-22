@@ -138,11 +138,11 @@ class Rig(
         return screen as Screen.Summary
     }
 
-    // Runs toward the ball until the round ends or ten seconds pass.
+    // Runs toward the ball until it is taken or twenty seconds pass: corner to corner takes seventeen.
     fun runToBall() {
-        repeat(600) {
+        repeat(1200) {
             val p = session.pitch.value ?: return
-            if (screen !is Screen.Play || dist(p.player, p.ball) < 0.5) return
+            if (screen !is Screen.Play || p.hasBall || dist(p.player, p.ball) < 0.5) return
             steerToward(p.ball)
             frames(1.0 / 60)
         }

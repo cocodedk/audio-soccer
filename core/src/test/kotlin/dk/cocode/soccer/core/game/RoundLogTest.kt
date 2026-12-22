@@ -35,8 +35,9 @@ class RoundLogTest {
         val log = RoundLog()
         val w = createWorld(Vec(5.0, 15.0), Vec(5.5, 15.0), hasBall = true, keeper = true)
         log.frame(0.0, w, Vec.ZERO, emptyList())
-        val k = checkNotNull(w.keeper).pos
-        assertEquals("0.0 player 5.0 15.0 ball 5.5 15.0 keeper ${"%.1f".format(java.util.Locale.ROOT, k.x)} ${"%.1f".format(java.util.Locale.ROOT, k.y)}", log.text)
+        checkNotNull(w.keeper).pos = Vec(58.0, 14.26)
+        log.frame(0.5, w, Vec(-0.7071, 0.7071), emptyList()) // back and to the right
+        assertEquals(listOf("0.5 run -0.7 0.7", "0.5 player 5.0 15.0 ball 5.5 15.0 keeper 58.0 14.3"), log.text.lines().takeLast(2))
         assertEquals("level 2, round 3", roundTitle(2, 3))
         assertEquals("stage 4", roundTitle(drillLevel(4), 1))
         val stats = RoundStats(startDist = 17.0, startBehind = true, time = 9.5, ending = Ending.SUCCESS)

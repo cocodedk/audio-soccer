@@ -5,7 +5,7 @@ import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.name
-import java.util.Locale
+import dk.cocode.soccer.core.sim.tenths
 import dk.cocode.soccer.core.input.Phase as TouchPhase
 
 private const val PLACES_EVERY = 0.5 // seconds between two lines that say where everyone is
@@ -39,7 +39,7 @@ class RoundLog {
     }
 
     private fun place(v: Vec) = "${tenth(v.x)} ${tenth(v.y)}"
-    private fun tenth(v: Double) = String.format(Locale.ROOT, "%.1f", v)
+    private fun tenth(v: Double) = if (v < 0) "-${tenths(-v)}" else tenths(v)
 }
 
 // What an email that sends us a round is called, "level 2, round 1" or "stage 4", in English whatever the game speaks.

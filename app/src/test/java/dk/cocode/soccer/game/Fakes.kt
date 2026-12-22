@@ -76,9 +76,10 @@ class FakeHaptics : Haptics {
 
 class FakeMail(private val installed: Boolean) : Mail {
     val sent = mutableListOf<Pair<String, String>>() // the title and the text of each email opened
+    val refused = mutableListOf<String>() // what the player was shown each time there was no app
 
     override fun compose(title: String, text: String, noApp: String): Boolean {
-        if (installed) sent += title to text
+        if (installed) sent += title to text else refused += noApp
         return installed
     }
 }
