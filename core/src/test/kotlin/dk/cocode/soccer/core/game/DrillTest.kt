@@ -21,13 +21,13 @@ import kotlin.math.pow
 // The speed drill (#61, #66): ten one-round stages, levels 4 to 13.
 class DrillTest {
     @Test
-    fun eachStageRollsTheBallTenPercentFasterAtThePlayersGoalAndThePlayerRunsTwoFasterThanIt() {
+    fun eachStageRollsTheBallTenPercentFasterAtThePlayersGoalAndThePlayerRunsTwiceAsFast() {
         val rand = seeded(1)
         for (stage in 1..DRILL_STAGES) {
             val w = setupRound(drillLevel(stage), rand).toWorld()
             val speed = hypot(w.ballVel.x, w.ballVel.y)
             close(speed, 3.0 * 1.1.pow(stage - 1), 1e-9)
-            close(w.speed, speed + 2, 1e-9)
+            close(w.speed, speed * 2, 1e-9)
             val y = w.ball.y + w.ballVel.y / -w.ballVel.x * w.ball.x // where it crosses the player's goal line
             assertTrue(y in POST_LEFT..POST_RIGHT, "stage $stage crosses at $y")
         }
@@ -93,9 +93,9 @@ class DrillTest {
     }
 
     @Test
-    fun inTheDrillOnlyRunningAwayFromTheBallIsSpokenAWordSpacedTwoSecondsApart() {
+    fun inTheDrillWithHeadphonesOnlyRunningAwayFromTheBallIsSpokenAWordSpacedTwoSecondsApart() {
         val said = mutableListOf<Line>()
-        val cues = Cues(GameHarness().strings, { said += it }, { false }) { 0L }
+        val cues = Cues(GameHarness().strings, { said += it }, { false }, { true }) { 0L }
         val w = setupRound(4, seeded(1)).toWorld()
         w.player = Vec(10.0, 15.0)
         w.ball = Vec(30.0, 15.0)

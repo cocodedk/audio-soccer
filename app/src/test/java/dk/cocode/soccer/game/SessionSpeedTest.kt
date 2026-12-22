@@ -5,9 +5,10 @@ import dk.cocode.soccer.platform.SPEECH_VOLUMES
 import dk.cocode.soccer.platform.VoiceDial
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// The speech speed item of Settings: it steps through the rates, says itself at the new one, and the choice is kept.
+// The speech and sound items of Settings. The speed: it steps through the rates, says itself at the new one, and the choice is kept.
 class SessionSpeedTest {
     @Test
     fun theSpeedItemStepsThroughTheRatesAndKeepsTheChoice() {
@@ -64,5 +65,16 @@ class SessionSpeedTest {
         val dial = VoiceDial()
         repeat(SPEECH_VOLUMES.size) { dial.nextVolume() }
         assertEquals(1f, dial.volume)
+    }
+
+    @Test
+    fun theSideOfTheBallIsRepeatedOnTheSpeakerButNotWithHeadphones() {
+        fun sides(headphones: Boolean) = Rig(headphones = headphones).run {
+            start(1)
+            frames(1.0) // the player stands still, and this engine says each word at once
+            spoken.count { it == game.callLeft || it == game.callRight }
+        }
+        assertTrue(sides(headphones = true) <= 1)
+        assertTrue(sides(headphones = false) > 10)
     }
 }
