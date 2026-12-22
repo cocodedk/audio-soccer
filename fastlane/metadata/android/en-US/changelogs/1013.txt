@@ -1,0 +1,1 @@
+Version 0.1.13. The arrow buttons are easier to press. If your finger lands just beside a button, or in the gap between two buttons, the nearest button now counts as pressed. The buttons look the same and stay where you put them. To kick or to use the other gestures, touch the screen a little away from the buttons.
