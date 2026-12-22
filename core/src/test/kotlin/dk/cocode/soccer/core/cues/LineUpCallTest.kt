@@ -62,6 +62,26 @@ class LineUpCallTest {
     }
 
     @Test
+    fun aBallThatPassesToTheSideIsStillLinedUpWithAndOneThatPassesInLineIsNotCalledBehindTwice() {
+        val w = ballWorld(Vec(10.5, 11.0))
+        h.cues.reset(w)
+        w.at(12.0, 10.0)
+        h.finish()
+        w.at(12.0, 10.9)
+        h.finish()
+        w.at(12.0, 10.9)
+        assertEquals(listOf("Ball behind you", "right", "behind"), h.spoken)
+        h.spoken.clear()
+        h.t += 5000
+        val inLine = ballWorld(Vec(10.5, 10.0))
+        h.cues.reset(inLine)
+        inLine.at(12.0, 10.0)
+        h.finishAll()
+        inLine.at(12.0, 10.0)
+        assertEquals(listOf("Ball behind you"), h.spoken)
+    }
+
+    @Test
     fun aBoardCallCutsOffTheRepeatWhichWaitsForItAndGoesOn() {
         val w = ballWorld(Vec(20.0, 10.0))
         w.player = Vec(10.0, 3.0)

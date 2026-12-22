@@ -57,7 +57,11 @@ class Cues(
         val ahead = w.ball.x - p.x
         if (ballWasAhead && ahead < -BEHIND && !w.hasBall) {
             // Once it is said, the side call behind would only repeat it. (Not if the queue drops it or holds it back for its gap.)
-            say(Line(strings.behind, key = "behind", gapMs = 4000, onSpoken = { caller.spoke(SideWord.BEHIND, nowMs()) }))
+            // On the speaker it stands in for that call only if the player is lined up: else the side comes first (#100).
+            say(Line(strings.behind, key = "behind", gapMs = 4000, onSpoken = {
+                val standsIn = headphones() || lineUpWord(p, w.ball, caller.heard) == SideWord.BEHIND
+                if (standsIn) caller.spoke(SideWord.BEHIND, nowMs())
+            }))
         }
         if (ahead > 0) ballWasAhead = true else if (ahead < -BEHIND) ballWasAhead = false
         if (w.hasBall && thirdIndex(p.x) == 2) say(Line(guideText(p, strings, w.ball), key = "guide", gapMs = 6000))

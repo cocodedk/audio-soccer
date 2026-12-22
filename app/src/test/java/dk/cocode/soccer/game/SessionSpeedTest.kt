@@ -69,12 +69,12 @@ class SessionSpeedTest {
 
     @Test
     fun theSideOfTheBallIsRepeatedOnTheSpeakerButNotWithHeadphones() {
-        fun sides(headphones: Boolean) = Rig(headphones = headphones).run {
+        fun words(headphones: Boolean) = Rig(headphones = headphones).run {
             start(1)
             frames(1.0) // the player stands still, and this engine says each word at once
-            spoken.count { it == game.callLeft || it == game.callRight }
+            spoken.count { it in listOf(game.callLeft, game.callRight, game.callAhead, game.callBehind) }
         }
-        assertTrue(sides(headphones = true) <= 1)
-        assertTrue(sides(headphones = false) > 10)
+        assertEquals(1, words(headphones = true))
+        assertTrue(words(headphones = false) > 10)
     }
 }
