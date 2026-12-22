@@ -24,10 +24,10 @@ class RollTest {
         }.reduce(ShortArray::plus)
     }
 
-    // The tester: constant, but with hardly any noise under the knocks (#93). Between two knocks the sound falls far below them,
-    // and never to silence.
+    // The tester: constant, but with hardly any noise under the knocks (#93). Between two knocks the sound falls far below them
+    // (in 0.1.11 to a third at most), and never to silence: the ringing of the last knock and the trace of noise are left.
     @Test
-    fun betweenTheKnocksOnlyATraceIsLeft() {
+    fun betweenTheKnocksTheSoundFallsFarButNotToSilence() {
         fun quietest(out: ShortArray) = (0 until 200).minOf { out.between(it / 200.0, (it + 1) / 200.0).rms() } / out.rms()
         for (s in steady) assertTrue(quietest(rolling(s)) in 0.01..0.12, "$s ${quietest(rolling(s))}")
         assertEquals(0.0, quietest(rattling()))
