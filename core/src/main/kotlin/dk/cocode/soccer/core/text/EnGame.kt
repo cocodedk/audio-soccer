@@ -49,8 +49,8 @@ internal object EnGame : GameStrings {
     override val timeUp = "Time is up."
     override val drillTask = "Stop the ball before it reaches your goal."
     override fun stageIntro(stage: Int, task: String) = "Stage $stage. $task"
-    override fun stageResult(stage: Int, time: String?) =
-        if (time == null) "Stage $stage: not stopped." else "Stage $stage: stopped in $time seconds."
+    override fun stageStopped(stage: Int, time: String, metres: String) = "Stage $stage: stopped in $time seconds, $metres from your goal."
+    override fun stageMissed(stage: Int) = "Stage $stage: not stopped."
     override val ballPast = "The ball reached your goal."
     override val gaveUp = "Round given up."
     override val nextRound = "Next round in a moment."

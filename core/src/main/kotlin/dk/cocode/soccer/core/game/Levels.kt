@@ -12,6 +12,7 @@ import dk.cocode.soccer.core.sim.createWorld
 import dk.cocode.soccer.core.sim.dist
 import dk.cocode.soccer.core.sim.tenths
 import dk.cocode.soccer.core.text.GameStrings
+import dk.cocode.soccer.core.text.metresText
 import kotlin.random.Random
 
 // Levels, round setup, per-round stats and the lines spoken at the start and end of a level, from
@@ -92,7 +93,8 @@ internal fun setupRound(level: Int, rand: Random): RoundSetup {
 
 // One round's record. startDist and startBehind describe where the ball was at the start (they matter in level 1;
 // in levels 2 and 3 the player starts with the ball). shots: one record per kick. ending and efficiency are set when
-// the round is closed (closeStats); anything but SUCCESS counts as not found / not scored.
+// the round is closed (closeStats); anything but SUCCESS counts as not found / not scored. left: how far from the player's
+// own goal line the ball was as the round ended, in metres (the drill's result says it, #74).
 data class RoundStats(
     val startDist: Double,
     val startBehind: Boolean,
@@ -105,6 +107,7 @@ data class RoundStats(
     var shots: List<KickRecord> = emptyList(),
     val ending: Ending? = null,
     val efficiency: Double? = null,
+    val left: Double = 0.0,
 ) {
     val success: Boolean get() = ending == Ending.SUCCESS
 }
@@ -140,7 +143,10 @@ internal fun startLine(level: Int, round: Int, s: GameStrings): String =
 
 // "Level 1 done. Times: 12.4, not found, 10.2."
 internal fun summarySpeech(level: Int, rounds: List<RoundStats>, s: GameStrings): String {
-    if (levelSpec(level).drill) return s.stageResult(stageOf(level), rounds.single().takeIf { it.success }?.let { tenths(it.time) })
+    if (levelSpec(level).drill) {
+        val r = rounds.single()
+        return if (r.success) s.stageStopped(stageOf(level), tenths(r.time), metresText(r.left, s)) else s.stageMissed(stageOf(level))
+    }
     val list = rounds.joinToString(s.summarySep) { if (it.success) tenths(it.time) else s.levelMiss(level) }
     return s.summaryTimes(s.summaryDone(level), list)
 }

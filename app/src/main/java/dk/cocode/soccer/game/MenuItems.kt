@@ -33,7 +33,7 @@ internal interface Choices {
 }
 
 // The options of a screen, in order. engineLabel is asked for the name of the speech engine in use, by the Settings screen only;
-// levelLabel for a level's option on Home, given the level and its name.
+// levelLabel for a level's option on Home or a stage's in the drill, given the level and its name.
 internal fun optionsFor(
     screen: Screen,
     ui: UiStrings,
@@ -64,7 +64,7 @@ internal fun optionsFor(
         // A drill stage's summary goes back to the stages, so the next try is a swipe or two away.
         is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), if (isDrill(screen.result.level)) toDrill else back)
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
-        Screen.Drill -> List(DRILL_STAGES) { Option(ui.stage(it + 1)) { c.startLevel(drillLevel(it + 1)) } } + back
+        Screen.Drill -> (1..DRILL_STAGES).map { n -> Option(levelLabel(drillLevel(n), ui.stage(n))) { c.startLevel(drillLevel(n)) } } + back
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
         Screen.NoEngine, is Screen.Play, Screen.Arrange -> emptyList()
     }

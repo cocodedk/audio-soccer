@@ -48,7 +48,7 @@ class MenuItemsTest {
     @Test
     fun theDrillListsEveryStageOpenThenBack() {
         val o = options(Screen.Drill)
-        assertEquals((1..10).map { ui.stage(it) } + ui.backToMenu, o.map { it.text })
+        assertEquals((1..10).map { "${it + 3} ${ui.stage(it)}" } + ui.backToMenu, o.map { it.text })
         assertEquals(listOf("level 4", "level 13", "home"), listOf(0, 9, 10).map { choose(Screen.Drill, it) })
     }
 

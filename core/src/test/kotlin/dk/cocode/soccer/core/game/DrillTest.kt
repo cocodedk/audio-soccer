@@ -67,8 +67,23 @@ class DrillTest {
         assertEquals(listOf("The ball reached your goal.", "Stage 2: not stopped."), h.texts().takeLast(2))
         assertEquals(Phase.IDLE, h.game.phase)
         assertEquals("Stage 2: not stopped.", h.done.single().summary)
-        assertEquals("سطح ۲: متوقف نشد.", FaGame.stageResult(2, null))
-        assertEquals("Stage 2: stopped in 4.2 seconds.", summarySpeech(5, listOf(h.game.rounds[0].copy(ending = Ending.SUCCESS, time = 4.2)), h.strings))
+        assertEquals("سطح ۲: متوقف نشد.", FaGame.stageMissed(2))
+    }
+
+    @Test
+    fun aStoppedStageSaysTheTimeAndTheMetresLeftAndKeepsItsBestTimeButNoAllWon() {
+        val h = GameHarness()
+        h.game.startLevel(5)
+        h.walkToBall()
+        val round = h.game.rounds.single()
+        assertEquals(h.world.ball.x, round.left)
+        h.nextRound()
+        val best = checkNotNull(h.done.single().records.best[5])
+        assertEquals(Records(mapOf(5 to best)), h.done.single().records)
+        val rounds = listOf(round.copy(time = 4.2, left = 12.4))
+        assertEquals("Stage 2: stopped in 4.2 seconds, 12 metres from your goal. New record: 4.2 seconds.", levelResult(5, rounds, Records(), h.strings).summary)
+        assertEquals("Stage 2: stopped in 4.2 seconds, 12 metres from your goal.", levelResult(5, rounds, Records(mapOf(5 to 42)), h.strings).summary)
+        assertEquals("سطح ۲: در ۴٫۲ ثانیه متوقف شد، در فاصلهٔ ۱۲ متر از دروازهٔ شما.", summarySpeech(5, rounds, FaGame))
     }
 
     @Test

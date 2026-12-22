@@ -50,7 +50,8 @@ interface GameStrings {
     val ballPast: String // the drill's ball reached the player's goal
     val drillTask: String // the speed drill's task, after the stage
     fun stageIntro(stage: Int, task: String): String // "Stage 3. Stop the ball…"
-    fun stageResult(stage: Int, time: String?): String // the summary of a stage: its time, or null when missed
+    fun stageStopped(stage: Int, time: String, metres: String): String // the summary of a stage: its time and the metres left
+    fun stageMissed(stage: Int): String
     val gaveUp: String
     val nextRound: String
 

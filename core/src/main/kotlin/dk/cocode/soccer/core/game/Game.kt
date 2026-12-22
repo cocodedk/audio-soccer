@@ -88,7 +88,7 @@ class Game(
     }
 
     private fun endRound(ending: Ending, text: String) {
-        closed += closeStats(level, stats, ending)
+        closed += closeStats(level, stats, ending).copy(left = checkNotNull(world).ball.x)
         phase = Phase.BETWEEN
         wait = BETWEEN_ROUNDS
         if (ending == Ending.SUCCESS) onWon()
