@@ -29,7 +29,7 @@ class RecordingSink : SoundSink {
         silences += 1
     }
 
-    override fun wind(held: Set<Arrow>) = Unit
+    override fun hold(held: Set<Arrow>) = Unit
 
     class Rolled(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double)
 

@@ -18,7 +18,7 @@ private sealed interface Command {
     class SetCrowd(val level: Double) : Command
     data object Silence : Command
     class Headphones(val on: Boolean) : Command
-    class SetWind(val held: Set<Arrow>) : Command
+    class SetHeld(val held: Set<Arrow>) : Command
     data object EndRoll : Command
     class SetRoll(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double) : Command
 }
@@ -38,7 +38,7 @@ class Mixer(seed: Long) : SoundSink {
     private val left = FloatArray(CHUNK)
     private val right = FloatArray(CHUNK)
     private var crowd: Crowd? = null
-    private val winds = arrayOfNulls<Wind>(Arrow.entries.size) // by the arrow's ordinal
+    private val held = arrayOfNulls<ArrowSound>(Arrow.entries.size) // by the arrow's ordinal
     private var roll: Roll? = null
 
     internal val voiceCount get() = voices.size
@@ -62,7 +62,7 @@ class Mixer(seed: Long) : SoundSink {
     // Fades everything that sounds out over 60 ms; sounds played after it are not touched.
     override fun silence() = push(Command.Silence)
 
-    override fun wind(held: Set<Arrow>) = push(Command.SetWind(held))
+    override fun hold(held: Set<Arrow>) = push(Command.SetHeld(held))
 
     override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
         if (gain.isFinite()) push(Command.SetRoll(sound, gain, behind, ear(pan)))
@@ -106,7 +106,7 @@ class Mixer(seed: Long) : SoundSink {
                 is Command.SetCrowd -> setCrowd(c.level)
                 Command.Silence -> silenceAll()
                 is Command.Headphones -> limiter.loudness = if (c.on) Loudness.HEADPHONES else Loudness.SPEAKERS
-                is Command.SetWind -> setWind(c.held)
+                is Command.SetHeld -> setHeld(c.held)
                 is Command.SetRoll -> setRoll(c)
                 Command.EndRoll -> {
                     roll?.ramp(0.0) // it ramps down and ends itself
@@ -120,7 +120,7 @@ class Mixer(seed: Long) : SoundSink {
     private fun silenceAll() {
         crowd = null
         roll = null
-        winds.fill(null)
+        held.fill(null)
         for (i in voices.indices) voices[i].fadeOut()
     }
 
@@ -146,18 +146,18 @@ class Mixer(seed: Long) : SoundSink {
         r.follow(c.gain, c.behind, panned(c.pan))
     }
 
-    // A wind let go ramps down and ends itself; a wind held anew starts its own voice; a wind still held goes on.
-    private fun setWind(held: Set<Arrow>) {
+    // The sound of a button let go ramps down and ends itself; one held anew starts its own voice; one still held goes on.
+    private fun setHeld(now: Set<Arrow>) {
         for (a in Arrow.entries) {
-            val w = winds[a.ordinal]
-            if (w != null && a !in held) {
-                w.ramp(0.0)
-                winds[a.ordinal] = null
-            } else if (w == null && a in held) {
-                val new = Wind(Random(rng.nextLong()), a, panned(a.right * WIND_SIDE_PAN))
-                winds[a.ordinal] = new
+            val s = held[a.ordinal]
+            if (s != null && a !in now) {
+                s.ramp(0.0)
+                held[a.ordinal] = null
+            } else if (s == null && a in now) {
+                val new = ArrowSound(Random(rng.nextLong()), a, panned(a.right * ARROW_SIDE_PAN))
+                held[a.ordinal] = new
                 voices += new
-                new.ramp(WIND_LEVEL)
+                new.ramp(1.0)
             }
         }
     }

@@ -46,8 +46,9 @@ internal object EnUi : UiStrings {
         if (headphones) "Sound: for headphones, louder, from left and right" else "Sound: for the phone's speaker"
     override fun rollingBall(sound: BallSound) = "Rolling ball: " + when (sound) {
         BallSound.RATTLE -> "rattle"
-        BallSound.SMOOTH -> "steady and smooth"
-        BallSound.ROUGH -> "steady and rough"
+        BallSound.WOOD -> "on wood"
+        BallSound.TILE -> "on tiles"
+        BallSound.GLASS -> "on glass"
     }
     override val resume = "Resume"
     override val paused = "Paused"

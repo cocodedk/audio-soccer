@@ -24,7 +24,7 @@ class StringsTest {
                     java.lang.Float::class.java, java.lang.Float.TYPE -> 1.5f
                     java.lang.Boolean.TYPE -> true
                     Arrow::class.java -> Arrow.UP
-                    BallSound::class.java -> BallSound.SMOOTH
+                    BallSound::class.java -> BallSound.WOOD
                     else -> 2
                 }
             }
@@ -166,7 +166,7 @@ class StringsTest {
         assertEquals(listOf("بلندی گفتار: کامل", "بلندی گفتار: ۴۰ درصد"), listOf(1f, 0.4f).map(fa::speechVolume))
         assertEquals(listOf("Sound: for the phone's speaker", "Sound: for headphones, louder, from left and right"), listOf(false, true).map(en::sound))
         assertEquals(listOf("صدا: برای بلندگوی گوشی", "صدا: برای هدفون، بلندتر، از چپ و راست"), listOf(false, true).map(fa::sound))
-        assertEquals(listOf("Rolling ball: rattle", "Rolling ball: steady and smooth", "Rolling ball: steady and rough"), BallSound.entries.map(en::rollingBall))
-        assertEquals(listOf("صدای توپ غلتان: تق‌تق", "صدای توپ غلتان: یکنواخت و نرم", "صدای توپ غلتان: یکنواخت و زبر"), BallSound.entries.map(fa::rollingBall))
+        assertEquals(listOf("Rolling ball: rattle", "Rolling ball: on wood", "Rolling ball: on tiles", "Rolling ball: on glass"), BallSound.entries.map(en::rollingBall))
+        assertEquals(listOf("صدای توپ غلتان: تق‌تق", "صدای توپ غلتان: روی چوب", "صدای توپ غلتان: روی کاشی", "صدای توپ غلتان: روی شیشه"), BallSound.entries.map(fa::rollingBall))
     }
 }

@@ -100,7 +100,7 @@ class SoundscapeBallTest {
     // The steady sounds (#87): told where the ball is every frame while it rolls, as loud at any speed, and once when it stops.
     @Test
     fun aSteadyBallIsFollowedEveryFrameWithoutTheRattleUntilItIsStill() {
-        var choice = BallSound.SMOOTH
+        var choice = BallSound.WOOD
         val steady = Soundscape(sink) { choice }.also { it.reset(2) }
         val w = ballWorld(Vec(14.0, 15.0))
         w.ballVel = Vec(5.0, 0.0)
@@ -111,11 +111,11 @@ class SoundscapeBallTest {
         assertFalse(sink.rolls.last().behind)
         w.ballVel = Vec(14.0, 0.0)
         w.ball = Vec(8.0, 10.0)
-        choice = BallSound.ROUGH // chosen in a pause
+        choice = BallSound.GLASS // chosen in a pause
         sink.run(steady, w, 0.01)
         assertTrue(sink.rolls.last().behind)
-        assertEquals(BallSound.ROUGH, sink.rolls.last().sound)
-        close(ROLL_BEHIND_MAKEUP * distanceGain(2.0), sink.rolls.last().gain)
+        assertEquals(BallSound.GLASS, sink.rolls.last().sound)
+        close(distanceGain(2.0), sink.rolls.last().gain)
         assertEquals(0, sink.rollEnds)
         w.ballVel = Vec.ZERO
         sink.run(steady, w, 0.1)

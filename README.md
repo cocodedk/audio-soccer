@@ -94,7 +94,7 @@ During play:
 
 - Drag a finger anywhere on the screen to run. Up the screen is toward the goal.
 - Or turn on Arrow buttons in Settings: hold a button to run that way, and arrange the buttons where you want them.
-- Choose what a rolling ball sounds like in Settings: a rattle, or a steady sound, smooth or rough.
+- Choose what a rolling ball sounds like in Settings: a rattle, or a ball rolling on wood, tiles or glass.
 - Tap to kick.
 - Tap with two fingers to hear where you are.
 - Tap with three fingers to pause.

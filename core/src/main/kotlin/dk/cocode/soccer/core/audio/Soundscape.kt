@@ -28,8 +28,6 @@ const val CHIME_GAIN = 0.4
 const val CHIME_FULL_BEAT = 2.0 // s: the goal chime at its slowest beat is played at its full length, a quicker beat shortens it
 const val FANFARE_GAIN = 0.6 // a won round's fanfare (Game's onWon), which sounds under the line the game says
 
-internal const val ROLL_BEHIND_MAKEUP = 1.4 // what the dull filter takes from a steady ball behind the player
-
 private const val STEP_EVERY = 0.35
 private const val KEEPER_STEP_EVERY = 0.42
 private const val ROLLING = 0.3 // m/s: a ball faster than this rattles, a slower one counts as still and ticks
@@ -124,8 +122,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     // As loud at any speed, so the ball is clear to the last moment.
     private fun roll(w: World, sound: BallSound) {
         steady = true
-        val behind = isBehind(w, w.ball)
-        sink.roll(sound, distanceGain(dist(w.player, w.ball)) * (if (behind) ROLL_BEHIND_MAKEUP else 1.0), behind, side(w, w.ball))
+        sink.roll(sound, distanceGain(dist(w.player, w.ball)), isBehind(w, w.ball), side(w, w.ball))
     }
 
     private fun feet(w: World, dt: Double) {

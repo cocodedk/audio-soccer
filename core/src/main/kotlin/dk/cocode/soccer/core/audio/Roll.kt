@@ -1,36 +1,49 @@
 package dk.cocode.soccer.core.audio
 
-import kotlin.math.PI
-import kotlin.math.sin
 import kotlin.random.Random
 
 private const val ROLL_RAMP_SECONDS = 0.05 // a new distance is reached this fast, with no step to hear
-private const val HISS_HZ = 9000.0
-private const val HISS_Q = 0.8
-private const val SMOOTH_HZ = 320.0
-private const val SMOOTH_Q = 2.5
-private const val ROUGH_HZ = 450.0
-private const val ROUGH_Q = 0.8
-private const val FLUTTER_HZ = 18.0 // the rough one shakes this often,
-private const val FLUTTER_DEPTH = 0.45 // by this share of its level
 
-// The levels that make both as loud, the low and the bright half of each about even, and at least 50% louder than the
-// game's other sounds (the tester, #75).
-private const val SMOOTH_LOW = 1.35
-private const val ROUGH_LOW = 0.66
-private const val HISS = 0.15
+// The ball has small bumps, as the tester's have: each turn they knock on the floor in the same uneven order, which is what
+// makes it sound like something that rolls. When in the turn each bump lands, and how hard.
+private const val TURN_SECONDS = 0.4
+private val BUMP_AT = doubleArrayOf(0.0, 0.12, 0.19, 0.33, 0.43, 0.58, 0.65, 0.78, 0.9)
+private val BUMP_FORCE = doubleArrayOf(1.0, 0.55, 0.75, 0.45, 0.9, 0.5, 0.8, 0.4, 0.65)
+private const val UNEVEN = 0.2 // no two turns are quite the same: the times and forces vary by this share
 
-// A ball rolling without a gap (#75, #87), like the two ball sounds the tester suggested: a low rumble, which a ball behind
-// the player keeps, and a bright hiss over it, which a small phone speaker carries and which is gone from behind.
+// A tone the floor rings with when it is knocked, for so many seconds, and how loud next to the others.
+private class FloorTone(val hz: Double, val seconds: Double, val level: Double)
+
+// A hard floor: what it rings with, the soft constant roll under the knocks, the level that makes the floors as loud as each
+// other and at least 50% louder than the game's other sounds (the tester, #75), and what a ball behind the player gets back
+// for the bright part the dull filter takes.
+private class Floor(val tones: List<FloorTone>, val rollHz: Double, val rollLevel: Double, val level: Double, val makeup: Double)
+
+private val WOOD = Floor(
+    listOf(FloorTone(430.0, 0.02, 0.8), FloorTone(980.0, 0.013, 0.9), FloorTone(1900.0, 0.007, 0.6)), rollHz = 650.0, rollLevel = 0.9, level = 0.25, makeup = 1.05,
+)
+private val TILE = Floor(
+    listOf(FloorTone(760.0, 0.016, 0.8), FloorTone(2150.0, 0.012, 0.8), FloorTone(4300.0, 0.006, 0.4)), rollHz = 1100.0, rollLevel = 0.75, level = 0.25, makeup = 1.1,
+)
+private val GLASS = Floor(
+    listOf(FloorTone(1250.0, 0.02, 0.6), FloorTone(2900.0, 0.022, 0.7), FloorTone(5200.0, 0.014, 0.35)), rollHz = 1700.0, rollLevel = 0.6, level = 0.22, makeup = 1.25,
+)
+
+// A ball rolling on a hard floor without a gap (#87, #90), chosen by the player in place of the rattle: knocks over a soft roll.
 internal class Roll(rng: Random, sound: BallSound) : Bed(rng, ROLL_RAMP_SECONDS, 0.0) {
-    private val rough = sound == BallSound.ROUGH
-    private val low = if (rough) Biquad(FilterType.BANDPASS, ROUGH_HZ, ROUGH_Q) else Biquad(FilterType.BANDPASS, SMOOTH_HZ, SMOOTH_Q)
-    private val hiss = Biquad(FilterType.BANDPASS, HISS_HZ, HISS_Q)
+    private val floor = when (sound) {
+        BallSound.TILE -> TILE
+        BallSound.GLASS -> GLASS
+        BallSound.WOOD, BallSound.RATTLE -> WOOD // the rattle never rolls
+    }
+    private val rings = floor.tones.map { Ring(it.hz, it.seconds) }
+    private val under = Biquad(FilterType.BANDPASS, floor.rollHz, 0.7)
     private val dull = dullFilter()
     private var behind = false
     private var dullness = 0.0 // 0 ahead, 1 behind: it glides between them, with no click
     private val glide = 1.0 / frames(ROLL_RAMP_SECONDS)
-    private var n = 0
+    private var bump = 0
+    private var wait = 0 // samples to the next bump
 
     fun follow(gain: Double, behind: Boolean, pan: Double) {
         ramp(gain)
@@ -38,11 +51,24 @@ internal class Roll(rng: Random, sound: BallSound) : Bed(rng, ROLL_RAMP_SECONDS,
         place(pan)
     }
 
+    // The force of a bump that lands on this sample, 0.0 for none.
+    private fun knock(): Double {
+        if (wait-- > 0) return 0.0
+        val next = if (bump == BUMP_AT.lastIndex) 1.0 else BUMP_AT[bump + 1]
+        wait = frames((next - BUMP_AT[bump]) * TURN_SECONDS * uneven())
+        val force = BUMP_FORCE[bump] * uneven()
+        bump = (bump + 1) % BUMP_AT.size
+        return force
+    }
+
+    private fun uneven() = 1 + UNEVEN * rng.noise()
+
     override fun sample(): Double {
-        val noise = rng.noise()
-        var s = low.process(noise) * (if (rough) ROUGH_LOW else SMOOTH_LOW) + hiss.process(noise) * HISS
-        if (rough) s *= 1 + FLUTTER_DEPTH * sin(2 * PI * FLUTTER_HZ * n++ / SAMPLE_RATE)
+        val force = knock()
+        var s = under.process(rng.noise()) * floor.rollLevel
+        for (i in rings.indices) s += rings[i].next(force) * floor.tones[i].level
+        s *= floor.level
         dullness = (dullness + if (behind) glide else -glide).coerceIn(0.0, 1.0)
-        return s + (dull.process(s) - s) * dullness
+        return s + (dull.process(s) * floor.makeup - s) * dullness
     }
 }
