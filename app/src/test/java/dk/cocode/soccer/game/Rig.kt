@@ -34,12 +34,14 @@ class Rig(
     speechVolume: Float = 1f, // the speech volume kept on the phone
     headphones: Boolean = false, // the Sound setting kept on the phone
     arrows: Boolean = false, // the arrow buttons kept on the phone
+    emailApp: Boolean = true, // the phone has one
 ) {
     val speeches = mutableListOf<FakeSpeech>()
     val reader = FakeReader(readerOn)
     val haptics = FakeHaptics()
     val audio = FakeAudio()
     val sink = FakeSink()
+    val mail = FakeMail(emailApp)
     val prefs = FakePrefs(lang, savedEngine, failWrites, records, speechRate, speechVolume, headphones, arrows)
     val log = mutableListOf<String>()
     var dial: VoiceDial? = null // the one the session hands its engines
@@ -53,6 +55,7 @@ class Rig(
         haptics = haptics,
         audio = audio,
         sink = sink,
+        mail = mail,
         prefs = prefs,
         scope = CoroutineScope(Dispatchers.Unconfined),
         nowMs = { now },
@@ -124,11 +127,22 @@ class Rig(
         session.steer(Vec((target.x - from.x) / d, (target.y - from.y) / d))
     }
 
-    // Runs toward the ball until the round ends or ten seconds pass.
+    // Plays level 1 to its summary, finding the ball in every round, and gives the summary. before: what each round starts with.
+    fun findThreeBalls(before: () -> Unit = {}): Screen.Summary {
+        start(1)
+        repeat(3) {
+            before()
+            runToBall()
+            frames(3.1)
+        }
+        return screen as Screen.Summary
+    }
+
+    // Runs toward the ball until it is taken or twenty seconds pass: corner to corner takes seventeen.
     fun runToBall() {
-        repeat(600) {
+        repeat(1200) {
             val p = session.pitch.value ?: return
-            if (screen !is Screen.Play || dist(p.player, p.ball) < 0.5) return
+            if (screen !is Screen.Play || p.hasBall || dist(p.player, p.ball) < 0.5) return
             steerToward(p.ball)
             frames(1.0 / 60)
         }

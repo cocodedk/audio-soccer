@@ -1,0 +1,49 @@
+package dk.cocode.soccer.core.game
+
+import dk.cocode.soccer.core.input.Touch
+import dk.cocode.soccer.core.sim.Event
+import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.World
+import dk.cocode.soccer.core.sim.name
+import dk.cocode.soccer.core.sim.tenths
+import dk.cocode.soccer.core.input.Phase as TouchPhase
+
+private const val PLACES_EVERY = 0.5 // seconds between two lines that say where everyone is
+
+// What happened in one round, a line for each thing, beginning with the round clock in seconds: fingers landing and lifting
+// (their id and place in dp), each change of the run, the world's events, and where the player, the ball and the keeper are.
+// It is kept in memory only, for a player who chooses to send us the round (#79), and is gone with the round's summary.
+class RoundLog {
+    private val lines = mutableListOf<String>()
+    private var dir = Vec.ZERO
+    private var nextPlaces = 0.0
+
+    val text: String get() = lines.joinToString("\n")
+
+    fun touch(time: Double, phase: TouchPhase, t: Touch) {
+        if (phase != TouchPhase.MOVE) add(time, "finger ${t.id} $phase ${tenth(t.x.toDouble())} ${tenth(t.y.toDouble())}")
+    }
+
+    // One frame of the round: the run held in it, and the events it gave.
+    fun frame(time: Double, w: World, dir: Vec, events: List<Event>) {
+        if (dir != this.dir) add(time, "run ${place(dir)}")
+        this.dir = dir
+        for (e in events) add(time, e.name)
+        if (time < nextPlaces) return
+        nextPlaces += PLACES_EVERY
+        add(time, "player ${place(w.player)} ball ${place(w.ball)}" + (w.keeper?.let { " keeper ${place(it.pos)}" } ?: ""))
+    }
+
+    private fun add(time: Double, what: String) {
+        lines += "${tenth(time)} $what"
+    }
+
+    private fun place(v: Vec) = "${tenth(v.x)} ${tenth(v.y)}"
+    private fun tenth(v: Double) = if (v < 0) "-${tenths(-v)}" else tenths(v)
+}
+
+// What an email that sends us a round is called, "level 2, round 1" or "stage 4", in English whatever the game speaks.
+fun roundTitle(level: Int, round: Int): String = if (isDrill(level)) "stage ${stageOf(level)}" else "level $level, round $round"
+
+// What that email says: two empty lines for a note of the player's own, what the round came to, and its log.
+fun roundReport(stats: RoundStats, log: String): String = "\n\n$stats\n$log"

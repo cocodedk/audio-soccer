@@ -42,6 +42,12 @@ interface Haptics {
     fun buzz(b: Buzz)
 }
 
+// The player's own email app. compose() opens it with an email to us, already written, for the player to read and send or not,
+// and returns true; with no such app it shows noApp, which a screen reader reads, and returns false.
+fun interface Mail {
+    fun compose(title: String, text: String, noApp: String): Boolean
+}
+
 // The game's sounds playing: start() opens the output and keeps the mixer rendering into it, stop() closes it.
 interface Audio {
     fun start()

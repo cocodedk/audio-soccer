@@ -8,6 +8,7 @@ import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.platform.Audio
 import dk.cocode.soccer.platform.Engine
 import dk.cocode.soccer.platform.Haptics
+import dk.cocode.soccer.platform.Mail
 import dk.cocode.soccer.platform.Reader
 import dk.cocode.soccer.platform.Speech
 import dk.cocode.soccer.platform.TtsState
@@ -70,6 +71,16 @@ class FakeHaptics : Haptics {
 
     override fun buzz(b: Buzz) {
         buzzes += b
+    }
+}
+
+class FakeMail(private val installed: Boolean) : Mail {
+    val sent = mutableListOf<Pair<String, String>>() // the title and the text of each email opened
+    val refused = mutableListOf<String>() // what the player was shown each time there was no app
+
+    override fun compose(title: String, text: String, noApp: String): Boolean {
+        if (installed) sent += title to text else refused += noApp
+        return installed
     }
 }
 

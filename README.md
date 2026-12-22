@@ -114,7 +114,8 @@ one to make the phone vibrate, and one added by an Android library that only app
 same key can hold.
 
 Your settings and records stay on your phone. They are not backed up, and they are deleted when you
-uninstall the app or clear its data. Read the full [privacy policy](https://soccer.cocode.dk/privacy/).
+uninstall the app or clear its data. After a level you can choose to send one of its rounds to the
+developer: the game writes the email in your own email app, and you decide whether to send it. Read the full [privacy policy](https://soccer.cocode.dk/privacy/).
 
 ## Build from source
 

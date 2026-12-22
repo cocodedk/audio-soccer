@@ -10,6 +10,7 @@ import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.platform.Audio
 import dk.cocode.soccer.platform.Haptics
+import dk.cocode.soccer.platform.Mail
 import dk.cocode.soccer.platform.Prefs
 import dk.cocode.soccer.platform.Reader
 import dk.cocode.soccer.platform.Speech
@@ -35,6 +36,7 @@ class Session(
     haptics: Haptics,
     private val audio: Audio,
     private val sink: SoundSink,
+    mail: Mail,
     prefs: Prefs,
     scope: CoroutineScope,
     private val nowMs: () -> Long,
@@ -56,10 +58,8 @@ class Session(
         override fun home() = this@Session.home()
         override fun resume() = run.resume()
         override fun giveUp() = run.giveUp()
-
-        override fun hearAgain() {
-            (stage.current as? Screen.Summary)?.let { talk.say(optionLine(it.result.summary)) }
-        }
+        override fun hearAgain() = run.hearAgain()
+        override fun send(round: Int) = run.send(round)
 
         override fun nextLanguage() {
             talk.nextLanguage()
@@ -76,7 +76,7 @@ class Session(
 
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
-    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, pad::boxes)
+    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes)
     private val fingers = Fingers(stage, run, reader, nowMs, ::home, Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) })
     private val mutableAwake = MutableStateFlow(false)
 

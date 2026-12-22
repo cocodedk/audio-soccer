@@ -25,8 +25,10 @@ class MenuItemsTest {
         override fun resume() { calls += "resume" }
         override fun giveUp() { calls += "giveUp" }
         override fun hearAgain() { calls += "hearAgain" }
+        override fun send(round: Int) { calls += "send $round" }
     }
     private val result = LevelResult(2, emptyList(), "Level 2 done.", Records())
+    private val summary = Screen.Summary(result, emptyList())
 
     private fun options(s: Screen) = optionsFor(s, ui, { "eSpeak NG" }, { n, name -> "$n $name" }, choices)
 
@@ -74,11 +76,14 @@ class MenuItemsTest {
 
     @Test
     fun summaryHasHearAgainAndBack() {
-        assertEquals(listOf(ui.hearAgain, ui.backToMenu), options(Screen.Summary(result)).map { it.text })
-        assertEquals(listOf("hearAgain", "home"), (0..1).map { choose(Screen.Summary(result), it) })
-        val stage = Screen.Summary(result.copy(level = 4)) // a drill stage goes back to the stages
+        assertEquals(listOf(ui.hearAgain, ui.backToMenu), options(summary).map { it.text })
+        assertEquals(listOf("hearAgain", "home"), (0..1).map { choose(summary, it) })
+        val stage = summary.copy(result = result.copy(level = 4)) // a drill stage goes back to the stages
         assertEquals(listOf(ui.hearAgain, ui.speedDrill), options(stage).map { it.text })
         assertEquals("open Drill", choose(stage, 1))
+        val logged = summary.copy(logs = listOf("a", "b", "c")) // every round can be sent, each by itself
+        assertEquals(listOf(ui.hearAgain, ui.backToMenu) + (1..3).map(ui::sendRound), options(logged).map { it.text })
+        assertEquals(listOf("send 1", "send 3"), listOf(2, 4).map { choose(logged, it) })
     }
 
     @Test
@@ -96,7 +101,7 @@ class MenuItemsTest {
         assertEquals(ui.howToPlayLines, bodyFor(Screen.Help, ui))
         assertEquals(listOf(ui.handOver), bodyFor(Screen.HandOver(2), ui))
         assertEquals(listOf(ui.noEngine), bodyFor(Screen.NoEngine, ui))
-        assertEquals(listOf("Level 2 done."), bodyFor(Screen.Summary(result), ui))
+        assertEquals(listOf("Level 2 done."), bodyFor(summary, ui))
         assertTrue(bodyFor(Screen.Home, ui).isEmpty())
     }
 
@@ -107,7 +112,7 @@ class MenuItemsTest {
         val help = entryLines(Screen.Help, ui)
         assertEquals(ui.howToPlayLines, help.map { it.text })
         assertTrue(help.all { it.many && it.key == "help" && it.waitMs >= 60000 && it.priority == Priority.HIGH })
-        assertTrue(entryLines(Screen.Summary(result), ui).isEmpty())
+        assertTrue(entryLines(summary, ui).isEmpty())
         assertTrue(entryLines(Screen.Settings, ui).isEmpty())
     }
 
@@ -117,7 +122,7 @@ class MenuItemsTest {
         assertEquals("Play(level=2)", Screen.Play(2).logName)
         assertEquals("Paused(level=3)", Screen.Paused(3).logName)
         assertEquals("HandOver(level=1)", Screen.HandOver(1).logName)
-        assertEquals("Summary(level=2)", Screen.Summary(result).logName)
+        assertEquals("Summary(level=2)", summary.logName)
     }
 
     // The arrow buttons (#62): turned on, Settings offers the screen to arrange them.

@@ -249,6 +249,9 @@ replaces the earlier rule that TalkBack always stays on.
   win counts) and "Every round won." when they were. They are kept on the phone with the settings, nowhere else.
   A stage of the speed drill keeps its best time the same way, and its result says how far from the player's goal the ball
   was stopped (the tester, #74): "Stage 2: stopped in 4.2 seconds, 12 metres from your goal."
+- **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
+  player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
+  sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.
 
 ## Controls: plain touch, screen reader off
 

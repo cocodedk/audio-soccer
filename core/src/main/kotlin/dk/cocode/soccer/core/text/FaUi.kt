@@ -46,6 +46,8 @@ internal object FaUi : UiStrings {
     override val giveUp = "رها کردن این دور"
     override val backToMenu = "برگشت به منو"
     override val hearAgain = "شنیدن دوباره"
+    override fun sendRound(round: Int) = digits("فرستادن دور $round برای سازندهٔ بازی. برنامهٔ ایمیل شما باز می‌شود، پس اگر صفحه‌خوان دارید، اول آن را روشن کنید.")
+    override val noMail = "این گوشی برنامهٔ ایمیل ندارد، برای همین دور فرستاده نشد."
     override val handOver = "حالا صفحه‌خوان را خاموش کنید."
     override val dragIntro = listOf(
         "انگشتتان را هر جای صفحه بگذارید و به سمتی که می‌خواهید بدوید بکشید. بالای صفحه به سمت دروازه است. تا انگشتتان روی صفحه است می‌دوید، و برای ایستادن آن را بردارید.",

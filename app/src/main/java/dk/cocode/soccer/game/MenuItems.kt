@@ -30,6 +30,7 @@ internal interface Choices {
     fun resume()
     fun giveUp()
     fun hearAgain()
+    fun send(round: Int) // a round of the level just finished, by email to us (#79)
 }
 
 // The options of a screen, in order. engineLabel is asked for the name of the speech engine in use, by the Settings screen only;
@@ -61,8 +62,10 @@ internal fun optionsFor(
             Option(ui.giveUp, c::giveUp),
             back,
         )
-        // A drill stage's summary goes back to the stages, so the next try is a swipe or two away.
-        is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), if (isDrill(screen.result.level)) toDrill else back)
+        // A drill stage's summary goes back to the stages, so the next try is a swipe or two away. The player chooses which
+        // rounds to send us (the tester, #79), so each has an item of its own, after the ones used every time.
+        is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), if (isDrill(screen.result.level)) toDrill else back) +
+            screen.logs.indices.map { i -> Option(ui.sendRound(i + 1)) { c.send(i + 1) } }
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
         Screen.Drill -> (1..DRILL_STAGES).map { n -> Option(levelLabel(drillLevel(n), ui.stage(n))) { c.startLevel(drillLevel(n)) } } + back
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)

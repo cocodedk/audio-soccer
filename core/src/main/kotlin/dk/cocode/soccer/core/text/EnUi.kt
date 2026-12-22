@@ -48,6 +48,8 @@ internal object EnUi : UiStrings {
     override val giveUp = "Give up this round"
     override val backToMenu = "Back to menu"
     override val hearAgain = "Hear again"
+    override fun sendRound(round: Int) = "Send round $round to the developer. This opens your email app, so if you use a screen reader, turn it on first."
+    override val noMail = "This phone has no email app, so the round was not sent."
     override val handOver = "Turn your screen reader off now."
     override val dragIntro = listOf(
         "Put a finger anywhere on the screen and drag it the way you want to run. Up the screen is toward the goal. Keep your finger down to keep running, and lift it to stop.",
