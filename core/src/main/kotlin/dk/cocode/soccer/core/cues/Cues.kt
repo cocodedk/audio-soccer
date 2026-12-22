@@ -111,13 +111,14 @@ class Cues(
 
     // The board brush and knock can't say which side on one speaker, so a short line names the board when you come within
     // BOARD_NEAR of it or bump it. Gap-limited, and a line not started within the short wait is dropped: a late "left board"
-    // would describe where you were.
+    // would describe where you were. It cuts off a side that repeats (lineUpCall), which comes again: behind it, it could expire.
     private fun boardCall(w: World) {
         val now = nearBoard(w.player)?.let { AtBoard(it, w.playerTouching == it) }
         // Stepping off a bump while still near the board is not news.
         if (now != null && now != board && board != now.copy(bumped = true)) {
             val text = if (now.side == Side.LEFT) strings.boardCallLeft else strings.boardCallRight
-            say(Line(text, Priority.LOW, key = "board", gapMs = 3000, waitMs = 600))
+            val repeating = !w.hasBall && !headphones() && !caller.heard.linedUp
+            say(Line(text, Priority.LOW, cut = repeating, key = "board", gapMs = 3000, waitMs = 600))
         }
         board = now
     }

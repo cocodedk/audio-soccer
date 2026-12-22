@@ -62,13 +62,12 @@ class LineUpCallTest {
     }
 
     @Test
-    fun aRepeatDoesNotCutOffABoardCall() {
+    fun aBoardCallCutsOffTheRepeatWhichWaitsForItAndGoesOn() {
         val w = ballWorld(Vec(20.0, 10.0))
         w.player = Vec(10.0, 3.0)
         h.cues.reset(w)
         w.at(10.0, 3.0)
         w.at(10.0, 1.2)
-        h.finish()
         w.at(10.0, 1.2)
         assertEquals(listOf("right", "left board"), h.spoken)
         h.finish()
