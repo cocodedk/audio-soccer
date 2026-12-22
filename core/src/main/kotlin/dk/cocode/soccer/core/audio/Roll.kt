@@ -14,22 +14,23 @@ private const val UNEVEN = 0.2 // no two turns are quite the same: the times and
 // A tone the floor rings with when it is knocked, for so many seconds, and how loud next to the others.
 private class FloorTone(val hz: Double, val seconds: Double, val level: Double)
 
-// A hard floor: what it rings with, the soft constant roll under the knocks, the level that makes the floors as loud as each
+// A hard floor: what it rings with, the roll under the knocks (a trace that fills the gaps between them: the
+// tester found more of it a noise, #93), the level that makes the floors as loud as each
 // other and at least 50% louder than the game's other sounds (the tester, #75), and what a ball behind the player gets back
 // for the bright part the dull filter takes.
 private class Floor(val tones: List<FloorTone>, val rollHz: Double, val rollLevel: Double, val level: Double, val makeup: Double)
 
 private val WOOD = Floor(
-    listOf(FloorTone(430.0, 0.02, 0.8), FloorTone(980.0, 0.013, 0.9), FloorTone(1900.0, 0.007, 0.6)), rollHz = 650.0, rollLevel = 0.9, level = 0.25, makeup = 1.05,
+    listOf(FloorTone(430.0, 0.02, 0.8), FloorTone(980.0, 0.013, 0.9), FloorTone(1900.0, 0.007, 0.6)), rollHz = 650.0, rollLevel = 0.12, level = 0.265, makeup = 1.05,
 )
 private val TILE = Floor(
-    listOf(FloorTone(760.0, 0.016, 0.8), FloorTone(2150.0, 0.012, 0.8), FloorTone(4300.0, 0.006, 0.4)), rollHz = 1100.0, rollLevel = 0.75, level = 0.25, makeup = 1.1,
+    listOf(FloorTone(760.0, 0.016, 0.8), FloorTone(2150.0, 0.012, 0.8), FloorTone(4300.0, 0.006, 0.4)), rollHz = 1100.0, rollLevel = 0.1, level = 0.265, makeup = 1.1,
 )
 private val GLASS = Floor(
-    listOf(FloorTone(1250.0, 0.02, 0.6), FloorTone(2900.0, 0.022, 0.7), FloorTone(5200.0, 0.014, 0.35)), rollHz = 1700.0, rollLevel = 0.6, level = 0.22, makeup = 1.25,
+    listOf(FloorTone(1250.0, 0.02, 0.6), FloorTone(2900.0, 0.022, 0.7), FloorTone(5200.0, 0.014, 0.35)), rollHz = 1700.0, rollLevel = 0.08, level = 0.25, makeup = 1.25,
 )
 
-// A ball rolling on a hard floor without a gap (#87, #90), chosen by the player in place of the rattle: knocks over a soft roll.
+// A ball rolling on a hard floor without a gap (#87, #90), chosen by the player in place of the rattle: knocks over a trace of noise.
 internal class Roll(rng: Random, sound: BallSound) : Bed(rng, ROLL_RAMP_SECONDS, 0.0) {
     private val floor = when (sound) {
         BallSound.TILE -> TILE

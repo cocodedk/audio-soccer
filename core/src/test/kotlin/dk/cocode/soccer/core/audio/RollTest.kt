@@ -24,11 +24,13 @@ class RollTest {
         }.reduce(ShortArray::plus)
     }
 
+    // The tester: constant, but with hardly any noise under the knocks (#93). Between two knocks the sound falls far below them
+    // (in 0.1.11 to a third at most), and never to silence: the ringing of the last knock and the trace of noise are left.
     @Test
-    fun aSteadyBallHasNoGapsWhereTheRattleDoes() {
-        fun gaps(out: ShortArray) = (0 until 100).count { out.between(it / 100.0, (it + 1) / 100.0).rms() < out.rms() / 4 }
-        for (s in steady) assertEquals(0, gaps(rolling(s)), "$s")
-        assertTrue(gaps(rattling()) > 20)
+    fun betweenTheKnocksTheSoundFallsFarButNotToSilence() {
+        fun quietest(out: ShortArray) = (0 until 200).minOf { out.between(it / 200.0, (it + 1) / 200.0).rms() } / out.rms()
+        for (s in steady) assertTrue(quietest(rolling(s)) in 0.01..0.12, "$s ${quietest(rolling(s))}")
+        assertEquals(0.0, quietest(rattling()))
     }
 
     // The tester: at least 50% louder than the other sounds. Against what sounds with it in play, at the gains of play.
