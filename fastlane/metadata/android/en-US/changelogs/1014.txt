@@ -1,0 +1,1 @@
+Version 0.1.14. When Sound in Settings is for the phone's speaker, the game now repeats "left" or "right" until you are lined up with the ball. Then it says "ahead" or "behind" once. With headphones, the guidance stays as it was. In the speed drill, you now run twice as fast as the ball, so you can catch a ball that has passed you.
