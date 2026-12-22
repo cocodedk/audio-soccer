@@ -38,3 +38,21 @@ internal class Biquad(type: FilterType, freq: Double, q: Double) {
         return y
     }
 }
+
+// Something struck: a tone that dies away, to a third in so many seconds. next(strike) is a strike of that force, or 0.0 for none.
+internal class Ring(hz: Double, seconds: Double) {
+    private val w = 2 * PI * hz / SAMPLE_RATE
+    private val fall = decay(seconds)
+    private val a = 2 * fall * cos(w)
+    private val b = fall * fall
+    private val strength = sin(w)
+    private var y1 = 0.0
+    private var y2 = 0.0
+
+    fun next(strike: Double): Double {
+        val y = strike * strength + a * y1 - b * y2
+        y2 = y1
+        y1 = y
+        return y
+    }
+}

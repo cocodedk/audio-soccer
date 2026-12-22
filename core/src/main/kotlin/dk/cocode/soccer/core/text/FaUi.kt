@@ -44,8 +44,9 @@ internal object FaUi : UiStrings {
     override fun sound(headphones: Boolean) = if (headphones) "صدا: برای هدفون، بلندتر، از چپ و راست" else "صدا: برای بلندگوی گوشی"
     override fun rollingBall(sound: BallSound) = "صدای توپ غلتان: " + when (sound) {
         BallSound.RATTLE -> "تق‌تق"
-        BallSound.SMOOTH -> "یکنواخت و نرم"
-        BallSound.ROUGH -> "یکنواخت و زبر"
+        BallSound.WOOD -> "روی چوب"
+        BallSound.TILE -> "روی کاشی"
+        BallSound.GLASS -> "روی شیشه"
     }
     override val resume = "ادامه"
     override val paused = "مکث"

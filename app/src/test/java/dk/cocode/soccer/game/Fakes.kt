@@ -104,10 +104,10 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
     val pans = mutableListOf<Double>()
     var silences = 0
     var headphones: Boolean? = null // the last Sound setting it was given
-    val winds = mutableListOf<Set<Arrow>>()
+    val holds = mutableListOf<Set<Arrow>>()
 
-    override fun wind(held: Set<Arrow>) {
-        winds += held
+    override fun hold(held: Set<Arrow>) {
+        holds += held
     }
 
     val rolls = mutableListOf<BallSound>()

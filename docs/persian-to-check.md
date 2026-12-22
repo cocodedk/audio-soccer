@@ -42,7 +42,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | noMail, in FaUi.kt, new #79 | This phone has no email app, so the round was not sent. | این گوشی برنامهٔ ایمیل ندارد، برای همین دور فرستاده نشد. |
 | stageMissed(stage), in FaGame.kt, new #66 | Stage {stage}: not stopped. | سطح {stage}: متوقف نشد. |
 | ballPast, in FaGame.kt, new #66 | The ball reached your goal. | توپ به دروازهٔ شما رسید. |
-| rollingBall (FaUi), three choices | Rolling ball: rattle / steady and smooth / steady and rough | صدای توپ غلتان: تق‌تق / یکنواخت و نرم / یکنواخت و زبر |
+| rollingBall (FaUi), four choices | Rolling ball: rattle / on wood / on tiles / on glass | صدای توپ غلتان: تق‌تق / روی چوب / روی کاشی / روی شیشه |
 
 ## Reused word for word from the trial
 

@@ -30,9 +30,9 @@ class SessionArrowsTest {
         r.frames(0.5)
         assertTrue(r.player.x > start.x + 1)
         assertEquals(start.y, r.player.y, 1e-9)
-        assertEquals(setOf(Arrow.UP), r.sink.winds.last()) // its wind (#80)
+        assertEquals(setOf(Arrow.UP), r.sink.holds.last()) // its sound (#80)
         r.touch(Phase.UP, 1, 200f, 120f)
-        assertEquals(emptySet<Arrow>(), r.sink.winds.last())
+        assertEquals(emptySet<Arrow>(), r.sink.holds.last())
         val stopped = r.player
         r.frames(0.5)
         assertEquals(stopped, r.player)

@@ -74,7 +74,7 @@ internal class Round(
     // which tap, and steer only while the buttons are off (the tester, #80). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
         if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t)
-        if (pad.on(phase, t)) sink.wind(pad.held) else gestures.on(phase, t)?.let(::play) // the held buttons' wind (#80)
+        if (pad.on(phase, t)) sink.hold(pad.held) else gestures.on(phase, t)?.let(::play) // the held buttons' sounds (#80)
         dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
         if (dir != Vec.ZERO) cutGuide()
     }
@@ -98,7 +98,7 @@ internal class Round(
     fun reset() {
         gestures.reset()
         pad.reset()
-        sink.wind(emptySet())
+        sink.hold(emptySet())
         dir = Vec.ZERO
     }
 

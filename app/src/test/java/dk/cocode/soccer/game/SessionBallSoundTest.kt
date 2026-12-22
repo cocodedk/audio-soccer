@@ -18,7 +18,7 @@ class SessionBallSoundTest {
     @Test
     fun theItemStepsThroughTheSoundsAndKeepsTheChoice() {
         val r = Rig().settings()
-        for ((from, to) in BallSound.entries.zipWithNext() + (BallSound.ROUGH to BallSound.RATTLE)) {
+        for ((from, to) in BallSound.entries.zipWithNext() + (BallSound.GLASS to BallSound.RATTLE)) {
             r.next(from)
             assertEquals(to, r.prefs.ballSoundNow())
             assertEquals(r.en.rollingBall(to), r.spoken.last())
@@ -27,13 +27,13 @@ class SessionBallSoundTest {
 
     @Test
     fun theKeptSoundIsUsedFromTheStart() {
-        val r = Rig(ballSound = BallSound.ROUGH)
-        assertTrue(r.en.rollingBall(BallSound.ROUGH) in r.settings().items)
+        val r = Rig(ballSound = BallSound.GLASS)
+        assertTrue(r.en.rollingBall(BallSound.GLASS) in r.settings().items)
         r.choose(r.en.backToMenu)
         r.start(3) // the player starts with the ball
         r.session.steer(Vec(1.0, 0.0))
         r.frames(1.0)
-        assertEquals(setOf(BallSound.ROUGH), r.sink.rolls.toSet())
+        assertEquals(setOf(BallSound.GLASS), r.sink.rolls.toSet())
         assertFalse(Sound.RATTLE in r.sink.plays)
     }
 
@@ -45,7 +45,7 @@ class SessionBallSoundTest {
         assertTrue(r.sink.rolls.isEmpty() && r.sink.plays.isEmpty()) // its name is still being said
         r.speech.release()
         r.frames(1.0)
-        assertEquals(BallSound.SMOOTH, r.sink.rolls.last())
+        assertEquals(BallSound.WOOD, r.sink.rolls.last())
         assertTrue(r.sink.rolling)
         assertEquals(listOf("start"), r.audio.calls)
         r.frames(1.0)
@@ -69,11 +69,11 @@ class SessionBallSoundTest {
         val r = Rig().settings()
         r.next(BallSound.RATTLE)
         r.frames(0.5)
-        r.next(BallSound.SMOOTH)
+        r.next(BallSound.WOOD)
         assertEquals(listOf("start"), r.audio.calls)
         assertEquals(1, r.sink.silences)
         r.frames(1.0)
-        assertEquals(listOf(BallSound.SMOOTH, BallSound.ROUGH), r.sink.rolls.distinct())
+        assertEquals(listOf(BallSound.WOOD, BallSound.TILE), r.sink.rolls.distinct())
         r.frames(2.0)
         assertEquals(listOf("start", "stop"), r.audio.calls)
     }
@@ -110,7 +110,7 @@ class SessionBallSoundTest {
     // The drill's ball reaches the player's goal, which ends the round, while it still rolls.
     @Test
     fun aRoundThatIsOverEndsTheRoll() {
-        val r = Rig(ballSound = BallSound.SMOOTH)
+        val r = Rig(ballSound = BallSound.WOOD)
         r.choose(r.en.speedDrill)
         r.session.choose(0)
         r.beginRound()

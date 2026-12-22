@@ -19,7 +19,7 @@ internal val THRESHOLD = 10.0.pow(THRESHOLD_DB / 20)
 private const val RATIO = 20.0
 
 // How much of the way to its target a one-pole smoother stays short of after one sample, for a time constant in seconds.
-private fun decay(seconds: Double) = exp(-1 / (seconds * SAMPLE_RATE))
+internal fun decay(seconds: Double) = exp(-1 / (seconds * SAMPLE_RATE))
 
 private val PEAK_DECAY = decay(0.01) // the peak hold lets go with a time constant of 10 ms
 private val ATTACK = 1 - decay(0.003)
