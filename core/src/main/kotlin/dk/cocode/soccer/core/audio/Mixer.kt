@@ -10,28 +10,6 @@ import kotlin.random.Random
 const val SAMPLE_RATE = 44100
 const val CHANNELS = 2 // render() gives left and right samples in turn
 
-// The game's sounds. Every one is synthesized (recipes in Sfx.kt); the app has no audio files.
-enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME, POST, SAVE, GOAL, KEEPER_STEP, FANFARE, PAST }
-
-// What the soundscape plays into. behind runs the sound through a 2000 Hz lowpass; stretch (0.35 to 1) shortens the chime;
-// pan places it from -1 (left ear) to 1 (right ear), heard only with headphones.
-interface SoundSink {
-    fun play(sound: Sound, gain: Double = 1.0, behind: Boolean = false, stretch: Double = 1.0, pan: Double = 0.0)
-
-    // The player's Sound setting: on, sounds are panned and the mix is louder (Loudness.HEADPHONES); off, both ears hear the
-    // same mix as the phone's speaker. Takes effect for the sounds played after it.
-    fun headphones(on: Boolean)
-
-    // The crowd bed's level, reached in a straight ramp of a second or so; 0.0 stops it once the ramp has run out.
-    fun crowd(level: Double)
-
-    // Fades out everything that sounds, the crowd bed too. For the moment the game stops: a pause, a menu, the background.
-    fun silence()
-
-    // The arrow buttons a finger is on now (#80): each sounds its wind until it is no longer in the set.
-    fun wind(held: Set<Arrow>)
-}
-
 // Frames mixed at a time, so a render of any length needs no more than this one scratch buffer.
 private const val CHUNK = 1024
 
@@ -41,6 +19,8 @@ private sealed interface Command {
     data object Silence : Command
     class Headphones(val on: Boolean) : Command
     class SetWind(val held: Set<Arrow>) : Command
+    data object EndRoll : Command
+    class SetRoll(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double) : Command
 }
 
 // Mixes every sound into stereo 16-bit samples, left and right interleaved: voices, then the limiter. play(), crowd() and silence() may come from any
@@ -59,6 +39,7 @@ class Mixer(seed: Long) : SoundSink {
     private val right = FloatArray(CHUNK)
     private var crowd: Crowd? = null
     private val winds = arrayOfNulls<Wind>(Arrow.entries.size) // by the arrow's ordinal
+    private var roll: Roll? = null
 
     internal val voiceCount get() = voices.size
 
@@ -66,9 +47,10 @@ class Mixer(seed: Long) : SoundSink {
     // would poison the render (a NaN makes the sample conversion throw on every call), so such a sound is dropped here.
     // A pan that is not a finite number counts as the middle; one beyond an ear, as that ear.
     override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double) {
-        val p = if (pan.isFinite()) pan.coerceIn(-1.0, 1.0) else 0.0
-        if (gain.isFinite() && stretch.isFinite()) push(Command.Play(sound, gain, behind, stretch, p))
+        if (gain.isFinite() && stretch.isFinite()) push(Command.Play(sound, gain, behind, stretch, ear(pan)))
     }
+
+    private fun ear(pan: Double) = if (pan.isFinite()) pan.coerceIn(-1.0, 1.0) else 0.0
 
     override fun headphones(on: Boolean) = push(Command.Headphones(on))
 
@@ -81,6 +63,12 @@ class Mixer(seed: Long) : SoundSink {
     override fun silence() = push(Command.Silence)
 
     override fun wind(held: Set<Arrow>) = push(Command.SetWind(held))
+
+    override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
+        if (gain.isFinite()) push(Command.SetRoll(sound, gain, behind, ear(pan)))
+    }
+
+    override fun endRoll() = push(Command.EndRoll)
 
     private fun push(command: Command) {
         while (true) {
@@ -119,6 +107,11 @@ class Mixer(seed: Long) : SoundSink {
                 Command.Silence -> silenceAll()
                 is Command.Headphones -> limiter.loudness = if (c.on) Loudness.HEADPHONES else Loudness.SPEAKERS
                 is Command.SetWind -> setWind(c.held)
+                is Command.SetRoll -> setRoll(c)
+                Command.EndRoll -> {
+                    roll?.ramp(0.0) // it ramps down and ends itself
+                    roll = null
+                }
             }
         }
     }
@@ -126,6 +119,7 @@ class Mixer(seed: Long) : SoundSink {
     // The crowd bed fades with the rest, and a crowd() after it starts a new bed, as the trial's stopAll() does.
     private fun silenceAll() {
         crowd = null
+        roll = null
         winds.fill(null)
         for (i in voices.indices) voices[i].fadeOut()
     }
@@ -143,6 +137,14 @@ class Mixer(seed: Long) : SoundSink {
 
     // A pan is heard only with headphones; on the speaker both ears hear the same.
     private fun panned(pan: Double) = if (limiter.loudness == Loudness.HEADPHONES) pan else 0.0
+
+    private fun setRoll(c: Command.SetRoll) {
+        val r = roll ?: Roll(Random(rng.nextLong()), c.sound).also {
+            roll = it
+            voices += it
+        }
+        r.follow(c.gain, c.behind, panned(c.pan))
+    }
 
     // A wind let go ramps down and ends itself; a wind held anew starts its own voice; a wind still held goes on.
     private fun setWind(held: Set<Arrow>) {

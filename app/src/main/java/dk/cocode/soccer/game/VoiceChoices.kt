@@ -1,20 +1,24 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.platform.Prefs
 import dk.cocode.soccer.platform.VoiceDial
+import dk.cocode.soccer.platform.after
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// What the player chose for how the game sounds: the dial the speech engine reads, and headphones or the speaker for the sink.
+// What the player chose for how the game sounds: the dial the speech engine reads, headphones or the speaker for
+// the sink, and the sound of a rolling ball.
 // Loaded from prefs and saved there through save, which keeps a failed write from stopping the game (Talk.save). changed is
-// called after each choice, to say it.
+// called after each choice, to say it, and listen after the ball's, to let the player hear it.
 internal class VoiceChoices(
     private val prefs: Prefs,
     private val scope: CoroutineScope,
     private val save: suspend (suspend () -> Unit) -> Unit,
     private val sink: SoundSink,
+    private val listen: () -> Unit,
     private val changed: () -> Unit,
 ) {
     val dial = VoiceDial()
@@ -23,12 +27,15 @@ internal class VoiceChoices(
             field = on
             sink.headphones(on)
         }
+    var ball = BallSound.RATTLE
+        private set
 
     fun load() {
         scope.launch {
             dial.rate = prefs.speechRate.first()
             dial.volume = prefs.speechVolume.first()
             headphones = prefs.headphones.first()
+            ball = prefs.ballSound.first()
         }
     }
 
@@ -51,5 +58,13 @@ internal class VoiceChoices(
         headphones = on
         scope.launch { save { prefs.setHeadphones(on) } }
         changed()
+    }
+
+    fun nextBall() {
+        val sound = BallSound.entries.after(ball)
+        ball = sound
+        scope.launch { save { prefs.setBallSound(sound) } }
+        changed()
+        listen()
     }
 }

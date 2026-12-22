@@ -27,14 +27,14 @@ private const val MAX_FRAME = 0.1 // seconds: a longer frame (a stall) counts as
 
 // The game as the screens see it. It joins the phone's side (platform/Ports.kt) to the game of :core and holds no Compose, so
 // tests drive it with fakes. Stage.kt has the screen and its options, Run.kt the level being played, Round.kt what runs each
-// frame of it, Learn.kt the sound tour, Talk.kt the speaking. All on the main thread.
+// frame of it, ScreenSound.kt the sounds outside a round, Talk.kt the speaking. All on the main thread.
 // Screen reader on: the player touches Compose buttons (choose) and the game says nothing. Off: touches go through the
 // recognizers (touch) and the game speaks the menus. Screen changes and game events go to the SoccerEvent log.
 class Session(
     speech: (enginePkg: String?, dial: VoiceDial) -> Speech,
     private val reader: Reader,
     haptics: Haptics,
-    private val audio: Audio,
+    audio: Audio,
     private val sink: SoundSink,
     mail: Mail,
     prefs: Prefs,
@@ -44,10 +44,10 @@ class Session(
     log: (String) -> Unit = { Log.d("SoccerEvent", it) },
 ) {
     private var visible = true // false while the app is in the background
-    private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink) { stage.saySetting() }
+    private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewBall() }) { stage.saySetting() }
     internal val pad = PadChoices(prefs, scope, { talk.save(it) }) { stage.saySetting() }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
-    private var learn: Learn? = null
+    private val sounds = ScreenSound(audio, sink, talk, reader.on::value, voice::ball) { items.value[focus.value] }
 
     private val choices: Choices = object : Choices {
         override fun startLevel(n: Int) = run.start(n)
@@ -76,7 +76,7 @@ class Session(
 
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
-    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes)
+    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball)
     private val fingers = Fingers(stage, run, reader, nowMs, ::home, Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) })
     private val mutableAwake = MutableStateFlow(false)
 
@@ -150,6 +150,7 @@ class Session(
         talk.clear()
         fingers.reset()
         run.pause()
+        sounds.stopPreview()
         if (stage.current.isTour) stage.show(Screen.Home)
     }
 
@@ -159,9 +160,12 @@ class Session(
         val dt = dtSec.coerceIn(0.0, MAX_FRAME)
         when (stage.current) {
             is Screen.Play -> run.frame(dt)
-            Screen.Learn -> if (learn?.update(dt) == true) stage.show(Screen.Home) // the tour is over
-            Screen.HeadphoneCheck -> if (learn?.update(dt) == true) stage.show(Screen.Settings)
-            else -> fingers.tick()
+            Screen.Learn -> if (sounds.tourOver(dt)) stage.show(Screen.Home) // the tour is over
+            Screen.HeadphoneCheck -> if (sounds.tourOver(dt)) stage.show(Screen.Settings)
+            else -> {
+                fingers.tick()
+                sounds.updatePreview(dt)
+            }
         }
         val s = stage.current
         mutableAwake.value = s.makesSound || (s == Screen.Help && talk.queue.isSaying(HELP_KEY))
@@ -183,18 +187,8 @@ class Session(
         }
     }
 
-    // The audio runs only on a screen that makes sound.
     private fun screenChanged(before: Screen, now: Screen) {
         fingers.reset()
-        if (before.makesSound != now.makesSound) {
-            sink.silence()
-            if (now.makesSound) audio.start() else audio.stop()
-        }
-        learn = if (now.isTour) startTour(check = now == Screen.HeadphoneCheck) else null
-    }
-
-    private fun startTour(check: Boolean): Learn {
-        talk.clear()
-        return Learn(talk.strings, talk::say, talk.queue::isSaying, sink, reader.on::value, check).also { it.start() }
+        sounds.screenChanged(before, now)
     }
 }

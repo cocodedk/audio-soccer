@@ -14,6 +14,9 @@ private const val FADE_SECONDS = 0.06
 
 private const val DULL_HZ = 2000.0 // behind: keeps the tick's 2.5 kHz tone and the rattle's mid grain
 
+// The lowpass on a sound heard from behind.
+internal fun dullFilter() = Biquad(FilterType.LOWPASS, DULL_HZ, 1.0)
+
 internal fun frames(seconds: Double) = (seconds * SAMPLE_RATE).roundToInt()
 
 // The trial's gain envelope: an exponential ramp from FLOOR up to the gain, held for hold seconds if asked (the whistle),
@@ -43,11 +46,15 @@ internal class Envelope(gain: Double, attack: Double, hold: Double, decay: Doubl
 // pan: -1 (left ear only) to 1 (right ear only): the near ear keeps the full level and the far one loses the pan's share,
 // so a sound in the middle is as loud in each ear as on the speaker.
 internal abstract class Voice(private var delay: Int, private val gain: Double, behind: Boolean, pan: Double) {
-    private val dull = if (behind) Biquad(FilterType.LOWPASS, DULL_HZ, 1.0) else null
+    private val dull = if (behind) dullFilter() else null
     private var fade = 1.0
     private var fadeStep = 0.0
-    private val toLeft = 1 - pan.coerceAtLeast(0.0)
-    private val toRight = 1 + pan.coerceAtMost(0.0)
+    private var toLeft = 0.0
+    private var toRight = 0.0
+
+    init {
+        place(pan)
+    }
 
     var done = false
         private set
@@ -57,6 +64,11 @@ internal abstract class Voice(private var delay: Int, private val gain: Double, 
 
     protected fun end() {
         done = true
+    }
+
+    protected fun place(pan: Double) {
+        toLeft = 1 - pan.coerceAtLeast(0.0)
+        toRight = 1 + pan.coerceAtMost(0.0)
     }
 
     // The envelope's next gain; the voice ends with the envelope.

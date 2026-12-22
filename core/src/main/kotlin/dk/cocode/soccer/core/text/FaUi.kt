@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
 
 // فارسی: the same lines as EnUi. Formal "شما", plain everyday Persian, and a ZWNJ (U+200C) where Persian needs it. Lines
@@ -41,6 +42,11 @@ internal object FaUi : UiStrings {
     }
     override fun speechVolume(volume: Float) = "بلندی گفتار: " + if (volume == FULL_VOLUME) "کامل" else digits("${percentOf(volume)} درصد")
     override fun sound(headphones: Boolean) = if (headphones) "صدا: برای هدفون، بلندتر، از چپ و راست" else "صدا: برای بلندگوی گوشی"
+    override fun rollingBall(sound: BallSound) = "صدای توپ غلتان: " + when (sound) {
+        BallSound.RATTLE -> "تق‌تق"
+        BallSound.SMOOTH -> "یکنواخت و نرم"
+        BallSound.ROUGH -> "یکنواخت و زبر"
+    }
     override val resume = "ادامه"
     override val paused = "مکث"
     override val giveUp = "رها کردن این دور"

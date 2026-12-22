@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
 import kotlin.math.roundToInt
 
@@ -34,6 +35,7 @@ interface UiStrings {
     fun speechSpeed(rate: Float?): String // the Settings item, with the speech rate chosen: null is the phone's own
     fun speechVolume(volume: Float): String // the Settings item, with the share of full volume chosen
     fun sound(headphones: Boolean): String // the Settings item: the game's sounds made for the speaker or for headphones
+    fun rollingBall(sound: BallSound): String // the Settings item: what a rolling ball sounds like (#87)
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

@@ -31,6 +31,20 @@ class RecordingSink : SoundSink {
 
     override fun wind(held: Set<Arrow>) = Unit
 
+    class Rolled(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double)
+
+    val rolls = mutableListOf<Rolled>()
+
+    var rollEnds = 0
+
+    override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
+        rolls += Rolled(sound, gain, behind, pan)
+    }
+
+    override fun endRoll() {
+        rollEnds += 1
+    }
+
     fun of(sound: Sound) = plays.filter { it.sound == sound }
 
     fun times(sound: Sound) = of(sound).map { it.t }

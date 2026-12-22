@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.input.ArrowPad
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.FANFARE_GAIN
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
@@ -48,10 +49,11 @@ internal class Round(
     private val onPause: () -> Unit,
     onDone: (LevelResult) -> Unit,
     private val arrows: () -> Map<Arrow, Box>, // where the arrow buttons are, none while they are off (#62)
+    ballSound: () -> BallSound, // the player's choice for the rolling ball (#87)
 ) {
     private val game = Game(rand, talk.strings, talk::say, onDone, records) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, nowMs)
-    private val soundscape = Soundscape(sink)
+    private val soundscape = Soundscape(sink, ballSound)
     private val lineUp = LineUp()
     private val gestures = PlayGestures()
     private val pad = ArrowPad(arrows)
@@ -127,6 +129,7 @@ internal class Round(
             if (game.phase == Phase.PLAY) cues.update(w)
             logPosition(w, dt)
         }
+        if (game.phase != Phase.PLAY) soundscape.endRoll()
         if (game.world !== world) newRound()
     }
 

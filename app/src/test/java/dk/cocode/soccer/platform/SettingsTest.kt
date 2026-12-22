@@ -1,5 +1,6 @@
 package dk.cocode.soccer.platform
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.core.DataStore
@@ -71,6 +72,9 @@ class SettingsTest {
         assertEquals(false, settings.headphones.first())
         settings.setHeadphones(true)
         assertEquals(true, settings.headphones.first())
+        assertEquals(BallSound.RATTLE, settings.ballSound.first())
+        settings.setBallSound(BallSound.ROUGH)
+        assertEquals(BallSound.ROUGH, settings.ballSound.first())
         assertEquals(false, settings.arrows.first())
         settings.setArrows(true)
         assertEquals(true, settings.arrows.first())

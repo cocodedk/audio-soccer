@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.MenuInput
 import dk.cocode.soccer.core.input.Phase
 import dk.cocode.soccer.core.input.PlayInput
@@ -115,7 +116,7 @@ class SessionTest {
     fun engineItemCyclesInstalledEngines() {
         val r = Rig()
         r.choose(r.en.settings)
-        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.speechSpeed(null), r.en.speechVolume(1f), r.en.sound(false), r.en.arrows(false), r.en.backToMenu), r.items)
+        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.speechSpeed(null), r.en.speechVolume(1f), r.en.sound(false), r.en.rollingBall(BallSound.RATTLE), r.en.arrows(false), r.en.backToMenu), r.items)
         val first = r.speech
         r.choose(r.en.voiceEngine(ESPEAK.label))
         assertEquals(GOOGLE.pkg, r.speech.pkg)
