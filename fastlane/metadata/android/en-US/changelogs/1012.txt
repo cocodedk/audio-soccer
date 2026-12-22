@@ -1,0 +1,1 @@
+Version 0.1.12. The noise under the rolling ball is now very low, so you hear mostly the ball itself knocking on wood, on tiles or on glass. The ball is as loud as before. To choose its sound, go to Rolling ball in Settings and double-tap to hear the next one.
