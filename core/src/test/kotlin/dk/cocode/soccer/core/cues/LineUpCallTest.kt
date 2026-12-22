@@ -9,6 +9,7 @@ import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.ballWorld
 import dk.cocode.soccer.core.sim.step
+import dk.cocode.soccer.core.speech.Line
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -79,6 +80,19 @@ class LineUpCallTest {
         h.finishAll()
         inLine.at(12.0, 10.0)
         assertEquals(listOf("Ball behind you"), h.spoken)
+    }
+
+    @Test
+    fun aSideStillWaitingWhenThePlayerIsLinedUpAgainIsNotSaid() {
+        val w = ballWorld(Vec(20.0, 10.0))
+        h.cues.reset(w)
+        w.at(10.0, 10.0)
+        h.finish()
+        h.queue.say(Line("12 metres")) // the answer to where
+        w.at(10.0, 13.0)
+        w.at(10.0, 10.0)
+        h.finishAll()
+        assertEquals(listOf("ahead", "12 metres", "ahead"), h.spoken)
     }
 
     @Test

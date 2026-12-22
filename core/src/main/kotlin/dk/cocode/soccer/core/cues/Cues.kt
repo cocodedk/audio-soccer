@@ -79,7 +79,8 @@ class Cues(
     // lined up with it, then at once ahead or behind, one time. A repeat waits for the line being spoken; a new word cuts it off.
     private fun lineUpCall(w: World) {
         val word = lineUpWord(w.player, w.ball, caller.heard)
-        if (!word.linedUp || word != caller.heard) offer(word)
+        val staleWaits = word != offered && isSaying("side") // a side not yet said, from before the player was lined up again
+        if (!word.linedUp || word != caller.heard || staleWaits) offer(word)
     }
 
     // A call that is not started within its short wait is dropped: a late word would describe where you were, and it is offered
@@ -104,10 +105,10 @@ class Cues(
     // not a line.)
     private fun drill(w: World) {
         boardCall(w)
-        if (!headphones()) return lineUpCall(w)
         val p = w.player
         val away = (p.x - lastPlayer.x) * (w.ball.x - p.x) + (p.y - lastPlayer.y) * (w.ball.y - p.y) < 0
         lastPlayer = p
+        if (!headphones()) return lineUpCall(w)
         if (!away) return
         val word = text(sideWord(p, w.ball, hasBall = false))
         say(Line(word, Priority.LOW, cut = true, key = "side", waitMs = 800, gapMs = WRONG_WAY_GAP_MS))
