@@ -9,6 +9,7 @@ import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.close
 import dk.cocode.soccer.core.sim.seeded
 import dk.cocode.soccer.core.sim.step
+import dk.cocode.soccer.core.sim.tenthsOf
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.text.FaGame
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -67,8 +68,28 @@ class DrillTest {
         assertEquals(listOf("The ball reached your goal.", "Stage 2: not stopped."), h.texts().takeLast(2))
         assertEquals(Phase.IDLE, h.game.phase)
         assertEquals("Stage 2: not stopped.", h.done.single().summary)
-        assertEquals("سطح ۲: متوقف نشد.", FaGame.stageResult(2, null))
-        assertEquals("Stage 2: stopped in 4.2 seconds.", summarySpeech(5, listOf(h.game.rounds[0].copy(ending = Ending.SUCCESS, time = 4.2)), h.strings))
+        assertEquals("سطح ۲: متوقف نشد.", FaGame.stageMissed(2))
+    }
+
+    @Test
+    fun aStoppedStageSaysTheTimeAndTheMetresLeftAndKeepsItsBestTimeButNoAllWon() {
+        val h = GameHarness()
+        h.game.startLevel(5)
+        h.place(Vec(10.0, 15.0), Vec(12.0, 15.0), Vec(-3.0, 0.0))
+        val take = generateSequence { h.game.update(0.01, UP) }.take(100).flatten().filterIsInstance<Event.Take>().first()
+        val round = h.game.rounds.single()
+        assertEquals(take.x, round.left) // where it was taken, not where the running player then knocked it
+        assertTrue(h.world.ball.x != take.x)
+        h.nextRound()
+        assertEquals(Records(mapOf(5 to tenthsOf(round.time))), h.done.single().records)
+        val rounds = listOf(round.copy(time = 4.2, left = 12.4))
+        assertEquals("Stage 2: stopped in 4.2 seconds, 12 metres from your goal. New record: 4.2 seconds.", levelResult(5, rounds, Records(), h.strings).summary)
+        val before = Records(mapOf(5 to 42, 6 to 50)) // as fast as the best: no record, and nothing kept is lost
+        val again = levelResult(5, rounds, before, h.strings)
+        assertEquals("Stage 2: stopped in 4.2 seconds, 12 metres from your goal.", again.summary)
+        assertEquals(before, again.records)
+        assertEquals(mapOf(5 to 42, 6 to 50), levelResult(5, rounds, Records(mapOf(5 to 60, 6 to 50)), h.strings).records.best)
+        assertEquals("سطح ۲: در ۴٫۲ ثانیه متوقف شد، در فاصلهٔ ۱۲ متر از دروازهٔ شما.", summarySpeech(5, rounds, FaGame))
     }
 
     @Test

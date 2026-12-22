@@ -247,6 +247,8 @@ replaces the earlier rule that TalkBack always stays on.
   whether every round was once won in one go. The level's option on the menu reads them ("Score a goal. Best 7.4
   seconds. Every round won."), and the summary adds "New record: 7.4 seconds." when the best falls (a level's first
   win counts) and "Every round won." when they were. They are kept on the phone with the settings, nowhere else.
+  A stage of the speed drill keeps its best time the same way, and its result says how far from the player's goal the ball
+  was stopped (the tester, #74): "Stage 2: stopped in 4.2 seconds, 12 metres from your goal."
 
 ## Controls: plain touch, screen reader off
 

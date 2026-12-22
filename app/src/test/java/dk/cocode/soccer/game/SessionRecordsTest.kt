@@ -22,6 +22,9 @@ class SessionRecordsTest {
     fun theRecordsKeptOnThePhoneAreReadOnTheLevelOptions() {
         val r = Rig(records = Records(mapOf(2 to 74), setOf(2)))
         assertEquals(listOf("Find the ball", "Score a goal. Best 7.4 seconds. Every round won."), r.items.take(2))
+        val drill = Rig(records = Records(mapOf(5 to 42)))
+        drill.choose(drill.en.speedDrill)
+        assertEquals(listOf("Stage 1", "Stage 2. Best 4.2 seconds."), drill.items.take(2))
     }
 
     // Home is built before a slow engine is up, so the records reach it only through the load's callback.

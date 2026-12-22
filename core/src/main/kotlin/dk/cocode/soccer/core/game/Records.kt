@@ -4,18 +4,17 @@ import dk.cocode.soccer.core.sim.tenthsOf
 import dk.cocode.soccer.core.sim.tenthsText
 import dk.cocode.soccer.core.text.GameStrings
 
-// What the player has done best, kept on the phone: for each level its fastest won round in whole tenths of a second, the
-// precision a time is spoken in, and the levels whose rounds were all won in one go. The trial has no records.
+// What the player has done best, kept on the phone: for each level and drill stage its fastest won round in whole tenths of a second, the
+// precision a time is spoken in, and the levels whose rounds were all won in one go (not a stage: it has one round). The trial has no records.
 data class Records(val best: Map<Int, Int> = emptyMap(), val allWon: Set<Int> = emptySet())
 
-// A finished level (a drill stage keeps no records: it is one round, played as often as the player likes): its summary line, with "New record: 7.4 seconds." when its best time fell (a level's first win counts)
+// A finished level: its summary line, with "New record: 7.4 seconds." when its best time fell (a level's first win counts)
 // and "Every round won." when they were, and the records it leaves. Only won rounds count, and a time that sounds the
 // same as the best does not beat it.
 internal fun levelResult(level: Int, rounds: List<RoundStats>, before: Records, s: GameStrings): LevelResult {
-    if (levelSpec(level).drill) return LevelResult(level, rounds, summarySpeech(level, rounds, s), before)
     val fastest = rounds.filter { it.success }.minOfOrNull { tenthsOf(it.time) }
     val newBest = fastest?.takeIf { it < (before.best[level] ?: Int.MAX_VALUE) }
-    val allWon = rounds.all { it.success }
+    val allWon = rounds.size > 1 && rounds.all { it.success }
     val records = Records(
         best = if (newBest == null) before.best else before.best + (level to newBest),
         allWon = if (allWon) before.allWon + level else before.allWon,
