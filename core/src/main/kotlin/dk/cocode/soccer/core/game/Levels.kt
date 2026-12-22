@@ -94,7 +94,7 @@ internal fun setupRound(level: Int, rand: Random): RoundSetup {
 // One round's record. startDist and startBehind describe where the ball was at the start (they matter in level 1;
 // in levels 2 and 3 the player starts with the ball). shots: one record per kick. ending and efficiency are set when
 // the round is closed (closeStats); anything but SUCCESS counts as not found / not scored. left: how far from the player's
-// own goal line the ball was as the round ended, in metres (the drill's result says it, #74).
+// own goal line the ball was taken, in metres, where taking it ends the round (the drill's result says it, #74).
 data class RoundStats(
     val startDist: Double,
     val startBehind: Boolean,

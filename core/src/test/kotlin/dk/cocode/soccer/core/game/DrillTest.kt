@@ -75,9 +75,11 @@ class DrillTest {
     fun aStoppedStageSaysTheTimeAndTheMetresLeftAndKeepsItsBestTimeButNoAllWon() {
         val h = GameHarness()
         h.game.startLevel(5)
-        h.walkToBall()
+        h.place(Vec(10.0, 15.0), Vec(12.0, 15.0), Vec(-3.0, 0.0))
+        val take = generateSequence { h.game.update(0.01, UP) }.take(100).flatten().filterIsInstance<Event.Take>().first()
         val round = h.game.rounds.single()
-        assertEquals(h.world.ball.x, round.left)
+        assertEquals(take.x, round.left) // where it was taken, not where the running player then knocked it
+        assertTrue(h.world.ball.x != take.x)
         h.nextRound()
         assertEquals(Records(mapOf(5 to tenthsOf(round.time))), h.done.single().records)
         val rounds = listOf(round.copy(time = 4.2, left = 12.4))

@@ -87,8 +87,8 @@ class Game(
         nextRound()
     }
 
-    private fun endRound(ending: Ending, text: String) {
-        closed += closeStats(level, stats, ending).copy(left = checkNotNull(world).ball.x)
+    private fun endRound(ending: Ending, text: String, left: Double = 0.0) {
+        closed += closeStats(level, stats, ending).copy(left = left)
         phase = Phase.BETWEEN
         wait = BETWEEN_ROUNDS
         if (ending == Ending.SUCCESS) onWon()
@@ -120,7 +120,7 @@ class Game(
         settleKick(stats.shots, e)
         when (e) {
             is Event.Take ->
-                if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)))
+                if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
                 else say(Line(strings.gotBall, key = "got", gapMs = 1500))
             is Event.Kick -> {
                 stats.kicks += 1
