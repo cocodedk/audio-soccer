@@ -9,6 +9,7 @@ import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.close
 import dk.cocode.soccer.core.sim.seeded
 import dk.cocode.soccer.core.sim.step
+import dk.cocode.soccer.core.sim.tenthsOf
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.text.FaGame
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -78,11 +79,14 @@ class DrillTest {
         val round = h.game.rounds.single()
         assertEquals(h.world.ball.x, round.left)
         h.nextRound()
-        val best = checkNotNull(h.done.single().records.best[5])
-        assertEquals(Records(mapOf(5 to best)), h.done.single().records)
+        assertEquals(Records(mapOf(5 to tenthsOf(round.time))), h.done.single().records)
         val rounds = listOf(round.copy(time = 4.2, left = 12.4))
         assertEquals("Stage 2: stopped in 4.2 seconds, 12 metres from your goal. New record: 4.2 seconds.", levelResult(5, rounds, Records(), h.strings).summary)
-        assertEquals("Stage 2: stopped in 4.2 seconds, 12 metres from your goal.", levelResult(5, rounds, Records(mapOf(5 to 42)), h.strings).summary)
+        val before = Records(mapOf(5 to 42, 6 to 50)) // as fast as the best: no record, and nothing kept is lost
+        val again = levelResult(5, rounds, before, h.strings)
+        assertEquals("Stage 2: stopped in 4.2 seconds, 12 metres from your goal.", again.summary)
+        assertEquals(before, again.records)
+        assertEquals(mapOf(5 to 42, 6 to 50), levelResult(5, rounds, Records(mapOf(5 to 60, 6 to 50)), h.strings).records.best)
         assertEquals("سطح ۲: در ۴٫۲ ثانیه متوقف شد، در فاصلهٔ ۱۲ متر از دروازهٔ شما.", summarySpeech(5, rounds, FaGame))
     }
 
