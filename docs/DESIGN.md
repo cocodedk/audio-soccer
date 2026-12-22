@@ -157,7 +157,8 @@ upper ones:
    rattle: a ball with small bumps rolling on wood, on tiles or on glass (#75, #87, #90, asked for by a tester). They are
    made in code to resemble two sounds the tester sent (about 20 knocks a second over a soft roll), are as loud at any
    speed, and are at least 50% louder than the sounds around them. Each is heard for a moment when chosen. The arrow
-   buttons each have a sound of their own kind while held: a breeze, a hum, waves and a chirr, all quieter than the ball.
+   buttons each have a sound of their own kind while held: a breeze, a hum, waves and a chirr, all quieter than the ball
+   at any distance.
 2. **Immediate threats and calls**: "voy!", opponent footsteps close by, teammates calling for the
    ball.
 3. **Guide voices**: keeper, coach and goal guide calling short directions ("goal ahead, left!").

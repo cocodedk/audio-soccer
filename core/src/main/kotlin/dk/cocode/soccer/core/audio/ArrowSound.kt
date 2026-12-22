@@ -8,11 +8,11 @@ import kotlin.random.Random
 private const val RAMP_SECONDS = 0.05 // at once to the ear, with no click
 internal const val ARROW_SIDE_PAN = 0.8 // with headphones, left's sound is mostly in the left ear, right's in the right
 
-// The level of each that makes them as loud to the ear as each other, and all quieter than the ball.
-private const val BREEZE = 0.08
-private const val HUM = 0.037
-private const val WAVES = 0.27
-private const val CHIRR = 0.03
+// The level of each that makes them as loud to the ear as each other, and all quieter than the ball, a far one too.
+private const val BREEZE = 0.052
+private const val HUM = 0.022
+private const val WAVES = 0.175
+private const val CHIRR = 0.0195
 
 // The sound of a held arrow button (the tester, #80, #90): it tells the player a finger is on a button, and which one, for as long
 // as it is held. Each is a sound of its own kind, so they are told apart on the phone's speaker: up a light breeze that comes

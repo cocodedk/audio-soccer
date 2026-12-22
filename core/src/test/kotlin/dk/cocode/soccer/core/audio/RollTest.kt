@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.audio
 
+import dk.cocode.soccer.core.cues.distanceGain
 import dk.cocode.soccer.core.input.Arrow
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -47,6 +48,18 @@ class RollTest {
             }
         }
         for (s in steady) for ((name, rms) in others) assertTrue(rolling(s).rms() >= 1.5 * rms, "$s ${rolling(s).rms()} $name $rms")
+    }
+
+    // A far ball is softer, to tell its distance, but the ball matters most: it stays above a held arrow button.
+    @Test
+    fun evenAFarBallIsLouderThanAHeldArrow() {
+        for (s in steady) for (a in Arrow.entries) {
+            val arrow = Mixer(1).run {
+                hold(setOf(a))
+                renderSeconds(1.2).between(0.2, 1.2).rms()
+            }
+            assertTrue(rolling(s, gain = distanceGain(50.0)).rms() > arrow, "$s $a")
+        }
     }
 
     // Measured plainly, so not quite 1: the ear hears a low tone less, and wood is given a little more.
