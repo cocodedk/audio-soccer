@@ -39,6 +39,7 @@ internal class Run(
     private val mail: Mail,
     private val arrows: () -> Map<Arrow, Box>, // the arrow buttons, as Round takes them
     private val ballSound: () -> BallSound, // as Round takes it
+    private val headphones: () -> Boolean, // as Round takes it
 ) {
     private var round: Round? = null
     private var introLevel: Int? = null // the level waiting for the intro to end
@@ -56,7 +57,7 @@ internal class Run(
     }
 
     private fun begin(n: Int) {
-        val r = Round(n, book.records, rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows, ballSound)
+        val r = Round(n, book.records, rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows, ballSound, headphones)
         round = r
         r.start()
         mutablePitch.value = r.pitch

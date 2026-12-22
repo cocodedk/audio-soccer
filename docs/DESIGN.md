@@ -123,6 +123,10 @@ small speaker:
   (whether a kick reaches is Ask's answer, "too far to shoot"). The words are recorded clips that
   play at once and cut each other off, so a call is never late. A word never repeats back to back,
   and only "ahead" skips the 1.5 s gap between calls.
+  In the app, while Sound is set to the phone's speaker, the words toward the ball lead more closely (#100, asked for by the
+  tester): "left" or "right" repeats without a gap until the player is lined up with the ball, and is then cut off by one
+  "ahead" or "behind". The speed drill does the same. With headphones, the drill says a word only when the player runs away
+  from the ball.
 - **Ahead or behind**: sounds behind the player are duller, which a single speaker carries. When
   the ball passes behind the player, the coach calls "behind you!".
 - **Boards**: on one speaker the board's brush can't say which side, so a short spoken line does:

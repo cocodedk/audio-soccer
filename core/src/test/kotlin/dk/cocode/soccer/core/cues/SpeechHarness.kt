@@ -7,7 +7,8 @@ import dk.cocode.soccer.core.text.gameStrings
 
 // A speech queue over a voice that keeps each line "playing" until finish() is called, as the fake engine of
 // prototype/test/helpers.mjs does, with a clock the test sets and the cues wired to it.
-class SpeechHarness(lang: Lang = Lang.EN) {
+// headphones is the Sound setting; off (the phone's speaker), the side repeats until lined up (#100).
+class SpeechHarness(lang: Lang = Lang.EN, headphones: Boolean = true) {
     val spoken = mutableListOf<String>()
     var t = 0L
     private var playing = false
@@ -25,7 +26,7 @@ class SpeechHarness(lang: Lang = Lang.EN) {
         }
     }
     val queue = SpeechQueue(voice) { t }
-    val cues = Cues(gameStrings(lang), queue::say, queue::isSaying) { t }
+    val cues = Cues(gameStrings(lang), queue::say, queue::isSaying, { headphones }) { t }
 
     fun finish() {
         playing = false

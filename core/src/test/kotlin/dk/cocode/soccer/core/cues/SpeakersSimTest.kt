@@ -13,14 +13,16 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
+// The way a player who obeys a word runs.
+internal val dirOf = mapOf(
+    SideWord.AHEAD to arrows("Up"), SideWord.BEHIND to arrows("Down"),
+    SideWord.LEFT to arrows("Left"), SideWord.RIGHT to arrows("Right"),
+)
+
 // From prototype/test/speakers-sim.test.mjs: a simulated player who obeys the speakers-mode side calls, stepping the real
 // world. Following the words alone must always reach a still ball (no spot where the word says ahead but running ahead
 // misses it).
 class SpeakersSimTest {
-    private val dirOf = mapOf(
-        SideWord.AHEAD to arrows("Up"), SideWord.BEHIND to arrows("Down"),
-        SideWord.LEFT to arrows("Left"), SideWord.RIGHT to arrows("Right"),
-    )
     private val start = Vec(10.0, 10.0)
 
     private class Chase(val secs: Double, val words: Int)

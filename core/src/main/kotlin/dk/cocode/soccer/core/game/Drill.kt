@@ -10,14 +10,14 @@ import kotlin.math.pow
 import kotlin.random.Random
 
 // The speed drill (#61, #66), the tester's test of how fast blind players can play: in each stage a ball rolls from the
-// far end toward the player's goal, and the player, always DRILL_LEAD faster than the ball, stops it before it gets there.
+// far end toward the player's goal, and the player, always DRILL_LEAD times as fast as the ball, stops it before it gets there.
 // Each stage is a one-round level of its own, open from the start and played as often as the player likes (the tester's
 // wish, 2026-12-20). The values follow his answers: ten stages, each about 10% faster, a ball that may come at an angle.
 
 const val DRILL_STAGES = 10
 private const val FIRST_SPEED = 3.0 // m/s of the ball in stage 1
 private const val SPEED_GROWTH = 1.1 // each stage is this much faster
-private const val DRILL_LEAD = 2.0 // m/s the player runs faster than the ball
+private const val DRILL_LEAD = 2.0 // the player runs this many times as fast as the ball (the tester, #99)
 private const val DRILL_REACH = 1.2 // m: a football-sized reach, wider than the levels' DRIBBLE_DIST (the tester, #66)
 private const val PLAYER_X = 5.0 // the player starts this far from their own goal line, across the middle
 private const val BALL_X = PITCH_L - 5.0 // the ball starts here
@@ -35,7 +35,7 @@ internal fun drillSetup(stage: Int, rand: Random): RoundSetup {
         hasBall = false,
         keeper = false,
         ballVel = Vec((aim.x - ball.x) / len * speed, (aim.y - ball.y) / len * speed),
-        speed = speed + DRILL_LEAD,
+        speed = speed * DRILL_LEAD,
         rolls = true,
         reach = DRILL_REACH,
     )

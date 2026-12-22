@@ -72,12 +72,25 @@ internal fun sideWord(player: Vec, ball: Vec, hasBall: Boolean, heard: SideWord?
     val right = ball.y - player.y
     val half = band(ahead)
     if (ahead < -min(BEHIND, half)) return SideWord.BEHIND
-    return when {
-        abs(right) <= (if (heard == SideWord.AHEAD) half else ON_LINE) -> SideWord.AHEAD
-        right < 0 -> SideWord.LEFT
-        else -> SideWord.RIGHT
-    }
+    return acrossWord(right, if (heard == SideWord.AHEAD) half else ON_LINE, SideWord.AHEAD)
 }
+
+// onLine for a ball within half metres of the player's line, else the side it is on.
+private fun acrossWord(right: Double, half: Double, onLine: SideWord) = when {
+    abs(right) <= half -> onLine
+    right < 0 -> SideWord.LEFT
+    else -> SideWord.RIGHT
+}
+
+// The word that leads to the ball on the phone's speaker (#100): the side until the player is lined up with it, in front or
+// behind, and only then ahead or behind. The hysteresis is sideWord's, and behind holds as ahead does.
+internal fun lineUpWord(player: Vec, ball: Vec, heard: SideWord?): SideWord {
+    val ahead = ball.x - player.x
+    val half = if (heard.linedUp) band(ahead) else ON_LINE
+    return acrossWord(ball.y - player.y, half, if (ahead < 0) SideWord.BEHIND else SideWord.AHEAD)
+}
+
+internal val SideWord?.linedUp get() = this == SideWord.AHEAD || this == SideWord.BEHIND
 
 // The board the player is within BOARD_NEAR of (the brush zone, which a bump is inside): LEFT, RIGHT or null.
 internal fun nearBoard(p: Vec): Side? = when {

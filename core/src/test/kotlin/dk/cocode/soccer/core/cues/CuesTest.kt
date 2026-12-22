@@ -20,7 +20,7 @@ class CuesTest {
     private val cues = Cues(en, { line ->
         lines += line
         if (voiceIdle) line.onSpoken?.invoke() else waiting += line.key
-    }, { it in waiting }) { now }
+    }, { it in waiting }, { true }) { now }
 
     private fun texts() = lines.map { it.text }
 
