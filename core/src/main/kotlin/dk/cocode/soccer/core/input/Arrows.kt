@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.input
 
+import kotlin.math.hypot
+
 // The on-screen arrow buttons (#62), for players who find holding a button easier than steering with a swipe: each runs
 // one way, forward toward the goal (screen up), back, or to the player's left or right. glyph is what the button shows.
 enum class Arrow(val forward: Int, val right: Int, val glyph: String) { UP(1, 0, "↑"), DOWN(-1, 0, "↓"), LEFT(0, -1, "←"), RIGHT(0, 1, "→") }
@@ -7,17 +9,27 @@ enum class Arrow(val forward: Int, val right: Int, val glyph: String) { UP(1, 0,
 // Each button is this many dp square: the tester found the normal size right and the bigger ones of no use (#80).
 const val BUTTON_DP = 96f
 
+// A finger this close to a button, in dp, still holds it: in the tester's rounds one press in four landed just outside, the
+// furthest 34 dp away, and did nothing (#96).
+const val NEAR_DP = 40f
+
 private val OLD_SIZES = setOf("NORMAL", "LARGE", "LONG", "LONGER") // the sizes 0.1.7 kept in a pad's line
 
 // A rectangle on the screen, in dp, y growing down.
 data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     fun contains(x: Float, y: Float) = x in left..right && y in top..bottom
 
+    // How far a point is from the box, 0 on it.
+    fun distance(x: Float, y: Float) = hypot(x - x.coerceIn(left, right), y - y.coerceIn(top, bottom))
+
     fun overlaps(o: Box) = left < o.right && o.left < right && top < o.bottom && o.top < bottom
 }
 
 // The button a point is on, and its box: the first in Arrow order where buttons overlap.
 fun Map<Arrow, Box>.hit(x: Float, y: Float): Map.Entry<Arrow, Box>? = entries.firstOrNull { it.value.contains(x, y) }
+
+// The button nearest to a point, null when none is within NEAR_DP: the first in Arrow order where buttons overlap.
+fun Map<Arrow, Box>.near(x: Float, y: Float): Arrow? = entries.minByOrNull { it.value.distance(x, y) }?.takeIf { it.value.distance(x, y) <= NEAR_DP }?.key
 
 // Where a button's centre is, as fractions of the screen's width and height, so a layout fits any screen.
 data class Spot(val x: Float, val y: Float)
