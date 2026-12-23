@@ -47,12 +47,12 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     }
 
     private fun challenge(w: World, events: MutableList<Event>) {
-        if (w.hasBall) {
+        if (w.oursHaveBall) {
             if (rand.nextDouble() >= strength.tackles) {
                 rest = STAND_OFF
                 return
             }
-            w.rest = STAND_OFF
+            if (w.hasBall) w.rest = STAND_OFF else w.mate?.robbed()
         }
         w.hasBall = false
         w.shot = false

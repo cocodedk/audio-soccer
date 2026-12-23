@@ -32,7 +32,7 @@ fun settleKick(kicks: List<KickRecord>, e: Event) {
             Side.RIGHT -> Outcome.WIDE_RIGHT
             else -> null
         }
-        is Event.Kick, is Event.Take, is Event.RivalTake, is Event.Clear -> Outcome.SHORT
+        is Event.Kick, is Event.Take, is Event.RivalTake, is Event.MateTake, is Event.Clear -> Outcome.SHORT
         else -> null
     }
 }
