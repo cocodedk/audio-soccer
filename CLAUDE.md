@@ -8,7 +8,7 @@ numbers that `:core` ports. Build conventions are those of the sibling app chess
 
 ## Binding engineering rules
 
-Non-negotiable. Apply to every change.
+These apply to every change.
 
 ### 1. 200-line file cap
 No code file may exceed **200 lines** (total, including blanks and comments). Applies to every
@@ -26,8 +26,8 @@ reviewer agent on the task's diff. Fix its findings before the merge.
 - Note: `/review` is for GitHub PRs; for a local diff or branch use `/code-review`.
 
 ### 4. Pre-push test hook
-A git `pre-push` hook MUST run the full test suite (`./gradlew test`) **and** the coverage gate, and
-must block the push on any failure. Bypassing it (`git push --no-verify`) is forbidden. Install the
+A git `pre-push` hook runs the full test suite (`./gradlew test`) and the coverage gate, and
+blocks the push on any failure. Bypassing it (`git push --no-verify`) is forbidden. Install the
 hooks with `scripts/install-hooks.sh`.
 
 ### 5. 100% test coverage
@@ -45,8 +45,8 @@ below 100%) wired into `buildSmoke` and the pre-push hook. Every change ships wi
 Scripts an agent writes for its work here are saved in `memory/tools/`, never in `/tmp`, which a restart clears (owner, 2026-12-23).
 
 ## Per-change workflow
-code + tests → `/simplify` once → `./gradlew test koverVerify` → commit → review → push (the pre-push
-hook re-runs tests + coverage, `scripts/verify.sh`) → `./scripts/suite.sh` marks the pushed head `gate/suite`
+code + tests → `/simplify` once → commit → review → push (the pre-push hook runs the full tests +
+coverage, `scripts/verify.sh`) → `./scripts/suite.sh` marks the pushed head `gate/suite`
 → `scripts/merge.sh <pr>` (the done-to-merged skill).
 
 ## Building
