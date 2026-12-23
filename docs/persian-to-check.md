@@ -42,6 +42,17 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | matchOver(goals), in FaGame.kt, new #40 | Match over: {goals}. | مسابقه تمام شد: {goals}. |
 | mostGoals(goals), in FaGame.kt, new #40 | Best {goals}. (after the match's name on the menu) | بهترین نتیجه {goals}. |
 | newGoalRecord(goals), in FaGame.kt, new #40 | New record: {goals}. | رکورد جدید: {goals}. |
+| duel, in FaUi.kt, new #111 | One against one: five minutes against an opponent | یک به یک: پنج دقیقه در برابر یک حریف |
+| duelIntro, in FaGame.kt, new #111 | One against one. You have five minutes. Score more goals than your opponent. | یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید. |
+| rivalBall, in FaGame.kt, new #111 | Your opponent has the ball | توپ دست حریف است |
+| rivalShoots, in FaGame.kt, new #111 | Shot! | شوت! |
+| conceded, in FaGame.kt, new #111 | Goal for your opponent! | گل برای حریف! |
+| ownSaved, in FaGame.kt, new #111 | Your keeper saved it! | دروازه‌بان شما گرفت! |
+| score(you, rival), in FaGame.kt, new #111 | You {n}, opponent {m}. | شما {n}، حریف {m}. |
+| whereRival(pos), in FaGame.kt, new #111 | Opponent {pos}. | حریف {pos}. |
+| duelOver(you, rival) won, in FaGame.kt, new #111 | Match over. You won {n} to {m}. | مسابقه تمام شد. شما {n} بر {m} بردید. |
+| duelOver(you, rival) drawn, in FaGame.kt, new #111 | Match over. A draw, {n} to {m}. | مسابقه تمام شد. {n} بر {m} مساوی شد. |
+| duelOver(you, rival) lost, in FaGame.kt, new #111 | Match over. You lost {n} to {m}. | مسابقه تمام شد. شما {n} بر {m} باختید. |
 | stage(n), in FaUi.kt, new #66 | Stage {n} (an item of the drill's menu) | سطح {n} |
 | drillTask, in FaGame.kt, new #66 | Stop the ball before it reaches your goal. | توپ را پیش از رسیدن به دروازهٔ خودتان متوقف کنید. |
 | stageIntro(stage, task), in FaGame.kt, new #66 | Stage {stage}. {task} | سطح {stage}. {task} |

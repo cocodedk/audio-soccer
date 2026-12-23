@@ -10,6 +10,7 @@ const val PITCH_L = 60.0
 const val PITCH_W = 30.0
 const val GOAL_WIDTH = 4.5
 val GOAL = Vec(PITCH_L, PITCH_W / 2)
+val OWN_GOAL = Vec(0.0, PITCH_W / 2) // the player's, in the one-against-one match
 const val POST_LEFT = PITCH_W / 2 - GOAL_WIDTH / 2 // y of the left post (player's left, smaller y)
 const val POST_RIGHT = PITCH_W / 2 + GOAL_WIDTH / 2 // y of the right post
 const val POST_TOLERANCE = 0.25
@@ -38,10 +39,13 @@ const val SAVE_BOUNCE = 0.4
 
 const val KEEPER_X = PITCH_L - 0.4
 const val KEEPER_SPEED = 1.3 // m/s: slow enough that a lateral dribble leaves him behind
+const val DIVE_SLOW = 1.0 // m/s: a keeper of the one-against-one match dives at a shot, each time at a speed between these,
+const val DIVE_FAST = 3.4 // so that a shot at the corner is sometimes saved
 const val KEEPER_MIN_Y = POST_LEFT - 1
 const val KEEPER_MAX_Y = POST_RIGHT + 1
 const val KEEPER_REACH = 0.65
 const val VOY_DIST = 6.0 // the keeper shouts when the ball is this close to goal
+const val VOY_REARM = VOY_DIST + 2 // and may shout again once it has been this far away
 
 const val ROUND_CAP = 120.0 // seconds of play after which a round ends as not found / not scored
 const val THIRD = PITCH_L / 3

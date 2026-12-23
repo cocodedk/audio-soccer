@@ -81,6 +81,20 @@ internal object EnGame : GameStrings {
     override fun mostGoals(goals: String) = "Best $goals."
     override fun newGoalRecord(goals: String) = "New record: $goals."
 
+    // the one-against-one match
+    override val duelIntro = "One against one. You have five minutes. Score more goals than your opponent."
+    override val rivalBall = "Your opponent has the ball"
+    override val rivalShoots = "Shot!"
+    override val ownSaved = "Your keeper saved it!"
+    override val conceded = "Goal for your opponent!"
+    override fun score(you: Int, rival: Int) = "You $you, opponent $rival."
+    override fun whereRival(pos: String) = "Opponent $pos."
+    override fun duelOver(you: Int, rival: Int) = "Match over. " + when {
+        you > rival -> "You won $you to $rival."
+        you == rival -> "A draw, $you to $rival."
+        else -> "You lost $you to $rival."
+    }
+
     // the sound tour
     override val learnEnd = "That is all the sounds."
     override val learnCalls = "A voice calls where the target is."

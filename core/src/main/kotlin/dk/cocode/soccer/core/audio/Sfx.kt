@@ -41,6 +41,8 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.SAVE -> save()
             Sound.GOAL -> goal()
             Sound.FANFARE -> fanfare()
+            Sound.RIVAL_STEP -> rivalStep()
+            Sound.CONCEDED -> conceded()
             Sound.PAST -> tone(PAST_HZ, PAST_HZ, PAST_DUR, PAST_GAIN, attack = 0.002)
         }
     }
@@ -151,6 +153,20 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         val chord = FANFARE_HZ.size * FANFARE_STEP
         tone(FANFARE_HZ.last(), FANFARE_HZ.last(), 0.8, 0.18, TRIANGLE, at = chord, attack = 0.01)
         tone(1047.0, 1047.0, 0.8, 0.14, TRIANGLE, at = chord, attack = 0.01)
+    }
+
+    // The opponent's footstep: harder and higher than the player's own, so the two are told apart on the phone's speaker.
+    private fun rivalStep() {
+        burst(dur = 0.045, freq = 1300.0, q = 1.5, gain = 0.9)
+        burst(dur = 0.03, freq = 700.0, q = 1.5, gain = 0.7, at = 0.055)
+    }
+
+    // A goal in the player's own net: two falling notes and the whistle, and no cheer.
+    private fun conceded() {
+        tone(392.0, 370.0, 0.35, 0.16, TRIANGLE, attack = 0.01)
+        tone(262.0, 196.0, 0.7, 0.18, TRIANGLE, at = 0.3, attack = 0.01)
+        volume *= 0.3
+        whistle()
     }
 
     // Two oscillators a little apart, each with a 27 Hz vibrato, held for 0.3 s.

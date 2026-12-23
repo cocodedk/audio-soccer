@@ -83,6 +83,20 @@ internal object FaGame : GameStrings {
     override fun mostGoals(goals: String) = digits("بهترین نتیجه $goals.")
     override fun newGoalRecord(goals: String) = digits("رکورد جدید: $goals.")
 
+    // the one-against-one match
+    override val duelIntro = "یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید."
+    override val rivalBall = "توپ دست حریف است"
+    override val rivalShoots = "شوت!"
+    override val ownSaved = "دروازه‌بان شما گرفت!"
+    override val conceded = "گل برای حریف!"
+    override fun score(you: Int, rival: Int) = digits("شما $you، حریف $rival.")
+    override fun whereRival(pos: String) = digits("حریف $pos.")
+    override fun duelOver(you: Int, rival: Int) = digits("مسابقه تمام شد. " + when {
+        you > rival -> "شما $you بر $rival بردید."
+        you == rival -> "$you بر $rival مساوی شد."
+        else -> "شما $you بر $rival باختید."
+    })
+
     // the sound tour
     override val learnEnd = "صداها همین‌ها بود."
     override val learnCalls = "یک صدا می‌گوید هدف کجاست."

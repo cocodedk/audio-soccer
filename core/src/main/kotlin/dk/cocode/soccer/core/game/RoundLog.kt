@@ -31,7 +31,8 @@ class RoundLog {
         for (e in events) add(time, e.name)
         if (time < nextPlaces) return
         nextPlaces += PLACES_EVERY
-        add(time, "player ${place(w.player)} ball ${place(w.ball)}" + (w.keeper?.let { " keeper ${place(it.pos)}" } ?: ""))
+        add(time, "player ${place(w.player)} ball ${place(w.ball)}" + (w.keeper?.let { " keeper ${place(it.pos)}" } ?: "") +
+            (w.rival?.let { " opponent ${place(it.pos)}" } ?: ""))
     }
 
     private fun add(time: Double, what: String) {
@@ -42,9 +43,10 @@ class RoundLog {
     private fun tenth(v: Double) = if (v < 0) "-${tenths(-v)}" else tenths(v)
 }
 
-// What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match", in English whatever the game speaks.
+// What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match" (or "one against one"), in English whatever the game speaks.
 fun roundTitle(level: Int, round: Int): String = when {
     isDrill(level) -> "stage ${stageOf(level)}"
+    levelSpec(level).duel -> "one against one"
     levelSpec(level).match -> "match"
     else -> "level $level, round $round"
 }

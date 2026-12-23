@@ -98,10 +98,10 @@ class Game(
     }
 
     // A goal wins the round, but the match goes on.
-    private fun goal() {
+    private fun goal(mine: Boolean) {
         if (!levelSpec(level).match) return endRound(Ending.SUCCESS, strings.goal)
-        stats.goals += 1
-        breather("${strings.goal} ${strings.soFar(strings.goals(stats.goals))}", won = true)
+        if (mine) stats.goals += 1 else stats.conceded += 1
+        breather(goalLine(level, stats, mine, strings), won = mine)
     }
 
     private fun finishLevel() {
@@ -129,8 +129,8 @@ class Game(
                 else say(Line(strings.gotBall, key = "got", gapMs = 1500))
             is Event.Kick -> stats.kicked(kickRecord(e, dir))
             is Event.Bump -> stats.bumps += 1
-            is Event.Goal -> goal()
-            is Event.Save -> stats.saves += 1
+            is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
+            is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
             else -> Unit
         }
@@ -140,7 +140,7 @@ class Game(
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
         val w = checkNotNull(world)
         if (!clock && (dir.x != 0.0 || dir.y != 0.0 || kickQueued)) clock = true
-        if (!clock && levelSpec(level).drill) return // the drill's ball waits for the player's first move
+        if (!clock && levelSpec(level).waits) return
         if (clock) stats.time += dt
         val n = max(1, ceil(dt / SUB_STEP).toInt())
         val kick = kickQueued
@@ -165,7 +165,7 @@ class Game(
             wait -= frame
             if (wait <= 0) when {
                 afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
-                afterGoal -> kickOff(setupRound(level, rand), timeLeft(stats.time, strings))
+                afterGoal -> kickOff(setupRound(level, rand, rivalStarts = checkNotNull(world).ball.x > PITCH_L), timeLeft(stats.time, strings))
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
             }

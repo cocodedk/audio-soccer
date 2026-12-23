@@ -13,8 +13,11 @@ sealed interface Event {
     data class Voy(val x: Double, val y: Double) : Event
     data class Board(val side: Side, val x: Double, val y: Double, val speed: Double) : Event
     data class Post(val x: Double, val y: Double, val speed: Double) : Event
-    data class Save(val x: Double, val y: Double, val speed: Double) : Event
+    data class Save(val x: Double, val y: Double, val speed: Double, val own: Boolean = false) : Event // own: by the player's keeper
     data class Goal(val x: Double, val y: Double, val speed: Double) : Event
+    data class RivalTake(val x: Double, val y: Double) : Event // the opponent has the ball
+    data class RivalKick(val x: Double, val y: Double) : Event // he shoots
+    data object Conceded : Event // a goal in the player's own
     data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)
 
     // wide: which side of the goal a kicked ball went past (LEFT or RIGHT), null for any other end-wall hit.

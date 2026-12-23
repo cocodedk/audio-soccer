@@ -3,6 +3,8 @@ package dk.cocode.soccer.core.sim
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.random.Random
 import kotlin.math.sign
 import kotlin.math.sin
 
@@ -10,8 +12,17 @@ import kotlin.math.sin
 // No Android, no audio.
 
 // The keeper: he stands at KEEPER_X and slides along the goal line. `voyArmed` is false from the moment
-// he shouts until the ball has gone away again, so he shouts once per approach.
-class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = true)
+// he shouts until the ball has gone away again, so he shouts once per approach. dives: he dives at
+// shots, each at a speed drawn from it; without it he stands still for them.
+class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = true, private val dives: Random? = null) {
+    private var dive: Double? = null // m/s toward the shot on its way
+
+    internal fun speed(shot: Boolean): Double {
+        if (!shot) dive = null
+        else if (dive == null) dive = dives?.nextDouble(DIVE_SLOW, DIVE_FAST) ?: 0.0
+        return dive ?: KEEPER_SPEED
+    }
+}
 
 class World(
     var player: Vec,
@@ -29,7 +40,10 @@ class World(
     var scored = false
     var speed = PLAYER_SPEED // how fast the player runs (the speed drill raises it)
     var rolls = false // the speed drill's ball: it rolls without slowing, and is taken at any speed
-    var reach = DRIBBLE_DIST // a free ball is taken within this distance
+    var reach = DRIBBLE_DIST // a free ball is taken within this distance, and the opponent's
+    var rival: Rival? = null // the opponent, in the one-against-one match
+    var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
+    var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
 }
 
 fun createWorld(player: Vec, ball: Vec, hasBall: Boolean = false, keeper: Boolean = false): World =
@@ -72,8 +86,9 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     val d = dist(w.player, b)
     if (w.hasBall && d > LOSE_DIST) w.hasBall = false
     if (!w.hasBall) {
-        if (d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
+        if (w.rest > 0 || d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
         w.hasBall = true
+        w.rival?.robbed()
         w.shot = false
         events.add(Event.Take(b.x, b.y))
         if (w.playerMoving) tap(w, dir, events) else w.ballVel = Vec.ZERO
@@ -124,23 +139,24 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
 }
 
 // The keeper follows the ball's y (inside the band in front of the goal) at KEEPER_SPEED while the
-// player dribbles, and stands still from the moment a shot is kicked until the ball is saved, hits a
-// post or stops. He still shouts voy as a shot comes in.
+// player dribbles, and at his dive speed from the moment a shot is kicked until the ball is saved, hits a
+// post or stops. He still shouts voy as a shot comes in. (The keeper of the player's own goal does not shout.)
+private fun follow(w: World, k: Keeper, dt: Double) {
+    val most = k.speed(w.shot) * dt
+    val move = clamp(clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y) - k.pos.y, -most, most)
+    k.pos = Vec(k.pos.x, k.pos.y + move)
+    k.moving = abs(move) > 1e-6
+}
+
 fun moveKeeper(w: World, dt: Double, events: MutableList<Event>) {
+    w.ownKeeper?.let { follow(w, it, dt) }
     val k = w.keeper ?: return
-    if (w.shot) {
-        k.moving = false
-    } else {
-        val target = clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y)
-        val move = clamp(target - k.pos.y, -KEEPER_SPEED * dt, KEEPER_SPEED * dt)
-        k.pos = Vec(k.pos.x, k.pos.y + move)
-        k.moving = abs(move) > 1e-6
-    }
+    follow(w, k, dt)
     val dg = dist(w.ball, GOAL)
     if (k.voyArmed && dg < VOY_DIST) {
         k.voyArmed = false
         events.add(Event.Voy(k.pos.x, k.pos.y))
-    } else if (!k.voyArmed && dg > VOY_DIST + 2) {
+    } else if (!k.voyArmed && dg > VOY_REARM) {
         k.voyArmed = true
     }
 }
@@ -151,12 +167,14 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     val events = mutableListOf<Event>()
     if (w.scored) return events
     w.t += dt
+    w.rest = max(0.0, w.rest - dt)
     val ballAhead = w.ball.x >= w.player.x
     movePlayer(w, dir, dt, events)
     if (kick) kick(w, dir, events)
     updatePossession(w, dir, events)
+    w.rival?.move(w, dt, events)
     moveKeeper(w, dt, events)
-    moveBall(w, dt, events)
+    if (w.rival?.hasBall != true) moveBall(w, dt, events)
     if (w.rolls && ballAhead && w.ball.x < w.player.x) events.add(Event.Past(w.ball.x, w.ball.y)) // the drill's beep
     return events
 }

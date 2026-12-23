@@ -47,3 +47,9 @@ fun snap8(forward: Double, right: Double): Vec {
     val i = roundHalfUp(atan2(right, forward) / (PI / 4)).toInt()
     return DIRS[i.mod(8)]
 }
+
+// The unit direction from one point to another, none if they are the same.
+internal fun toward(from: Vec, to: Vec): Vec {
+    val d = dist(from, to)
+    return if (d == 0.0) Vec.ZERO else Vec((to.x - from.x) / d, (to.y - from.y) / d)
+}

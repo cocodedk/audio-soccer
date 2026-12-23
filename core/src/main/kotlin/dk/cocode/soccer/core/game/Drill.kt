@@ -5,7 +5,7 @@ import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.POST_LEFT
 import dk.cocode.soccer.core.sim.POST_RIGHT
 import dk.cocode.soccer.core.sim.Vec
-import dk.cocode.soccer.core.sim.dist
+import dk.cocode.soccer.core.sim.toward
 import kotlin.math.pow
 import kotlin.random.Random
 
@@ -27,14 +27,13 @@ private const val BALL_SIDE = 5.0 // at least this far from either board, so it 
 internal fun drillSetup(stage: Int, rand: Random): RoundSetup {
     val speed = FIRST_SPEED * SPEED_GROWTH.pow(stage - 1)
     val ball = Vec(BALL_X, rand.nextDouble(BALL_SIDE, PITCH_W - BALL_SIDE))
-    val aim = Vec(0.0, rand.nextDouble(POST_LEFT, POST_RIGHT))
-    val len = dist(ball, aim)
+    val way = toward(ball, Vec(0.0, rand.nextDouble(POST_LEFT, POST_RIGHT)))
     return RoundSetup(
         player = Vec(PLAYER_X, PITCH_W / 2),
         ball = ball,
         hasBall = false,
         keeper = false,
-        ballVel = Vec((aim.x - ball.x) / len * speed, (aim.y - ball.y) / len * speed),
+        ballVel = Vec(way.x * speed, way.y * speed),
         speed = speed * DRILL_LEAD,
         rolls = true,
         reach = DRILL_REACH,

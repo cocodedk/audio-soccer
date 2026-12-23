@@ -1,6 +1,7 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.game.DRILL_STAGES
+import dk.cocode.soccer.core.game.DUEL_LEVEL
 import dk.cocode.soccer.core.game.MATCH_LEVEL
 import dk.cocode.soccer.core.game.drillLevel
 import dk.cocode.soccer.core.game.isDrill
@@ -52,6 +53,7 @@ internal fun optionsFor(
     return when (screen) {
         Screen.Home -> ui.levelNames.mapIndexed { i, name -> Option(levelLabel(i + 1, name)) { c.startLevel(i + 1) } } + listOf(
             Option(levelLabel(MATCH_LEVEL, ui.match)) { c.startLevel(MATCH_LEVEL) }, // open from the start (#40)
+            Option(ui.duel) { c.startLevel(DUEL_LEVEL) }, // and so is this (#111)
             Option(ui.speedDrill) { c.open(Screen.Drill) },
             Option(ui.learnSounds) { c.open(Screen.Learn) },
             Option(ui.howToPlay) { c.open(Screen.Help) },

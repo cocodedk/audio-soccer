@@ -13,6 +13,7 @@ internal object FaUi : UiStrings {
         "شکست دادن دروازه‌بان",
     )
     override val match = "مسابقه: پنج دقیقه برای زدن هرچه بیشتر گل"
+    override val duel = "یک به یک: پنج دقیقه در برابر یک حریف"
     override val speedDrill = "تمرین سرعت: توپ غلتان را متوقف کنید"
     override fun stage(n: Int) = digits("سطح $n")
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"

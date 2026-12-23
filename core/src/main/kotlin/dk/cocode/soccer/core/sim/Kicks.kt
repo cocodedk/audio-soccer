@@ -18,7 +18,7 @@ fun kickRecord(e: Event.Kick, dir: Vec): KickRecord =
 
 // A world event settles the latest kick still unsettled; call it before recording a new kick. Only the
 // first event counts: a rebound off a post or the keeper that later reaches the line is not that kick.
-// A new kick before the last one reached the line, or the player taking the ball back first, means
+// A new kick before the last one reached the line, or the player or the opponent taking the ball first, means
 // the last one stopped short: a ball then dribbled into the goal, a post or the keeper is not that kick.
 fun settleKick(kicks: List<KickRecord>, e: Event) {
     val k = kicks.lastOrNull() ?: return
@@ -32,7 +32,7 @@ fun settleKick(kicks: List<KickRecord>, e: Event) {
             Side.RIGHT -> Outcome.WIDE_RIGHT
             else -> null
         }
-        is Event.Kick, is Event.Take -> Outcome.SHORT
+        is Event.Kick, is Event.Take, is Event.RivalTake -> Outcome.SHORT
         else -> null
     }
 }

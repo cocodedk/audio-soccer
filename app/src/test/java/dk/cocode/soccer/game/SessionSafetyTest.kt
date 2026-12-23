@@ -90,7 +90,7 @@ class SessionSafetyTest {
 
     // The menu follows the first finger down: one whose lift never came must not shut out the next, which is held on band 4, the match.
     private fun assertTheNextFingerIsHeard(r: Rig) {
-        r.touch(Phase.DOWN, 2, 50f, 300f)
+        r.touch(Phase.DOWN, 2, 50f, 250f)
         r.now += 400
         r.session.frame(0.016)
         assertEquals(r.en.match, r.spoken.last())

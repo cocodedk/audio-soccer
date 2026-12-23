@@ -9,10 +9,12 @@ import dk.cocode.soccer.core.text.GameStrings
 
 // What the game says of a world event whatever the level, or null.
 internal fun eventLine(e: Event, s: GameStrings): Line? = when (e) {
-    is Event.Save -> Line(s.saved, Priority.HIGH, cut = true, key = "saved", gapMs = 1500)
+    is Event.Save -> Line(if (e.own) s.ownSaved else s.saved, Priority.HIGH, cut = true, key = "saved", gapMs = 1500)
     is Event.Post -> Line(s.post, key = "post", gapMs = 800)
     is Event.Voy -> Line(s.voy, pitch = 1.4f)
     is Event.NoKick -> Line(s.noKick, Priority.LOW, key = "nokick", gapMs = 2000)
+    is Event.RivalTake -> Line(s.rivalBall, key = "rival", gapMs = 1500)
+    is Event.RivalKick -> Line(s.rivalShoots, Priority.HIGH, cut = true)
     else -> null
 }
 

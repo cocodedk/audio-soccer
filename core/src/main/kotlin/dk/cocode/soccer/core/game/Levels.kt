@@ -1,11 +1,15 @@
 package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.DRIBBLE_DIST
+import dk.cocode.soccer.core.sim.GOAL
+import dk.cocode.soccer.core.sim.KEEPER_X
+import dk.cocode.soccer.core.sim.Keeper
 import dk.cocode.soccer.core.sim.KickRecord
 import dk.cocode.soccer.core.sim.PITCH_L
 import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.PLAYER_SPEED
 import dk.cocode.soccer.core.sim.ROUND_CAP
+import dk.cocode.soccer.core.sim.Rival
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.closeKicks
@@ -29,8 +33,15 @@ const val GUIDE_KEY = "round-guide" // not "guide": the cues use that for the ai
 internal enum class End { TAKE, GOAL }
 
 // drill: a stage of the speed drill, one round. match: the match, one round that goals do not end. cap: the seconds of play
-// after which a round ends.
-internal class LevelSpec(val keeper: Boolean, val endsOn: End, val drill: Boolean = false, val match: Boolean = false) {
+// after which a round ends. duel: a match with an opponent.
+internal class LevelSpec(
+    val keeper: Boolean,
+    val endsOn: End,
+    val drill: Boolean = false,
+    val match: Boolean = false,
+    val duel: Boolean = false,
+) {
+    val waits: Boolean get() = drill || duel // nothing moves before the player's first move
     val rounds: Int get() = if (drill || match) 1 else ROUNDS
     val cap: Double get() = if (match) MATCH_SECONDS else ROUND_CAP
 }
@@ -41,7 +52,8 @@ private val TRIAL = listOf(
     LevelSpec(keeper = true, endsOn = End.GOAL),
 )
 private val LEVELS = TRIAL + List(DRILL_STAGES) { LevelSpec(keeper = false, endsOn = End.TAKE, drill = true) } +
-    LevelSpec(keeper = true, endsOn = End.GOAL, match = true)
+    LevelSpec(keeper = true, endsOn = End.GOAL, match = true) +
+    LevelSpec(keeper = true, endsOn = End.GOAL, match = true, duel = true)
 
 // The level a drill stage (from 1) is played as, and back.
 fun drillLevel(stage: Int): Int = TRIAL.size + stage
@@ -50,9 +62,10 @@ internal fun stageOf(level: Int): Int = level - TRIAL.size
 // Whether a level is a stage of the speed drill.
 fun isDrill(level: Int): Boolean = levelSpec(level).drill
 
-// How many levels there are, numbered from 1. The match is the last: the numbers of the others are in the kept records.
+// How many levels there are, numbered from 1. The matches come last: the numbers of the others are in the kept records.
 val LEVEL_COUNT: Int = LEVELS.size
-val MATCH_LEVEL: Int = LEVEL_COUNT
+val DUEL_LEVEL: Int = LEVEL_COUNT
+val MATCH_LEVEL: Int = DUEL_LEVEL - 1
 
 internal fun levelSpec(level: Int): LevelSpec = LEVELS[level - 1]
 
@@ -65,6 +78,7 @@ internal class RoundSetup(
     val speed: Double = PLAYER_SPEED,
     val rolls: Boolean = false,
     val reach: Double = DRIBBLE_DIST,
+    val rival: Rival? = null,
 )
 
 internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, keeper).also {
@@ -72,6 +86,11 @@ internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, ke
     it.speed = speed
     it.rolls = rolls
     it.reach = reach
+    it.rival = rival
+    if (rival != null) {
+        it.keeper = Keeper(Vec(KEEPER_X, GOAL.y), dives = rival.rand)
+        it.ownKeeper = Keeper(Vec(PITCH_L - KEEPER_X, GOAL.y), dives = rival.rand)
+    }
 }
 
 // Starting positions for one round, drawn in the trial's order. Level 1: player and a still ball at least 15 m apart.
@@ -80,10 +99,12 @@ internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, ke
 private const val PLAYER_EDGE = 3.0 // level 1: the player starts at least this far from every edge
 private const val BALL_EDGE = 2.0 // and the ball this far
 private const val MIN_GAP = 15.0 // with at least this much between them
-private const val START_LOW = 6.0 // levels 2 and 3: x and y between these, in the player's own half
-private const val START_HIGH = 24.0
+internal const val START_LOW = 6.0 // levels 2 and 3: x and y between these, in the player's own half
+internal const val START_HIGH = 24.0
 
-internal fun setupRound(level: Int, rand: Random): RoundSetup {
+// rivalStarts: in the one-against-one match, the opponent has the ball.
+internal fun setupRound(level: Int, rand: Random, rivalStarts: Boolean = false): RoundSetup {
+    if (levelSpec(level).duel) return duelSetup(rivalStarts, rand)
     if (levelSpec(level).drill) return drillSetup(stageOf(level), rand)
     if (level == 1) {
         val player = Vec(rand.nextDouble(PLAYER_EDGE, PITCH_L - PLAYER_EDGE), rand.nextDouble(PLAYER_EDGE, PITCH_W - PLAYER_EDGE))
@@ -100,8 +121,8 @@ internal fun setupRound(level: Int, rand: Random): RoundSetup {
 // One round's record. startDist and startBehind describe where the ball was at the start (they matter in level 1;
 // in levels 2 and 3 the player starts with the ball). shots: one record per kick. ending and efficiency are set when
 // the round is closed (closeStats); anything but SUCCESS counts as not found / not scored. left: how far from the player's
-// own goal line the ball was taken, in metres, where taking it ends the round (the drill's result says it, #74). goals: the
-// match's, so far.
+// own goal line the ball was taken, in metres, where taking it ends the round (the drill's result says it, #74). goals and
+// conceded: the match's, so far.
 data class RoundStats(
     val startDist: Double,
     val startBehind: Boolean,
@@ -116,6 +137,7 @@ data class RoundStats(
     val efficiency: Double? = null,
     val left: Double = 0.0,
     var goals: Int = 0,
+    var conceded: Int = 0,
 ) {
     val success: Boolean get() = ending == Ending.SUCCESS
 
@@ -149,13 +171,14 @@ internal fun closeStats(level: Int, s: RoundStats, ending: Ending): RoundStats =
 // The where line (G): the round, in the drill the stage or in the match the goals and the time left, then where things are.
 internal fun whereLine(level: Int, round: Int, stats: RoundStats, place: String, s: GameStrings): String = when {
     levelSpec(level).drill -> s.stageIntro(stageOf(level), place)
-    levelSpec(level).match -> "${s.soFar(s.goals(stats.goals))} ${timeLeft(stats.time, s)} $place"
+    levelSpec(level).match -> "${countLine(level, stats, s)} ${timeLeft(stats.time, s)} $place"
     else -> s.whereRound(round, levelSpec(level).rounds, place)
 }
 
 // Spoken at the start of a round: the round and the task.
 internal fun startLine(level: Int, round: Int, s: GameStrings): String = when {
     levelSpec(level).drill -> s.stageIntro(stageOf(level), s.drillTask)
+    levelSpec(level).duel -> s.duelIntro
     levelSpec(level).match -> s.matchIntro
     else -> s.roundIntro(round, s.levelTask(level))
 }

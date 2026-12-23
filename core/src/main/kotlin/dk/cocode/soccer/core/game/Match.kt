@@ -1,14 +1,40 @@
 package dk.cocode.soccer.core.game
 
+import dk.cocode.soccer.core.sim.PITCH_W
+import dk.cocode.soccer.core.sim.Rival
+import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.text.GameStrings
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 // The match (#40, the first part of #103): one player against an automatic keeper, scoring as many goals as they can in five
 // minutes. It is one round of a level of its own, open from the start. A goal does not end it: after a short pause the player
 // has the ball in their own half again, and the clock goes on with their first move.
 
+// The one-against-one match (#111) is the same five minutes with an opponent, who starts with the ball after the player's goals.
+
 internal const val MATCH_SECONDS = 300.0 // of play: the clock stands still from a goal to the first move after it
 private const val MINUTE = 60
+private const val DUEL_REACH = 1.2 // m: how near the player must come to take the ball, as in the speed drill (#66)
+private const val RIVAL_X = 45.0 // where the opponent waits while the player starts with the ball
+private const val RIVAL_BALL_X = 42.0 // and where he starts with it himself
+private const val EDGE = 6.0 // both start at least this far from the side boards
+
+// A kick-off of the one-against-one match.
+internal fun duelSetup(rivalStarts: Boolean, rand: Random): RoundSetup {
+    fun y() = rand.nextDouble(EDGE, PITCH_W - EDGE)
+    val player = Vec(rand.nextDouble(START_LOW, START_HIGH), y())
+    val rival = Rival(Vec(if (rivalStarts) RIVAL_BALL_X else RIVAL_X, y()), rand, hasBall = rivalStarts)
+    val ball = if (rivalStarts) Vec(rival.pos.x - 0.5, rival.pos.y) else Vec(player.x + 0.5, player.y)
+    return RoundSetup(player, ball, hasBall = !rivalStarts, keeper = false, reach = DUEL_REACH, rival = rival)
+}
+
+// What is said after a goal: whose it was, and the count.
+internal fun goalLine(level: Int, stats: RoundStats, mine: Boolean, s: GameStrings) =
+    "${if (mine) s.goal else s.conceded} ${countLine(level, stats, s)}"
+
+internal fun countLine(level: Int, stats: RoundStats, s: GameStrings) =
+    if (levelSpec(level).duel) s.score(stats.goals, stats.conceded) else s.soFar(s.goals(stats.goals))
 
 internal fun timeLeft(time: Double, s: GameStrings): String {
     val left = (MATCH_SECONDS - time).roundToInt().coerceAtLeast(0)
@@ -18,6 +44,7 @@ internal fun timeLeft(time: Double, s: GameStrings): String {
 // A finished match: its goals, with "New record: 3 goals." when there were never as many, and the records it leaves.
 internal fun matchResult(level: Int, rounds: List<RoundStats>, before: Records, s: GameStrings): LevelResult {
     val goals = rounds.single().goals
+    if (levelSpec(level).duel) return LevelResult(level, rounds, s.duelOver(goals, rounds.single().conceded), before)
     val over = s.matchOver(s.goals(goals))
     if (goals <= before.mostGoals) return LevelResult(level, rounds, over, before)
     return LevelResult(level, rounds, "$over ${s.newGoalRecord(s.goals(goals))}", before.copy(mostGoals = goals))
