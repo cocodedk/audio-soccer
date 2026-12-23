@@ -17,6 +17,8 @@ internal object FaUi : UiStrings {
     override val speedDrill = "تمرین سرعت: توپ غلتان را متوقف کنید"
     override fun stage(n: Int) = digits("سطح $n")
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"
+    override fun arrowSize(small: Boolean, fits: Boolean) =
+        if (!small) "اندازهٔ دکمه‌های جهت: معمولی" else "اندازهٔ دکمه‌های جهت: کوچک" + if (fits) "" else ". برای اندازهٔ معمولی، اول آن‌ها را از هم دور کنید."
     override val arrange = "چیدن دکمه‌های جهت"
     override val arrangeIntro =
         "هر دکمهٔ جهت را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."

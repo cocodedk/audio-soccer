@@ -23,6 +23,7 @@ interface UiStrings {
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String
     fun arrows(on: Boolean): String // the Settings item that turns the arrow buttons on and off
+    fun arrowSize(small: Boolean, fits: Boolean): String // the size of the arrow buttons; fits: the other size has room
     val arrange: String // the Settings item that opens the screen to place them
     val arrangeIntro: String // said on that screen
     fun arrowName(a: Arrow): String // a button, "the up button"
