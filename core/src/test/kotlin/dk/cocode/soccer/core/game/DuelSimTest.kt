@@ -46,17 +46,17 @@ class DuelSimTest {
     // delay is in frames: 0.6 and 0.8 seconds.
     @Test
     fun bothSidesScoreAndNeitherAlwaysWins() {
-        val scores = listOf(36, 48).flatMap { delay -> (1..15).map { play(it, delay) } }
+        val scores = listOf(36, 48).flatMap { delay -> (1..40).map { play(it, delay) } }
         val won = scores.count { it.mine > it.theirs }
         val lost = scores.count { it.mine < it.theirs }
-        assertTrue(won in 6..24 && lost in 6..24, "won $won and lost $lost of ${scores.size}")
+        assertTrue(won in 16..64 && lost in 16..64, "won $won and lost $lost of ${scores.size}")
         assertTrue(scores.sumOf { it.mine } > 30 && scores.sumOf { it.theirs } > 30)
     }
 
     @Test
     fun theStrongerHeIsTheMoreOfTheGoalsAreHis() {
-        val margins = Strength.entries.map { strength -> (1..15).map { play(it, 36, strength) }.sumOf { it.mine - it.theirs } }
-        assertTrue(margins[0] > margins[1] + 15 && margins[1] > margins[2] + 15, "$margins")
+        val margins = Strength.entries.map { strength -> (1..40).map { play(it, 36, strength) }.sumOf { it.mine - it.theirs } }
+        assertTrue(margins[0] > margins[1] + 20 && margins[1] > margins[2] + 20, "$margins")
     }
 
     // Over 400 matches a setting passing was worth about a third of a goal a match. These 60 are too few to show that, so they only

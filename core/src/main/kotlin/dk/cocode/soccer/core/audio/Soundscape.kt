@@ -182,6 +182,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
             is Event.EndWall -> ballSound(Sound.END_WALL, w, Vec(e.x, e.y), force(e.speed))
             is Event.Post -> spatial(Sound.POST, w, Vec(e.x, e.y), 1.0)
             is Event.Save -> spatial(Sound.SAVE, w, Vec(e.x, e.y), 1.0)
+            is Event.Dive -> spatial(Sound.BRUSH, w, Vec(e.x, e.y), 1.0) // he slides over the grass
             is Event.Past -> spatial(Sound.PAST, w, Vec(e.x, e.y), 1.0)
             // The cheer and the whistle must not dim with distance, so no distance gain here.
             is Event.Goal -> {
