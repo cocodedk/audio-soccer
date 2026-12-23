@@ -98,4 +98,6 @@ interface GameStrings {
     val learnBoard: String
     val learnFeet: String
     val learnVoy: String
+    val learnGot: String
+    val learnLost: String
 }

@@ -46,6 +46,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     private var beacon = 0.0
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
     private var hot: Boolean? = null
+    private var had: Boolean? = null // whether the player had the ball a frame ago; null before the round's first
     private var steady = false // a steady ball sounds now
 
     fun reset(level: Int) {
@@ -55,6 +56,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         tick = 0.3
         beacon = 0.6
         hot = null
+        had = null
         endRoll()
     }
 
@@ -71,7 +73,16 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         steps.update(w, dt)
         chime(w, dt)
         crowd(w)
+        possession(w, kicked = events.any { it is Event.Kick })
         for (e in events) event(e, w)
+    }
+
+    // A small ding as the player gets the ball and a lower one as they lose it (the tester, #114). A kick has its own sound.
+    private fun possession(w: World, kicked: Boolean) {
+        val before = had ?: w.hasBall
+        had = w.hasBall
+        if (before == w.hasBall || (before && kicked)) return
+        sink.play(if (w.hasBall) Sound.GOT_BALL else Sound.LOST_BALL)
     }
 
     // A sound at `at`, heard by the player: the distance fixes its gain, the side its pan.
@@ -87,12 +98,14 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         spatial(sound, w, at, if (behind) gain * makeup else gain, behind)
     }
 
+    // The player's own rolling ball is silent, so that the arrow buttons' sounds are heard (the tester, #114).
     private fun ball(w: World, dt: Double) {
         val b = w.ball
         val speed = hypot(w.ballVel.x, w.ballVel.y)
         val every = tickEvery(dist(w.player, b))
         if (speed > ROLLING) {
             tick = every
+            if (w.hasBall) return endRoll()
             val sound = ballSound()
             if (sound == BallSound.RATTLE) rattle(w, speed, dt) else roll(w, sound)
         } else {

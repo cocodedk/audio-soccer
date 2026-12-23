@@ -42,6 +42,8 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | matchOver(goals), in FaGame.kt, new #40 | Match over: {goals}. | مسابقه تمام شد: {goals}. |
 | mostGoals(goals), in FaGame.kt, new #40 | Best {goals}. (after the match's name on the menu) | بهترین نتیجه {goals}. |
 | newGoalRecord(goals), in FaGame.kt, new #40 | New record: {goals}. | رکورد جدید: {goals}. |
+| learnGot, in FaGame.kt, new #114 | You get the ball. | توپ را می‌گیرید. |
+| learnLost, in FaGame.kt, new #114 | You lose the ball. | توپ را از دست می‌دهید. |
 | duel, in FaUi.kt, new #111 | One against one: five minutes against an opponent | یک به یک: پنج دقیقه در برابر یک حریف |
 | duelIntro, in FaGame.kt, new #111 | One against one. You have five minutes. Score more goals than your opponent. | یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید. |
 | rivalBall, in FaGame.kt, new #111 | Your opponent has the ball | توپ دست حریف است |

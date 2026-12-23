@@ -14,6 +14,10 @@ private const val FANFARE_STEP = 0.11 // s between the notes of its run
 private const val PAST_HZ = 1760.0 // the drill's short, sharp beep as the ball rolls past the player (#66): A6, 80 ms
 private const val PAST_DUR = 0.08
 private const val PAST_GAIN = 0.5
+private const val GOT_HZ = 1319.0 // a small ding when the player gets the ball (#114), and one an octave lower when they lose it
+private const val LOST_HZ = GOT_HZ / 2
+private const val DING_DUR = 0.14
+private const val DING_GAIN = 0.25
 
 // The recipes of prototype/js/sfx.js, speakers path (no HRTF panner: a pan from -1 to 1 for headphones instead). Each one adds the voices of one sound to
 // the mixer's list (each noise voice with a generator of its own from rng); the volume, the pan and the lowpass for a sound from behind belong to the whole call. The gains, times and
@@ -43,6 +47,8 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.FANFARE -> fanfare()
             Sound.RIVAL_STEP -> rivalStep()
             Sound.CONCEDED -> conceded()
+            Sound.GOT_BALL -> tone(GOT_HZ, GOT_HZ, DING_DUR, DING_GAIN)
+            Sound.LOST_BALL -> tone(LOST_HZ, LOST_HZ, DING_DUR, DING_GAIN)
             Sound.PAST -> tone(PAST_HZ, PAST_HZ, PAST_DUR, PAST_GAIN, attack = 0.002)
         }
     }

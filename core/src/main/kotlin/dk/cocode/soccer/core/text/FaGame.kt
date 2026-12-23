@@ -107,6 +107,8 @@ internal object FaGame : GameStrings {
     override val learnBoard = "ضربه به یک دیواره."
     override val learnFeet = "صدای قدم‌های شما."
     override val learnVoy = "دروازه‌بان داد می‌زند: میام!"
+    override val learnGot = "توپ را می‌گیرید."
+    override val learnLost = "توپ را از دست می‌دهید."
 }
 
 private const val PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹"
