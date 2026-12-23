@@ -79,6 +79,21 @@ class PairTest {
     }
 
     @Test
+    fun closeToTheGoalTheTeammateKeepsOutOfTheWayOfAShot() {
+        for (x in listOf(50.0, 52.0, 54.0, 57.0)) {
+            val w = world(0.5)
+            w.player = Vec(x - 0.5, 14.0)
+            w.ball = Vec(x, 14.0)
+            w.rivals.forEach { it.pos = Vec(1.0, 29.0) }
+            checkNotNull(w.mate).pos = waitingAt(w.ball, 54.0)
+            w.hasBall = false
+            w.shot = true
+            w.ballVel = Vec(KICK_SPEED, 0.0)
+            assertFalse(run(w, 0.5).has<Event.MateTake>(), "from $x")
+        }
+    }
+
+    @Test
     fun theTeammateCallsOnceFromTheSideWhereAKickReachesHim() {
         for ((y, side) in listOf(10.0 to Side.RIGHT, 20.0 to Side.LEFT)) {
             val w = world(0.5)
