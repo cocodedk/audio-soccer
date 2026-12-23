@@ -94,9 +94,14 @@ private fun sound(ui: UiStrings, c: Choices) = listOf(
 private fun headphoneCheck(ui: UiStrings, c: Choices) =
     if (c.voice.headphones) listOf(Option(ui.headphoneCheck) { c.open(Screen.HeadphoneCheck) }) else emptyList()
 
-// The arrow buttons (#62): on or off, and while on their size (#106) and the screen to arrange them.
+// The arrow buttons (#62): on or off, and while on their size (#106), a shot button beside them (#135) and the screen to
+// arrange them.
 private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on), c.pad::toggle)) +
-    if (c.pad.on) listOf(Option(ui.arrowSize(c.pad.pad.small, c.pad.otherSizeFits), c.pad::nextSize), Option(ui.arrange) { c.open(Screen.Arrange) }) else emptyList()
+    if (!c.pad.on) emptyList() else listOf(
+        Option(ui.arrowSize(c.pad.pad.small, c.pad.otherSizeFits), c.pad::nextSize),
+        Option(ui.shotButton(c.pad.pad.shot), c.pad::toggleShot),
+        Option(ui.arrange) { c.open(Screen.Arrange) },
+    )
 
 // The text a screen shows above its options.
 internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen) {

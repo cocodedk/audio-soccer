@@ -63,6 +63,11 @@ internal class PadChoices(
         changed()
     }
 
+    fun toggleShot() {
+        place(if (pad.shot) pad.copy(shot = false) else pad.withShot(widthDp, heightDp))
+        changed()
+    }
+
     // A pad drawn but not kept: a button being dragged.
     fun show(now: Pad) {
         shown.value = now

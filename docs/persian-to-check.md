@@ -28,8 +28,10 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | newRecord(time), in FaGame.kt | New record: {time} seconds. (in the level summary) | رکورد جدید: {time} ثانیه. |
 | allWon, in FaGame.kt, reworded #61 | Every round won. (in the summary, and after a level's name once it happened) | همهٔ دورها را بردید. |
 | arrows(on), in FaUi.kt, new #62 | Arrow buttons: on / Arrow buttons: off | دکمه‌های جهت: روشن / دکمه‌های جهت: خاموش |
-| arrange, in FaUi.kt, new #62 | Arrange the arrow buttons | چیدن دکمه‌های جهت |
-| arrangeIntro, in FaUi.kt, new #62 | Drag each arrow button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture. | هر دکمهٔ جهت را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید. |
+| arrange, in FaUi.kt, reworded #135 | Arrange the buttons | چیدن دکمه‌ها |
+| arrangeIntro, in FaUi.kt, reworded #135 | Drag each button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture. | هر دکمه را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید. |
+| shotButton(on), in FaUi.kt, new #135 | Shot button: on. Press it to kick. A tap anywhere else does not kick. / Shot button: off | دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه به جای دیگر صفحه شوت نمی‌زند. / دکمهٔ شوت: خاموش |
+| arrowName(SHOT), in FaUi.kt, new #135 | the shot button | دکمهٔ شوت |
 | arrowName(a), in FaUi.kt, new #62 | the up / down / left / right button | دکمهٔ بالا / پایین / چپ / راست |
 | placed(name), in FaUi.kt, new #62 | The up button is placed. | {name} گذاشته شد. |
 | cantPlace(name), in FaUi.kt, new #62 | You can't put it here: it would cover the left button. | اینجا نمی‌شود گذاشت: روی {name} می‌افتد. |

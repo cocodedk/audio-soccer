@@ -260,6 +260,10 @@ replaces the earlier rule that TalkBack always stays on.
   win counts) and "Every round won." when they were. They are kept on the phone with the settings, nowhere else.
   A stage of the speed drill keeps its best time the same way, and its result says how far from the player's goal the ball
   was stopped (the tester, #74): "Stage 2: stopped in 4.2 seconds, 12 metres from your goal."
+- **A shot button** (the tester, 2026-12-23, #135): a fifth button beside the arrow buttons, when the player turns it on. A finger that
+  lands on it kicks, also while another holds an arrow; one that slides onto it does not. A tap elsewhere then does not kick, while
+  taps with two and three fingers work as before. It first appears at the clear place nearest to the middle, and is arranged and
+  sized with the others.
 - **Arrow button sizes, and one finger on two** (the tester, 2026-12-23, #106): the buttons are 96 dp, or 64 dp when the player
   chooses small. A finger within 20 dp of a second button holds that one too, unless it runs the opposite way, so where up and
   left are side by side one finger runs diagonally. The buttons do not grow back to normal while they would cover each other;
