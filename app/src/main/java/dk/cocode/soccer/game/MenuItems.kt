@@ -32,6 +32,7 @@ internal interface Choices {
     fun nextEngine()
     val voice: VoiceChoices // the speech's speed and volume
     val pad: PadChoices // the arrow buttons
+    val rival: RivalChoice // the opponent's strength
     fun resume()
     fun giveUp()
     fun hearAgain()
@@ -60,7 +61,7 @@ internal fun optionsFor(
             Option(ui.settings) { c.open(Screen.Settings) },
         )
         Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
-            sound(ui, c) + headphoneCheck(ui, c) + arrows(ui, c) + back
+            sound(ui, c) + headphoneCheck(ui, c) + arrows(ui, c) + Option(ui.opponent(c.rival.strength), c.rival::next) + back
         // A round holds the strings of its language, so mid-round only the speech's speed and volume change.
         Screen.PausedSettings -> sound(ui, c) + resume
         is Screen.Paused -> listOf(

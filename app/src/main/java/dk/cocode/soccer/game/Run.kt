@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.SoundSink
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.roundReport
 import dk.cocode.soccer.core.game.roundTitle
@@ -40,6 +41,7 @@ internal class Run(
     private val arrows: () -> Map<Arrow, Box>, // the arrow buttons, as Round takes them
     private val ballSound: () -> BallSound, // as Round takes it
     private val headphones: () -> Boolean, // as Round takes it
+    private val strength: () -> Strength, // the opponent's
 ) {
     private var round: Round? = null
     private var introLevel: Int? = null // the level waiting for the intro to end
@@ -57,7 +59,7 @@ internal class Run(
     }
 
     private fun begin(n: Int) {
-        val r = Round(n, book.records, rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows, ballSound, headphones)
+        val r = Round(n, book.records, strength(), rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows, ballSound, headphones)
         round = r
         r.start()
         mutablePitch.value = r.pitch

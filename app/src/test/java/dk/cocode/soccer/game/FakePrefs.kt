@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.platform.Prefs
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,7 @@ class FakePrefs(
     headphones: Boolean = false,
     arrows: Boolean = false,
     ballSound: BallSound = BallSound.RATTLE,
+    strength: Strength = Strength.MEDIUM,
 ) : Prefs {
     private val balls = MutableStateFlow(ballSound)
     override val ballSound: Flow<BallSound> = balls
@@ -29,6 +31,16 @@ class FakePrefs(
     override suspend fun setBallSound(sound: BallSound) {
         if (failWrites) throw IOException("disk full")
         balls.value = sound
+    }
+
+    private val strengths = MutableStateFlow(strength)
+    override val strength: Flow<Strength> = strengths
+
+    fun strengthNow() = strengths.value
+
+    override suspend fun setStrength(strength: Strength) {
+        if (failWrites) throw IOException("disk full")
+        strengths.value = strength
     }
 
     private val arrowsOn = MutableStateFlow(arrows)

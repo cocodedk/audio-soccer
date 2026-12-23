@@ -47,6 +47,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | learnGot, in FaGame.kt, new #114 | You get the ball. | توپ را می‌گیرید. |
 | learnLost, in FaGame.kt, reworded #121 | Your opponent gets the ball. | حریف توپ را می‌گیرد. |
 | learnFree, in FaGame.kt, new #121 | Nobody has the ball. | توپ دست هیچ‌کس نیست. |
+| opponent(strength), in FaUi.kt, new #127 | One against one, opponent: easy, medium, hard | یک به یک، حریف: آسان، متوسط، سخت |
 | duel, in FaUi.kt, new #111 | One against one: five minutes against an opponent | یک به یک: پنج دقیقه در برابر یک حریف |
 | duelIntro, in FaGame.kt, new #111 | One against one. You have five minutes. Score more goals than your opponent. | یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید. |
 | rivalBall, in FaGame.kt, new #111 | Your opponent has the ball | توپ دست حریف است |

@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Arrow
 
 // English: the lines of the menus, settings, hand-over and pause screens, and how to play. From prototype/js/i18n/
@@ -53,6 +54,11 @@ internal object EnUi : UiStrings {
         BallSound.WOOD -> "on wood"
         BallSound.TILE -> "on tiles"
         BallSound.GLASS -> "on glass"
+    }
+    override fun opponent(strength: Strength) = "One against one, opponent: " + when (strength) {
+        Strength.EASY -> "easy"
+        Strength.MEDIUM -> "medium"
+        Strength.HARD -> "hard"
     }
     override val resume = "Resume"
     override val paused = "Paused"

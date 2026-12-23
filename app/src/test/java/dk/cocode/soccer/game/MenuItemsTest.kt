@@ -22,6 +22,7 @@ class MenuItemsTest {
         override fun nextEngine() { calls += "engine" }
         override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink(), {}) { calls += "said" }
         override val pad = PadChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
+        override val rival = RivalChoice(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
         override fun resume() { calls += "resume" }
         override fun giveUp() { calls += "giveUp" }
         override fun hearAgain() { calls += "hearAgain" }
@@ -56,7 +57,7 @@ class MenuItemsTest {
 
     @Test
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
-        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", "Arrow buttons: off", ui.backToMenu)
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", "Arrow buttons: off", "One against one, opponent: medium", ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
         assertEquals(listOf("language", "engine", "said", "said", "said", "said", "open HeadphoneCheck"), (0..6).map { choose(Screen.Settings, it) }) // Sound turned on the check
         assertEquals(true, choices.voice.headphones)
@@ -143,7 +144,7 @@ class MenuItemsTest {
         assertEquals(ui.headphoneCheck, options(Screen.Settings)[6].text)
         assertEquals("open HeadphoneCheck", choose(Screen.Settings, 6))
         assertEquals(ui.backToMenu, options(Screen.Settings).last().text)
-        assertEquals("home", choose(Screen.Settings, 8))
+        assertEquals("home", choose(Screen.Settings, 9))
         assertTrue(options(Screen.PausedSettings).none { it.text == ui.headphoneCheck })
         assertEquals("home", choose(Screen.HeadphoneCheck, 0))
     }

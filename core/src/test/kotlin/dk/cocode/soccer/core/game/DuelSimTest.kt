@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.game
 import dk.cocode.soccer.core.cues.dirOf
 import dk.cocode.soccer.core.cues.SideWord
 import dk.cocode.soccer.core.cues.lineUpWord
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Vec
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -14,8 +15,8 @@ private const val FRAME = 1.0 / 60
 class DuelSimTest {
     private class Score(val mine: Int, val theirs: Int)
 
-    private fun play(seed: Int, delay: Int): Score {
-        val h = GameHarness(seed)
+    private fun play(seed: Int, delay: Int, strength: Strength = Strength.MEDIUM): Score {
+        val h = GameHarness(seed, strength = strength)
         h.game.startLevel(DUEL_LEVEL)
         val heard = ArrayDeque<SideWord>()
         var word: SideWord? = null
@@ -45,5 +46,11 @@ class DuelSimTest {
         val lost = scores.count { it.mine < it.theirs }
         assertTrue(won in 6..24 && lost in 6..24, "won $won and lost $lost of ${scores.size}")
         assertTrue(scores.sumOf { it.mine } > 30 && scores.sumOf { it.theirs } > 30)
+    }
+
+    @Test
+    fun theStrongerHeIsTheMoreOfTheGoalsAreHis() {
+        val margins = Strength.entries.map { strength -> (1..15).map { play(it, 36, strength) }.sumOf { it.mine - it.theirs } }
+        assertTrue(margins[0] > margins[1] + 15 && margins[1] > margins[2] + 15, "$margins")
     }
 }

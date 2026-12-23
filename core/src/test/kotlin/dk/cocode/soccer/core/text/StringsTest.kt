@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
+import dk.cocode.soccer.core.sim.Strength
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,6 +26,7 @@ class StringsTest {
                     java.lang.Boolean.TYPE -> true
                     Arrow::class.java -> Arrow.UP
                     BallSound::class.java -> BallSound.WOOD
+                    Strength::class.java -> Strength.HARD
                     else -> 2
                 }
             }
@@ -168,5 +170,12 @@ class StringsTest {
         assertEquals(listOf("صدا: برای بلندگوی گوشی", "صدا: برای هدفون، بلندتر، از چپ و راست"), listOf(false, true).map(fa::sound))
         assertEquals(listOf("Rolling ball: rattle", "Rolling ball: on wood", "Rolling ball: on tiles", "Rolling ball: on glass"), BallSound.entries.map(en::rollingBall))
         assertEquals(listOf("صدای توپ غلتان: تق‌تق", "صدای توپ غلتان: روی چوب", "صدای توپ غلتان: روی کاشی", "صدای توپ غلتان: روی شیشه"), BallSound.entries.map(fa::rollingBall))
+    }
+
+    @Test
+    fun theOpponentItemSaysHowStrongHeIs() {
+        val (en, fa) = listOf(Lang.EN, Lang.FA).map(::uiStrings)
+        assertEquals(listOf("easy", "medium", "hard").map { "One against one, opponent: $it" }, Strength.entries.map(en::opponent))
+        assertEquals(listOf("آسان", "متوسط", "سخت").map { "یک به یک، حریف: $it" }, Strength.entries.map(fa::opponent))
     }
 }

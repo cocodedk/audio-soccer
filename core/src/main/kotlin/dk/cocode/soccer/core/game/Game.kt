@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.kickRecord
@@ -21,16 +22,15 @@ private const val BETWEEN_ROUNDS = 3.0 // pause between rounds, seconds
 private const val MAX_FRAME = 0.05 // a longer frame (a stall) is stepped as this long, so the physics never skips
 private const val LONG_WAIT_MS = 20000L // the level summary may wait this long behind other lines
 
-// One play session, from prototype/js/game.js: level and round flow, the world step, and the world events turned into
-// stats and spoken lines. Sound, cues and drawing are the shell's: update() hands back the events of the frame.
-// The shell also owns the speech queue: it clears it (and stops the sounds) before startLevel, which speaks the round
-// intro, and when it pauses, as the trial's game.js did with cancel().
+// One play session: level and round flow, the world step, and the world events turned into stats and spoken lines. Sound, cues and
+// drawing are the shell's: update() hands back the events of the frame. The shell clears the speech queue before startLevel and on a pause.
 class Game(
     private val rand: Random,
     private val strings: GameStrings,
     private val say: (Line) -> Unit,
     private val onLevelDone: (LevelResult) -> Unit,
     private val records: Records, // the player's, as the level starts
+    private val strength: Strength, // of the opponent, one against one
     private val onWon: () -> Unit, // a round was won: the shell plays the fanfare
 ) {
     var level = 0
@@ -71,7 +71,7 @@ class Game(
     }
 
     private fun kickOff(setup: RoundSetup, text: String) {
-        world = setup.toWorld()
+        world = setup.toWorld().also { it.rival?.strength = strength }
         phase = Phase.PLAY
         clock = false
         kickQueued = false

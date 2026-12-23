@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dk.cocode.soccer.core.game.Records
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.text.Lang
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -75,6 +76,9 @@ class SettingsTest {
         assertEquals(BallSound.RATTLE, settings.ballSound.first())
         settings.setBallSound(BallSound.GLASS)
         assertEquals(BallSound.GLASS, settings.ballSound.first())
+        assertEquals(Strength.MEDIUM, settings.strength.first())
+        settings.setStrength(Strength.HARD)
+        assertEquals(Strength.HARD, settings.strength.first())
         assertEquals(false, settings.arrows.first())
         settings.setArrows(true)
         assertEquals(true, settings.arrows.first())
