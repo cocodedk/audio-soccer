@@ -43,7 +43,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
     }
 
     internal fun move(w: World, dt: Double, events: MutableList<Event>) {
-        val rivalHas = w.rival?.hasBall == true
+        val rivalHas = w.rivalsHaveBall
         val ours = if (own) w.hasBall else rivalHas
         val foeHas = if (own) rivalHas else w.hasBall
         rest = max(0.0, rest - dt)
@@ -82,7 +82,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         w.ballVel = kicked(toward(w.ball, Vec(PITCH_L / 2, PITCH_W / 2 + draws.nextDouble(-CLEAR_WIDTH, CLEAR_WIDTH))))
         w.shot = false
         w.hasBall = false
-        w.rival?.hasBall = false
+        w.rivals.forEach { it.hasBall = false }
     }
 }
 

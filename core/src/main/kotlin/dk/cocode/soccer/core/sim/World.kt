@@ -26,9 +26,11 @@ class World(
     var speed = PLAYER_SPEED // how fast the player runs (the speed drill raises it)
     var rolls = false // the speed drill's ball: it rolls without slowing, and is taken at any speed
     var reach = DRIBBLE_DIST // a free ball is taken within this distance, and the opponent's
-    var rival: Rival? = null // the opponent, in the one-against-one match
+    var rivals = emptyList<Rival>() // the opponents: one, in the one-against-one match
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
+
+    val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
 }
 
 fun createWorld(player: Vec, ball: Vec, hasBall: Boolean = false, keeper: Boolean = false): World =
@@ -73,7 +75,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     if (!w.hasBall) {
         if (w.rest > 0 || d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
         w.hasBall = true
-        w.rival?.robbed()
+        w.rivals.forEach { it.robbed() }
         w.shot = false
         events.add(Event.Take(b.x, b.y))
         if (w.playerMoving) tap(w, dir, events) else w.ballVel = Vec.ZERO
@@ -134,9 +136,9 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     movePlayer(w, dir, dt, events)
     if (kick) kick(w, dir, events)
     updatePossession(w, dir, events)
-    w.rival?.move(w, dt, events)
+    w.rivals.forEach { it.move(w, dt, events) }
     moveKeeper(w, dt, events)
-    if (w.rival?.hasBall != true) moveBall(w, dt, events)
+    if (!w.rivalsHaveBall) moveBall(w, dt, events)
     if (w.rolls && ballAhead && w.ball.x < w.player.x) events.add(Event.Past(w.ball.x, w.ball.y)) // the drill's beep
     return events
 }

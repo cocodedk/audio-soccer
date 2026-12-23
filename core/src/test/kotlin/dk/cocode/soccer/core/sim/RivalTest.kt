@@ -20,7 +20,7 @@ internal class Always(private val share: Double) : Random() {
 class RivalTest {
     private fun world(share: Double, rivalStarts: Boolean = false) = duelSetup(rivalStarts, Always(share)).toWorld()
 
-    private val World.him get() = checkNotNull(rival)
+    private val World.him get() = rivals.single()
 
     @Test
     fun heRunsToAFreeBallTakesItRunsAtThePlayersGoalAndShoots() {

@@ -65,13 +65,13 @@ fun sideText(y: Double, s: GameStrings): String = when {
 fun whereText(w: World, s: GameStrings): String {
     val p = w.player
     val from = if (w.hasBall) w.ball else p // a kick leaves from the ball, which can sit 2 m to one side
-    return listOfNotNull(
+    val places = listOfNotNull(
         s.wherePlace(thirdName(thirdIndex(p.x), s), sideText(p.y, s)),
         s.whereBall(clockTo(p, w.ball, s)),
         s.whereGuide(guideText(p, s, from)),
         w.keeper?.let { s.whereKeeper(clockTo(p, it.pos, s)) },
-        w.rival?.let { s.whereRival(clockTo(p, it.pos, s)) },
-    ).joinToString(" ")
+    ) + w.rivals.map { s.whereRival(clockTo(p, it.pos, s)) }
+    return places.joinToString(" ")
 }
 
 // What the goal part of W says, judged by the kick itself: "straight ahead" only when a straight kick would score

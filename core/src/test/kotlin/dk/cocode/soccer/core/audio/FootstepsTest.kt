@@ -22,7 +22,7 @@ class FootstepsTest {
     fun theOpponentsStepsAreHeardWhileHeRunsAndTheKeepersAreNot() {
         checkNotNull(w.keeper).moving = true
         checkNotNull(w.ownKeeper).moving = true
-        val rival = checkNotNull(w.rival)
+        val rival = w.rivals.single()
         sink.run(scape, w, 1.0)
         assertEquals(emptyList<Double>(), sink.times(Sound.RIVAL_STEP), "standing still")
         rival.moving = true
@@ -47,7 +47,7 @@ class FootstepsTest {
 
     @Test
     fun hisStepsBehindThePlayerAreDull() {
-        val rival = checkNotNull(w.rival)
+        val rival = w.rivals.single()
         rival.moving = true
         rival.pos = Vec(w.player.x - 5, w.player.y)
         sink.run(scape, w, 0.1)

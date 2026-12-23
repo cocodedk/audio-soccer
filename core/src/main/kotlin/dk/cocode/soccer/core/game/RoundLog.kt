@@ -32,7 +32,7 @@ class RoundLog {
         if (time < nextPlaces) return
         nextPlaces += PLACES_EVERY
         add(time, "player ${place(w.player)} ball ${place(w.ball)}" + (w.keeper?.let { " keeper ${place(it.pos)}" } ?: "") +
-            (w.rival?.let { " opponent ${place(it.pos)}" } ?: ""))
+            w.rivals.joinToString("") { " opponent ${place(it.pos)}" })
     }
 
     private fun add(time: Double, what: String) {

@@ -18,8 +18,8 @@ class DuelTest {
         val w = h.world
         h.place(Vec(30.0, 2.0), Vec(if (mine) 59.5 else 0.5, GOAL.y + 1.8), Vec(if (mine) 12.0 else -12.0, 0.0))
         w.hasBall = false
-        w.rival!!.hasBall = false
-        w.rival!!.pos = Vec(30.0, 28.0)
+        w.rivals.single().hasBall = false
+        w.rivals.single().pos = Vec(30.0, 28.0)
         for (k in listOf(w.keeper!!, w.ownKeeper!!)) k.pos = Vec(k.pos.x, GOAL.y - 1.5)
         h.tick(0.3, LEFT)
     }
@@ -27,11 +27,11 @@ class DuelTest {
     @Test
     fun nothingMovesBeforeThePlayerDoes() {
         assertEquals("One against one. You have five minutes. Score more goals than your opponent.", h.texts().last())
-        val at = h.world.rival!!.pos
+        val at = h.world.rivals.single().pos
         h.tick(2.0)
-        assertEquals(at, h.world.rival!!.pos)
+        assertEquals(at, h.world.rivals.single().pos)
         h.tick(0.5, UP)
-        assertTrue(at != h.world.rival!!.pos)
+        assertTrue(at != h.world.rivals.single().pos)
     }
 
     @Test
@@ -40,12 +40,12 @@ class DuelTest {
         assertEquals("Goal! You 1, opponent 0.", h.texts().last())
         assertEquals(1, h.wins)
         h.nextRound()
-        assertTrue(!h.world.hasBall && h.world.rival!!.hasBall)
+        assertTrue(!h.world.hasBall && h.world.rivals.single().hasBall)
         score(mine = false)
         assertEquals("Goal for your opponent! You 1, opponent 1.", h.texts().last())
         assertEquals(1, h.wins) // no fanfare for his
         h.nextRound()
-        assertTrue(h.world.hasBall && !h.world.rival!!.hasBall)
+        assertTrue(h.world.hasBall && !h.world.rivals.single().hasBall)
         h.game.action(Action.WHERE)
         val where = h.texts().last()
         assertTrue(where.startsWith("You 1, opponent 1. ") && " Opponent " in where, where)
@@ -73,7 +73,7 @@ class DuelTest {
         val w = h.world
         h.place(Vec(30.0, 2.0), Vec(0.5, GOAL.y), Vec(-12.0, 0.0))
         w.hasBall = false
-        w.rival!!.pos = Vec(30.0, 28.0)
+        w.rivals.single().pos = Vec(30.0, 28.0)
         h.tick(0.2, LEFT)
         assertTrue("Your keeper saved it!" in h.texts(), h.texts().toString())
         assertEquals(0, h.game.stats.saves)
@@ -83,8 +83,8 @@ class DuelTest {
     fun bothStartInTheirOwnHalvesInsideTheBoards() {
         for (seed in 1..50) for (starts in listOf(true, false)) {
             val s = duelSetup(starts, seeded(seed))
-            assertTrue(s.player.x < 30 && s.rival!!.pos.x > 30 && listOf(s.player, s.rival!!.pos).all { it.y in 6.0..24.0 })
-            assertEquals(starts, s.rival!!.hasBall)
+            assertTrue(s.player.x < 30 && s.rivals.single().pos.x > 30 && listOf(s.player, s.rivals.single().pos).all { it.y in 6.0..24.0 })
+            assertEquals(starts, s.rivals.single().hasBall)
             assertEquals(!starts, s.hasBall)
         }
     }

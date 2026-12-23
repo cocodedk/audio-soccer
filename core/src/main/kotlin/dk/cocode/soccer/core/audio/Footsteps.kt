@@ -26,13 +26,12 @@ internal class Footsteps(private val sink: SoundSink, private val spatial: (Soun
 
     fun update(w: World, dt: Double) {
         mine(w, dt)
-        val rival = w.rival
         val keeper = w.keeper
-        if (rival == null) {
+        if (w.rivals.isEmpty()) {
             if (keeper?.moving == true) theirs(keeper, Sound.KEEPER_STEP, KEEPER_STEP_EVERY, keeper.pos, false, w, dt)
             return
         }
-        if (rival.moving) theirs(rival, Sound.RIVAL_STEP, RIVAL_STEP_EVERY, rival.pos, isBehind(w, rival.pos), w, dt)
+        for (r in w.rivals) if (r.moving) theirs(r, Sound.RIVAL_STEP, RIVAL_STEP_EVERY, r.pos, isBehind(w, r.pos), w, dt)
         keeper?.let { out(it, Sound.RIVAL_STEP, w, dt) }
         w.ownKeeper?.let { out(it, Sound.STEP, w, dt) }
     }

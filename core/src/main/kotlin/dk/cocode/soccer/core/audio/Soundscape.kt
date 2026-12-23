@@ -82,7 +82,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
 
     // A small ding each time the ball changes hands, one for each who can have it, nobody too (the tester, #114, #121).
     private fun possession(w: World, events: List<Event>) {
-        val now = if (w.hasBall) Sound.GOT_BALL else if (w.rival?.hasBall == true) Sound.LOST_BALL else Sound.FREE_BALL
+        val now = if (w.hasBall) Sound.GOT_BALL else if (w.rivalsHaveBall) Sound.LOST_BALL else Sound.FREE_BALL
         if (ding != null && now != ding) sink.play(now)
         ding = now
         kicked = now == Sound.FREE_BALL && (kicked || events.any { it is Event.Kick || it is Event.RivalKick || it is Event.Clear })

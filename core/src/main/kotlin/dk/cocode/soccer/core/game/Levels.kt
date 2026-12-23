@@ -78,7 +78,7 @@ internal class RoundSetup(
     val speed: Double = PLAYER_SPEED,
     val rolls: Boolean = false,
     val reach: Double = DRIBBLE_DIST,
-    val rival: Rival? = null,
+    val rivals: List<Rival> = emptyList(),
 )
 
 internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, keeper).also {
@@ -86,8 +86,8 @@ internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, ke
     it.speed = speed
     it.rolls = rolls
     it.reach = reach
-    it.rival = rival
-    if (rival != null) {
+    it.rivals = rivals
+    rivals.firstOrNull()?.let { rival ->
         it.keeper = Keeper(Vec(KEEPER_X, GOAL.y), match = rival.rand)
         it.ownKeeper = Keeper(Vec(PITCH_L - KEEPER_X, GOAL.y), match = rival.rand)
     }
