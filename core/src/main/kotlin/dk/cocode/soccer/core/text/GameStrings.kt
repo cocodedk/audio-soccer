@@ -98,6 +98,12 @@ interface GameStrings {
     val mateShoots: String
     fun whereMate(pos: String): String
 
+    // the ball went out, in both (#138). ours: the player's side has it next
+    fun throwIn(ours: Boolean, side: String): String
+    fun corner(ours: Boolean, side: String): String
+    fun goalKick(ours: Boolean): String
+    val crossHint: String // after a corner of the player's, when there is a teammate
+
     // the sound tour
     val learnEnd: String
     val learnCalls: String

@@ -29,6 +29,8 @@ class World(
     var rivals = emptyList<Rival>() // the opponents: one, in the one-against-one match
     var mate: Mate? = null // the player's teammate, in the two-against-two match
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
+    var lastOurs = true // the player's side had the ball last, not the opponents'
+    var cross: Vec? = null // a corner of the player's: where their kick goes, until they run with the ball or lose it
     var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
 
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
@@ -67,6 +69,7 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
     w.ball = b
     w.ballVel = Vec(dir.x * TAP_SPEED, dir.y * TAP_SPEED)
     w.lastTap = w.t
+    w.cross = null
     w.lastTapDir = dir
     events.add(Event.Tap(b.x, b.y))
 }
@@ -123,8 +126,7 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
         events.add(Event.NoKick)
         return false
     }
-    val d = kickDir(w.ball, dir)
-    w.ballVel = kicked(d)
+    w.ballVel = w.cross?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir))
     w.shot = true
     w.hasBall = false
     events.add(Event.Kick(w.ball.x, w.ball.y))
@@ -139,6 +141,8 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     w.t += dt
     w.rest = max(0.0, w.rest - dt)
     val ballAhead = w.ball.x >= w.player.x
+    if (!w.hasBall) w.cross = null
+    if (w.oursHaveBall) w.lastOurs = true else if (w.rivalsHaveBall) w.lastOurs = false
     movePlayer(w, dir, dt, events)
     if (kick) kick(w, dir, events)
     updatePossession(w, dir, events)

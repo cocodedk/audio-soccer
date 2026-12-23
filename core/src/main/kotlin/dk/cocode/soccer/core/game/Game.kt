@@ -60,18 +60,17 @@ class Game(
     private fun whereLine() =
         if (afterGoal) timeLeft(stats.time, strings) else whereLine(level, round, stats, whereText(checkNotNull(world), strings), strings)
 
-    // The pause is the one after a goal in the match, whose round goes on.
-    private val afterGoal: Boolean get() = phase == Phase.BETWEEN && closed.size < round
+    private val afterGoal: Boolean get() = phase == Phase.BETWEEN && closed.size < round // in the match, whose round goes on
 
     private fun nextRound() {
         round += 1
         val setup = setupRound(level, rand)
         stats = newStats(setup)
-        kickOff(setup, startLine(level, round, strings))
+        kickOff(setup.toWorld(), startLine(level, round, strings))
     }
 
-    private fun kickOff(setup: RoundSetup, text: String) {
-        world = setup.toWorld().also { w -> w.rivals.forEach { it.strength = strength } }
+    private fun kickOff(start: World, text: String) {
+        world = start.also { w -> w.rivals.forEach { it.strength = strength } }
         phase = Phase.PLAY
         clock = false
         kickQueued = false
@@ -132,6 +131,7 @@ class Game(
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
             is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
+            is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outLine(e, it.cross != null, strings)) }
             else -> Unit
         }
         eventLine(e, strings)?.let(say)
@@ -149,7 +149,7 @@ class Game(
             for (e in step(w, dt / n, dir, kick && i == 0)) {
                 events += e
                 onEvent(e, dir)
-                if (phase != Phase.PLAY) return
+                if (phase != Phase.PLAY || world !== w) return
             }
         }
         if (stats.time >= levelSpec(level).cap) endRound(Ending.TIMEOUT, strings.timeUp)
@@ -165,7 +165,7 @@ class Game(
             wait -= frame
             if (wait <= 0) when {
                 afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
-                afterGoal -> kickOff(setupRound(level, rand, rivalStarts = checkNotNull(world).ball.x > PITCH_L), timeLeft(stats.time, strings))
+                afterGoal -> kickOff(setupRound(level, rand, rivalStarts = checkNotNull(world).ball.x > PITCH_L).toWorld(), timeLeft(stats.time, strings))
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
             }

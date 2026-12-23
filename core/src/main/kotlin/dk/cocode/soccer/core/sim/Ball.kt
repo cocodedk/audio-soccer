@@ -46,6 +46,12 @@ fun lineOutcome(y: Double): LineOutcome = when {
     else -> LineOutcome.WALL
 }
 
+// In the matches with an opponent the ball is out there: Game starts play again, and the side that did not have it last
+// has the ball. Everywhere else it bounces.
+internal fun out(w: World, restart: Restart, x: Double, y: Double, events: MutableList<Event>) {
+    if (w.ownKeeper != null) events.add(Event.Out(restart, !w.lastOurs, x, y))
+}
+
 private fun sideBoards(w: World, speed: Double, events: MutableList<Event>) {
     val b = w.ball
     val v = w.ballVel
@@ -53,10 +59,12 @@ private fun sideBoards(w: World, speed: Double, events: MutableList<Event>) {
         w.ball = Vec(b.x, -b.y)
         w.ballVel = Vec(v.x, -v.y * BALL_BOUNCE)
         events.add(Event.Board(Side.LEFT, b.x, 0.0, speed))
+        out(w, Restart.THROW_IN, b.x, 0.0, events)
     } else if (b.y > PITCH_W) {
         w.ball = Vec(b.x, 2 * PITCH_W - b.y)
         w.ballVel = Vec(v.x, -v.y * BALL_BOUNCE)
         events.add(Event.Board(Side.RIGHT, b.x, PITCH_W, speed))
+        out(w, Restart.THROW_IN, b.x, PITCH_W, events)
     }
 }
 
@@ -83,6 +91,8 @@ private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: M
                 w.ball = Vec(keeper.pos.x - out * 1.5, y)
                 w.ballVel = Vec(-out * abs(v.x) * SAVE_BOUNCE, v.y * 0.3 + (y - keeper.pos.y) * 2)
                 events.add(Event.Save(line, y, speed, own))
+                w.lastOurs = own
+                if (keeper.tips()) out(w, Restart.CORNER, line, y, events)
             } else {
                 w.ball = Vec(line + out * 0.6, y)
                 w.ballVel = Vec.ZERO
@@ -94,6 +104,7 @@ private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: M
             w.ballVel = Vec(-v.x * BALL_BOUNCE, v.y)
             val wide = if (!shot || own) null else if (y < GOAL.y) Side.LEFT else Side.RIGHT
             events.add(Event.EndWall(line, y, speed, wide))
+            out(w, if (w.lastOurs == own) Restart.CORNER else Restart.GOAL_KICK, line, y, events)
         }
     }
 }

@@ -14,6 +14,7 @@ private const val OUT_WINS = 0.3 // how often he gets the ball from the one who 
 private const val BEATEN = 2.5 // s he stands after missing it
 private const val OUT_DIVE = 6.0 // m/s: his dive at a shot when he is away from his line (#132)
 private const val OUT_SAVES = 0.45 // how often that dive can stop the ball; otherwise it goes past him, however near
+private const val TIPS = 0.35 // how many of his saves go behind the line, for a corner (#138)
 private const val CLEAR_WIDTH = 8.0 // m to either side of the middle of the pitch that he aims at
 
 // He stands at his place on the line and slides along it. `voyArmed` is false from the moment he shouts until the ball has gone away
@@ -38,6 +39,9 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         }
         return dive ?: KEEPER_SPEED
     }
+
+    // Whether a save of his goes behind the line.
+    internal fun tips() = match != null && match.nextDouble() < TIPS
 
     // He follows the ball's y (inside the band in front of the goal) at KEEPER_SPEED while the player dribbles, and at his dive speed
     // from the moment a shot is kicked until the ball is saved, hits a post or stops.
@@ -96,15 +100,17 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         pos = Vec(pos.x, pos.y + clamp(passes - pos.y, -OUT_DIVE * dt, OUT_DIVE * dt))
     }
 
-    // A shot that hits him away from his line: saved, and off to the middle.
+    // A shot that hits him away from his line: saved, and off to the middle, or behind for a corner.
     private fun block(w: World, draws: Random, events: MutableList<Event>) {
         events.add(Event.Save(w.ball.x, w.ball.y, hypot(w.ballVel.x, w.ballVel.y), own))
         clear(w, draws)
+        if (tips()) out(w, Restart.CORNER, goal.x, pos.y, events)
     }
 
     private fun clear(w: World, draws: Random) {
         w.ballVel = kicked(toward(w.ball, Vec(PITCH_L / 2, PITCH_W / 2 + draws.nextDouble(-CLEAR_WIDTH, CLEAR_WIDTH))))
         w.shot = false
+        w.lastOurs = own
         w.hasBall = false
         w.mate?.robbed()
         w.rivals.forEach { it.hasBall = false }

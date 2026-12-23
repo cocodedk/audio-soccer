@@ -189,7 +189,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
                 sink.play(Sound.GOAL)
                 sink.crowd(0.3)
             }
-            is Event.Voy, is Event.Here, Event.NoKick -> Unit // the voy and the "Here" are spoken (Game), not played
+            is Event.Voy, is Event.Here, is Event.Out, Event.NoKick -> Unit // spoken (Game), not played
         }
     }
 
