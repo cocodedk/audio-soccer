@@ -53,7 +53,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         when {
             draws == null -> follow(w, most)
             rest > 0 -> moving = false
-            atHim -> if (isOut && dist(pos, w.ball) <= KEEPER_REACH) block(w, draws, events) else follow(w, most)
+            atHim -> if (isOut && dist(pos, w.ball) <= KEEPER_REACH && dist(w.ball, goal) > dist(pos, goal)) block(w, draws, events) else follow(w, most)
             !w.shot && !ours && dist(w.ball, goal) < OUT_FROM -> comeOut(w, foeHas, draws, dt, events)
             isOut -> slide(line, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), OUT_SPEED * dt, KEEPER_SPEED * dt)
             else -> follow(w, most)

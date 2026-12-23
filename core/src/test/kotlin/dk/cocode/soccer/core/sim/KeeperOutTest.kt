@@ -110,7 +110,7 @@ class KeeperOutTest {
     fun aShotPastAKeeperWhoIsOutIsAGoal() {
         val w = world(0.5)
         own(w).pos = Vec(6.0, 15.0)
-        w.ball = Vec(4.0, 15.0)
+        w.ball = Vec(5.6, 15.0) // past him, though still within his reach
         w.ballVel = Vec(-KICK_SPEED, 0.0)
         w.shot = true
         assertEquals(1, run(w, 0.5).count { it is Event.Conceded })
