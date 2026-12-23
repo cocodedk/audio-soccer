@@ -60,5 +60,7 @@ Questions to the tester go by email from Outlook, in a short email that puts the
 is blind, missed questions buried in a thread, and found a form harder than email because he forgets things (the tester,
 2026-12-20). No Telegram (owner, 2026-12-20). What works for him decides: ask him, and change the way if he says so.
 What he asks for is built, released and mailed to him without asking the owner first; rules on what a player can reach still
-go to the owner (owner, 2026-12-22: "no need to ask every time"). The full match (#103) is decided with the tester, that rule
+go to the owner (owner, 2026-12-22: "no need to ask every time").
+The tester also checks the Persian (owner, 2026-12-23: "it is our tester that must check"): ask him to play in Persian and say
+what sounds wrong, never to read through `docs/persian-to-check.md`. The full match (#103) is decided with the tester, that rule
 included (owner, 2026-12-23: "you drive it and talk to" the tester).
