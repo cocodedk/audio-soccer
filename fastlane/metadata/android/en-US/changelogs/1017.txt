@@ -1,0 +1,1 @@
+Version 0.1.17. When you run with the ball, it no longer makes its rolling sound, so you hear the arrow buttons clearly. A small ding tells you that you got the ball, and a lower ding tells you that you lost it. You can hear both in Learn the sounds.
