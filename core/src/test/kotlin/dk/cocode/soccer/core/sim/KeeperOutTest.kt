@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.game.duelSetup
 import dk.cocode.soccer.core.game.toWorld
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -82,6 +83,27 @@ class KeeperOutTest {
         val events = mutableListOf<Event>()
         moveKeeper(w, DT, events)
         assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun aShotTheOtherWayPassesHimAndHeGoesBack() {
+        val w = world(0.5)
+        own(w).pos = Vec(4.0, 15.0)
+        w.ball = Vec(4.2, 15.0)
+        w.ballVel = Vec(KICK_SPEED, 0.0)
+        w.shot = true
+        assertFalse(run(w, 0.3).has<Event.Save>())
+        assertTrue(w.shot && own(w).pos.x < 4.0)
+    }
+
+    @Test
+    fun aShotAfterHeCameOutGetsADiveOfItsOwn() {
+        val k = Keeper(Vec(PITCH_L - KEEPER_X, 15.0), match = seeded(3))
+        val w = world(0.5)
+        val first = k.speed(shot = true)
+        k.move(w, DT, mutableListOf()) // out to the free ball
+        assertTrue(k.isOut)
+        assertNotEquals(first, k.speed(shot = true))
     }
 
     @Test

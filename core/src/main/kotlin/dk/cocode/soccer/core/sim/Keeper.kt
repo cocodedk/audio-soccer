@@ -34,10 +34,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
 
     // He follows the ball's y (inside the band in front of the goal) at KEEPER_SPEED while the player dribbles, and at his dive speed
     // from the moment a shot is kicked until the ball is saved, hits a post or stops.
-    private fun follow(w: World, dt: Double) {
-        val most = speed(w.shot && w.ballVel.x * (goal.x - PITCH_L / 2) > 0) * dt // a shot toward his end, not the other
-        slide(pos.x, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), 0.0, most)
-    }
+    private fun follow(w: World, most: Double) = slide(pos.x, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), 0.0, most)
 
     private fun slide(x: Double, y: Double, mostX: Double, mostY: Double) {
         val next = Vec(pos.x + clamp(x - pos.x, -mostX, mostX), pos.y + clamp(y - pos.y, -mostY, mostY))
@@ -50,14 +47,16 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         val ours = if (own) w.hasBall else rivalHas
         val foeHas = if (own) rivalHas else w.hasBall
         rest = max(0.0, rest - dt)
+        val atHim = w.shot && w.ballVel.x * (goal.x - PITCH_L / 2) > 0 // a shot toward his end, not the other
+        val most = speed(atHim) * dt // asked each step, so that every shot gets a dive of its own
         val draws = match
         when {
-            draws == null -> follow(w, dt)
+            draws == null -> follow(w, most)
             rest > 0 -> moving = false
-            w.shot -> if (isOut && dist(pos, w.ball) <= KEEPER_REACH) block(w, draws, events) else follow(w, dt)
-            !ours && dist(w.ball, goal) < OUT_FROM -> comeOut(w, foeHas, draws, dt, events)
+            atHim -> if (isOut && dist(pos, w.ball) <= KEEPER_REACH) block(w, draws, events) else follow(w, most)
+            !w.shot && !ours && dist(w.ball, goal) < OUT_FROM -> comeOut(w, foeHas, draws, dt, events)
             isOut -> slide(line, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), OUT_SPEED * dt, KEEPER_SPEED * dt)
-            else -> follow(w, dt)
+            else -> follow(w, most)
         }
     }
 
