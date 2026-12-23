@@ -1,0 +1,1 @@
+Version 0.1.18. The arrow buttons now come in two sizes: choose Arrow button size in Settings, normal or small. One finger can hold two buttons: put them side by side with Arrange the arrow buttons, for example up beside left, and press where they meet to run diagonally. You hear the sounds of both buttons.
