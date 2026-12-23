@@ -44,8 +44,8 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
 
     internal fun move(w: World, dt: Double, events: MutableList<Event>) {
         val rivalHas = w.rivalsHaveBall
-        val ours = if (own) w.hasBall else rivalHas
-        val foeHas = if (own) rivalHas else w.hasBall
+        val ours = if (own) w.oursHaveBall else rivalHas
+        val foeHas = if (own) rivalHas else w.oursHaveBall
         rest = max(0.0, rest - dt)
         val atHim = w.shot && w.ballVel.x * (goal.x - PITCH_L / 2) > 0 // a shot toward his end, not the other
         val most = speed(atHim) * dt // asked each step, so that every shot gets a dive of its own
@@ -82,6 +82,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         w.ballVel = kicked(toward(w.ball, Vec(PITCH_L / 2, PITCH_W / 2 + draws.nextDouble(-CLEAR_WIDTH, CLEAR_WIDTH))))
         w.shot = false
         w.hasBall = false
+        w.mate?.robbed()
         w.rivals.forEach { it.hasBall = false }
     }
 }

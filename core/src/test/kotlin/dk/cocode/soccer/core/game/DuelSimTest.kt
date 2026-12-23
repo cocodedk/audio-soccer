@@ -5,6 +5,7 @@ import dk.cocode.soccer.core.cues.SideWord
 import dk.cocode.soccer.core.cues.lineUpWord
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.dist
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -15,9 +16,9 @@ private const val FRAME = 1.0 / 60
 class DuelSimTest {
     private class Score(val mine: Int, val theirs: Int)
 
-    private fun play(seed: Int, delay: Int, strength: Strength = Strength.MEDIUM): Score {
+    private fun play(seed: Int, delay: Int, strength: Strength = Strength.MEDIUM, level: Int = DUEL_LEVEL, passes: Boolean = false): Score {
         val h = GameHarness(seed, strength = strength)
-        h.game.startLevel(DUEL_LEVEL)
+        h.game.startLevel(level)
         val heard = ArrayDeque<SideWord>()
         var word: SideWord? = null
         var frames = 0
@@ -27,6 +28,10 @@ class DuelSimTest {
             val late = if (heard.size > delay) heard.removeFirst() else SideWord.AHEAD
             val dir = when {
                 !w.hasBall -> dirOf.getValue(late)
+                passes && w.rivals.any { dist(it.pos, w.player) < 4 } && w.mate!!.pos.x > w.ball.x + 3 -> {
+                    h.game.action(Action.KICK)
+                    dirOf.getValue(if (w.mate!!.pos.y < w.ball.y) SideWord.LEFT else SideWord.RIGHT)
+                }
                 w.ball.x > 50 -> { h.game.action(Action.KICK); dirOf.getValue(SideWord.RIGHT) } // across the keeper
                 w.ball.y < 12.2 -> dirOf.getValue(SideWord.RIGHT)
                 w.ball.y > 13.8 -> dirOf.getValue(SideWord.LEFT)
@@ -52,5 +57,16 @@ class DuelSimTest {
     fun theStrongerHeIsTheMoreOfTheGoalsAreHis() {
         val margins = Strength.entries.map { strength -> (1..15).map { play(it, 36, strength) }.sumOf { it.mine - it.theirs } }
         assertTrue(margins[0] > margins[1] + 15 && margins[1] > margins[2] + 15, "$margins")
+    }
+
+    // Over 400 matches a setting passing was worth about a third of a goal a match. These 60 are too few to show that, so they only
+    // guard against passing costing half a goal a match.
+    @Test
+    fun inTwoAgainstTwoBothSidesScoreAndPassingCostsNothing() {
+        fun margin(passes: Boolean) = listOf(18, 36).flatMap { delay -> (1..30).map { play(it, delay, level = TEAM_LEVEL, passes = passes) } }
+            .also { scores -> assertTrue(scores.sumOf { it.mine } > 60 && scores.sumOf { it.theirs } > 60) }
+            .sumOf { it.mine - it.theirs }
+        val (alone, passing) = margin(passes = false) to margin(passes = true)
+        assertTrue(passing > alone - 30, "$passing with passes, $alone without")
     }
 }

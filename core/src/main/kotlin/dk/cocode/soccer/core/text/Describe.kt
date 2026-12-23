@@ -70,6 +70,7 @@ fun whereText(w: World, s: GameStrings): String {
         s.whereBall(clockTo(p, w.ball, s)),
         s.whereGuide(guideText(p, s, from)),
         w.keeper?.let { s.whereKeeper(clockTo(p, it.pos, s)) },
+        w.mate?.let { s.whereMate(clockTo(p, it.pos, s)) },
     ) + w.rivals.map { s.whereRival(clockTo(p, it.pos, s)) }
     return places.joinToString(" ")
 }

@@ -97,6 +97,14 @@ internal object EnGame : GameStrings {
         else -> "You lost $you to $rival."
     }
 
+    // the two-against-two match
+    override val teamIntro = "Two against two. You have five minutes. Hold left or right and kick to pass to your teammate."
+    override fun here(side: String) = "Here, $side!"
+    override val mateBall = "Your teammate has the ball"
+    override val matePasses = "Pass to you!"
+    override val mateShoots = "Your teammate shoots!"
+    override fun whereMate(pos: String) = "Teammate $pos."
+
     // the sound tour
     override val learnEnd = "That is all the sounds."
     override val learnCalls = "A voice calls where the target is."
@@ -110,6 +118,7 @@ internal object EnGame : GameStrings {
     override val learnGot = "You get the ball."
     override val learnLost = "Your opponent gets the ball."
     override val learnFree = "Nobody has the ball."
+    override val learnMate = "Your teammate gets the ball."
 }
 
 private fun plural(n: Int, word: String) = "$n $word" + if (n == 1) "" else "s"

@@ -3,7 +3,7 @@
 Audio Soccer is a football game you play by ear, for blind and low-vision players. In three levels
 you find the ball, score a goal and beat the keeper, and a speed drill of ten stages has you stop a ball rolling at your goal.
 In the match you have five minutes to score as many goals as you can, and one against one you play five minutes against an
-opponent who takes the ball and shoots at your goal.
+opponent who takes the ball and shoots at your goal. Two against two, you have a teammate to pass to.
 
 It is an Android app that speaks for itself, in English or Persian. A free trial of the same three
 levels plays in a web browser on a computer.
@@ -96,7 +96,7 @@ During play:
 
 - Drag a finger anywhere on the screen to run. Up the screen is toward the goal.
 - Or turn on Arrow buttons in Settings: hold a button to run that way (just beside it works too), and arrange the buttons where you want them. They come in two sizes, and one finger holds two buttons where they are side by side, to run diagonally.
-- Choose an easy, medium or hard opponent for one against one in Settings.
+- Choose easy, medium or hard opponents for one against one and two against two in Settings.
 - Choose what a rolling ball sounds like in Settings: a rattle, or a ball rolling on wood, tiles or glass.
 - Tap to kick.
 - Tap with two fingers to hear where you are.

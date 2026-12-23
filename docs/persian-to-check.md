@@ -47,7 +47,15 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | learnGot, in FaGame.kt, new #114 | You get the ball. | توپ را می‌گیرید. |
 | learnLost, in FaGame.kt, reworded #121 | Your opponent gets the ball. | حریف توپ را می‌گیرد. |
 | learnFree, in FaGame.kt, new #121 | Nobody has the ball. | توپ دست هیچ‌کس نیست. |
-| opponent(strength), in FaUi.kt, new #127 | One against one, opponent: easy, medium, hard | یک به یک، حریف: آسان، متوسط، سخت |
+| opponent(strength), in FaUi.kt, new #129 | Opponents: easy, medium, hard | حریف‌ها: آسان، متوسط، سخت |
+| team, in FaUi.kt, new #129 | Two against two: five minutes with a teammate | دو به دو: پنج دقیقه با یک هم‌تیمی |
+| teamIntro, in FaGame.kt, new #129 | Two against two. You have five minutes. Hold left or right and kick to pass to your teammate. | دو به دو. پنج دقیقه وقت دارید. برای پاس به هم‌تیمی، چپ یا راست را نگه دارید و شوت کنید. |
+| here(side), in FaGame.kt, new #129 | Here, {side}! | اینجا، {side}! |
+| mateBall, in FaGame.kt, new #129 | Your teammate has the ball | توپ دست هم‌تیمی شماست |
+| matePasses, in FaGame.kt, new #129 | Pass to you! | پاس به شما! |
+| mateShoots, in FaGame.kt, new #129 | Your teammate shoots! | هم‌تیمی شما شوت می‌زند! |
+| whereMate(pos), in FaGame.kt, new #129 | Teammate {pos}. | هم‌تیمی {pos}. |
+| learnMate, in FaGame.kt, new #129 | Your teammate gets the ball. | هم‌تیمی شما توپ را می‌گیرد. |
 | duel, in FaUi.kt, new #111 | One against one: five minutes against an opponent | یک به یک: پنج دقیقه در برابر یک حریف |
 | duelIntro, in FaGame.kt, new #111 | One against one. You have five minutes. Score more goals than your opponent. | یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید. |
 | rivalBall, in FaGame.kt, new #111 | Your opponent has the ball | توپ دست حریف است |

@@ -82,10 +82,15 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
 
     // A small ding each time the ball changes hands, one for each who can have it, nobody too (the tester, #114, #121).
     private fun possession(w: World, events: List<Event>) {
-        val now = if (w.hasBall) Sound.GOT_BALL else if (w.rivalsHaveBall) Sound.LOST_BALL else Sound.FREE_BALL
+        val now = when {
+            w.hasBall -> Sound.GOT_BALL
+            w.oursHaveBall -> Sound.MATE_BALL
+            w.rivalsHaveBall -> Sound.LOST_BALL
+            else -> Sound.FREE_BALL
+        }
         if (ding != null && now != ding) sink.play(now)
         ding = now
-        kicked = now == Sound.FREE_BALL && (kicked || events.any { it is Event.Kick || it is Event.RivalKick || it is Event.Clear })
+        kicked = now == Sound.FREE_BALL && (kicked || events.any { it is Event.Kick || it is Event.MateKick || it is Event.RivalKick || it is Event.Clear })
     }
 
     // A sound at `at`, heard by the player: the distance fixes its gain, the side its pan.
@@ -166,6 +171,8 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
             is Event.Take -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.Tap -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.RivalTake -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
+            is Event.MateTake -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
+            is Event.MateKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.Kick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.Clear -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.RivalKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
@@ -181,7 +188,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
                 sink.play(Sound.GOAL)
                 sink.crowd(0.3)
             }
-            is Event.Voy, Event.NoKick -> Unit // the keeper's voy is spoken (Game), not played
+            is Event.Voy, is Event.Here, Event.NoKick -> Unit // the voy and the "Here" are spoken (Game), not played
         }
     }
 

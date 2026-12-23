@@ -20,6 +20,7 @@ interface UiStrings {
     val levelNames: List<String> // the level items, in order
     val match: String // the Home item that starts the match
     val duel: String // the Home item that starts the one-against-one match
+    val team: String // and the two-against-two (#129)
     val speedDrill: String // the Home item that opens the drill's stages
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String

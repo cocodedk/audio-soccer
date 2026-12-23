@@ -7,6 +7,7 @@
 - Three levels: find the ball, score a goal and beat the keeper (three rounds each), and a speed drill of ten stages, each one ball rolling at your goal, each stage faster than the one before.
 - A match: five minutes against the keeper to score as many goals as you can.
 - One against one: five minutes against an opponent who takes the ball and shoots at your goal, with a keeper in each goal.
+- Two against two: the same with a teammate on each side. Yours calls when a pass would reach him.
 - Made by Babak Bandpey, Cocode (https://cocode.dk). Source code under the Apache-2.0 licence.
 
 ## Pages

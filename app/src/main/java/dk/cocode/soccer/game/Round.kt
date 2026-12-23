@@ -33,7 +33,7 @@ import kotlin.random.Random
 private const val POSITION_EVERY = 1.0 // seconds between the player's position in the log
 
 // Where the pieces on the pitch are, for drawing: the world as the screen needs it.
-data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: Boolean, val rivals: List<Vec> = emptyList(), val ownKeeper: Vec? = null)
+data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: Boolean, val rivals: List<Vec> = emptyList(), val ownKeeper: Vec? = null, val mate: Vec? = null)
 
 // One level in play: the game, and what the shell adds around it each frame. A won round plays the fanfare. The game's events
 // go to the soundscape, the line-up and the log, the cues speak what they see, and the line-up buzzes the phone. Each of them
@@ -67,7 +67,7 @@ internal class Round(
 
     val logs = mutableListOf<RoundLog>() // one for each round begun, for the player to send us if they like (#79)
 
-    val pitch: Pitch? get() = game.world?.let { Pitch(it.player, it.ball, it.keeper?.pos, it.hasBall, it.rivals.map(Rival::pos), it.ownKeeper?.pos) }
+    val pitch: Pitch? get() = game.world?.let { Pitch(it.player, it.ball, it.keeper?.pos, it.hasBall, it.rivals.map(Rival::pos), it.ownKeeper?.pos, it.mate?.pos) }
 
     fun start() {
         game.startLevel(level)

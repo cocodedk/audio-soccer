@@ -15,7 +15,7 @@ class SessionEngineRetryTest {
         r.leaveAndReturn()
         assertEquals(Screen.Home, r.screen)
         assertEquals(listOf(r.en.greeting), r.spoken)
-        assertEquals(r.en.levelNames.size + 6, r.items.size)
+        assertEquals(r.en.levelNames.size + 7, r.items.size)
         r.start(1)
         assertEquals(Screen.Play(1), r.screen)
     }
