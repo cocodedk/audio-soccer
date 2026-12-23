@@ -87,6 +87,8 @@ internal object FaGame : GameStrings {
     override val duelIntro = "یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید."
     override val rivalBall = "توپ دست حریف است"
     override val rivalShoots = "شوت!"
+    override val ownClears = "دروازه‌بان شما توپ را دور کرد"
+    override val keeperClears = "دروازه‌بان حریف توپ را دور کرد"
     override val ownSaved = "دروازه‌بان شما گرفت!"
     override val conceded = "گل برای حریف!"
     override fun score(you: Int, rival: Int) = digits("شما $you، حریف $rival.")

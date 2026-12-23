@@ -1,28 +1,13 @@
 package dk.cocode.soccer.core.sim
 
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.random.Random
 import kotlin.math.sign
 import kotlin.math.sin
 
 // PURE game world, from prototype/js/world.js: player and ball physics, possession, keeper, events.
 // No Android, no audio.
-
-// The keeper: he stands at KEEPER_X and slides along the goal line. `voyArmed` is false from the moment
-// he shouts until the ball has gone away again, so he shouts once per approach. dives: he dives at
-// shots, each at a speed drawn from it; without it he stands still for them.
-class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = true, private val dives: Random? = null) {
-    private var dive: Double? = null // m/s toward the shot on its way
-
-    internal fun speed(shot: Boolean): Double {
-        if (!shot) dive = null
-        else if (dive == null) dive = dives?.nextDouble(DIVE_SLOW, DIVE_FAST) ?: 0.0
-        return dive ?: KEEPER_SPEED
-    }
-}
 
 class World(
     var player: Vec,
@@ -131,35 +116,11 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
         return false
     }
     val d = kickDir(w.ball, dir)
-    w.ballVel = Vec(d.x * KICK_SPEED, d.y * KICK_SPEED)
+    w.ballVel = kicked(d)
     w.shot = true
     w.hasBall = false
     events.add(Event.Kick(w.ball.x, w.ball.y))
     return true
-}
-
-// The keeper follows the ball's y (inside the band in front of the goal) at KEEPER_SPEED while the
-// player dribbles, and at his dive speed from the moment a shot is kicked until the ball is saved, hits a
-// post or stops. He still shouts voy as a shot comes in. (The keeper of the player's own goal does not shout.)
-private fun follow(w: World, k: Keeper, dt: Double) {
-    val atHim = w.shot && w.ballVel.x * (k.pos.x - PITCH_L / 2) > 0 // toward his end, not the other
-    val most = k.speed(atHim) * dt
-    val move = clamp(clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y) - k.pos.y, -most, most)
-    k.pos = Vec(k.pos.x, k.pos.y + move)
-    k.moving = abs(move) > 1e-6
-}
-
-fun moveKeeper(w: World, dt: Double, events: MutableList<Event>) {
-    w.ownKeeper?.let { follow(w, it, dt) }
-    val k = w.keeper ?: return
-    follow(w, k, dt)
-    val dg = dist(w.ball, GOAL)
-    if (k.voyArmed && dg < VOY_DIST) {
-        k.voyArmed = false
-        events.add(Event.Voy(k.pos.x, k.pos.y))
-    } else if (!k.voyArmed && dg > VOY_REARM) {
-        k.voyArmed = true
-    }
 }
 
 // One simulation step: `dir` is the unit direction the player runs in (none when standing), `kick`

@@ -52,6 +52,8 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | rivalBall, in FaGame.kt, new #111 | Your opponent has the ball | توپ دست حریف است |
 | rivalShoots, in FaGame.kt, new #111 | Shot! | شوت! |
 | conceded, in FaGame.kt, new #111 | Goal for your opponent! | گل برای حریف! |
+| ownClears, in FaGame.kt, new #122 | Your keeper kicks it away | دروازه‌بان شما توپ را دور کرد |
+| keeperClears, in FaGame.kt, new #122 | The other keeper kicks it away | دروازه‌بان حریف توپ را دور کرد |
 | ownSaved, in FaGame.kt, new #111 | Your keeper saved it! | دروازه‌بان شما گرفت! |
 | score(you, rival), in FaGame.kt, new #111 | You {n}, opponent {m}. | شما {n}، حریف {m}. |
 | whereRival(pos), in FaGame.kt, new #111 | Opponent {pos}. | حریف {pos}. |

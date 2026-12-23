@@ -79,7 +79,7 @@ private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: M
             events.add(Event.Post(line, if (y < GOAL.y) POST_LEFT else POST_RIGHT, speed))
         }
         LineOutcome.GOAL ->
-            if (keeper != null && abs(keeper.pos.y - y) <= KEEPER_REACH) {
+            if (keeper != null && !keeper.isOut && abs(keeper.pos.y - y) <= KEEPER_REACH) {
                 w.ball = Vec(keeper.pos.x - out * 1.5, y)
                 w.ballVel = Vec(-out * abs(v.x) * SAVE_BOUNCE, v.y * 0.3 + (y - keeper.pos.y) * 2)
                 events.add(Event.Save(line, y, speed, own))

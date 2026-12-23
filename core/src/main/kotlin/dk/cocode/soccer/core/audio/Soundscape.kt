@@ -85,7 +85,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         val now = if (w.hasBall) Sound.GOT_BALL else if (w.rival?.hasBall == true) Sound.LOST_BALL else Sound.FREE_BALL
         if (ding != null && now != ding) sink.play(now)
         ding = now
-        kicked = now == Sound.FREE_BALL && (kicked || events.any { it is Event.Kick || it is Event.RivalKick })
+        kicked = now == Sound.FREE_BALL && (kicked || events.any { it is Event.Kick || it is Event.RivalKick || it is Event.Clear })
     }
 
     // A sound at `at`, heard by the player: the distance fixes its gain, the side its pan.
@@ -167,6 +167,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
             is Event.Tap -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.RivalTake -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.Kick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
+            is Event.Clear -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.RivalKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.Conceded -> sink.play(Sound.CONCEDED)
             is Event.Bump -> spatial(if (e.side == Side.END) Sound.END_WALL else Sound.BOARD, w, Vec(e.x, e.y), 0.8)

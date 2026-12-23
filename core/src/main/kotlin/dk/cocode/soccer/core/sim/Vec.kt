@@ -53,3 +53,9 @@ internal fun toward(from: Vec, to: Vec): Vec {
     val d = dist(from, to)
     return if (d == 0.0) Vec.ZERO else Vec((to.x - from.x) / d, (to.y - from.y) / d)
 }
+
+// The point d metres from here in the unit direction way.
+internal fun Vec.along(way: Vec, d: Double) = Vec(x + way.x * d, y + way.y * d)
+
+// The velocity of a ball kicked in the unit direction way.
+internal fun kicked(way: Vec) = Vec.ZERO.along(way, KICK_SPEED)

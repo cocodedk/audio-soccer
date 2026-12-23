@@ -1,0 +1,102 @@
+package dk.cocode.soccer.core.sim
+
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.random.Random
+
+// The keepers. In the levels and the five-minute match he slides along his goal line. In the one-against-one match (#111, #122) he
+// also dives at shots, and comes out to take the ball and kick it to the middle.
+
+private const val OUT_FROM = 14 // m from the middle of his goal: a ball this near brings him out
+private const val OUT_SPEED = 2.6 // m/s: slower than the player, so he can be passed
+private const val OUT_WINS = 0.3 // how often he gets the ball from the one who has it
+private const val BEATEN = 2.5 // s he stands after missing it
+private const val CLEAR_WIDTH = 8.0 // m to either side of the middle of the pitch that he aims at
+
+// He stands at his place on the line and slides along it. `voyArmed` is false from the moment he shouts until the ball has gone away
+// again, so he shouts once per approach. match: the draws of a keeper of the one-against-one match; without it he stands still for
+// shots and stays on his line.
+class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = true, private val match: Random? = null) {
+    private val line = pos.x
+    private val own = line < PITCH_L / 2 // the player's keeper
+    private val goal = if (own) OWN_GOAL else GOAL
+    private var dive: Double? = null // m/s toward the shot on its way
+    private var rest = 0.0 // seconds he still stands
+
+    val isOut: Boolean get() = abs(pos.x - line) > 1e-6
+
+    internal fun speed(shot: Boolean): Double {
+        if (!shot) dive = null
+        else if (dive == null) dive = match?.nextDouble(DIVE_SLOW, DIVE_FAST) ?: 0.0
+        return dive ?: KEEPER_SPEED
+    }
+
+    // He follows the ball's y (inside the band in front of the goal) at KEEPER_SPEED while the player dribbles, and at his dive speed
+    // from the moment a shot is kicked until the ball is saved, hits a post or stops.
+    private fun follow(w: World, dt: Double) {
+        val most = speed(w.shot && w.ballVel.x * (goal.x - PITCH_L / 2) > 0) * dt // a shot toward his end, not the other
+        slide(pos.x, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), 0.0, most)
+    }
+
+    private fun slide(x: Double, y: Double, mostX: Double, mostY: Double) {
+        val next = Vec(pos.x + clamp(x - pos.x, -mostX, mostX), pos.y + clamp(y - pos.y, -mostY, mostY))
+        moving = dist(next, pos) > 1e-6
+        pos = next
+    }
+
+    internal fun move(w: World, dt: Double, events: MutableList<Event>) {
+        val rivalHas = w.rival?.hasBall == true
+        val ours = if (own) w.hasBall else rivalHas
+        val foeHas = if (own) rivalHas else w.hasBall
+        rest = max(0.0, rest - dt)
+        val draws = match
+        when {
+            draws == null -> follow(w, dt)
+            rest > 0 -> moving = false
+            w.shot -> if (isOut && dist(pos, w.ball) <= KEEPER_REACH) block(w, draws, events) else follow(w, dt)
+            !ours && dist(w.ball, goal) < OUT_FROM -> comeOut(w, foeHas, draws, dt, events)
+            isOut -> slide(line, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), OUT_SPEED * dt, KEEPER_SPEED * dt)
+            else -> follow(w, dt)
+        }
+    }
+
+    private fun comeOut(w: World, foeHas: Boolean, draws: Random, dt: Double, events: MutableList<Event>) {
+        if (dist(pos, w.ball) >= DRIBBLE_DIST) {
+            pos = pos.along(toward(pos, w.ball), OUT_SPEED * dt)
+            moving = true
+        } else if (foeHas && draws.nextDouble() >= OUT_WINS) {
+            rest = BEATEN
+        } else if (hypot(w.ballVel.x, w.ballVel.y) <= TAKE_MAX_SPEED) {
+            clear(w, draws)
+            events.add(Event.Clear(w.ball.x, w.ball.y, own))
+        }
+    }
+
+    // A shot that hits him away from his line: saved, and off to the middle.
+    private fun block(w: World, draws: Random, events: MutableList<Event>) {
+        events.add(Event.Save(w.ball.x, w.ball.y, hypot(w.ballVel.x, w.ballVel.y), own))
+        clear(w, draws)
+    }
+
+    private fun clear(w: World, draws: Random) {
+        w.ballVel = kicked(toward(w.ball, Vec(PITCH_L / 2, PITCH_W / 2 + draws.nextDouble(-CLEAR_WIDTH, CLEAR_WIDTH))))
+        w.shot = false
+        w.hasBall = false
+        w.rival?.hasBall = false
+    }
+}
+
+// Both keepers of a step. The one of the goal the player attacks shouts voy as the ball comes near; the player's own does not.
+fun moveKeeper(w: World, dt: Double, events: MutableList<Event>) {
+    w.ownKeeper?.move(w, dt, events)
+    val k = w.keeper ?: return
+    k.move(w, dt, events)
+    val dg = dist(w.ball, GOAL)
+    if (k.voyArmed && dg < VOY_DIST) {
+        k.voyArmed = false
+        events.add(Event.Voy(k.pos.x, k.pos.y))
+    } else if (!k.voyArmed && dg > VOY_REARM) {
+        k.voyArmed = true
+    }
+}

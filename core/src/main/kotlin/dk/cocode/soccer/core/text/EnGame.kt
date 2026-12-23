@@ -85,6 +85,8 @@ internal object EnGame : GameStrings {
     override val duelIntro = "One against one. You have five minutes. Score more goals than your opponent."
     override val rivalBall = "Your opponent has the ball"
     override val rivalShoots = "Shot!"
+    override val ownClears = "Your keeper kicks it away"
+    override val keeperClears = "The other keeper kicks it away"
     override val ownSaved = "Your keeper saved it!"
     override val conceded = "Goal for your opponent!"
     override fun score(you: Int, rival: Int) = "You $you, opponent $rival."
