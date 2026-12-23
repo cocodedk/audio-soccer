@@ -1,0 +1,1 @@
+Version 0.1.15. New on the main menu: the match. You have five minutes against the keeper to score as many goals as you can. After each goal you get the ball again in your own half, and the time waits until you move. At the end you hear how many goals you scored, and the menu tells you your best result. Tap with two fingers to hear your goals and the time left.

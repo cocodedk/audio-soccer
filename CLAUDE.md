@@ -42,6 +42,7 @@ below 100%) wired into `buildSmoke` and the pre-push hook. Every change ships wi
 ### 6. Notes stay out of this repo
 `memory/` is a symlink into the private `vaults` repo (`~/vaults/audio-soccer/`). Never commit
 `memory/` or anything in it here.
+Scripts an agent writes for its work here are saved in `memory/tools/`, never in `/tmp`, which a restart clears (owner, 2026-12-23).
 
 ## Per-change workflow
 code + tests → `/simplify` once → `./gradlew test koverVerify` → commit → review → push (the pre-push
