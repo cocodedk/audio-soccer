@@ -19,7 +19,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     internal var strength = Strength.MEDIUM
     private var rest = 0.0
     private var voyArmed = true
-    private var passes = false
+    private var passes: Boolean? = null // drawn when he first runs with the ball
 
     // The player took the ball from him.
     internal fun robbed() {
@@ -45,7 +45,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
 
     private fun wait(w: World, dt: Double) {
         val to = waitingAt(w.ball, RIVAL_SHOT_X)
-        moving = dist(pos, to) > strength.speed * dt
+        moving = !w.flying && dist(pos, to) > strength.speed * dt
         if (moving) run(toward(pos, to), strength.speed, dt)
     }
 
@@ -69,14 +69,14 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         w.hasBall = false
         w.shot = false
         hasBall = true
-        passes = w.rivals.size > 1 && rand.nextDouble() < PASSES
+        passes = null
         events.add(Event.RivalTake(w.ball.x, w.ball.y))
     }
 
     private fun attack(w: World, other: Rival?, dt: Double, events: MutableList<Event>) {
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
         val pressed = listOfNotNull(w.player, w.mate?.pos).any { dist(it, pos) < CROWDED }
-        if (other != null && passes && pressed) return kick(w, passed(w.ball, other.pos), shot = false, events)
+        if (other != null && pressed && (passes ?: (rand.nextDouble() < PASSES).also { passes = it })) return kick(w, passed(w.ball, other.pos), shot = false, events)
         val way = toward(pos, OWN_GOAL)
         run(way, strength.dribble, dt)
         w.carry(pos, way, strength.dribble)

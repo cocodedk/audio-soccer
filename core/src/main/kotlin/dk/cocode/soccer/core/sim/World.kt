@@ -34,6 +34,9 @@ class World(
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
     val mateHasBall: Boolean get() = mate?.hasBall == true
     val oursHaveBall: Boolean get() = hasBall || mateHasBall
+
+    // The ball was kicked and is too fast to take: who waits for a pass stands still for it.
+    val flying: Boolean get() = !oursHaveBall && !rivalsHaveBall && hypot(ballVel.x, ballVel.y) > TAKE_MAX_SPEED
 }
 
 fun createWorld(player: Vec, ball: Vec, hasBall: Boolean = false, keeper: Boolean = false): World =

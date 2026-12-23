@@ -49,6 +49,36 @@ class PairTest {
     }
 
     @Test
+    fun theOneWhoStartsWithTheBallPassesToo() {
+        val w = duelSetup(rivalStarts = true, Always(0.1), team = true).toWorld()
+        w.player = w.rivals.first().pos
+        w.rest = 5.0
+        assertTrue(run(w, 0.3).ofType<Event.RivalKick>().single().pass)
+    }
+
+    @Test
+    fun whoWaitsForAPassStandsStillWhileItComes() {
+        val w = world(0.5)
+        w.player = Vec(20.0, 10.0)
+        w.ball = Vec(20.5, 10.0)
+        w.hasBall = false
+        w.ballVel = Vec(KICK_SPEED, 0.0)
+        val mate = checkNotNull(w.mate)
+        mate.pos = Vec(40.0, 13.0)
+        w.rivals.last().pos = Vec(55.0, 25.0)
+        w.rivals.first().pos = Vec(30.0, 25.0)
+        step(w, DT)
+        assertFalse(mate.moving || w.rivals.last().moving)
+    }
+
+    @Test
+    fun nearTheGoalTheTeammateWaitsOnTheLineOfTheKick() {
+        val at = waitingAt(Vec(48.0, 10.0), 54.0)
+        close(54.0, at.x)
+        close(10.0 + 6 * kotlin.math.tan(KICK_ANGLE), at.y)
+    }
+
+    @Test
     fun theTeammateCallsOnceFromTheSideWhereAKickReachesHim() {
         for ((y, side) in listOf(10.0 to Side.RIGHT, 20.0 to Side.LEFT)) {
             val w = world(0.5)

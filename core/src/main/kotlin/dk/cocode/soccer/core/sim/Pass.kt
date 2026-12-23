@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.sim
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -28,7 +29,7 @@ internal fun shotAt(ball: Vec, goalX: Double, rand: Random): Vec =
 // kick with Left or Right held.
 internal fun waitingAt(ball: Vec, last: Double): Vec {
     val ahead = if (last > PITCH_L / 2) min(AHEAD, max(0.0, last - ball.x)) else -min(AHEAD, max(0.0, ball.x - last))
-    val aside = tan(KICK_ANGLE) * AHEAD
+    val aside = tan(KICK_ANGLE) * abs(ahead)
     return Vec(ball.x + ahead, if (ball.y < PITCH_W / 2) ball.y + aside else ball.y - aside)
 }
 

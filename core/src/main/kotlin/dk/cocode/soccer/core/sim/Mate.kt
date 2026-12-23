@@ -41,6 +41,7 @@ class Mate(var pos: Vec, private val rand: Random) {
             hasBall -> attack(w, dt, events)
             !w.hasBall && canTake(w) -> take(w, events)
             !w.hasBall && dist(pos, w.ball) < dist(w.player, w.ball) -> run(w.ball, dt)
+            w.flying -> moving = false
             else -> {
                 run(waitingAt(w.ball, MATE_SHOT_X), dt)
                 if (w.hasBall) call(w, events)
