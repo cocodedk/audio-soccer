@@ -88,8 +88,8 @@ internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, ke
     it.reach = reach
     it.rival = rival
     if (rival != null) {
-        it.keeper = Keeper(Vec(KEEPER_X, GOAL.y), dives = rival.rand)
-        it.ownKeeper = Keeper(Vec(PITCH_L - KEEPER_X, GOAL.y), dives = rival.rand)
+        it.keeper = Keeper(Vec(KEEPER_X, GOAL.y), match = rival.rand)
+        it.ownKeeper = Keeper(Vec(PITCH_L - KEEPER_X, GOAL.y), match = rival.rand)
     }
 }
 

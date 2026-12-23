@@ -83,6 +83,8 @@ interface GameStrings {
     val rivalBall: String // the opponent took the ball
     val rivalShoots: String
     val conceded: String
+    val ownClears: String // the player's keeper came out and kicked the ball away
+    val keeperClears: String // and the other one
     val ownSaved: String // the keeper of the player's own goal
     fun score(you: Int, rival: Int): String // after a goal, and in the where line
     fun whereRival(pos: String): String
@@ -100,4 +102,5 @@ interface GameStrings {
     val learnVoy: String
     val learnGot: String
     val learnLost: String
+    val learnFree: String
 }

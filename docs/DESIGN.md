@@ -158,8 +158,8 @@ upper ones:
 
 1. **Ball**: a continuous rattle while it moves, faster when the ball is faster. Kicks, boards,
    posts and net. Never ducked. While the player has the ball it rolls
-   silently, so that the arrow buttons are heard; a small ding says they got it, a lower one that they lost it (the tester,
-   #114). In Settings the player can choose a steady sound without gaps in place of the
+   silently, so that the arrow buttons are heard; small dings say who has it now: the player, the
+   opponent (lower) or nobody (two quick ones). A kicked ball fades as it goes away from the player (the tester, #114, #121). In Settings the player can choose a steady sound without gaps in place of the
    rattle: a ball with small bumps rolling on wood, on tiles or on glass (#75, #87, #90, asked for by a tester). They are
    made in code to resemble two sounds the tester sent (about 20 knocks a second over a trace of noise, #93), are as loud at any
    speed, and are at least 50% louder than the sounds around them. Each is heard for a moment when chosen. The arrow
@@ -272,7 +272,10 @@ replaces the earlier rule that TalkBack always stays on.
   automatic keeper in each goal. The opponent runs to the ball, takes it, runs at the player's goal and shoots; he is slower than
   the player, and slower still with the ball. The player takes the ball by coming within 1.2 m of it; the opponent gets it from a
   player who has it about four times in ten. Whoever loses it stands off for 1.5 seconds. Each keeper dives at a shot at a speed
-  drawn anew, so a corner shot is saved some of the time. Only the opponent's footsteps are heard, not the keepers'. After a goal
+  drawn anew, so a corner shot is saved some of the time. A keeper also comes out when the ball is within 14 m of his goal and
+  his own side does not have it, takes it and kicks it to the middle (the tester, 2026-12-23, #122). From the one who has it he
+  gets it three times in ten; when he misses he stands for 2.5 seconds, and his goal is open. The opponent's footsteps are
+  heard, and those of a keeper who has come out: the player's keeper steps like the player, the other like the opponent. After a goal
   the one who conceded starts with the ball, and nothing moves before the player does. It can be won, drawn or lost.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and

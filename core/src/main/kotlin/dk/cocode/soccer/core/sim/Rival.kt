@@ -10,7 +10,7 @@ import kotlin.random.Random
 private const val RIVAL_SPEED = 3.0 // m/s, against PLAYER_SPEED 4
 private const val RIVAL_DRIBBLE = 2.4 // m/s with the ball
 private const val RIVAL_CARRY = 0.6 // m: the ball is this far ahead of him
-private const val RIVAL_SHOT_X = 10.0 // m from the player's goal line: where he shoots
+private const val RIVAL_SHOT_X = 6.0 // m from the player's goal line: where he shoots
 private const val RIVAL_WIDE = 0.8 // m: he may miss the goal by this much
 private const val TACKLE_WINS = 0.4 // how often he gets the ball from a player who has it
 private const val STAND_OFF = 1.5 // s: who loses the ball, or misses it, cannot take it for this long
@@ -36,7 +36,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     }
 
     private fun run(way: Vec, speed: Double, dt: Double) {
-        pos = Vec(pos.x + way.x * speed * dt, pos.y + way.y * speed * dt)
+        pos = pos.along(way, speed * dt)
     }
 
     private fun chase(w: World, dt: Double, events: MutableList<Event>) {
@@ -72,7 +72,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
 
     private fun shoot(w: World, events: MutableList<Event>) {
         val way = toward(w.ball, Vec(0.0, rand.nextDouble(POST_LEFT - RIVAL_WIDE, POST_RIGHT + RIVAL_WIDE)))
-        w.ballVel = Vec(way.x * KICK_SPEED, way.y * KICK_SPEED)
+        w.ballVel = kicked(way)
         w.shot = true
         hasBall = false
         rest = AFTER_SHOT

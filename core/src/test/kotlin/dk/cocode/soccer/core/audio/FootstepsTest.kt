@@ -33,6 +33,19 @@ class FootstepsTest {
     }
 
     @Test
+    fun aKeeperWhoCameOutIsHeardWithTheStepsOfHisSide() {
+        val keepers = listOf(checkNotNull(w.keeper), checkNotNull(w.ownKeeper))
+        for (k in keepers) {
+            k.pos = Vec(k.pos.x + (30 - k.pos.x) / 10, k.pos.y)
+            k.moving = true
+        }
+        sink.run(scape, w, 1.0)
+        assertEvery(0.42, sink.times(Sound.RIVAL_STEP))
+        assertEvery(0.42, sink.times(Sound.STEP))
+        assertTrue(sink.of(Sound.STEP).all { it.behind })
+    }
+
+    @Test
     fun hisStepsBehindThePlayerAreDull() {
         val rival = checkNotNull(w.rival)
         rival.moving = true
@@ -43,8 +56,8 @@ class FootstepsTest {
 
     @Test
     fun hisTakeIsATapHisShotAKickAndHisGoalItsOwnSoundWithoutACheer() {
-        sink.run(scape, w, 0.01, events = listOf(Event.RivalTake(30.0, 15.0), Event.RivalKick(10.0, 15.0), Event.Conceded))
-        assertEquals(listOf(1, 1, 1, 0), listOf(Sound.TAP, Sound.KICK, Sound.CONCEDED, Sound.GOAL).map { sink.of(it).size })
+        sink.run(scape, w, 0.01, events = listOf(Event.RivalTake(30.0, 15.0), Event.RivalKick(10.0, 15.0), Event.Clear(9.0, 15.0, own = true), Event.Conceded))
+        assertEquals(listOf(1, 2, 1, 0), listOf(Sound.TAP, Sound.KICK, Sound.CONCEDED, Sound.GOAL).map { sink.of(it).size })
         close(1.0, sink.of(Sound.CONCEDED).single().gain)
     }
 }

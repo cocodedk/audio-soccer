@@ -9,15 +9,15 @@ import org.junit.jupiter.api.Test
 import kotlin.math.abs
 import kotlin.random.Random
 
+// Every draw is this share of its range.
+internal class Always(private val share: Double) : Random() {
+    override fun nextBits(bitCount: Int) = 0
+    override fun nextDouble() = share
+    override fun nextDouble(from: Double, until: Double) = from + share * (until - from)
+}
+
 // The opponent of the one-against-one match (#111), step by step.
 class RivalTest {
-    // Every draw is this share of its range.
-    private class Always(private val share: Double) : Random() {
-        override fun nextBits(bitCount: Int) = 0
-        override fun nextDouble() = share
-        override fun nextDouble(from: Double, until: Double) = from + share * (until - from)
-    }
-
     private fun world(share: Double, rivalStarts: Boolean = false) = duelSetup(rivalStarts, Always(share)).toWorld()
 
     private val World.him get() = checkNotNull(rival)
@@ -31,8 +31,8 @@ class RivalTest {
         val events = run(w, 4.0)
         assertTrue(events.has<Event.RivalTake>() && w.him.hasBall && w.him.moving)
         assertTrue(w.ball.x < w.him.pos.x, "the ball is ahead of him, toward the player's goal")
-        val shot = run(w, 11.0).ofType<Event.RivalKick>().first()
-        assertEquals(10.0, shot.x, 0.7)
+        val shot = run(w, 13.0).ofType<Event.RivalKick>().first()
+        assertEquals(6.0, shot.x, 0.7)
     }
 
     @Test
@@ -67,8 +67,8 @@ class RivalTest {
     private fun shoot(share: Double, keeperY: Double): Pair<World, List<Event>> {
         val w = world(share, rivalStarts = true)
         w.player = Vec(30.0, 2.0)
-        w.him.pos = Vec(9.0, 15.0)
-        w.ball = Vec(8.5, 15.0)
+        w.him.pos = Vec(6.0, 15.0)
+        w.ball = Vec(5.5, 15.0)
         checkNotNull(w.ownKeeper).pos = Vec(0.4, keeperY)
         return w to run(w, 0.9)
     }
@@ -100,7 +100,7 @@ class RivalTest {
 
     @Test
     fun aKeeperDivesAtEachShotAtASpeedOfItsOwn() {
-        val k = Keeper(Vec(KEEPER_X, 15.0), dives = seeded(3))
+        val k = Keeper(Vec(KEEPER_X, 15.0), match = seeded(3))
         val first = k.speed(shot = true)
         assertEquals(first, k.speed(shot = true))
         assertEquals(KEEPER_SPEED, k.speed(shot = false))
