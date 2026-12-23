@@ -8,8 +8,10 @@ import dk.cocode.soccer.core.audio.Sound.END_WALL
 import dk.cocode.soccer.core.audio.Sound.FANFARE
 import dk.cocode.soccer.core.audio.Sound.PAST
 import dk.cocode.soccer.core.audio.Sound.GOAL
+import dk.cocode.soccer.core.audio.Sound.GOT_BALL
 import dk.cocode.soccer.core.audio.Sound.KEEPER_STEP
 import dk.cocode.soccer.core.audio.Sound.KICK
+import dk.cocode.soccer.core.audio.Sound.LOST_BALL
 import dk.cocode.soccer.core.audio.Sound.POST
 import dk.cocode.soccer.core.audio.Sound.RATTLE
 import dk.cocode.soccer.core.audio.Sound.RIVAL_STEP
@@ -27,7 +29,7 @@ class SfxTest {
     private val lengths = mapOf(
         TICK to 0.06, TAP to 0.07, KICK to 0.13, BOARD to 0.1, END_WALL to 0.18, BRUSH to 0.13, STEP to 0.05,
         KEEPER_STEP to 0.05, CHIME to 0.92, POST to 1.0, SAVE to 0.12, GOAL to 2.8, FANFARE to 1.24, PAST to 0.08,
-        RIVAL_STEP to 0.085, CONCEDED to 1.0,
+        RIVAL_STEP to 0.085, CONCEDED to 1.0, GOT_BALL to 0.14, LOST_BALL to 0.14,
     )
 
     @Test

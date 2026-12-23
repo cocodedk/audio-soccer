@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.input.MenuInput
+import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.sim.Vec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,6 +34,9 @@ class SessionBallSoundTest {
         r.start(3) // the player starts with the ball
         r.session.steer(Vec(1.0, 0.0))
         r.frames(1.0)
+        assertTrue(r.sink.rolls.isEmpty()) // their own ball is silent (#114)
+        r.session.play(PlayInput.KICK)
+        r.frames(0.5)
         assertEquals(setOf(BallSound.GLASS), r.sink.rolls.toSet())
         assertFalse(Sound.RATTLE in r.sink.plays)
     }
