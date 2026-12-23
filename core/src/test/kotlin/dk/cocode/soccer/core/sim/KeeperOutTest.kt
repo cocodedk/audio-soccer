@@ -70,7 +70,7 @@ class KeeperOutTest {
 
     @Test
     fun aShotThatHitsHimAwayFromHisLineIsSavedAndOneTooFastIsNotTaken() {
-        val w = world(0.5)
+        val w = world(0.1)
         own(w).pos = Vec(4.0, 15.0)
         w.ball = Vec(6.0, 15.0)
         w.ballVel = Vec(-KICK_SPEED, 0.0)
@@ -83,6 +83,50 @@ class KeeperOutTest {
         val events = mutableListOf<Event>()
         moveKeeper(w, DT, events)
         assertTrue(events.isEmpty())
+    }
+
+    // He is 5 m from his line, and a shot passes 1.5 m to his side.
+    private fun shotBeside(share: Double): Pair<World, List<Event>> {
+        val w = world(share)
+        own(w).pos = Vec(5.0, 14.5)
+        w.ball = Vec(11.0, 16.0)
+        w.ballVel = Vec(-KICK_SPEED, 0.0)
+        w.shot = true
+        return w to run(w, 1.2)
+    }
+
+    @Test
+    fun awayFromHisLineHeDivesOnceToWhereTheShotPassesAndSavesIt() {
+        val (_, events) = shotBeside(0.1)
+        assertEquals(1, events.ofType<Event.Dive>().size)
+        assertTrue(events.ofType<Event.Save>().single().own)
+    }
+
+    @Test
+    fun aDiveThatMissesLetsTheShotPastAndHeLiesThere() {
+        val (w, events) = shotBeside(0.9)
+        assertEquals(1, events.ofType<Event.Dive>().size)
+        assertTrue(events.has<Event.Conceded>() && !events.has<Event.Save>())
+        close(16.0, own(w).pos.y)
+        assertTrue(own(w).isOut && !own(w).moving)
+    }
+
+    @Test
+    fun farToTheSideHeDivesTooAndAfterAWideShotHeLiesThere() {
+        val w = world(0.9)
+        own(w).pos = Vec(5.0, 20.0)
+        w.ball = Vec(6.0, 15.0) // nearer to the goal than he is, but not past him
+        w.ballVel = Vec(-KICK_SPEED, 0.0)
+        w.shot = true
+        assertTrue(step(w, DT).has<Event.Dive>())
+
+        val wide = world(0.9)
+        own(wide).pos = Vec(3.0, 20.0)
+        wide.ball = Vec(9.0, 22.0)
+        wide.ballVel = Vec(-KICK_SPEED, KICK_SPEED / 4)
+        wide.shot = true
+        run(wide, 1.5)
+        assertTrue(own(wide).isOut && !own(wide).moving)
     }
 
     @Test

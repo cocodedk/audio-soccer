@@ -12,6 +12,8 @@ private const val OUT_FROM = 14 // m from the middle of his goal: a ball this ne
 private const val OUT_SPEED = 2.6 // m/s: slower than the player, so he can be passed
 private const val OUT_WINS = 0.3 // how often he gets the ball from the one who has it
 private const val BEATEN = 2.5 // s he stands after missing it
+private const val OUT_DIVE = 6.0 // m/s: his dive at a shot when he is away from his line (#132)
+private const val OUT_SAVES = 0.45 // how often that dive can stop the ball; otherwise it goes past him, however near
 private const val CLEAR_WIDTH = 8.0 // m to either side of the middle of the pitch that he aims at
 
 // He stands at his place on the line and slides along it. `voyArmed` is false from the moment he shouts until the ball has gone away
@@ -23,12 +25,17 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
     private val goal = if (own) OWN_GOAL else GOAL
     private var dive: Double? = null // m/s toward the shot on its way
     private var rest = 0.0 // seconds he still stands
+    private var saves: Boolean? = null // away from his line: whether his dive can stop the shot on its way
 
     val isOut: Boolean get() = abs(pos.x - line) > 1e-6
 
     internal fun speed(shot: Boolean): Double {
-        if (!shot) dive = null
-        else if (dive == null) dive = match?.nextDouble(DIVE_SLOW, DIVE_FAST) ?: 0.0
+        if (!shot) {
+            dive = null
+            saves = null
+        } else if (dive == null) {
+            dive = match?.nextDouble(DIVE_SLOW, DIVE_FAST) ?: 0.0
+        }
         return dive ?: KEEPER_SPEED
     }
 
@@ -53,7 +60,8 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         when {
             draws == null -> follow(w, most)
             rest > 0 -> moving = false
-            atHim -> if (isOut && dist(pos, w.ball) <= KEEPER_REACH && dist(w.ball, goal) > dist(pos, goal)) block(w, draws, events) else follow(w, most)
+            atHim && isOut -> diveOut(w, draws, dt, events)
+            atHim -> follow(w, most)
             !w.shot && !ours && dist(w.ball, goal) < OUT_FROM -> comeOut(w, foeHas, draws, dt, events)
             isOut -> slide(line, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), OUT_SPEED * dt, KEEPER_SPEED * dt)
             else -> follow(w, most)
@@ -70,6 +78,22 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
             clear(w, draws)
             events.add(Event.Clear(w.ball.x, w.ball.y, own))
         }
+    }
+
+    // Away from his line he throws himself to where the shot will pass him, and lies there when it is past.
+    private fun diveOut(w: World, draws: Random, dt: Double, events: MutableList<Event>) {
+        moving = false
+        if (abs(w.ball.x - goal.x) <= abs(pos.x - goal.x)) {
+            rest = BEATEN
+            return
+        }
+        val stops = saves ?: (draws.nextDouble() < OUT_SAVES).also {
+            saves = it
+            events.add(Event.Dive(pos.x, pos.y))
+        }
+        if (stops && dist(pos, w.ball) <= KEEPER_REACH) return block(w, draws, events)
+        val passes = w.ball.y + w.ballVel.y / w.ballVel.x * (pos.x - w.ball.x)
+        pos = Vec(pos.x, pos.y + clamp(passes - pos.y, -OUT_DIVE * dt, OUT_DIVE * dt))
     }
 
     // A shot that hits him away from his line: saved, and off to the middle.
