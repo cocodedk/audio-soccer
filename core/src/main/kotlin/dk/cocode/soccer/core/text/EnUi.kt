@@ -16,6 +16,7 @@ internal object EnUi : UiStrings {
     )
     override val match = "Match: five minutes to score as many goals as you can"
     override val duel = "One against one: five minutes against an opponent"
+    override val team = "Two against two: five minutes with a teammate"
     override val speedDrill = "Speed drill: stop the rolling ball"
     override fun stage(n: Int) = "Stage $n"
     override fun arrows(on: Boolean) = if (on) "Arrow buttons: on" else "Arrow buttons: off"
@@ -55,7 +56,7 @@ internal object EnUi : UiStrings {
         BallSound.TILE -> "on tiles"
         BallSound.GLASS -> "on glass"
     }
-    override fun opponent(strength: Strength) = "One against one, opponent: " + when (strength) {
+    override fun opponent(strength: Strength) = "Opponents: " + when (strength) {
         Strength.EASY -> "easy"
         Strength.MEDIUM -> "medium"
         Strength.HARD -> "hard"

@@ -49,9 +49,24 @@ class MateTest {
         w.hasBall = false
         w.ball = Vec(35.5, 15.0)
         w.rivals.single().pos = Vec(37.5, 15.0)
+        w.player = Vec(33.0, 6.0)
         val events = run(w, 4.0)
         assertTrue(events.ofType<Event.MateKick>().first().pass)
         assertTrue(events.has<Event.Take>(), "$events")
+    }
+
+    @Test
+    fun heKeepsTheBallWhenThePlayerIsFarBehindOrMarked() {
+        for ((player, marked) in listOf(Vec(20.0, 10.0) to false, Vec(33.0, 6.0) to true)) {
+            val w = world(Vec(35.0, 15.0))
+            w.hasBall = false
+            mate(w).hasBall = true
+            w.ball = Vec(35.5, 15.0)
+            w.player = player
+            w.rivals = listOf(Vec(37.5, 15.0), if (marked) Vec(34.0, 6.0) else Vec(1.0, 1.0)).map { Rival(it, Always(0.9)) }
+            mate(w).move(w, DT, mutableListOf())
+            assertTrue(mate(w).hasBall)
+        }
     }
 
     @Test

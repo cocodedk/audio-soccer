@@ -5,12 +5,12 @@ import kotlin.math.max
 import kotlin.random.Random
 
 // The opponent of the one-against-one match (#111). He runs to the ball, takes it, runs at the player's goal and shoots. He is a
-// little slower than the player, and slower still with the ball, so he can be caught.
+// little slower than the player, and slower still with the ball, so he can be caught. With a teammate (#129) the nearer of the two
+// goes for the ball and the other waits for a pass, which the one with the ball gives half the time when he is pressed.
 
-private const val RIVAL_CARRY = 0.6 // m: the ball is this far ahead of him
 private const val RIVAL_SHOT_X = 6.0 // m from the player's goal line: where he shoots
-private const val RIVAL_WIDE = 0.8 // m: he may miss the goal by this much
 private const val STAND_OFF = 1.5 // s: who loses the ball, or misses it, cannot take it for this long
+private const val PASSES = 0.5 // how often he is ready to pass, drawn each time he gets the ball
 private const val AFTER_SHOT = 1.0 // s he stands after a shot
 
 // rest: the seconds he still stands. voyArmed: as the keeper's, he shouts once each time he comes close.
@@ -19,6 +19,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     internal var strength = Strength.MEDIUM
     private var rest = 0.0
     private var voyArmed = true
+    private var passes = false
 
     // The player took the ball from him.
     internal fun robbed() {
@@ -30,11 +31,22 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         rest = max(0.0, rest - dt)
         moving = rest == 0.0
         if (!moving) return
-        if (hasBall) attack(w, dt, events) else chase(w, dt, events)
+        val other = w.rivals.firstOrNull { it !== this }
+        when {
+            hasBall -> attack(w, other, dt, events)
+            other != null && (other.hasBall || dist(other.pos, w.ball) < dist(pos, w.ball)) -> wait(w, dt)
+            else -> chase(w, dt, events)
+        }
     }
 
     private fun run(way: Vec, speed: Double, dt: Double) {
         pos = pos.along(way, speed * dt)
+    }
+
+    private fun wait(w: World, dt: Double) {
+        val to = waitingAt(w.ball, RIVAL_SHOT_X)
+        moving = dist(pos, to) > strength.speed * dt
+        if (moving) run(toward(pos, to), strength.speed, dt)
     }
 
     private fun chase(w: World, dt: Double, events: MutableList<Event>) {
@@ -57,23 +69,28 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         w.hasBall = false
         w.shot = false
         hasBall = true
+        passes = w.rivals.size > 1 && rand.nextDouble() < PASSES
         events.add(Event.RivalTake(w.ball.x, w.ball.y))
     }
 
-    private fun attack(w: World, dt: Double, events: MutableList<Event>) {
+    private fun attack(w: World, other: Rival?, dt: Double, events: MutableList<Event>) {
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
+        val pressed = listOfNotNull(w.player, w.mate?.pos).any { dist(it, pos) < CROWDED }
+        if (other != null && passes && pressed) return kick(w, passed(w.ball, other.pos), shot = false, events)
         val way = toward(pos, OWN_GOAL)
         run(way, strength.dribble, dt)
-        w.ball = Vec(pos.x + way.x * RIVAL_CARRY, pos.y + way.y * RIVAL_CARRY)
-        w.ballVel = Vec(way.x * strength.dribble, way.y * strength.dribble) // it rolls, so it is heard
+        w.carry(pos, way, strength.dribble)
     }
 
     private fun shoot(w: World, events: MutableList<Event>) {
-        val way = toward(w.ball, Vec(0.0, rand.nextDouble(POST_LEFT - RIVAL_WIDE, POST_RIGHT + RIVAL_WIDE)))
-        w.ballVel = kicked(way)
-        w.shot = true
+        kick(w, shotAt(w.ball, 0.0, rand), shot = true, events)
+    }
+
+    private fun kick(w: World, vel: Vec, shot: Boolean, events: MutableList<Event>) {
+        w.ballVel = vel
+        w.shot = shot
         hasBall = false
         rest = AFTER_SHOT
-        events.add(Event.RivalKick(w.ball.x, w.ball.y))
+        events.add(Event.RivalKick(w.ball.x, w.ball.y, pass = !shot))
     }
 }

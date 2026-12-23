@@ -175,7 +175,7 @@ class StringsTest {
     @Test
     fun theOpponentItemSaysHowStrongHeIs() {
         val (en, fa) = listOf(Lang.EN, Lang.FA).map(::uiStrings)
-        assertEquals(listOf("easy", "medium", "hard").map { "One against one, opponent: $it" }, Strength.entries.map(en::opponent))
-        assertEquals(listOf("آسان", "متوسط", "سخت").map { "یک به یک، حریف: $it" }, Strength.entries.map(fa::opponent))
+        assertEquals(listOf("easy", "medium", "hard").map { "Opponents: $it" }, Strength.entries.map(en::opponent))
+        assertEquals(listOf("آسان", "متوسط", "سخت").map { "حریف‌ها: $it" }, Strength.entries.map(fa::opponent))
     }
 }

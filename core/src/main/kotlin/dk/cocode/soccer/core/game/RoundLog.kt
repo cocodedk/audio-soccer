@@ -32,6 +32,7 @@ class RoundLog {
         if (time < nextPlaces) return
         nextPlaces += PLACES_EVERY
         add(time, "player ${place(w.player)} ball ${place(w.ball)}" + (w.keeper?.let { " keeper ${place(it.pos)}" } ?: "") +
+            (w.mate?.let { " teammate ${place(it.pos)}" } ?: "") +
             w.rivals.joinToString("") { " opponent ${place(it.pos)}" })
     }
 
@@ -43,9 +44,10 @@ class RoundLog {
     private fun tenth(v: Double) = if (v < 0) "-${tenths(-v)}" else tenths(v)
 }
 
-// What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match" (or "one against one"), in English whatever the game speaks.
+// What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match" (or "one against one", "two against two"), in English whatever the game speaks.
 fun roundTitle(level: Int, round: Int): String = when {
     isDrill(level) -> "stage ${stageOf(level)}"
+    levelSpec(level).team -> "two against two"
     levelSpec(level).duel -> "one against one"
     levelSpec(level).match -> "match"
     else -> "level $level, round $round"

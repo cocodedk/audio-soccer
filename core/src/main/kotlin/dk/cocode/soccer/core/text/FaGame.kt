@@ -99,6 +99,14 @@ internal object FaGame : GameStrings {
         else -> "شما $you بر $rival باختید."
     })
 
+    // the two-against-two match
+    override val teamIntro = "دو به دو. پنج دقیقه وقت دارید. برای پاس به هم‌تیمی، چپ یا راست را نگه دارید و شوت کنید."
+    override fun here(side: String) = digits("اینجا، $side!")
+    override val mateBall = "توپ دست هم‌تیمی شماست"
+    override val matePasses = "پاس به شما!"
+    override val mateShoots = "هم‌تیمی شما شوت می‌زند!"
+    override fun whereMate(pos: String) = digits("هم‌تیمی $pos.")
+
     // the sound tour
     override val learnEnd = "صداها همین‌ها بود."
     override val learnCalls = "یک صدا می‌گوید هدف کجاست."
@@ -112,6 +120,7 @@ internal object FaGame : GameStrings {
     override val learnGot = "توپ را می‌گیرید."
     override val learnLost = "حریف توپ را می‌گیرد."
     override val learnFree = "توپ دست هیچ‌کس نیست."
+    override val learnMate = "هم‌تیمی شما توپ را می‌گیرد."
 }
 
 private const val PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹"

@@ -15,6 +15,7 @@ internal object FaUi : UiStrings {
     )
     override val match = "مسابقه: پنج دقیقه برای زدن هرچه بیشتر گل"
     override val duel = "یک به یک: پنج دقیقه در برابر یک حریف"
+    override val team = "دو به دو: پنج دقیقه با یک هم‌تیمی"
     override val speedDrill = "تمرین سرعت: توپ غلتان را متوقف کنید"
     override fun stage(n: Int) = digits("سطح $n")
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"
@@ -53,7 +54,7 @@ internal object FaUi : UiStrings {
         BallSound.TILE -> "روی کاشی"
         BallSound.GLASS -> "روی شیشه"
     }
-    override fun opponent(strength: Strength) = "یک به یک، حریف: " + when (strength) {
+    override fun opponent(strength: Strength) = "حریف‌ها: " + when (strength) {
         Strength.EASY -> "آسان"
         Strength.MEDIUM -> "متوسط"
         Strength.HARD -> "سخت"

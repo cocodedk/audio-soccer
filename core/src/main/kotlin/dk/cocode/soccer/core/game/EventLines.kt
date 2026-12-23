@@ -15,7 +15,10 @@ internal fun eventLine(e: Event, s: GameStrings): Line? = when (e) {
     is Event.NoKick -> Line(s.noKick, Priority.LOW, key = "nokick", gapMs = 2000)
     is Event.RivalTake -> Line(s.rivalBall, key = "rival", gapMs = 1500)
     is Event.Clear -> Line(if (e.own) s.ownClears else s.keeperClears, key = "clear", gapMs = 1500)
-    is Event.RivalKick -> Line(s.rivalShoots, Priority.HIGH, cut = true)
+    is Event.Here -> Line(s.here(if (e.side == Side.LEFT) s.dirLeft else s.dirRight), pitch = 1.2f)
+    is Event.MateTake -> Line(s.mateBall, key = "mate", gapMs = 1500)
+    is Event.MateKick -> Line(if (e.pass) s.matePasses else s.mateShoots, Priority.HIGH, cut = true)
+    is Event.RivalKick -> if (e.pass) null else Line(s.rivalShoots, Priority.HIGH, cut = true)
     else -> null
 }
 

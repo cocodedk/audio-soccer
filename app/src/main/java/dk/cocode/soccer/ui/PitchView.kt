@@ -57,6 +57,7 @@ internal fun DrawScope.drawPitch(pitch: Pitch?) {
     // An opponent is a ring in the keepers' colour, so he is told from them.
     listOfNotNull(pitch.keeper, pitch.ownKeeper).forEach { disc(Palette.keeper, it, PLAYER_DRAWN) }
     pitch.rivals.forEach { disc(Palette.keeper, it, PLAYER_DRAWN, Stroke(frame.scale * 0.4f)) }
+    pitch.mate?.let { disc(Palette.player, it, PLAYER_DRAWN, Stroke(frame.scale * 0.4f)) } // a ring in the player's colour
     disc(Palette.ball, pitch.ball, BALL_DRAWN)
     disc(Palette.player, pitch.player, PLAYER_DRAWN)
     if (pitch.hasBall) disc(Palette.lines, pitch.player, PLAYER_DRAWN, Stroke(frame.scale * 0.15f))

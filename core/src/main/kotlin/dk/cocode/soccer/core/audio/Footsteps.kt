@@ -10,6 +10,7 @@ import dk.cocode.soccer.core.sim.World
 private const val STEP_EVERY = 0.35
 private const val KEEPER_STEP_EVERY = 0.42
 private const val RIVAL_STEP_EVERY = 0.4
+private const val MATE_STEP_EVERY = 0.38
 private const val OTHERS_GAIN = 0.7
 
 // The footsteps: the player's own, with the brush of a board near them, and those of the keeper, or of the opponent when there is
@@ -32,6 +33,7 @@ internal class Footsteps(private val sink: SoundSink, private val spatial: (Soun
             return
         }
         for (r in w.rivals) if (r.moving) theirs(r, Sound.RIVAL_STEP, RIVAL_STEP_EVERY, r.pos, isBehind(w, r.pos), w, dt)
+        w.mate?.let { if (it.moving) theirs(it, Sound.STEP, MATE_STEP_EVERY, it.pos, isBehind(w, it.pos), w, dt) }
         keeper?.let { out(it, Sound.RIVAL_STEP, w, dt) }
         w.ownKeeper?.let { out(it, Sound.STEP, w, dt) }
     }

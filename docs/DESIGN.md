@@ -278,6 +278,11 @@ replaces the earlier rule that TalkBack always stays on.
   heard, and those of a keeper who has come out: the player's keeper steps like the player, the other like the opponent. After a goal
   the one who conceded starts with the ball, and nothing moves before the player does. Settings has an easy, a medium and a hard
   opponent (#127): they differ in how fast he runs and how often he gets the ball, and none is as fast as the player. It can be won, drawn or lost.
+- **Two against two** (#129; part 3 of #103): one against one with a teammate on each side. The player's teammate runs ahead of the
+  ball, to where a kick with Left or Right held reaches him, and calls "Here, left!" or "Here, right!" when it would. With the
+  ball he runs at the goal and shoots, or passes to the player when he is pressed and the player is free. He goes for a free ball
+  when he is nearer to it than the player. The nearer opponent goes for the ball while the other waits for a pass, which the one
+  with the ball gives half the time when he is pressed. The teammate steps like the player and has a ding of his own.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
   sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.

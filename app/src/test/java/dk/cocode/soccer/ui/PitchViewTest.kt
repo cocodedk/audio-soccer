@@ -104,4 +104,12 @@ class PitchViewTest {
         assertEquals(Palette.keeper.toArgb(), bitmap.at(Vec(rival.x, rival.y + 0.7)))
         assertEquals(Palette.keeper.toArgb(), bitmap.at(own))
     }
+
+    @Test
+    fun theTeammateIsARingInThePlayersColour() {
+        val mate = Vec(30.0, 15.0)
+        val bitmap = draw(pitch().copy(mate = mate))
+        assertEquals(empty, bitmap.at(mate))
+        assertEquals(Palette.player.toArgb(), bitmap.at(Vec(mate.x, mate.y + 0.7)))
+    }
 }

@@ -16,7 +16,8 @@ sealed interface Event {
     data class Save(val x: Double, val y: Double, val speed: Double, val own: Boolean = false) : Event // own: by the player's keeper
     data class Goal(val x: Double, val y: Double, val speed: Double) : Event
     data class RivalTake(val x: Double, val y: Double) : Event // the opponent has the ball
-    data class RivalKick(val x: Double, val y: Double) : Event // he shoots
+    data class RivalKick(val x: Double, val y: Double, val pass: Boolean = false) : Event // he shoots, or passes to his teammate
+    data class Here(val side: Side) : Event // the teammate calls for the ball: a kick to that side reaches him
     data class MateTake(val x: Double, val y: Double) : Event // the teammate has the ball
     data class MateKick(val x: Double, val y: Double, val pass: Boolean) : Event // he passes to the player, or shoots
     data class Clear(val x: Double, val y: Double, val own: Boolean) : Event // a keeper who came out kicks the ball away; own: the player's

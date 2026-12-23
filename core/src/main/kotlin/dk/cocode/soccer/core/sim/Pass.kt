@@ -1,0 +1,37 @@
+package dk.cocode.soccer.core.sim
+
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
+import kotlin.math.tan
+import kotlin.random.Random
+
+// What the teammate and the opponents do alike in the matches (#111, #129): carry the ball, shoot and pass.
+
+internal const val CROWDED = 3.0 // m: a player of the other side this close makes one pass
+private const val CARRY = 0.6 // m: the ball is this far ahead of the one who runs with it
+private const val SHOT_WIDE = 0.8 // m: a shot may miss the goal by this much
+private const val AHEAD = 12.0 // m: how far in front of the ball a teammate waits for a pass
+private const val PASS_ARRIVES = 4.0 // m/s a pass still has where it is meant to be: under TAKE_MAX_SPEED, so it can be taken
+
+// One at that place runs with the ball: it rolls, so it is heard.
+internal fun World.carry(at: Vec, way: Vec, speed: Double) {
+    ball = at.along(way, CARRY)
+    ballVel = Vec.ZERO.along(way, speed)
+}
+
+// The velocity of a shot at the goal on the line goalX.
+internal fun shotAt(ball: Vec, goalX: Double, rand: Random): Vec =
+    kicked(toward(ball, Vec(goalX, rand.nextDouble(POST_LEFT - SHOT_WIDE, POST_RIGHT + SHOT_WIDE))))
+
+// Where a teammate waits: ahead of the ball but no further than last, on the side of the pitch with more room, on the line of a
+// kick with Left or Right held.
+internal fun waitingAt(ball: Vec, last: Double): Vec {
+    val ahead = if (last > PITCH_L / 2) min(AHEAD, max(0.0, last - ball.x)) else -min(AHEAD, max(0.0, ball.x - last))
+    val aside = tan(KICK_ANGLE) * AHEAD
+    return Vec(ball.x + ahead, if (ball.y < PITCH_W / 2) ball.y + aside else ball.y - aside)
+}
+
+// The velocity of a pass from one point to another.
+internal fun passed(from: Vec, to: Vec): Vec =
+    Vec.ZERO.along(toward(from, to), sqrt(PASS_ARRIVES * PASS_ARRIVES + 2 * FRICTION * dist(from, to)))

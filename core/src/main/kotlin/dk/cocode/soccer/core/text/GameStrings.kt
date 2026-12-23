@@ -90,6 +90,14 @@ interface GameStrings {
     fun whereRival(pos: String): String
     fun duelOver(you: Int, rival: Int): String // the summary: won, a draw or lost
 
+    // the two-against-two match (#129)
+    val teamIntro: String
+    fun here(side: String): String // the teammate calls: a kick to that side reaches him
+    val mateBall: String // he has the ball
+    val matePasses: String // to the player
+    val mateShoots: String
+    fun whereMate(pos: String): String
+
     // the sound tour
     val learnEnd: String
     val learnCalls: String
@@ -103,4 +111,5 @@ interface GameStrings {
     val learnGot: String
     val learnLost: String
     val learnFree: String
+    val learnMate: String
 }
