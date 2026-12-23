@@ -53,6 +53,7 @@ internal class Learn(
         Step(strings.learnFeet, 1.5, listOf(0.0, 0.35, 0.7, 1.05).map { Cue(it) { sink.play(Sound.STEP, STEP_GAIN) } }),
         Step(strings.learnGot, 0.6, listOf(Cue(0.0) { sink.play(Sound.GOT_BALL) })),
         Step(strings.learnLost, 0.6, listOf(Cue(0.0) { sink.play(Sound.LOST_BALL) })),
+        Step(strings.learnFree, 0.6, listOf(Cue(0.0) { sink.play(Sound.FREE_BALL) })),
         Step(strings.learnVoy, 1.2, listOf(Cue(0.0) { say(menuLine(strings.voy).copy(pitch = 1.4f)) })),
     )
 

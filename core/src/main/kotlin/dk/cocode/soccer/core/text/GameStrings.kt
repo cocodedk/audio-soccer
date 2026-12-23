@@ -100,4 +100,5 @@ interface GameStrings {
     val learnVoy: String
     val learnGot: String
     val learnLost: String
+    val learnFree: String
 }

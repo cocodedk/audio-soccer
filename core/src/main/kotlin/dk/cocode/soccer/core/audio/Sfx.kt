@@ -14,8 +14,12 @@ private const val FANFARE_STEP = 0.11 // s between the notes of its run
 private const val PAST_HZ = 1760.0 // the drill's short, sharp beep as the ball rolls past the player (#66): A6, 80 ms
 private const val PAST_DUR = 0.08
 private const val PAST_GAIN = 0.5
-private const val GOT_HZ = 1319.0 // a small ding when the player gets the ball (#114), and one an octave lower when they lose it
+// Small dings that say who has the ball (#114, #121): the player, one an octave lower for the opponent, and two quick ones between
+// them for nobody.
+private const val GOT_HZ = 1319.0
 private const val LOST_HZ = GOT_HZ / 2
+private const val FREE_HZ = 932.0
+private const val FREE_GAP = 0.09
 private const val DING_DUR = 0.14
 private const val DING_GAIN = 0.25
 
@@ -49,6 +53,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.CONCEDED -> conceded()
             Sound.GOT_BALL -> tone(GOT_HZ, GOT_HZ, DING_DUR, DING_GAIN)
             Sound.LOST_BALL -> tone(LOST_HZ, LOST_HZ, DING_DUR, DING_GAIN)
+            Sound.FREE_BALL -> repeat(2) { tone(FREE_HZ, FREE_HZ, DING_DUR / 2, DING_GAIN, at = it * FREE_GAP) }
             Sound.PAST -> tone(PAST_HZ, PAST_HZ, PAST_DUR, PAST_GAIN, attack = 0.002)
         }
     }

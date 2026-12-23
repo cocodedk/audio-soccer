@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.audio
 import dk.cocode.soccer.core.cues.BEHIND
 import dk.cocode.soccer.core.cues.beaconEvery
 import dk.cocode.soccer.core.cues.distanceGain
+import dk.cocode.soccer.core.cues.kickFade
 import dk.cocode.soccer.core.cues.tickEvery
 import dk.cocode.soccer.core.game.End
 import dk.cocode.soccer.core.game.levelSpec
@@ -46,7 +47,8 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     private var beacon = 0.0
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
     private var hot: Boolean? = null
-    private var had: Boolean? = null // whether the player had the ball a frame ago; null before the round's first
+    private var ding: Sound? = null // of who had the ball a frame ago; null before the round's first
+    private var kicked = false // the ball is free since a kick
     private var steady = false // a steady ball sounds now
 
     fun reset(level: Int) {
@@ -56,7 +58,8 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         tick = 0.3
         beacon = 0.6
         hot = null
-        had = null
+        ding = null
+        kicked = false
         endRoll()
     }
 
@@ -73,16 +76,16 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         steps.update(w, dt)
         chime(w, dt)
         crowd(w)
-        possession(w, kicked = events.any { it is Event.Kick })
+        possession(w, events)
         for (e in events) event(e, w)
     }
 
-    // A small ding as the player gets the ball and a lower one as they lose it (the tester, #114). A kick has its own sound.
-    private fun possession(w: World, kicked: Boolean) {
-        val before = had ?: w.hasBall
-        had = w.hasBall
-        if (before == w.hasBall || (before && kicked)) return
-        sink.play(if (w.hasBall) Sound.GOT_BALL else Sound.LOST_BALL)
+    // A small ding each time the ball changes hands, one for each who can have it, nobody too (the tester, #114, #121).
+    private fun possession(w: World, events: List<Event>) {
+        val now = if (w.hasBall) Sound.GOT_BALL else if (w.rival?.hasBall == true) Sound.LOST_BALL else Sound.FREE_BALL
+        if (ding != null && now != ding) sink.play(now)
+        ding = now
+        kicked = now == Sound.FREE_BALL && (kicked || events.any { it is Event.Kick || it is Event.RivalKick })
     }
 
     // A sound at `at`, heard by the player: the distance fixes its gain, the side its pan.
@@ -122,13 +125,16 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         grain -= dt
         if (grain > 0) return
         grain = clamp(0.16 - speed * 0.009, 0.035, 0.16)
-        ballSound(Sound.RATTLE, w, w.ball, 0.45 + min(speed / 14, 1.0) * 0.55, makeup = 2.0)
+        ballSound(Sound.RATTLE, w, w.ball, (0.45 + min(speed / 14, 1.0) * 0.55) * fade(w), makeup = 2.0)
     }
+
+    // A kicked ball fades as it goes away from the player, more than other sounds do, so it is heard to leave (the tester, #121).
+    private fun fade(w: World) = if (kicked) kickFade(dist(w.player, w.ball)) else 1.0
 
     // As loud at any speed, so the ball is clear to the last moment.
     private fun roll(w: World, sound: BallSound) {
         steady = true
-        sink.roll(sound, distanceGain(dist(w.player, w.ball)), isBehind(w, w.ball), side(w, w.ball))
+        sink.roll(sound, distanceGain(dist(w.player, w.ball)) * fade(w), isBehind(w, w.ball), side(w, w.ball))
     }
 
     // Only while you have the ball: then the goal is your target. Soft, so the ball stays the clearest sound. The wait shrinks

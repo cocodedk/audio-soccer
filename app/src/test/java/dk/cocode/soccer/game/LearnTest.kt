@@ -43,7 +43,7 @@ class LearnTest {
             listOf("say ${s.learnTarget}", "say ${s.learnAhead}") + ticks + listOf("say ${s.learnBehind}") + ticks +
             listOf("say ${s.learnChimeNear}") + List(5) { "play CHIME" } + listOf("say ${s.learnBoard}", "play BOARD") +
             listOf("say ${s.learnFeet}") + List(4) { "play STEP" } +
-                listOf("say ${s.learnGot}", "play GOT_BALL", "say ${s.learnLost}", "play LOST_BALL", "say ${s.learnVoy}", "say ${s.voy}", "say ${s.learnEnd}")
+                listOf("say ${s.learnGot}", "play GOT_BALL", "say ${s.learnLost}", "play LOST_BALL", "say ${s.learnFree}", "play FREE_BALL", "say ${s.learnVoy}", "say ${s.voy}", "say ${s.learnEnd}")
         assertEquals(expected, events)
     }
 

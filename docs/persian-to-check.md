@@ -45,7 +45,8 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | arrowSize(small), in FaUi.kt, new #106 | Arrow button size: normal, Arrow button size: small | اندازهٔ دکمه‌های جهت: معمولی، اندازهٔ دکمه‌های جهت: کوچک |
 | arrowSize, no room, in FaUi.kt, new #106 | To make them normal, first move them apart. | برای اندازهٔ معمولی، اول آن‌ها را از هم دور کنید. |
 | learnGot, in FaGame.kt, new #114 | You get the ball. | توپ را می‌گیرید. |
-| learnLost, in FaGame.kt, new #114 | You lose the ball. | توپ را از دست می‌دهید. |
+| learnLost, in FaGame.kt, reworded #121 | Your opponent gets the ball. | حریف توپ را می‌گیرد. |
+| learnFree, in FaGame.kt, new #121 | Nobody has the ball. | توپ دست هیچ‌کس نیست. |
 | duel, in FaUi.kt, new #111 | One against one: five minutes against an opponent | یک به یک: پنج دقیقه در برابر یک حریف |
 | duelIntro, in FaGame.kt, new #111 | One against one. You have five minutes. Score more goals than your opponent. | یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید. |
 | rivalBall, in FaGame.kt, new #111 | Your opponent has the ball | توپ دست حریف است |

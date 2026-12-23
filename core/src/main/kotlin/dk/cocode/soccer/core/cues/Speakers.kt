@@ -24,6 +24,13 @@ private const val FLOOR = 0.3
 // rest of the distance.
 fun distanceGain(d: Double): Double = max(FLOOR, REF / (REF + ROLLOFF * (max(d, REF) - REF)))
 
+private const val FADE_FROM = 5.0 // m: a kicked ball this near is as loud as any
+private const val FADE_TO = 30.0 // m: from here on it is at its quietest
+private const val FADE_FLOOR = 0.35
+
+// What a kicked, rolling ball's gain is multiplied by at distance d, on top of distanceGain: it is never silent.
+fun kickFade(d: Double): Double = 1 - (1 - FADE_FLOOR) * clamp((d - FADE_FROM) / (FADE_TO - FADE_FROM), 0.0, 1.0)
+
 // Seconds between goal chimes while you have the ball: 2 s from 30 m, 0.5 s within 6 m, linear between, so closing in on the
 // goal speeds the beeps up (like the still ball's tick).
 fun beaconEvery(d: Double): Double = clamp(0.5 + (d - 6) * 1.5 / 24, 0.5, 2.0)

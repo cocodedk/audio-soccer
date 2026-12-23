@@ -158,8 +158,8 @@ upper ones:
 
 1. **Ball**: a continuous rattle while it moves, faster when the ball is faster. Kicks, boards,
    posts and net. Never ducked. While the player has the ball it rolls
-   silently, so that the arrow buttons are heard; a small ding says they got it, a lower one that they lost it (the tester,
-   #114). In Settings the player can choose a steady sound without gaps in place of the
+   silently, so that the arrow buttons are heard; small dings say who has it now: the player, the
+   opponent (lower) or nobody (two quick ones). A kicked ball fades as it goes away from the player (the tester, #114, #121). In Settings the player can choose a steady sound without gaps in place of the
    rattle: a ball with small bumps rolling on wood, on tiles or on glass (#75, #87, #90, asked for by a tester). They are
    made in code to resemble two sounds the tester sent (about 20 knocks a second over a trace of noise, #93), are as loud at any
    speed, and are at least 50% louder than the sounds around them. Each is heard for a moment when chosen. The arrow
