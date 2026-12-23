@@ -86,14 +86,16 @@ class RivalTest {
 
     @Test
     fun onlyTheKeeperOfTheGoalShotAtDives() {
-        val w = world(0.0) // the slowest dive, slower than a keeper's walk
-        w.hasBall = false
-        w.shot = true
-        w.ball = Vec(30.0, 17.0)
-        w.ballVel = Vec(14.0, 0.0)
-        moveKeeper(w, 0.1, mutableListOf())
-        close(15.0 + DIVE_SLOW * 0.1, checkNotNull(w.keeper).pos.y)
-        close(15.0 + KEEPER_SPEED * 0.1, checkNotNull(w.ownKeeper).pos.y)
+        for (x in listOf(0.2, 30.0, PITCH_L - 0.2)) for (way in listOf(14.0, -14.0)) { // also past a keeper, just before the line
+            val w = world(0.0) // the slowest dive, slower than a keeper's walk
+            w.hasBall = false
+            w.shot = true
+            w.ball = Vec(x, 17.0)
+            w.ballVel = Vec(way, 0.0)
+            moveKeeper(w, 0.1, mutableListOf())
+            close(15.0 + (if (way > 0) DIVE_SLOW else KEEPER_SPEED) * 0.1, checkNotNull(w.keeper).pos.y)
+            close(15.0 + (if (way < 0) DIVE_SLOW else KEEPER_SPEED) * 0.1, checkNotNull(w.ownKeeper).pos.y)
+        }
     }
 
     @Test

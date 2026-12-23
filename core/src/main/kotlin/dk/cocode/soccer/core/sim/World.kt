@@ -142,7 +142,7 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
 // player dribbles, and at his dive speed from the moment a shot is kicked until the ball is saved, hits a
 // post or stops. He still shouts voy as a shot comes in. (The keeper of the player's own goal does not shout.)
 private fun follow(w: World, k: Keeper, dt: Double) {
-    val atHim = w.shot && w.ballVel.x * (k.pos.x - w.ball.x) > 0 // not at the other goal
+    val atHim = w.shot && w.ballVel.x * (k.pos.x - PITCH_L / 2) > 0 // toward his end, not the other
     val most = k.speed(atHim) * dt
     val move = clamp(clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y) - k.pos.y, -most, most)
     k.pos = Vec(k.pos.x, k.pos.y + move)
