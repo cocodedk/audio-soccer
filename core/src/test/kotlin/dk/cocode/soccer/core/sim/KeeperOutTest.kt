@@ -18,7 +18,7 @@ class KeeperOutTest {
         him(it).pos = Vec(45.0, 28.0)
     }
 
-    private fun him(w: World) = checkNotNull(w.rival)
+    private fun him(w: World) = w.rivals.single()
     private fun own(w: World) = checkNotNull(w.ownKeeper)
 
     @Test

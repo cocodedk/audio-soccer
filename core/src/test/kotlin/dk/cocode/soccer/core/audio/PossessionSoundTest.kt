@@ -44,7 +44,7 @@ class PossessionSoundTest {
     @Test
     fun eachWhoCanHaveTheBallHasADingPlayedOnceAsItChangesHands() {
         val rival = Rival(Vec(40.0, 20.0), seeded(1))
-        w.rival = rival
+        w.rivals = listOf(rival)
         w.hasBall = true
         sink.run(scape, w, 0.5)
         assertEquals(emptyList<Sound>(), dings()) // a round that starts with the ball

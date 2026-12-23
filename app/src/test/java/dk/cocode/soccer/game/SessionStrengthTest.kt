@@ -24,7 +24,7 @@ class SessionStrengthTest {
         val r = Rig(strength = strength)
         r.choose(r.en.duel)
         r.beginRound()
-        val rival = { checkNotNull(r.session.pitch.value?.rival) }
+        val rival = { checkNotNull(r.session.pitch.value).rivals.single() }
         val from = rival()
         r.session.steer(Vec(-1.0, 0.0))
         r.frames(1.0)

@@ -71,7 +71,7 @@ class Game(
     }
 
     private fun kickOff(setup: RoundSetup, text: String) {
-        world = setup.toWorld().also { it.rival?.strength = strength }
+        world = setup.toWorld().also { w -> w.rivals.forEach { it.strength = strength } }
         phase = Phase.PLAY
         clock = false
         kickQueued = false

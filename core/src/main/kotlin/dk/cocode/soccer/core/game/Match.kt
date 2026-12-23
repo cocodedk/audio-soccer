@@ -26,7 +26,7 @@ internal fun duelSetup(rivalStarts: Boolean, rand: Random): RoundSetup {
     val player = Vec(rand.nextDouble(START_LOW, START_HIGH), y())
     val rival = Rival(Vec(if (rivalStarts) RIVAL_BALL_X else RIVAL_X, y()), rand, hasBall = rivalStarts)
     val ball = if (rivalStarts) Vec(rival.pos.x - 0.5, rival.pos.y) else Vec(player.x + 0.5, player.y)
-    return RoundSetup(player, ball, hasBall = !rivalStarts, keeper = false, reach = DUEL_REACH, rival = rival)
+    return RoundSetup(player, ball, hasBall = !rivalStarts, keeper = false, reach = DUEL_REACH, rivals = listOf(rival))
 }
 
 // What is said after a goal: whose it was, and the count.
