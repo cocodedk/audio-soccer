@@ -83,7 +83,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
     // Away from his line he throws himself to where the shot will pass him, and lies there when it is past.
     private fun diveOut(w: World, draws: Random, dt: Double, events: MutableList<Event>) {
         moving = false
-        if (dist(w.ball, goal) <= dist(pos, goal)) {
+        if (abs(w.ball.x - goal.x) <= abs(pos.x - goal.x)) {
             rest = BEATEN
             return
         }

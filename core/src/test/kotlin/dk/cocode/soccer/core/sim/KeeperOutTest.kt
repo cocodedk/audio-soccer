@@ -112,6 +112,24 @@ class KeeperOutTest {
     }
 
     @Test
+    fun farToTheSideHeDivesTooAndAfterAWideShotHeLiesThere() {
+        val w = world(0.9)
+        own(w).pos = Vec(5.0, 20.0)
+        w.ball = Vec(6.0, 15.0) // nearer to the goal than he is, but not past him
+        w.ballVel = Vec(-KICK_SPEED, 0.0)
+        w.shot = true
+        assertTrue(step(w, DT).has<Event.Dive>())
+
+        val wide = world(0.9)
+        own(wide).pos = Vec(3.0, 20.0)
+        wide.ball = Vec(9.0, 22.0)
+        wide.ballVel = Vec(-KICK_SPEED, KICK_SPEED / 4)
+        wide.shot = true
+        run(wide, 1.5)
+        assertTrue(own(wide).isOut && !own(wide).moving)
+    }
+
+    @Test
     fun aShotTheOtherWayPassesHimAndHeGoesBack() {
         val w = world(0.5)
         own(w).pos = Vec(4.0, 15.0)
