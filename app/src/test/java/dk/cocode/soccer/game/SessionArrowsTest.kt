@@ -65,4 +65,22 @@ class SessionArrowsTest {
         r.frames(0.5)
         assertEquals(start, r.player)
     }
+
+    // The size (#106): small and back, but not back while the buttons stand so close that normal ones would cover each other.
+    @Test
+    fun theSizeIsSaidAndKeptAndGrowsBackOnlyWhereThereIsRoom() {
+        val r = Rig(arrows = true)
+        r.session.resize(400f, 800f)
+        r.choose(r.en.settings)
+        r.choose(r.en.arrowSize(small = false, fits = true))
+        assertEquals("Arrow button size: small", r.spoken.last())
+        assertEquals(true, r.prefs.padNow().small)
+        r.choose("Arrow button size: small")
+        assertEquals("Arrow button size: normal", r.spoken.last())
+        r.choose("Arrow button size: normal")
+        r.session.pad.place(r.session.pad.pad.moved(Arrow.RIGHT, 170f, 600f, 400f, 800f)) // beside left
+        r.session.choose(r.session.focus.value)
+        assertEquals("Arrow button size: small. To make them normal, first move them apart.", r.spoken.last())
+        assertEquals(true, r.prefs.padNow().small)
+    }
 }

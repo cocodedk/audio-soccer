@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.sp
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Pad
 
-private const val GLYPH_SP = 48
 private const val BORDER_DP = 3
 
 // The arrow buttons (#62) of pad, on a screen the size of this one: a yellow frame and arrow each, for
@@ -30,7 +29,7 @@ fun ArrowButtons(pad: Pad, name: (Arrow) -> String) {
                 Modifier.offset(b.left.dp, b.top.dp).size((b.right - b.left).dp, (b.bottom - b.top).dp).border(BORDER_DP.dp, Palette.accent)
                     .semantics { contentDescription = name(arrow) },
                 contentAlignment = Alignment.Center,
-            ) { Text(arrow.glyph, color = Palette.accent, fontSize = GLYPH_SP.sp) }
+            ) { Text(arrow.glyph, color = Palette.accent, fontSize = ((b.bottom - b.top) / 2).sp) }
         }
     }
 }

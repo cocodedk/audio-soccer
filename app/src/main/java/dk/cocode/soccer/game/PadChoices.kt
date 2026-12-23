@@ -53,6 +53,16 @@ internal class PadChoices(
         changed()
     }
 
+    private val resized get() = pad.copy(small = !pad.small)
+
+    // Whether the buttons have room for the other size where they are: grown, they could cover each other.
+    val otherSizeFits: Boolean get() = resized.isClear(widthDp, heightDp)
+
+    fun nextSize() {
+        if (otherSizeFits) place(resized)
+        changed()
+    }
+
     // A pad drawn but not kept: a button being dragged.
     fun show(now: Pad) {
         shown.value = now

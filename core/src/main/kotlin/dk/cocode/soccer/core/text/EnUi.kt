@@ -18,6 +18,8 @@ internal object EnUi : UiStrings {
     override val speedDrill = "Speed drill: stop the rolling ball"
     override fun stage(n: Int) = "Stage $n"
     override fun arrows(on: Boolean) = if (on) "Arrow buttons: on" else "Arrow buttons: off"
+    override fun arrowSize(small: Boolean, fits: Boolean) =
+        if (!small) "Arrow button size: normal" else "Arrow button size: small" + if (fits) "" else ". To make them normal, first move them apart."
     override val arrange = "Arrange the arrow buttons"
     override val arrangeIntro =
         "Drag each arrow button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture."

@@ -45,6 +45,9 @@ class ArrowsTest {
         assertEquals("0.25 0.25 0.5 0.36 0.25 0.75 0.75 0.75", pad.encode())
         assertEquals(pad, Pad.decode(pad.encode()))
         assertEquals(pad, Pad.decode("LONG " + pad.encode())) // kept by 0.1.7, with a size
+        val small = pad.copy(small = true)
+        assertEquals("SMALL " + pad.encode(), small.encode())
+        assertEquals(small, Pad.decode(small.encode()))
         for (bad in listOf(null, "", "0.1 x 0 0 0 0 0 0", "0.1", "A B 0 0 0 0 0 0 0 0", "HUGE 0 0 0 0 0 0 0 0", "NaN 0 0 0 0 0 0 0", "2 0 0 0 0 0 0 0")) assertEquals(Pad.DEFAULT, Pad.decode(bad))
     }
 
@@ -71,5 +74,14 @@ class ArrowsTest {
         pad.reset()
         assertEquals(Vec.ZERO, pad.dir)
         assertNull(ArrowPad { emptyMap() }.on(Phase.DOWN, Touch(1, 100f, 600f, 0)).takeIf { it })
+    }
+
+    @Test
+    fun smallButtonsAreSmallerAroundTheSameSpotsAndMayStandWhereNormalOnesWouldCoverEachOther() {
+        val pad = Pad.DEFAULT.copy(small = true)
+        assertEquals(Box(68f, 568f, 132f, 632f), pad.box(LEFT, w, h).rounded())
+        val close = pad.moved(RIGHT, 164f, 600f, w, h)
+        assertTrue(close.isClear(w, h))
+        assertFalse(close.copy(small = false).isClear(w, h))
     }
 }
