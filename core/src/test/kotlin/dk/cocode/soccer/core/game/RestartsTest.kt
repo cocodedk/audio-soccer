@@ -118,6 +118,23 @@ class RestartsTest {
     }
 
     @Test
+    fun aBallThatGoesOutAsTimeRunsOutEndsTheMatch() {
+        val h = GameHarness().apply { game.startLevel(DUEL_LEVEL) }
+        while (h.game.time < MATCH_SECONDS - 0.05) {
+            h.world.rivals.single().pos = Vec(1.0, 1.0)
+            h.world.ball = Vec(30.0, 15.0)
+            h.world.player = Vec(29.5, 15.0)
+            h.game.update(0.05, UP)
+        }
+        h.world.hasBall = false
+        h.world.ball = Vec(30.0, 0.01)
+        h.world.ballVel = Vec(0.0, -KICK_SPEED)
+        h.game.update(0.05, UP)
+        assertTrue(h.texts().any { it.startsWith("Throw-in") })
+        assertEquals(Phase.BETWEEN, h.game.phase)
+    }
+
+    @Test
     fun eachRestartHasItsLine() {
         fun line(r: Restart, ours: Boolean, crosses: Boolean = false) = outLine(Event.Out(r, ours, 0.0, PITCH_W), crosses, s)
         assertEquals("Corner for you, on the right. ${s.crossHint}", line(Restart.CORNER, true, crosses = true))

@@ -145,14 +145,14 @@ class Game(
         val n = max(1, ceil(dt / SUB_STEP).toInt())
         val kick = kickQueued
         kickQueued = false
-        for (i in 0 until n) {
+        steps@ for (i in 0 until n) {
             for (e in step(w, dt / n, dir, kick && i == 0)) {
                 events += e
                 onEvent(e, dir)
-                if (phase != Phase.PLAY || world !== w) return
+                if (phase != Phase.PLAY || world !== w) break@steps
             }
         }
-        if (stats.time >= levelSpec(level).cap) endRound(Ending.TIMEOUT, strings.timeUp)
+        if (phase == Phase.PLAY && stats.time >= levelSpec(level).cap) endRound(Ending.TIMEOUT, strings.timeUp)
     }
 
     // Advances the game by one frame of dt seconds with the direction dir held; returns the world events of the frame.
