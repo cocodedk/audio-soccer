@@ -44,12 +44,14 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
 fun Map<Arrow, Box>.hit(x: Float, y: Float): Map.Entry<Arrow, Box>? = entries.firstOrNull { it.value.contains(x, y) }
 
 // The buttons a finger at a point holds: the nearest, none when it is not within NEAR_DP, and the next one too when that is within
-// BOTH_DP and does not run the opposite way. The shot button is only ever held alone, so running never shoots.
+// BOTH_DP and does not run the opposite way. The shot button is held alone, by a
+// finger on it, or beside it with no arrow within NEAR_DP: a press that just misses an arrow must not shoot (#135).
 fun Map<Arrow, Box>.near(x: Float, y: Float): Set<Arrow> {
-    val byDistance = mapValues { it.value.distance(x, y) }.entries.sortedBy { it.value }
-    val first = byDistance.firstOrNull()?.takeIf { it.value <= NEAR_DP } ?: return emptySet()
-    if (first.key == Arrow.SHOT) return setOf(Arrow.SHOT)
-    val second = byDistance.drop(1).firstOrNull { it.value <= BOTH_DP && it.key != Arrow.SHOT && !it.key.opposes(first.key) }
+    val shot = get(Arrow.SHOT)?.distance(x, y) ?: Float.MAX_VALUE
+    if (shot == 0f) return setOf(Arrow.SHOT)
+    val byDistance = minus(Arrow.SHOT).mapValues { it.value.distance(x, y) }.entries.sortedBy { it.value }
+    val first = byDistance.firstOrNull()?.takeIf { it.value <= NEAR_DP } ?: return if (shot <= NEAR_DP) setOf(Arrow.SHOT) else emptySet()
+    val second = byDistance.drop(1).firstOrNull { it.value <= BOTH_DP && !it.key.opposes(first.key) }
     return setOfNotNull(first.key, second?.key)
 }
 

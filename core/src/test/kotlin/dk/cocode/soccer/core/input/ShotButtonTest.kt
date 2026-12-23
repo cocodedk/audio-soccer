@@ -39,4 +39,12 @@ class ShotButtonTest {
         assertEquals(setOf(SHOT), boxes.near(200f, 400f))
         assertEquals(setOf(UP), boxes.near(200f, 380f))
     }
+
+    @Test
+    fun aPressThatMissesAnArrowIsTheArrowsAlsoWhenTheShotIsNearer() {
+        val boxes = Pad.DEFAULT.withShot(w, h).boxes(w, h) // down ends at 336 dp, the shot begins at 392
+        assertEquals(setOf(Arrow.DOWN), boxes.near(200f, 370f))
+        assertEquals(setOf(SHOT), boxes.near(200f, 380f)) // too far from down
+        assertEquals(emptySet<Arrow>(), boxes.near(20f, 440f))
+    }
 }
