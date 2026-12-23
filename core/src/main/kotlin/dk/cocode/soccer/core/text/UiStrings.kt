@@ -17,6 +17,7 @@ internal fun percentOf(share: Float) = (share * PERCENT).roundToInt()
 interface UiStrings {
     val greeting: String // spoken on Home when the screen reader is off
     val levelNames: List<String> // the level items, in order
+    val match: String // the Home item that starts the match
     val speedDrill: String // the Home item that opens the drill's stages
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String

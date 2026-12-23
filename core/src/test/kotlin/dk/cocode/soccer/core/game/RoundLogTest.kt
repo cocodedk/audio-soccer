@@ -40,6 +40,7 @@ class RoundLogTest {
         assertEquals(listOf("0.5 run -0.7 0.7", "0.5 player 5.0 15.0 ball 5.5 15.0 keeper 58.0 14.3"), log.text.lines().takeLast(2))
         assertEquals("level 2, round 3", roundTitle(2, 3))
         assertEquals("stage 4", roundTitle(drillLevel(4), 1))
+        assertEquals("match", roundTitle(MATCH_LEVEL, 1))
         val stats = RoundStats(startDist = 17.0, startBehind = true, time = 9.5, ending = Ending.SUCCESS)
         val report = roundReport(stats, "the log").lines()
         assertEquals(listOf("", "", "the log"), report - report[2])

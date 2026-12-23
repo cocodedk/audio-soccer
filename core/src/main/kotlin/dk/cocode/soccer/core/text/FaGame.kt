@@ -70,6 +70,19 @@ internal object FaGame : GameStrings {
     override fun newRecord(time: String) = digits("رکورد جدید: $time ثانیه.")
     override val allWon = "همهٔ دورها را بردید."
 
+    // the match: new, not from the trial (docs/persian-to-check.md)
+    override val matchIntro = "مسابقه. پنج دقیقه وقت دارید. هرچه می‌توانید گل بزنید."
+    override fun goals(n: Int) = if (n == 0) "بدون گل" else digits("$n گل")
+    override fun soFar(goals: String) = digits("تا اینجا $goals.")
+    override fun timeLeft(minutes: Int, seconds: Int): String {
+        val m = "$minutes دقیقه".takeIf { minutes > 0 }
+        val s = "$seconds ثانیه".takeIf { seconds > 0 || minutes == 0 }
+        return digits(listOfNotNull(m, s).joinToString(" و ") + " مانده.")
+    }
+    override fun matchOver(goals: String) = digits("مسابقه تمام شد: $goals.")
+    override fun mostGoals(goals: String) = digits("بهترین نتیجه $goals.")
+    override fun newGoalRecord(goals: String) = digits("رکورد جدید: $goals.")
+
     // the sound tour
     override val learnEnd = "صداها همین‌ها بود."
     override val learnCalls = "یک صدا می‌گوید هدف کجاست."

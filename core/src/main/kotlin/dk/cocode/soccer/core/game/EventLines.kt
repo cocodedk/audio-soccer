@@ -1,0 +1,24 @@
+package dk.cocode.soccer.core.game
+
+import dk.cocode.soccer.core.sim.Event
+import dk.cocode.soccer.core.sim.GOAL
+import dk.cocode.soccer.core.sim.Side
+import dk.cocode.soccer.core.speech.Line
+import dk.cocode.soccer.core.speech.Priority
+import dk.cocode.soccer.core.text.GameStrings
+
+// What the game says of a world event whatever the level, or null.
+internal fun eventLine(e: Event, s: GameStrings): Line? = when (e) {
+    is Event.Save -> Line(s.saved, Priority.HIGH, cut = true, key = "saved", gapMs = 1500)
+    is Event.Post -> Line(s.post, key = "post", gapMs = 800)
+    is Event.Voy -> Line(s.voy, pitch = 1.4f)
+    is Event.NoKick -> Line(s.noKick, Priority.LOW, key = "nokick", gapMs = 2000)
+    else -> null
+}
+
+// The ball hit the end wall beside the goal: a shot that went wide, or, at a lower rate, a dribble.
+internal fun wideLine(e: Event.EndWall, s: GameStrings): Line {
+    fun name(side: Side) = if (side == Side.LEFT) s.dirLeft else s.dirRight
+    if (e.wide != null) return Line(s.wide(name(e.wide)), key = "wide", gapMs = 1000)
+    return Line(s.wideGoal(name(if (e.y < GOAL.y) Side.LEFT else Side.RIGHT)), key = "wide", gapMs = 2500)
+}

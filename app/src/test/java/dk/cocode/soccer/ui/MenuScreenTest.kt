@@ -54,7 +54,7 @@ class MenuScreenTest {
     @Test
     fun everyOptionIsAButtonWithItsText() {
         val r = showWithReader()
-        assertEquals(7, r.items.size)
+        assertEquals(8, r.items.size)
         assertAllButtons(r)
     }
 

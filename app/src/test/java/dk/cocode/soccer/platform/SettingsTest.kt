@@ -131,8 +131,8 @@ class SettingsTest {
         assertEquals(Records(), settings.records.first())
         settings.setRecords(Records(mapOf(1 to 98, 3 to 210), setOf(1)))
         assertEquals(Records(mapOf(1 to 98, 3 to 210), setOf(1)), settings.records.first())
-        settings.setRecords(Records(mapOf(1 to 82, 3 to 210), setOf(1, 3)))
-        assertEquals(Records(mapOf(1 to 82, 3 to 210), setOf(1, 3)), settings.records.first())
+        settings.setRecords(Records(mapOf(1 to 82, 3 to 210), setOf(1, 3), mostGoals = 4))
+        assertEquals(Records(mapOf(1 to 82, 3 to 210), setOf(1, 3), mostGoals = 4), settings.records.first())
         assertEquals("an unparsable file: none", Records(), Settings(store(garbage = true), Lang.EN).records.first())
     }
 

@@ -1,10 +1,7 @@
 package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.Event
-import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.PITCH_L
-import dk.cocode.soccer.core.sim.ROUND_CAP
-import dk.cocode.soccer.core.sim.Side
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.kickRecord
@@ -23,12 +20,6 @@ private const val SUB_STEP = 1.0 / 120 // physics sub-step, seconds
 private const val BETWEEN_ROUNDS = 3.0 // pause between rounds, seconds
 private const val MAX_FRAME = 0.05 // a longer frame (a stall) is stepped as this long, so the physics never skips
 private const val LONG_WAIT_MS = 20000L // the level summary may wait this long behind other lines
-
-// What the player can do in a round. (The trial's H, help, has no phone gesture.)
-enum class Action { KICK, WHERE, GIVE_UP }
-
-// IDLE: no level, or one that is finished. PLAY: a round. BETWEEN: the pause between rounds. PAUSED: from PLAY or BETWEEN.
-enum class Phase { IDLE, PLAY, BETWEEN, PAUSED }
 
 // One play session, from prototype/js/game.js: level and round flow, the world step, and the world events turned into
 // stats and spoken lines. Sound, cues and drawing are the shell's: update() hands back the events of the frame.
@@ -51,7 +42,7 @@ class Game(
     var world: World? = null
         private set
 
-    // Playing: a round is on, or the pause between rounds runs down.
+    // Playing: a round is on, or the pause after one (or after a goal in the match) runs down.
     val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN
     val time: Double get() = stats.time
 
@@ -66,18 +57,25 @@ class Game(
     private var kickQueued = false
     private var clock = false // the round clock starts at the first arrow press (or kick)
 
-    private fun side(s: Side) = if (s == Side.LEFT) strings.dirLeft else strings.dirRight
-    private fun whereLine() = whereLine(level, round, whereText(checkNotNull(world), strings), strings)
+    private fun whereLine() =
+        if (afterGoal) timeLeft(stats.time, strings) else whereLine(level, round, stats, whereText(checkNotNull(world), strings), strings)
+
+    // The pause is the one after a goal in the match, whose round goes on.
+    private val afterGoal: Boolean get() = phase == Phase.BETWEEN && closed.size < round
 
     private fun nextRound() {
         round += 1
         val setup = setupRound(level, rand)
-        world = setup.toWorld()
         stats = newStats(setup)
+        kickOff(setup, startLine(level, round, strings))
+    }
+
+    private fun kickOff(setup: RoundSetup, text: String) {
+        world = setup.toWorld()
         phase = Phase.PLAY
         clock = false
         kickQueued = false
-        say(Line(startLine(level, round, strings), Priority.HIGH, key = GUIDE_KEY))
+        say(Line(text, Priority.HIGH, key = GUIDE_KEY))
     }
 
     fun startLevel(n: Int) {
@@ -89,10 +87,21 @@ class Game(
 
     private fun endRound(ending: Ending, text: String, left: Double = 0.0) {
         closed += closeStats(level, stats, ending).copy(left = left)
+        breather(text, won = ending == Ending.SUCCESS)
+    }
+
+    private fun breather(text: String, won: Boolean) {
         phase = Phase.BETWEEN
         wait = BETWEEN_ROUNDS
-        if (ending == Ending.SUCCESS) onWon()
+        if (won) onWon()
         say(Line(text, Priority.HIGH, cut = true))
+    }
+
+    // A goal wins the round, but the match goes on.
+    private fun goal() {
+        if (!levelSpec(level).match) return endRound(Ending.SUCCESS, strings.goal)
+        stats.goals += 1
+        breather("${strings.goal} ${strings.soFar(strings.goals(stats.goals))}", won = true)
     }
 
     private fun finishLevel() {
@@ -107,12 +116,8 @@ class Game(
     private fun endWall(e: Event.EndWall) {
         if (levelSpec(level).drill && e.x == 0.0) return endRound(Ending.TIMEOUT, strings.ballPast)
         if (levelSpec(level).endsOn != End.GOAL || e.x != PITCH_L) return
-        if (e.wide != null) {
-            stats.wide += 1
-            say(Line(strings.wide(side(e.wide)), key = "wide", gapMs = 1000))
-        } else {
-            say(Line(strings.wideGoal(side(if (e.y < GOAL.y) Side.LEFT else Side.RIGHT)), key = "wide", gapMs = 2500))
-        }
+        if (e.wide != null) stats.wide += 1
+        say(wideLine(e, strings))
     }
 
     // dir: the direction held this step (a kick records whether it angled left or right).
@@ -122,22 +127,14 @@ class Game(
             is Event.Take ->
                 if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
                 else say(Line(strings.gotBall, key = "got", gapMs = 1500))
-            is Event.Kick -> {
-                stats.kicks += 1
-                stats.shots += kickRecord(e, dir)
-            }
+            is Event.Kick -> stats.kicked(kickRecord(e, dir))
             is Event.Bump -> stats.bumps += 1
-            is Event.Goal -> endRound(Ending.SUCCESS, strings.goal)
-            is Event.Save -> {
-                stats.saves += 1
-                say(Line(strings.saved, Priority.HIGH, cut = true, key = "saved", gapMs = 1500))
-            }
-            is Event.Post -> say(Line(strings.post, key = "post", gapMs = 800))
+            is Event.Goal -> goal()
+            is Event.Save -> stats.saves += 1
             is Event.EndWall -> endWall(e)
-            is Event.Voy -> say(Line(strings.voy, pitch = 1.4f))
-            is Event.NoKick -> say(Line(strings.noKick, Priority.LOW, key = "nokick", gapMs = 2000))
             else -> Unit
         }
+        eventLine(e, strings)?.let(say)
     }
 
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
@@ -146,17 +143,16 @@ class Game(
         if (!clock && levelSpec(level).drill) return // the drill's ball waits for the player's first move
         if (clock) stats.time += dt
         val n = max(1, ceil(dt / SUB_STEP).toInt())
-        val h = dt / n
         val kick = kickQueued
         kickQueued = false
         for (i in 0 until n) {
-            for (e in step(w, h, dir, kick && i == 0)) {
+            for (e in step(w, dt / n, dir, kick && i == 0)) {
                 events += e
                 onEvent(e, dir)
                 if (phase != Phase.PLAY) return
             }
         }
-        if (stats.time >= ROUND_CAP) endRound(Ending.TIMEOUT, strings.timeUp)
+        if (stats.time >= levelSpec(level).cap) endRound(Ending.TIMEOUT, strings.timeUp)
     }
 
     // Advances the game by one frame of dt seconds with the direction dir held; returns the world events of the frame.
@@ -167,15 +163,18 @@ class Game(
             play(frame, dir, events)
         } else if (phase == Phase.BETWEEN) {
             wait -= frame
-            if (wait <= 0) {
-                if (moreRounds(level, closed)) nextRound() else finishLevel()
+            if (wait <= 0) when {
+                afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
+                afterGoal -> kickOff(setupRound(level, rand), timeLeft(stats.time, strings))
+                moreRounds(level, closed) -> nextRound()
+                else -> finishLevel()
             }
         }
         return events
     }
 
     fun action(a: Action) {
-        if (phase != Phase.PLAY) return
+        if (phase != Phase.PLAY && !(a == Action.GIVE_UP && afterGoal)) return
         when (a) {
             Action.KICK -> kickQueued = true
             Action.WHERE -> {
@@ -195,6 +194,7 @@ class Game(
     fun resume() {
         if (phase != Phase.PAUSED) return
         phase = resumeTo
-        say(Line(if (resumeTo == Phase.BETWEEN) strings.nextRound else whereLine(), Priority.HIGH, key = GUIDE_KEY))
+        val text = if (phase == Phase.BETWEEN && !afterGoal) strings.nextRound else whereLine()
+        say(Line(text, Priority.HIGH, key = GUIDE_KEY))
     }
 }

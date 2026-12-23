@@ -69,6 +69,15 @@ interface GameStrings {
     fun newRecord(time: String): String
     val allWon: String
 
+    // the match (#40)
+    val matchIntro: String
+    fun goals(n: Int): String // "no goals", "1 goal", "3 goals"
+    fun soFar(goals: String): String // after a goal, and in the where line
+    fun timeLeft(minutes: Int, seconds: Int): String
+    fun matchOver(goals: String): String // the summary
+    fun mostGoals(goals: String): String // on the match's menu option
+    fun newGoalRecord(goals: String): String
+
     // the sound tour
     val learnEnd: String
     val learnCalls: String

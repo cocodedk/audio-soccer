@@ -34,6 +34,14 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | placed(name), in FaUi.kt, new #62 | The up button is placed. | {name} گذاشته شد. |
 | cantPlace(name), in FaUi.kt, new #62 | You can't put it here: it would cover the left button. | اینجا نمی‌شود گذاشت: روی {name} می‌افتد. |
 | speedDrill, in FaUi.kt, new #66 | Speed drill: stop the rolling ball | تمرین سرعت: توپ غلتان را متوقف کنید |
+| match, in FaUi.kt, new #40 | Match: five minutes to score as many goals as you can | مسابقه: پنج دقیقه برای زدن هرچه بیشتر گل |
+| matchIntro, in FaGame.kt, new #40 | Match. You have five minutes. Score as many goals as you can. | مسابقه. پنج دقیقه وقت دارید. هرچه می‌توانید گل بزنید. |
+| goals(n), in FaGame.kt, new #40 | no goals, {n} goals | بدون گل، {n} گل |
+| soFar(goals), in FaGame.kt, new #40 | So far {goals}. | تا اینجا {goals}. |
+| timeLeft(minutes, seconds), in FaGame.kt, new #40 | {m} minutes {s} seconds left. | {m} دقیقه و {s} ثانیه مانده. |
+| matchOver(goals), in FaGame.kt, new #40 | Match over: {goals}. | مسابقه تمام شد: {goals}. |
+| mostGoals(goals), in FaGame.kt, new #40 | Best {goals}. (after the match's name on the menu) | بهترین نتیجه {goals}. |
+| newGoalRecord(goals), in FaGame.kt, new #40 | New record: {goals}. | رکورد جدید: {goals}. |
 | stage(n), in FaUi.kt, new #66 | Stage {n} (an item of the drill's menu) | سطح {n} |
 | drillTask, in FaGame.kt, new #66 | Stop the ball before it reaches your goal. | توپ را پیش از رسیدن به دروازهٔ خودتان متوقف کنید. |
 | stageIntro(stage, task), in FaGame.kt, new #66 | Stage {stage}. {task} | سطح {stage}. {task} |

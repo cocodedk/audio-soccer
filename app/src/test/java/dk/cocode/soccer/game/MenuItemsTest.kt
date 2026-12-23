@@ -39,12 +39,12 @@ class MenuItemsTest {
     }
 
     @Test
-    fun homeHasTheLevelsThenLearnHelpAndSettings() {
+    fun homeHasTheLevelsTheMatchTheDrillThenLearnHelpAndSettings() {
         val o = options(Screen.Home)
         val levels = ui.levelNames.mapIndexed { i, name -> "${i + 1} $name" } // what levelLabel made of each
-        assertEquals(levels + listOf(ui.speedDrill, ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
-        assertEquals(listOf("level 1", "level 2", "level 3"), (0..2).map { choose(Screen.Home, it) })
-        assertEquals(listOf("open Drill", "open Learn", "open Help", "open Settings"), (3..6).map { choose(Screen.Home, it) })
+        assertEquals(levels + listOf("14 ${ui.match}", ui.speedDrill, ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
+        assertEquals(listOf("level 1", "level 2", "level 3", "level 14"), (0..3).map { choose(Screen.Home, it) })
+        assertEquals(listOf("open Drill", "open Learn", "open Help", "open Settings"), (4..7).map { choose(Screen.Home, it) })
     }
 
     @Test
