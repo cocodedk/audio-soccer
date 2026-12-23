@@ -1,0 +1,1 @@
+Version 0.1.20. New on the main menu: two against two. You have a teammate, and so does your opponent. When a pass can reach him, he calls "Here, left" or "Here, right": hold that side and kick. He shoots at the goal, or passes back to you. His footsteps sound like yours, and a rising ding tells you that he has the ball. New in Settings: easy, medium or hard opponents.
