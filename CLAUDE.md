@@ -62,3 +62,5 @@ is blind, missed questions buried in a thread, and found a form harder than emai
 What he asks for is built, released and mailed to him without asking the owner first; rules on what a player can reach still
 go to the owner (owner, 2026-12-22: "no need to ask every time"). The full match (#103) is decided with the tester, that rule
 included (owner, 2026-12-23: "you drive it and talk to" the tester).
+The tester also checks the Persian (owner, 2026-12-23: "it is our tester that must check"): ask him to play in Persian and say
+what sounds wrong, never to read through `docs/persian-to-check.md`.
