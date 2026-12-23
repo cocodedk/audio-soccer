@@ -19,6 +19,7 @@ import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.game.RoundLog
 import dk.cocode.soccer.core.input.PlayGestures
 import dk.cocode.soccer.core.input.PlayInput
+import dk.cocode.soccer.core.input.near
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.input.Phase as TouchPhase
 import dk.cocode.soccer.core.sim.Vec
@@ -75,16 +76,23 @@ internal class Round(
     }
 
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
-    // which tap, and steer only while the buttons are off (the tester, #80). A run begun cuts off the guidance (#55).
+    // which tap, and steer only while the buttons are off (the tester, #80). A finger that lands on the shot button kicks; one that
+    // slides onto it does not (#135). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
         if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t)
-        if (pad.on(phase, t)) sink.hold(pad.held) else gestures.on(phase, t)?.let(::play) // the held buttons' sounds (#80)
+        if (pad.on(phase, t)) sink.hold(pad.held) else gestures.on(phase, t)?.let(::tapped) // the held buttons' sounds (#80)
+        if (phase == TouchPhase.DOWN && Arrow.SHOT in arrows().near(t.x, t.y)) play(PlayInput.KICK)
         dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
         if (dir != Vec.ZERO) cutGuide()
     }
 
     // Cuts off the round's start line or the resume line if it is being said; true if it was. A tap then does nothing else.
     private fun cutGuide(): Boolean = talk.queue.isSaying(GUIDE_KEY).also { if (it) talk.clear() }
+
+    // While there is a shot button a tap does not kick (#135); it still cuts off the guidance.
+    private fun tapped(input: PlayInput) {
+        if (input == PlayInput.KICK && Arrow.SHOT in arrows()) cutGuide() else play(input)
+    }
 
     fun play(input: PlayInput) {
         when (input) {
@@ -121,7 +129,7 @@ internal class Round(
     }
 
     fun frame(dt: Double) {
-        gestures.tick(nowMs())?.let(::play)
+        gestures.tick(nowMs())?.let(::tapped)
         val playing = game.phase == Phase.PLAY
         val events = game.update(dt, dir)
         for (e in events) log("event ${e.name}")

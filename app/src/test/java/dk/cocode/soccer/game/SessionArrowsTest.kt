@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Phase
 import org.junit.Assert.assertEquals
@@ -64,6 +65,48 @@ class SessionArrowsTest {
         r.touch(Phase.MOVE, 3, 200f, 400f)
         r.frames(0.5)
         assertEquals(start, r.player)
+    }
+
+    private fun withShot() = Rig(arrows = true).apply {
+        session.resize(400f, 800f)
+        choose(en.settings)
+        choose(en.shotButton(false))
+    }
+
+    // The ball is at the player's feet in level 2; the shot button is around (200, 440).
+    @Test
+    fun theShotButtonKicksAlsoWithAnArrowHeldAndATapDoesNot() {
+        val r = withShot()
+        assertEquals(r.en.shotButton(true), r.spoken.last())
+        assertEquals(true, r.prefs.padNow().shot)
+        r.session.back()
+        r.start(2)
+        r.frames(0.1)
+        fun kicks() = r.sink.plays.count { it == Sound.KICK }
+        repeat(2) { // the first only cuts off the round's start line
+            r.touch(Phase.DOWN, 1, 30f, 300f)
+            r.touch(Phase.UP, 1, 30f, 300f)
+            r.frames(0.1)
+        }
+        assertEquals(0, kicks())
+        r.touch(Phase.DOWN, 2, 200f, 120f) // up, held
+        r.frames(0.2)
+        r.touch(Phase.MOVE, 2, 200f, 440f) // slid onto the shot button
+        r.frames(0.1)
+        assertEquals(0, kicks())
+        r.touch(Phase.MOVE, 2, 200f, 120f)
+        r.touch(Phase.DOWN, 3, 200f, 440f)
+        r.frames(0.1)
+        assertEquals(1, kicks())
+        assertEquals(setOf(Arrow.UP, Arrow.SHOT), r.sink.holds.last())
+    }
+
+    @Test
+    fun theShotButtonGoesAgain() {
+        val r = withShot()
+        r.choose(r.en.shotButton(true))
+        assertEquals("Shot button: off", r.spoken.last())
+        assertEquals(4, r.session.pad.boxes().size)
     }
 
     // The size (#106): small and back, but not back while the buttons stand so close that normal ones would cover each other.

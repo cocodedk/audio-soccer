@@ -21,10 +21,11 @@ internal object FaUi : UiStrings {
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"
     override fun arrowSize(small: Boolean, fits: Boolean) =
         if (!small) "اندازهٔ دکمه‌های جهت: معمولی" else "اندازهٔ دکمه‌های جهت: کوچک" + if (fits) "" else ". برای اندازهٔ معمولی، اول آن‌ها را از هم دور کنید."
-    override val arrange = "چیدن دکمه‌های جهت"
+    override fun shotButton(on: Boolean) = if (on) "دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه به جای دیگر صفحه شوت نمی‌زند." else "دکمهٔ شوت: خاموش"
+    override val arrange = "چیدن دکمه‌ها"
     override val arrangeIntro =
-        "هر دکمهٔ جهت را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
-    override fun arrowName(a: Arrow) = when (a) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست" }
+        "هر دکمه را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
+    override fun arrowName(a: Arrow) = when (a) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست"; Arrow.SHOT -> "دکمهٔ شوت" }
     override fun placed(name: String) = "$name گذاشته شد."
     override fun cantPlace(name: String) = "اینجا نمی‌شود گذاشت: روی $name می‌افتد."
     override val learnSounds = "آشنایی با صداها"

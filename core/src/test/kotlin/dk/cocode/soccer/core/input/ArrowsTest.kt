@@ -42,12 +42,13 @@ class ArrowsTest {
     @Test
     fun aPadIsKeptAsOneLineAndAnUnreadableOneIsTheDefault() {
         val pad = Pad.DEFAULT.moved(UP, 100f, 200f, w, h)
-        assertEquals("0.25 0.25 0.5 0.36 0.25 0.75 0.75 0.75", pad.encode())
+        assertEquals("0.25 0.25 0.5 0.36 0.25 0.75 0.75 0.75 0.5 0.55", pad.encode())
         assertEquals(pad, Pad.decode(pad.encode()))
         assertEquals(pad, Pad.decode("LONG " + pad.encode())) // kept by 0.1.7, with a size
         val small = pad.copy(small = true)
         assertEquals("SMALL " + pad.encode(), small.encode())
         assertEquals(small, Pad.decode(small.encode()))
+        assertEquals(pad, Pad.decode("0.25 0.25 0.5 0.36 0.25 0.75 0.75 0.75")) // kept before the shot button
         for (bad in listOf(null, "", "0.1 x 0 0 0 0 0 0", "0.1", "A B 0 0 0 0 0 0 0 0", "HUGE 0 0 0 0 0 0 0 0", "NaN 0 0 0 0 0 0 0", "2 0 0 0 0 0 0 0")) assertEquals(Pad.DEFAULT, Pad.decode(bad))
     }
 

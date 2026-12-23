@@ -29,10 +29,10 @@ class ArrowSoundTest {
         renderStereo(seconds)
     }
 
-    // The tester: each arrow a sound of its own. Each is the strongest of the four in a place of its own.
+    // The tester: each arrow a sound of its own. Each is the strongest of them all in a place of its own.
     @Test
     fun eachArrowHasItsOwnPlaceInTheRangeOfTones() {
-        val place = mapOf(Arrow.UP to 3300.0, Arrow.DOWN to 294.0, Arrow.LEFT to 700.0, Arrow.RIGHT to 1960.0)
+        val place = mapOf(Arrow.UP to 3300.0, Arrow.DOWN to 294.0, Arrow.LEFT to 700.0, Arrow.RIGHT to 1960.0, Arrow.SHOT to 1175.0)
         val out = Arrow.entries.associateWith { stereo(it, seconds = 1.0).channel(0) }
         for ((a, hz) in place) assertEquals(a, out.maxBy { it.value.bandEnergy(hz - 50, hz + 50) }.key)
         val levels = out.values.map { it.rms() }

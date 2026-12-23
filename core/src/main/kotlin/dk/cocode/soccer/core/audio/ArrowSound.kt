@@ -13,10 +13,12 @@ private const val BREEZE = 0.052
 private const val HUM = 0.022
 private const val WAVES = 0.175
 private const val CHIRR = 0.0195
+private const val NOTE = 0.018
 
 // The sound of a held arrow button (the tester, #80, #90): it tells the player a finger is on a button, and which one, for as long
 // as it is held. Each is a sound of its own kind, so they are told apart on the phone's speaker: up a light breeze that comes
-// and goes, down a low purring hum, left soft waves, right a gentle chirr.
+// and goes, down a low purring hum, left soft waves, right a gentle chirr. The shot
+// button has a soft steady note (#135).
 internal class ArrowSound(rng: Random, private val arrow: Arrow, pan: Double) : Bed(rng, RAMP_SECONDS, pan) {
     private val breeze = Biquad(FilterType.BANDPASS, 3300.0, 0.8)
     private val water = Biquad(FilterType.BANDPASS, 620.0, 1.2)
@@ -34,6 +36,7 @@ internal class ArrowSound(rng: Random, private val arrow: Arrow, pan: Double) : 
             Arrow.DOWN -> HUM * (wave(294.0) + 0.9 * wave(588.0) + 0.6 * wave(882.0)) * swell(9.0, 0.3)
             Arrow.LEFT -> WAVES * water.process(rng.noise()) * swell(3.5, 0.4)
             Arrow.RIGHT -> CHIRR * (wave(1960.0) + 0.5 * wave(2450.0)) * swell(16.0, 0.45)
+            Arrow.SHOT -> NOTE * wave(1175.0) * swell(2.0, 0.1)
         }
     }
 }
