@@ -42,8 +42,12 @@ class RoundLog {
     private fun tenth(v: Double) = if (v < 0) "-${tenths(-v)}" else tenths(v)
 }
 
-// What an email that sends us a round is called, "level 2, round 1" or "stage 4", in English whatever the game speaks.
-fun roundTitle(level: Int, round: Int): String = if (isDrill(level)) "stage ${stageOf(level)}" else "level $level, round $round"
+// What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match", in English whatever the game speaks.
+fun roundTitle(level: Int, round: Int): String = when {
+    isDrill(level) -> "stage ${stageOf(level)}"
+    levelSpec(level).match -> "match"
+    else -> "level $level, round $round"
+}
 
 // What that email says: two empty lines for a note of the player's own, what the round came to, and its log.
 fun roundReport(stats: RoundStats, log: String): String = "\n\n$stats\n$log"

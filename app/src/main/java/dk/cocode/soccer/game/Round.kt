@@ -137,7 +137,7 @@ internal class Round(
     private fun newRound() {
         val w = checkNotNull(game.world)
         world = w
-        logs += RoundLog()
+        if (logs.size < game.round) logs += RoundLog() // a goal in the match starts a new world in the same round
         sinceLog = 0.0
         soundscape.reset(level)
         cues.reset(w)

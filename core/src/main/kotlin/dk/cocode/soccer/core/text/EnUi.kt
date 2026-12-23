@@ -13,6 +13,7 @@ internal object EnUi : UiStrings {
         "Score a goal",
         "Beat the keeper",
     )
+    override val match = "Match: five minutes to score as many goals as you can"
     override val speedDrill = "Speed drill: stop the rolling ball"
     override fun stage(n: Int) = "Stage $n"
     override fun arrows(on: Boolean) = if (on) "Arrow buttons: on" else "Arrow buttons: off"

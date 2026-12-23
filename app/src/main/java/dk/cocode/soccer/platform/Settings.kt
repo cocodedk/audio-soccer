@@ -27,6 +27,7 @@ private val ENGINE = stringPreferencesKey("engine")
 private val SPEECH_RATE = floatPreferencesKey("speechRate")
 private val SPEECH_VOLUME = floatPreferencesKey("speechVolume")
 private val HEADPHONES = booleanPreferencesKey("headphones")
+private val MOST_GOALS = intPreferencesKey("mostGoals")
 private val BALL_SOUND = stringPreferencesKey("ballSound")
 private val ARROWS = booleanPreferencesKey("arrows")
 private val PAD = stringPreferencesKey("pad")
@@ -82,6 +83,7 @@ class Settings internal constructor(
         Records(
             best = levels.mapNotNull { n -> p[bestKey(n)]?.let { n to it } }.toMap(),
             allWon = levels.filter { p[allWonKey(it)] == true }.toSet(),
+            mostGoals = p[MOST_GOALS] ?: 0,
         )
     }.distinctUntilChanged()
 
@@ -121,6 +123,7 @@ class Settings internal constructor(
         store.edit { p ->
             records.best.forEach { (n, t) -> p[bestKey(n)] = t }
             records.allWon.forEach { p[allWonKey(it)] = true }
+            p[MOST_GOALS] = records.mostGoals
         }
     }
 }

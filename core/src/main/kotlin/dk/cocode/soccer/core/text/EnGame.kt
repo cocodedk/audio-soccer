@@ -3,7 +3,7 @@ package dk.cocode.soccer.core.text
 // English: what the game says. From prototype/js/i18n/en.js, word for word, but for the records lines, which are new.
 internal object EnGame : GameStrings {
     // describe.js: clock positions, thirds, where am I, the goal guide
-    override fun metres(n: Int) = "$n metre${if (n == 1) "" else "s"}"
+    override fun metres(n: Int) = plural(n, "metre")
     override val clockFeet = "at your feet"
     override fun clockAt(hour: Int, metres: String) = "$hour o'clock, $metres"
     override val thirds = listOf(
@@ -68,6 +68,19 @@ internal object EnGame : GameStrings {
     override fun newRecord(time: String) = "New record: $time seconds."
     override val allWon = "Every round won."
 
+    // the match: new, not from the trial
+    override val matchIntro = "Match. You have five minutes. Score as many goals as you can."
+    override fun goals(n: Int) = if (n == 0) "no goals" else plural(n, "goal")
+    override fun soFar(goals: String) = "So far $goals."
+    override fun timeLeft(minutes: Int, seconds: Int): String {
+        val m = plural(minutes, "minute").takeIf { minutes > 0 }
+        val s = plural(seconds, "second").takeIf { seconds > 0 || minutes == 0 }
+        return listOfNotNull(m, s).joinToString(" ") + " left."
+    }
+    override fun matchOver(goals: String) = "Match over: $goals."
+    override fun mostGoals(goals: String) = "Best $goals."
+    override fun newGoalRecord(goals: String) = "New record: $goals."
+
     // the sound tour
     override val learnEnd = "That is all the sounds."
     override val learnCalls = "A voice calls where the target is."
@@ -79,3 +92,5 @@ internal object EnGame : GameStrings {
     override val learnFeet = "Your footsteps."
     override val learnVoy = "The keeper shouts voy."
 }
+
+private fun plural(n: Int, word: String) = "$n $word" + if (n == 1) "" else "s"
