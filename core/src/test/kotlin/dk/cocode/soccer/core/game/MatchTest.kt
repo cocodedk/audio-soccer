@@ -63,6 +63,19 @@ class MatchTest {
     }
 
     @Test
+    fun aGoalAsTimeRunsOutCountsAndNoKickOffFollows() {
+        h.game.startLevel(MATCH_LEVEL)
+        h.tick(1.0, DOWN)
+        h.game.stats.time = MATCH_SECONDS - 0.01
+        score()
+        h.game.stats.time = MATCH_SECONDS
+        h.nextRound()
+        assertEquals(listOf("Goal! So far 1 goal.", "Time is up."), h.texts().takeLast(2))
+        h.nextRound()
+        assertEquals(1, h.done.single().rounds.single().goals)
+    }
+
+    @Test
     fun theWhereLineSaysTheGoalsAndTheTimeAndAPauseAfterAGoalTheTime() {
         h.game.startLevel(MATCH_LEVEL)
         h.game.action(Action.WHERE)

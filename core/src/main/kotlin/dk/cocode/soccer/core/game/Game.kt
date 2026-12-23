@@ -143,11 +143,10 @@ class Game(
         if (!clock && levelSpec(level).drill) return // the drill's ball waits for the player's first move
         if (clock) stats.time += dt
         val n = max(1, ceil(dt / SUB_STEP).toInt())
-        val h = dt / n
         val kick = kickQueued
         kickQueued = false
         for (i in 0 until n) {
-            for (e in step(w, h, dir, kick && i == 0)) {
+            for (e in step(w, dt / n, dir, kick && i == 0)) {
                 events += e
                 onEvent(e, dir)
                 if (phase != Phase.PLAY) return
@@ -165,6 +164,7 @@ class Game(
         } else if (phase == Phase.BETWEEN) {
             wait -= frame
             if (wait <= 0) when {
+                afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
                 afterGoal -> kickOff(setupRound(level, rand), timeLeft(stats.time, strings))
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
