@@ -1,0 +1,49 @@
+package dk.cocode.soccer.core.game
+
+import dk.cocode.soccer.core.cues.dirOf
+import dk.cocode.soccer.core.cues.SideWord
+import dk.cocode.soccer.core.cues.lineUpWord
+import dk.cocode.soccer.core.sim.Vec
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+private const val FRAME = 1.0 / 60
+
+// Whole one-against-one matches (#111), played by a simulated player who follows the spoken words to the ball, hearing each a
+// moment late, runs with it to the goal and shoots.
+class DuelSimTest {
+    private class Score(val mine: Int, val theirs: Int)
+
+    private fun play(seed: Int, delay: Int): Score {
+        val h = GameHarness(seed)
+        h.game.startLevel(DUEL_LEVEL)
+        val heard = ArrayDeque<SideWord>()
+        var word: SideWord? = null
+        var frames = 0
+        while (h.done.isEmpty() && frames++ < 60_000) {
+            val w = h.world
+            word = lineUpWord(w.player, w.ball, word).also(heard::addLast)
+            val late = if (heard.size > delay) heard.removeFirst() else SideWord.AHEAD
+            val dir = when {
+                !w.hasBall -> dirOf.getValue(late)
+                w.ball.x > 50 -> { h.game.action(Action.KICK); dirOf.getValue(SideWord.RIGHT) } // across the keeper
+                w.ball.y < 12.2 -> dirOf.getValue(SideWord.RIGHT)
+                w.ball.y > 13.8 -> dirOf.getValue(SideWord.LEFT)
+                else -> dirOf.getValue(SideWord.AHEAD)
+            }
+            h.game.update(FRAME, dir)
+        }
+        val s = h.done.single().rounds.single()
+        return Score(s.goals, s.conceded)
+    }
+
+    // delay is in frames: 0.6 and 0.8 seconds.
+    @Test
+    fun bothSidesScoreAndNeitherAlwaysWins() {
+        val scores = listOf(36, 48).flatMap { delay -> (1..15).map { play(it, delay) } }
+        val won = scores.count { it.mine > it.theirs }
+        val lost = scores.count { it.mine < it.theirs }
+        assertTrue(won in 6..24 && lost in 6..24, "won $won and lost $lost of ${scores.size}")
+        assertTrue(scores.sumOf { it.mine } > 30 && scores.sumOf { it.theirs } > 30)
+    }
+}

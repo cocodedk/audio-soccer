@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.createWorld
+import dk.cocode.soccer.core.sim.seeded
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -41,6 +42,10 @@ class RoundLogTest {
         assertEquals("level 2, round 3", roundTitle(2, 3))
         assertEquals("stage 4", roundTitle(drillLevel(4), 1))
         assertEquals("match", roundTitle(MATCH_LEVEL, 1))
+        assertEquals("one against one", roundTitle(DUEL_LEVEL, 1))
+        val duel = RoundLog()
+        duel.frame(0.0, duelSetup(rivalStarts = true, seeded(1)).toWorld(), Vec.ZERO, emptyList())
+        assertTrue(" opponent 42.0 " in duel.text, duel.text)
         val stats = RoundStats(startDist = 17.0, startBehind = true, time = 9.5, ending = Ending.SUCCESS)
         val report = roundReport(stats, "the log").lines()
         assertEquals(listOf("", "", "the log"), report - report[2])

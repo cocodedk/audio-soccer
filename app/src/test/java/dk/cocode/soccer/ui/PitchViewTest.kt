@@ -94,4 +94,14 @@ class PitchViewTest {
         assertEquals(empty, draw(pitch()).at(ring))
         assertNotEquals(empty, draw(pitch(hasBall = true)).at(ring))
     }
+
+    @Test
+    fun theOpponentIsARingAndTheOwnKeeperADisc() {
+        val rival = Vec(30.0, 15.0)
+        val own = Vec(5.0, 15.0)
+        val bitmap = draw(pitch().copy(rival = rival, ownKeeper = own))
+        assertEquals(empty, bitmap.at(rival))
+        assertEquals(Palette.keeper.toArgb(), bitmap.at(Vec(rival.x, rival.y + 0.7)))
+        assertEquals(Palette.keeper.toArgb(), bitmap.at(own))
+    }
 }

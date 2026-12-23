@@ -3,13 +3,11 @@ package dk.cocode.soccer.core.audio
 import dk.cocode.soccer.core.cues.BEHIND
 import dk.cocode.soccer.core.cues.beaconEvery
 import dk.cocode.soccer.core.cues.distanceGain
-import dk.cocode.soccer.core.cues.nearBoard
 import dk.cocode.soccer.core.cues.tickEvery
 import dk.cocode.soccer.core.game.End
 import dk.cocode.soccer.core.game.levelSpec
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.GOAL
-import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.Side
 import dk.cocode.soccer.core.sim.THIRD
 import dk.cocode.soccer.core.sim.Vec
@@ -28,12 +26,12 @@ const val CHIME_GAIN = 0.4
 const val CHIME_FULL_BEAT = 2.0 // s: the goal chime at its slowest beat is played at its full length, a quicker beat shortens it
 const val FANFARE_GAIN = 0.6 // a won round's fanfare (Game's onWon), which sounds under the line the game says
 
-private const val STEP_EVERY = 0.35
-private const val KEEPER_STEP_EVERY = 0.42
 private const val ROLLING = 0.3 // m/s: a ball faster than this rattles, a slower one counts as still and ticks
 private const val PAN_SPAN = 10.0 // m to the side from which a sound is in one ear only (with headphones; the sink clamps)
 
-// Turns the world into sound each frame (ball rattle or tick, footsteps, board brush, goal chime, keeper steps, crowd swell)
+internal fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
+
+// Turns the world into sound each frame (ball rattle or tick, footsteps (Footsteps.kt), goal chime, crowd swell)
 // and plays the sound of each world event. From prototype/js/soundscape.js, speakers path: a sound's gain is the trial's own
 // gain times distanceGain of how far it is from the player, fixed when it is triggered. With headphones the sink also pans it
 // by how far it is to the player's left or right (the player faces the goal: y grows to the right); Android has no HRTF for
@@ -43,21 +41,19 @@ private const val PAN_SPAN = 10.0 // m to the side from which a sound is in one 
 // ballSound: the player's choice for a rolling ball (#87), asked for as it rolls, since they may change it in a pause.
 class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallSound = { BallSound.RATTLE }) {
     private var level = 1
-    private var step = 0.0
     private var grain = 0.0
     private var tick = 0.0
     private var beacon = 0.0
-    private var keeperStep = 0.0
+    private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
     private var hot: Boolean? = null
     private var steady = false // a steady ball sounds now
 
     fun reset(level: Int) {
         this.level = level
-        step = 0.0
+        steps.reset()
         grain = 0.0
         tick = 0.3
         beacon = 0.6
-        keeperStep = 0.0
         hot = null
         endRoll()
     }
@@ -72,9 +68,8 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     // by the crowd level of the same frame.
     fun update(w: World, dt: Double, events: List<Event>) {
         ball(w, dt)
-        feet(w, dt)
+        steps.update(w, dt)
         chime(w, dt)
-        keeper(w, dt)
         crowd(w)
         for (e in events) event(e, w)
     }
@@ -85,8 +80,6 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     }
 
     private fun side(w: World, at: Vec) = (at.y - w.player.y) / PAN_SPAN
-
-    private fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
 
     // A sound of the ball: dull when it is behind the player, with the makeup that gives back what the lowpass takes.
     private fun ballSound(sound: Sound, w: World, at: Vec, gain: Double, makeup: Double = 1.0) {
@@ -125,19 +118,6 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         sink.roll(sound, distanceGain(dist(w.player, w.ball)), isBehind(w, w.ball), side(w, w.ball))
     }
 
-    private fun feet(w: World, dt: Double) {
-        val p = w.player
-        if (!w.playerMoving) {
-            step = 0.05
-            return
-        }
-        step -= dt
-        if (step > 0) return
-        step = STEP_EVERY
-        sink.play(Sound.STEP, STEP_GAIN) // a footstep is at the player's own feet
-        nearBoard(p)?.let { spatial(Sound.BRUSH, w, Vec(p.x, if (it == Side.LEFT) 0.0 else PITCH_W), 0.7) }
-    }
-
     // Only while you have the ball: then the goal is your target. Soft, so the ball stays the clearest sound. The wait shrinks
     // as you close in on the goal (at once, like the still ball's tick), and the chime is shortened so the quick ones do not
     // run into each other.
@@ -154,16 +134,6 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         }
     }
 
-    private fun keeper(w: World, dt: Double) {
-        val k = w.keeper ?: return
-        if (!k.moving) return
-        keeperStep -= dt
-        if (keeperStep <= 0) {
-            keeperStep = KEEPER_STEP_EVERY
-            spatial(Sound.KEEPER_STEP, w, k.pos, 0.7)
-        }
-    }
-
     // A gentle swell only: the crowd must never cover the ball's tick. No bed where a round ends on taking the ball (level 1 and the drill).
     private fun crowd(w: World) {
         val nowHot = w.ball.x > 2 * THIRD
@@ -176,7 +146,10 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         when (e) {
             is Event.Take -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.Tap -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
+            is Event.RivalTake -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.Kick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
+            is Event.RivalKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
+            is Event.Conceded -> sink.play(Sound.CONCEDED)
             is Event.Bump -> spatial(if (e.side == Side.END) Sound.END_WALL else Sound.BOARD, w, Vec(e.x, e.y), 0.8)
             is Event.Board -> ballSound(Sound.BOARD, w, Vec(e.x, e.y), force(e.speed))
             is Event.EndWall -> ballSound(Sound.END_WALL, w, Vec(e.x, e.y), force(e.speed))

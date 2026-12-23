@@ -60,37 +60,40 @@ private fun sideBoards(w: World, speed: Double, events: MutableList<Event>) {
     }
 }
 
-// The ball crossed the goal line this step, coming from `prev`: it is a post, a save, a goal or the end wall.
-private fun goalLine(w: World, prev: Vec, speed: Double, events: MutableList<Event>) {
+// The ball crossed a goal line this step, coming from `prev`: it is a post, a save, a goal or the end wall. own: the line of the
+// player's own goal, in the one-against-one match.
+private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: MutableList<Event>) {
     val b = w.ball
     val v = w.ballVel
-    val u = (PITCH_L - prev.x) / (b.x - prev.x)
+    val line = if (own) 0.0 else PITCH_L
+    val out = if (own) -1 else 1
+    val u = (line - prev.x) / (b.x - prev.x)
     val y = prev.y + (b.y - prev.y) * u
     val shot = w.shot
-    val keeper = w.keeper
+    val keeper = if (own) w.ownKeeper else w.keeper
     w.shot = false
     when (lineOutcome(y)) {
         LineOutcome.POST -> {
-            w.ball = Vec(2 * PITCH_L - b.x, b.y)
+            w.ball = Vec(2 * line - b.x, b.y)
             w.ballVel = Vec(-v.x * POST_BOUNCE, v.y)
-            events.add(Event.Post(PITCH_L, if (y < GOAL.y) POST_LEFT else POST_RIGHT, speed))
+            events.add(Event.Post(line, if (y < GOAL.y) POST_LEFT else POST_RIGHT, speed))
         }
         LineOutcome.GOAL ->
             if (keeper != null && abs(keeper.pos.y - y) <= KEEPER_REACH) {
-                w.ball = Vec(KEEPER_X - 1.5, y)
-                w.ballVel = Vec(-abs(v.x) * SAVE_BOUNCE, v.y * 0.3 + (y - keeper.pos.y) * 2)
-                events.add(Event.Save(PITCH_L, y, speed))
+                w.ball = Vec(keeper.pos.x - out * 1.5, y)
+                w.ballVel = Vec(-out * abs(v.x) * SAVE_BOUNCE, v.y * 0.3 + (y - keeper.pos.y) * 2)
+                events.add(Event.Save(line, y, speed, own))
             } else {
-                w.ball = Vec(PITCH_L + 0.6, y)
+                w.ball = Vec(line + out * 0.6, y)
                 w.ballVel = Vec.ZERO
                 w.scored = true
-                events.add(Event.Goal(PITCH_L, y, speed))
+                events.add(if (own) Event.Conceded else Event.Goal(line, y, speed))
             }
         LineOutcome.WALL -> {
-            w.ball = Vec(2 * PITCH_L - b.x, b.y)
+            w.ball = Vec(2 * line - b.x, b.y)
             w.ballVel = Vec(-v.x * BALL_BOUNCE, v.y)
-            val wide = if (!shot) null else if (y < GOAL.y) Side.LEFT else Side.RIGHT
-            events.add(Event.EndWall(PITCH_L, y, speed, wide))
+            val wide = if (!shot || own) null else if (y < GOAL.y) Side.LEFT else Side.RIGHT
+            events.add(Event.EndWall(line, y, speed, wide))
         }
     }
 }
@@ -110,11 +113,13 @@ fun moveBall(w: World, dt: Double, events: MutableList<Event>) {
     w.ball = Vec(prev.x + slowed.x * dt, prev.y + slowed.y * dt)
     sideBoards(w, speed, events)
     val b = w.ball
-    if (b.x < 0) {
+    if (b.x < 0 && w.ownKeeper != null) {
+        goalLine(w, prev, speed, own = true, events)
+    } else if (b.x < 0) {
         w.ball = Vec(-b.x, b.y)
         w.ballVel = Vec(-w.ballVel.x * BALL_BOUNCE, w.ballVel.y)
         events.add(Event.EndWall(0.0, b.y, speed, null))
     } else if (b.x > PITCH_L && prev.x <= PITCH_L) {
-        goalLine(w, prev, speed, events)
+        goalLine(w, prev, speed, own = false, events)
     }
 }

@@ -16,7 +16,7 @@ class SessionTest {
         val r = Rig()
         assertEquals(Screen.Home, r.screen)
         assertEquals(listOf(r.en.greeting), r.spoken)
-        assertEquals(r.en.levelNames + listOf(r.en.match, r.en.speedDrill, r.en.learnSounds, r.en.howToPlay, r.en.settings), r.items)
+        assertEquals(r.en.levelNames + listOf(r.en.match, r.en.duel, r.en.speedDrill, r.en.learnSounds, r.en.howToPlay, r.en.settings), r.items)
     }
 
     @Test
@@ -50,11 +50,11 @@ class SessionTest {
     @Test
     fun aFingerHeldOnAnOptionSpeaksItAndADoubleTapChoosesIt() {
         val r = Rig()
-        r.touch(Phase.DOWN, 1, 50f, 150f)
+        r.touch(Phase.DOWN, 1, 50f, 100f)
         r.now += 400
         r.session.frame(0.016)
         assertEquals(r.en.levelNames[1], r.spoken.last())
-        r.touch(Phase.UP, 1, 50f, 150f)
+        r.touch(Phase.UP, 1, 50f, 100f)
         r.now += 100
         r.doubleTap(50f, 400f)
         assertEquals(Screen.Play(2), r.screen)

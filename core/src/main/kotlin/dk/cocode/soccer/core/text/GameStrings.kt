@@ -78,6 +78,16 @@ interface GameStrings {
     fun mostGoals(goals: String): String // on the match's menu option
     fun newGoalRecord(goals: String): String
 
+    // the one-against-one match (#111)
+    val duelIntro: String
+    val rivalBall: String // the opponent took the ball
+    val rivalShoots: String
+    val conceded: String
+    val ownSaved: String // the keeper of the player's own goal
+    fun score(you: Int, rival: Int): String // after a goal, and in the where line
+    fun whereRival(pos: String): String
+    fun duelOver(you: Int, rival: Int): String // the summary: won, a draw or lost
+
     // the sound tour
     val learnEnd: String
     val learnCalls: String
