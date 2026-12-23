@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Arrow
 
 // فارسی: the same lines as EnUi. Formal "شما", plain everyday Persian, and a ZWNJ (U+200C) where Persian needs it. Lines
@@ -51,6 +52,11 @@ internal object FaUi : UiStrings {
         BallSound.WOOD -> "روی چوب"
         BallSound.TILE -> "روی کاشی"
         BallSound.GLASS -> "روی شیشه"
+    }
+    override fun opponent(strength: Strength) = "یک به یک، حریف: " + when (strength) {
+        Strength.EASY -> "آسان"
+        Strength.MEDIUM -> "متوسط"
+        Strength.HARD -> "سخت"
     }
     override val resume = "ادامه"
     override val paused = "مکث"

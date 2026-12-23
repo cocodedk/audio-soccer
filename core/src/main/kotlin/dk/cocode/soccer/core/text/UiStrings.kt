@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Arrow
 import kotlin.math.roundToInt
 
@@ -39,6 +40,7 @@ interface UiStrings {
     fun speechVolume(volume: Float): String // the Settings item, with the share of full volume chosen
     fun sound(headphones: Boolean): String // the Settings item: the game's sounds made for the speaker or for headphones
     fun rollingBall(sound: BallSound): String // the Settings item: what a rolling ball sounds like (#87)
+    fun opponent(strength: Strength): String // the Settings item: how strong he is, one against one (#127)
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

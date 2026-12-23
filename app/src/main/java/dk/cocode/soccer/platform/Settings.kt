@@ -15,6 +15,7 @@ import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.preferences.preferencesDataStore
 import dk.cocode.soccer.core.game.LEVEL_COUNT
 import dk.cocode.soccer.core.game.Records
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.text.Lang
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -29,6 +30,7 @@ private val SPEECH_VOLUME = floatPreferencesKey("speechVolume")
 private val HEADPHONES = booleanPreferencesKey("headphones")
 private val MOST_GOALS = intPreferencesKey("mostGoals")
 private val BALL_SOUND = stringPreferencesKey("ballSound")
+private val STRENGTH = stringPreferencesKey("strength")
 private val ARROWS = booleanPreferencesKey("arrows")
 private val PAD = stringPreferencesKey("pad")
 private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
@@ -74,6 +76,10 @@ class Settings internal constructor(
         .map { p -> BallSound.entries.firstOrNull { it.name == p[BALL_SOUND] } ?: BallSound.RATTLE }
         .distinctUntilChanged()
 
+    override val strength: Flow<Strength> = prefs
+        .map { p -> Strength.entries.firstOrNull { it.name == p[STRENGTH] } ?: Strength.MEDIUM }
+        .distinctUntilChanged()
+
     override val arrows: Flow<Boolean> = prefs.map { it[ARROWS] ?: false }.distinctUntilChanged()
 
     override val pad: Flow<Pad> = prefs.map { Pad.decode(it[PAD]) }.distinctUntilChanged()
@@ -109,6 +115,10 @@ class Settings internal constructor(
 
     override suspend fun setBallSound(sound: BallSound) {
         store.edit { it[BALL_SOUND] = sound.name }
+    }
+
+    override suspend fun setStrength(strength: Strength) {
+        store.edit { it[STRENGTH] = strength.name }
     }
 
     override suspend fun setArrows(on: Boolean) {

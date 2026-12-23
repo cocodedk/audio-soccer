@@ -22,6 +22,7 @@ import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.input.Phase as TouchPhase
 import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.name
 import dk.cocode.soccer.platform.Haptics
@@ -40,6 +41,7 @@ data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: 
 internal class Round(
     val level: Int,
     records: Records, // the player's, as the level starts
+    strength: Strength, // the opponent's, one against one
     rand: Random,
     private val talk: Talk,
     private val nowMs: () -> Long,
@@ -52,7 +54,7 @@ internal class Round(
     ballSound: () -> BallSound, // the player's choice for the rolling ball (#87)
     headphones: () -> Boolean, // the Sound setting
 ) {
-    private val game = Game(rand, talk.strings, talk::say, onDone, records) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
+    private val game = Game(rand, talk.strings, talk::say, onDone, records, strength) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, headphones, nowMs)
     private val soundscape = Soundscape(sink, ballSound)
     private val lineUp = LineUp()

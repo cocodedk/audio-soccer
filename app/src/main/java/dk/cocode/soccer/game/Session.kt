@@ -46,6 +46,7 @@ class Session(
     private var visible = true // false while the app is in the background
     private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewBall() }) { stage.saySetting() }
     internal val pad = PadChoices(prefs, scope, { talk.save(it) }) { stage.saySetting() }
+    private val rival = RivalChoice(prefs, scope, { talk.save(it) }) { stage.saySetting() }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private val sounds = ScreenSound(audio, sink, talk, reader.on::value, voice::ball) { items.value[focus.value] }
 
@@ -68,6 +69,7 @@ class Session(
 
         override val voice = this@Session.voice
         override val pad = this@Session.pad
+        override val rival = this@Session.rival
 
         override fun nextEngine() = talk.nextEngine { up ->
             if (!up) stage.noEngine() else if (stage.current == Screen.Settings) stage.saySetting()
@@ -76,7 +78,7 @@ class Session(
 
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
-    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones)
+    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones, rival::strength)
     private val fingers = Fingers(stage, run, reader, nowMs, ::home, Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) })
     private val mutableAwake = MutableStateFlow(false)
 
@@ -100,6 +102,7 @@ class Session(
         book.load(stage::refresh)
         voice.load()
         pad.load()
+        rival.load()
         stage.connect()
         scope.launch { reader.on.drop(1).collect(::readerChanged) }
     }

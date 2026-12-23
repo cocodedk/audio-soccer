@@ -1,6 +1,7 @@
 package dk.cocode.soccer.platform
 
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.cues.Buzz
 import dk.cocode.soccer.core.game.Records
@@ -64,6 +65,7 @@ interface Prefs {
     val speechRate: Flow<Float?> // null: the phone's own
     val speechVolume: Flow<Float> // a share of full volume, full if none was chosen
     val headphones: Flow<Boolean> // the Sound setting: false (the phone's speaker) if none was chosen
+    val strength: Flow<Strength> // the opponent's, one against one: medium if none was chosen
     val ballSound: Flow<BallSound> // a rolling ball's: the rattle if none was chosen
     val arrows: Flow<Boolean> // the arrow buttons: off if none was chosen
     val pad: Flow<Pad> // where the arrow buttons are: Pad.DEFAULT if none was kept
@@ -73,6 +75,7 @@ interface Prefs {
     suspend fun setSpeechRate(rate: Float?)
     suspend fun setSpeechVolume(volume: Float)
     suspend fun setHeadphones(on: Boolean)
+    suspend fun setStrength(strength: Strength)
     suspend fun setBallSound(sound: BallSound)
     suspend fun setArrows(on: Boolean)
     suspend fun setPad(pad: Pad)

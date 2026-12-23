@@ -7,6 +7,7 @@ import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.dist
+import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.text.GameStrings
 import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.core.text.UiStrings
@@ -37,6 +38,7 @@ class Rig(
     arrows: Boolean = false, // the arrow buttons kept on the phone
     emailApp: Boolean = true, // the phone has one
     ballSound: BallSound = BallSound.RATTLE, // the rolling ball's sound kept on the phone
+    strength: Strength = Strength.MEDIUM, // the opponent's, kept on the phone
 ) {
     val speeches = mutableListOf<FakeSpeech>()
     val reader = FakeReader(readerOn)
@@ -44,7 +46,7 @@ class Rig(
     val audio = FakeAudio()
     val sink = FakeSink()
     val mail = FakeMail(emailApp)
-    val prefs = FakePrefs(lang, savedEngine, failWrites, records, speechRate, speechVolume, headphones, arrows, ballSound)
+    val prefs = FakePrefs(lang, savedEngine, failWrites, records, speechRate, speechVolume, headphones, arrows, ballSound, strength)
     val log = mutableListOf<String>()
     var dial: VoiceDial? = null // the one the session hands its engines
     var now = 0L

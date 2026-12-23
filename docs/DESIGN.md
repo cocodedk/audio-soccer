@@ -276,7 +276,8 @@ replaces the earlier rule that TalkBack always stays on.
   his own side does not have it, takes it and kicks it to the middle (the tester, 2026-12-23, #122). From the one who has it he
   gets it three times in ten; when he misses he stands for 2.5 seconds, and his goal is open. The opponent's footsteps are
   heard, and those of a keeper who has come out: the player's keeper steps like the player, the other like the opponent. After a goal
-  the one who conceded starts with the ball, and nothing moves before the player does. It can be won, drawn or lost.
+  the one who conceded starts with the ball, and nothing moves before the player does. Settings has an easy, a medium and a hard
+  opponent (#127): they differ in how fast he runs and how often he gets the ball, and none is as fast as the player. It can be won, drawn or lost.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
   sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.
