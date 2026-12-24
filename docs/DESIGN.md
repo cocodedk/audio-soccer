@@ -288,6 +288,11 @@ replaces the earlier rule that TalkBack always stays on.
   ball he runs at the goal and shoots, or passes to the player when he is pressed and the player is free. He goes for a free ball
   when he is nearer to it than the player. The nearer opponent goes for the ball while the other waits for a pass, which the one
   with the ball gives half the time when he is pressed. The teammate steps like the player and has a ding of his own.
+- **Throw-ins, corners and goal kicks** (the tester, 2026-12-22, #138), in the two matches with an opponent; everywhere else the boards
+  bounce the ball back. The side that did not touch it last has the ball next. The game says what it is, whose and on which side,
+  one of that side has the ball there, nobody else is within 6 m, and nothing moves before the player does. About one save in
+  three goes behind the goal: without that there would be no corners. With a teammate, a kick from the player's corner goes to him in
+  front of the goal, unless the player runs with the ball first. Simulated matches have three to seven stops.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
   sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.

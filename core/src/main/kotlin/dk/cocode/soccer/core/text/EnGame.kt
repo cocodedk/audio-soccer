@@ -105,6 +105,12 @@ internal object EnGame : GameStrings {
     override val mateShoots = "Your teammate shoots!"
     override fun whereMate(pos: String) = "Teammate $pos."
 
+    private fun whose(ours: Boolean) = if (ours) "for you" else "for your opponent"
+    override fun throwIn(ours: Boolean, side: String) = "Throw-in ${whose(ours)}, on the $side."
+    override fun corner(ours: Boolean, side: String) = "Corner ${whose(ours)}, on the $side."
+    override fun goalKick(ours: Boolean) = "Goal kick ${whose(ours)}."
+    override val crossHint = "Kick to send the ball to your teammate, in front of the goal."
+
     // the sound tour
     override val learnEnd = "That is all the sounds."
     override val learnCalls = "A voice calls where the target is."

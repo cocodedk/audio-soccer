@@ -3,6 +3,9 @@ package dk.cocode.soccer.core.sim
 // Which side of the pitch: the player's left or right board, or the end wall (END only on a Bump).
 enum class Side { LEFT, RIGHT, END }
 
+// How play goes on when the ball is out, in the matches with an opponent (#138).
+enum class Restart { THROW_IN, CORNER, GOAL_KICK }
+
 // What happened in a simulation step, one subtype per event name world.js and ball.js emit.
 sealed interface Event {
     data class Bump(val side: Side, val x: Double, val y: Double) : Event
@@ -22,6 +25,7 @@ sealed interface Event {
     data class MateTake(val x: Double, val y: Double) : Event // the teammate has the ball
     data class MateKick(val x: Double, val y: Double, val pass: Boolean) : Event // he passes to the player, or shoots
     data class Clear(val x: Double, val y: Double, val own: Boolean) : Event // a keeper who came out kicks the ball away; own: the player's
+    data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double) : Event // ours: the player's side has the ball next
     data object Conceded : Event // a goal in the player's own
     data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)
 

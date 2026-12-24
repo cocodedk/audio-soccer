@@ -1,0 +1,60 @@
+package dk.cocode.soccer.core.game
+
+import dk.cocode.soccer.core.sim.Event
+import dk.cocode.soccer.core.sim.Mate
+import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.PITCH_W
+import dk.cocode.soccer.core.sim.Restart
+import dk.cocode.soccer.core.sim.Rival
+import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.World
+import dk.cocode.soccer.core.sim.along
+import dk.cocode.soccer.core.sim.clamp
+import dk.cocode.soccer.core.sim.dist
+import dk.cocode.soccer.core.sim.toward
+import dk.cocode.soccer.core.text.GameStrings
+import kotlin.random.Random
+
+// Play after the ball went out, in the matches with an opponent (#138): one of the side whose ball it is has it there, everybody
+// else is some way off, and as after a goal nothing moves before the player does.
+
+private const val STAND_BACK = 6.0 // m: nobody else is nearer to the ball
+private const val THROW_IN_EDGE = 1.0 // m from the side line
+private const val THROW_IN_END = 10.0 // m: a throw-in is taken no nearer to an end than this
+private const val CORNER_X = 9.0 // m from the end line and from the side line: near enough for a cross, far enough to run
+private const val CORNER_Y = 2.0
+private const val GOAL_KICK_X = 6.0 // m from the end line
+private const val CROSS_X = PITCH_L - 7 // where the teammate waits for a corner, in front of the goal
+
+private fun spot(e: Event.Out): Vec {
+    val left = e.y < PITCH_W / 2
+    fun fromSide(m: Double) = if (left) m else PITCH_W - m
+    fun fromEnd(m: Double) = if (e.x < PITCH_L / 2) m else PITCH_L - m
+    return when (e.restart) {
+        Restart.THROW_IN -> Vec(clamp(e.x, THROW_IN_END, PITCH_L - THROW_IN_END), fromSide(THROW_IN_EDGE))
+        Restart.CORNER -> Vec(fromEnd(CORNER_X), fromSide(CORNER_Y))
+        Restart.GOAL_KICK -> Vec(fromEnd(GOAL_KICK_X), PITCH_W / 2)
+    }
+}
+
+private fun Vec.clearOf(ball: Vec): Vec =
+    if (dist(this, ball) >= STAND_BACK) this else ball.along(toward(ball, Vec(PITCH_L / 2, PITCH_W / 2)), STAND_BACK)
+
+internal fun restart(w: World, e: Event.Out, rand: Random): World {
+    val ball = spot(e)
+    val taker = if (e.ours) null else w.rivals.minBy { dist(it.pos, ball) }
+    val rivals = w.rivals.map { if (it === taker) Rival(Vec(ball.x + FEET, ball.y), rand, hasBall = true) else Rival(it.pos.clearOf(ball), rand) }
+    val cross = Vec(CROSS_X, PITCH_W / 2).takeIf { w.mate != null && e.ours && e.restart == Restart.CORNER }
+    val mate = w.mate?.let { Mate(cross ?: it.pos.clearOf(ball), rand) }
+    val player = if (e.ours) Vec(ball.x - FEET, ball.y) else w.player.clearOf(ball)
+    return RoundSetup(player, ball, hasBall = e.ours, keeper = false, reach = w.reach, rivals = rivals, mate = mate).toWorld().also { it.cross = cross }
+}
+
+internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {
+    val side = if (e.y < PITCH_W / 2) s.dirLeft else s.dirRight
+    return when (e.restart) {
+        Restart.THROW_IN -> s.throwIn(e.ours, side)
+        Restart.CORNER -> s.corner(e.ours, side) + if (crosses) " ${s.crossHint}" else ""
+        Restart.GOAL_KICK -> s.goalKick(e.ours)
+    }
+}

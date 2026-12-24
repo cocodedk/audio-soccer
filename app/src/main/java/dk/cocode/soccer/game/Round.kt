@@ -131,14 +131,14 @@ internal class Round(
     fun frame(dt: Double) {
         gestures.tick(nowMs())?.let(::tapped)
         val playing = game.phase == Phase.PLAY
+        val w = game.world // the ball going out starts a new one, but its events are of this one (#138)
         val events = game.update(dt, dir)
         for (e in events) log("event ${e.name}")
-        val w = game.world
         if (playing && w != null) {
             logs.last().frame(game.time, w, dir, events)
             soundscape.update(w, dt, events)
             lineUp.update(w, events)?.let(haptics::buzz)
-            if (game.phase == Phase.PLAY) cues.update(w)
+            if (game.phase == Phase.PLAY && game.world === w) cues.update(w)
             logPosition(w, dt)
         }
         if (game.phase != Phase.PLAY) soundscape.endRoll()

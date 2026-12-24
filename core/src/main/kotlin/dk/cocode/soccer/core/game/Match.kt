@@ -20,6 +20,7 @@ private const val DUEL_REACH = 1.2 // m: how near the player must come to take t
 private const val RIVAL_X = 45.0 // where the opponent waits while the player starts with the ball
 private const val RIVAL_BALL_X = 42.0 // and where he starts with it himself
 private const val MATE_AHEAD = 8.0 // a teammate starts this far in front
+internal const val FEET = 0.5 // m from the one who has the ball to the ball
 private const val EDGE = 6.0 // both start at least this far from the side boards
 
 // A kick-off of the one-against-one match, or, with team, of the two-against-two (#129): the teammates start ahead of the ball.
@@ -27,7 +28,7 @@ internal fun duelSetup(rivalStarts: Boolean, rand: Random, team: Boolean = false
     fun y() = rand.nextDouble(EDGE, PITCH_W - EDGE)
     val player = Vec(rand.nextDouble(START_LOW, START_HIGH), y())
     val rival = Rival(Vec(if (rivalStarts) RIVAL_BALL_X else RIVAL_X, y()), rand, hasBall = rivalStarts)
-    val ball = if (rivalStarts) Vec(rival.pos.x - 0.5, rival.pos.y) else Vec(player.x + 0.5, player.y)
+    val ball = if (rivalStarts) Vec(rival.pos.x - FEET, rival.pos.y) else Vec(player.x + FEET, player.y)
     val rivals = if (team) listOf(rival, Rival(Vec(RIVAL_X - MATE_AHEAD, y()), rand)) else listOf(rival)
     val mate = if (team) Mate(Vec(player.x + MATE_AHEAD, y()), rand) else null
     return RoundSetup(player, ball, hasBall = !rivalStarts, keeper = false, reach = DUEL_REACH, rivals = rivals, mate = mate)
