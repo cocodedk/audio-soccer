@@ -51,6 +51,30 @@ class KeeperHoldTest {
     }
 
     @Test
+    fun aBallThePlayerRunsIntoHisGoalIsTheKeepersToo() {
+        val w = duelSetup(rivalStarts = false, Always(0.9)).toWorld()
+        w.player = Vec(3.0, 15.0)
+        w.ball = Vec(2.0, 15.0)
+        w.hasBall = true
+        while (!w.keeperHolds) step(w, DT, arrows("Down"))
+        assertFalse(w.hasBall)
+        assertTrue(run(w, 1.6, arrows("Down")).has<Event.Clear>() && !w.hasBall)
+    }
+
+    @Test
+    fun heDoesNotRunAfterTheBallHeKicked() {
+        for (share in listOf(0.5, 0.9)) {
+            val (w, _) = saved(share)
+            w.rivals.single().pos = Vec(30.0, 28.0)
+            val line = checkNotNull(w.ownKeeper).pos.x
+            repeat(3 * 120) {
+                step(w, DT)
+                assertEquals(line, checkNotNull(w.ownKeeper).pos.x)
+            }
+        }
+    }
+
+    @Test
     fun offHisFootTheBallFliesOnAtOnceAndStaysOnThePitch() {
         for (own in listOf(true, false)) {
             val (w, events) = saved(0.5, own)

@@ -295,7 +295,7 @@ replaces the earlier rule that TalkBack always stays on.
   one of that side has the ball there (at a goal kick their keeper), nobody else is within 6 m, and nothing moves before the player does. About one save in
   three goes behind the goal: without that there would be no corners. A goal kick is the keeper's: he has the ball for 1.5 seconds and
   kicks it to the middle. So he does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
-  10 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in
+  16 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in
   front of the goal, unless the player runs with the ball first. Simulated matches have three to seven stops.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
