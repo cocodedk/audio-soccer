@@ -108,10 +108,7 @@ class Mixer(seed: Long) : SoundSink {
                 is Command.Headphones -> limiter.loudness = if (c.on) Loudness.HEADPHONES else Loudness.SPEAKERS
                 is Command.SetHeld -> setHeld(c.held)
                 is Command.SetRoll -> setRoll(c)
-                Command.EndRoll -> {
-                    roll?.ramp(0.0) // it ramps down and ends itself
-                    roll = null
-                }
+                Command.EndRoll -> stopRoll()
             }
         }
     }
@@ -138,7 +135,14 @@ class Mixer(seed: Long) : SoundSink {
     // A pan is heard only with headphones; on the speaker both ears hear the same.
     private fun panned(pan: Double) = if (limiter.loudness == Loudness.HEADPHONES) pan else 0.0
 
+    private fun stopRoll() {
+        roll?.ramp(0.0) // it ramps down and ends itself
+        roll = null
+    }
+
+    // On another floor the ball is another voice, and the one before ramps down.
     private fun setRoll(c: Command.SetRoll) {
+        if (roll?.sound != c.sound) stopRoll()
         val r = roll ?: Roll(Random(rng.nextLong()), c.sound).also {
             roll = it
             voices += it

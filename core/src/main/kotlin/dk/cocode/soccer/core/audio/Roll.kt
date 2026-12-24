@@ -31,7 +31,7 @@ private val GLASS = Floor(
 )
 
 // A ball rolling on a hard floor without a gap (#87, #90), chosen by the player in place of the rattle: knocks over a trace of noise.
-internal class Roll(rng: Random, sound: BallSound) : Bed(rng, ROLL_RAMP_SECONDS, 0.0) {
+internal class Roll(rng: Random, val sound: BallSound) : Bed(rng, ROLL_RAMP_SECONDS, 0.0) {
     private val floor = when (sound) {
         BallSound.TILE -> TILE
         BallSound.GLASS -> GLASS
