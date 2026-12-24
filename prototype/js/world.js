@@ -78,10 +78,10 @@ export function updatePossession(w, dir, events) {
   }
   if (!p.moving) { b.vx = 0; b.vy = 0; return; } // stop, and the ball stops with you
   if (d >= C.CONTROL_DIST) return;
-  // A turn taps at once; repeated taps the same way wait TAP_GAP (a ball pinned on a board).
+  // A turn, however small, taps at once, or the ball rolls out of reach the old way (#141); repeated taps the same way wait
+  // TAP_GAP (a ball pinned on a board).
   const last = w.lastTapDir;
-  const turned = !last || dir.x * last.x + dir.y * last.y < 0.7;
-  if (!turned && w.t - w.lastTap < C.TAP_GAP) return;
+  if (last && dir.x === last.x && dir.y === last.y && w.t - w.lastTap < C.TAP_GAP) return;
   if (b.vx * dir.x + b.vy * dir.y < C.PLAYER_SPEED) tap(w, dir, events);
 }
 

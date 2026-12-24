@@ -62,3 +62,12 @@ test('dribble: turning right around takes the ball with you', () => {
   assert.equal(w.hasBall, true);
   assert.ok(w.ball.x > w.player.x, 'the ball is ahead again');
 });
+
+test('dribble: the ball comes along when a second arrow is pressed and let go again (#141)', () => {
+  const ways = [['ArrowUp'], ['ArrowUp', 'ArrowRight'], ['ArrowUp'], ['ArrowUp', 'ArrowLeft']];
+  for (let secs = 0.03; secs < 0.75; secs += 0.01) {
+    const w = createWorld({ player: { x: 5, y: 10 }, ball: { x: 5.5, y: 10 }, hasBall: true });
+    for (let i = 0; i < 12; i++) run(w, secs, { dir: arrowsToDir(ways[i % ways.length]) });
+    assert.equal(w.hasBall, true, `a change every ${secs.toFixed(2)} s`);
+  }
+});

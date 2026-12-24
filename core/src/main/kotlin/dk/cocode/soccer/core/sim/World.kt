@@ -95,10 +95,9 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
         return
     }
     if (d >= CONTROL_DIST) return
-    // A turn taps at once; repeated taps the same way wait TAP_GAP (a ball pinned on a board).
-    val last = w.lastTapDir
-    val turned = last == null || dir.x * last.x + dir.y * last.y < 0.7
-    if (!turned && w.t - w.lastTap < TAP_GAP) return
+    // A turn, however small, taps at once, or the ball rolls out of reach the old way (#141); repeated taps the same way wait
+    // TAP_GAP (a ball pinned on a board).
+    if (dir == w.lastTapDir && w.t - w.lastTap < TAP_GAP) return
     if (w.ballVel.x * dir.x + w.ballVel.y * dir.y < w.speed) tap(w, dir, events)
 }
 
