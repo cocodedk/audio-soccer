@@ -117,6 +117,17 @@ class RollTest {
     }
 
     @Test
+    fun onAnotherFloorTheBallSoundsAnewAndTheOneBeforeEnds() {
+        val m = Mixer(1)
+        m.roll(BallSound.WOOD, 1.0)
+        m.renderSeconds(0.2)
+        m.roll(BallSound.GLASS, 1.0)
+        val ring = m.renderSeconds(1.2).between(0.2, 1.2).bandEnergy(2800.0, 3000.0)
+        assertEquals(1, m.voiceCount)
+        assertTrue(ring > 5 * rolling(BallSound.WOOD).bandEnergy(2800.0, 3000.0), "glass rings, not wood")
+    }
+
+    @Test
     fun silenceEndsItAndABallThatRollsAfterItSoundsAgain() {
         val m = Mixer(1)
         m.roll(BallSound.WOOD, 1.0)

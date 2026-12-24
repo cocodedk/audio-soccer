@@ -9,6 +9,10 @@ enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME,
 // steady sound without gaps (Roll.kt), of a ball on wood, on tiles or on glass (#90).
 enum class BallSound { RATTLE, WOOD, TILE, GLASS }
 
+// A kicked ball that nobody has rolls on glass, so it is not taken for one that somebody runs with; for a player whose ball always
+// rolls on glass, on wood (the tester, #142).
+internal fun BallSound.kicked() = if (this == BallSound.GLASS) BallSound.WOOD else BallSound.GLASS
+
 // What the soundscape plays into. behind runs the sound through a 2000 Hz lowpass; stretch (0.35 to 1) shortens the chime;
 // pan places it from -1 (left ear) to 1 (right ear), heard only with headphones.
 interface SoundSink {

@@ -72,11 +72,11 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     // dt: seconds since the last frame; events: what happened in it. The events go last, so a goal's crowd swell is not undone
     // by the crowd level of the same frame.
     fun update(w: World, dt: Double, events: List<Event>) {
+        possession(w, events)
         ball(w, dt)
         steps.update(w, dt)
         chime(w, dt)
         crowd(w)
-        possession(w, events)
         for (e in events) event(e, w)
     }
 
@@ -114,8 +114,10 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         if (speed > ROLLING) {
             tick = every
             if (w.hasBall) return endRoll()
-            val sound = ballSound()
-            if (sound == BallSound.RATTLE) rattle(w, speed, dt) else roll(w, sound)
+            val sound = if (kicked) ballSound().kicked() else ballSound()
+            if (sound != BallSound.RATTLE) return roll(w, sound)
+            endRoll()
+            rattle(w, speed, dt)
         } else {
             endRoll()
             tick = min(tick - dt, every) // closing in shortens the wait at once
@@ -130,7 +132,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         grain -= dt
         if (grain > 0) return
         grain = clamp(0.16 - speed * 0.009, 0.035, 0.16)
-        ballSound(Sound.RATTLE, w, w.ball, (0.45 + min(speed / 14, 1.0) * 0.55) * fade(w), makeup = 2.0)
+        ballSound(Sound.RATTLE, w, w.ball, 0.45 + min(speed / 14, 1.0) * 0.55, makeup = 2.0)
     }
 
     // A kicked ball fades as it goes away from the player, more than other sounds do, so it is heard to leave (the tester, #121).

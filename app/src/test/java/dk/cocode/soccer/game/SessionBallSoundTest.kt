@@ -37,7 +37,7 @@ class SessionBallSoundTest {
         assertTrue(r.sink.rolls.isEmpty()) // their own ball is silent (#114)
         r.session.play(PlayInput.KICK)
         r.frames(0.5)
-        assertEquals(setOf(BallSound.GLASS), r.sink.rolls.toSet())
+        assertEquals(setOf(BallSound.WOOD), r.sink.rolls.toSet()) // a kicked ball, for a player who chose glass (#142)
         assertFalse(Sound.RATTLE in r.sink.plays)
     }
 
