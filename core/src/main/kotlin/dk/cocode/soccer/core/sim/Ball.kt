@@ -88,11 +88,10 @@ private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: M
         }
         LineOutcome.GOAL ->
             if (keeper != null && !keeper.isOut && abs(keeper.pos.y - y) <= KEEPER_REACH) {
+                if (keeper.stops(w, Vec(line, y), speed, events)) return
                 w.ball = Vec(keeper.pos.x - out * 1.5, y)
                 w.ballVel = Vec(-out * abs(v.x) * SAVE_BOUNCE, v.y * 0.3 + (y - keeper.pos.y) * 2)
                 events.add(Event.Save(line, y, speed, own))
-                w.lastOurs = own
-                if (keeper.tips()) out(w, Restart.CORNER, line, y, events)
             } else {
                 w.ball = Vec(line + out * 0.6, y)
                 w.ballVel = Vec.ZERO

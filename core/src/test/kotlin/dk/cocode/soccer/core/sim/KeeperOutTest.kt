@@ -70,7 +70,7 @@ class KeeperOutTest {
 
     @Test
     fun aShotThatHitsHimAwayFromHisLineIsSavedAndOneTooFastIsNotTaken() {
-        val w = world(0.1)
+        val w = world(0.4) // he saves it, with his foot
         own(w).pos = Vec(4.0, 15.0)
         w.ball = Vec(6.0, 15.0)
         w.ballVel = Vec(-KICK_SPEED, 0.0)

@@ -15,8 +15,8 @@ import dk.cocode.soccer.core.sim.toward
 import dk.cocode.soccer.core.text.GameStrings
 import kotlin.random.Random
 
-// Play after the ball went out, in the matches with an opponent (#138): one of the side whose ball it is has it there, everybody
-// else is some way off, and as after a goal nothing moves before the player does.
+// Play after the ball went out, in the matches with an opponent (#138): one of the side whose ball it is has it there, at a goal
+// kick their keeper (#143), everybody else is some way off, and as after a goal nothing moves before the player does.
 
 private const val STAND_BACK = 6.0 // m: nobody else is nearer to the ball
 private const val THROW_IN_EDGE = 1.0 // m from the side line
@@ -42,12 +42,17 @@ private fun Vec.clearOf(ball: Vec): Vec =
 
 internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val ball = spot(e)
-    val taker = if (e.ours) null else w.rivals.minBy { dist(it.pos, ball) }
+    val byKeeper = e.restart == Restart.GOAL_KICK
+    val hasBall = e.ours && !byKeeper
+    val taker = if (e.ours || byKeeper) null else w.rivals.minBy { dist(it.pos, ball) }
     val rivals = w.rivals.map { if (it === taker) Rival(Vec(ball.x + FEET, ball.y), rand, hasBall = true) else Rival(it.pos.clearOf(ball), rand) }
     val cross = Vec(CROSS_X, PITCH_W / 2).takeIf { w.mate != null && e.ours && e.restart == Restart.CORNER }
     val mate = w.mate?.let { Mate(cross ?: it.pos.clearOf(ball), rand) }
-    val player = if (e.ours) Vec(ball.x - FEET, ball.y) else w.player.clearOf(ball)
-    return RoundSetup(player, ball, hasBall = e.ours, keeper = false, reach = w.reach, rivals = rivals, mate = mate).toWorld().also { it.cross = cross }
+    val player = if (hasBall) Vec(ball.x - FEET, ball.y) else w.player.clearOf(ball)
+    return RoundSetup(player, ball, hasBall = hasBall, keeper = false, reach = w.reach, rivals = rivals, mate = mate).toWorld().also {
+        it.cross = cross
+        if (byKeeper) checkNotNull(if (e.ours) it.ownKeeper else it.keeper).goalKick(it)
+    }
 }
 
 internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {

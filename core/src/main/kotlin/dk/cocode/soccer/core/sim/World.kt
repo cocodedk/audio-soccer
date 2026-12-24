@@ -36,6 +36,7 @@ class World(
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
     val mateHasBall: Boolean get() = mate?.hasBall == true
     val oursHaveBall: Boolean get() = hasBall || mateHasBall
+    val keeperHolds: Boolean get() = keeper?.holds == true || ownKeeper?.holds == true // nobody can take it from him
 
     // The ball was kicked and is too fast to take: who waits for a pass stands still for it.
     val flying: Boolean get() = !oursHaveBall && !rivalsHaveBall && hypot(ballVel.x, ballVel.y) > TAKE_MAX_SPEED
@@ -82,7 +83,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     val d = dist(w.player, b)
     if (w.hasBall && d > LOSE_DIST) w.hasBall = false
     if (!w.hasBall) {
-        if (w.mateHasBall || w.rest > 0 || d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
+        if (w.mateHasBall || w.keeperHolds || w.rest > 0 || d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
         w.hasBall = true
         w.rivals.forEach { it.robbed() }
         w.shot = false

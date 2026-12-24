@@ -33,6 +33,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         if (!moving) return
         val other = w.rivals.firstOrNull { it !== this }
         when {
+            w.keeperHolds -> goTo(Vec(PITCH_L / 2, pos.y), dt)
             hasBall -> attack(w, other, dt, events)
             other != null && (other.hasBall || dist(other.pos, w.ball) < dist(pos, w.ball)) -> wait(w, dt)
             else -> chase(w, dt, events)
@@ -44,8 +45,11 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     }
 
     private fun wait(w: World, dt: Double) {
-        val to = waitingAt(w.ball, RIVAL_SHOT_X)
-        moving = !w.flying && dist(pos, to) > strength.speed * dt
+        if (w.flying) moving = false else goTo(waitingAt(w.ball, RIVAL_SHOT_X), dt)
+    }
+
+    private fun goTo(to: Vec, dt: Double) {
+        moving = dist(pos, to) > strength.speed * dt
         if (moving) run(toward(pos, to), strength.speed, dt)
     }
 

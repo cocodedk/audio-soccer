@@ -67,12 +67,23 @@ class RestartsTest {
     @Test
     fun oneHasTheBallThereAndEverybodyElseStandsBack() {
         for (restart in Restart.entries) for (ours in listOf(true, false)) for (y in listOf(0.0, PITCH_W)) {
-            val ownEnd = (restart == Restart.GOAL_KICK) == ours
+            val byKeeper = restart == Restart.GOAL_KICK
+            val ownEnd = byKeeper == ours
             val w = after(Event.Out(restart, ours, if (ownEnd) 0.0 else PITCH_L, y))
-            assertEquals(ours, w.hasBall)
-            assertEquals(if (ours) 0 else 1, w.rivals.count { it.hasBall })
-            val others = w.rivals.filter { !it.hasBall }.map { it.pos } + checkNotNull(w.mate).pos + if (ours) emptyList() else listOf(w.player)
+            assertEquals(ours && !byKeeper, w.hasBall)
+            assertEquals(if (ours || byKeeper) 0 else 1, w.rivals.count { it.hasBall })
+            assertEquals(byKeeper, w.keeperHolds)
+            val others = w.rivals.filter { !it.hasBall }.map { it.pos } + checkNotNull(w.mate).pos + if (w.hasBall) emptyList() else listOf(w.player)
             assertTrue(others.all { dist(it, w.ball) >= 5.9 && it.x in 0.0..PITCH_L && it.y in 0.0..PITCH_W }, "$restart $ours $others")
+        }
+    }
+
+    @Test
+    fun atAGoalKickTheirKeeperKicksItToTheMiddle() {
+        for (ours in listOf(true, false)) {
+            val w = after(Event.Out(Restart.GOAL_KICK, ours, if (ours) 0.0 else PITCH_L, 3.0))
+            assertEquals(ours, run(w, 1.6).ofType<Event.Clear>().single().own)
+            assertTrue(w.ballVel.x * (if (ours) 1 else -1) > 0)
         }
     }
 
