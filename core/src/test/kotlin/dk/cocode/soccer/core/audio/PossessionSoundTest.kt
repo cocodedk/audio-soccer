@@ -16,7 +16,9 @@ class PossessionSoundTest {
     private val sink = RecordingSink()
     private var choice = BallSound.RATTLE
     private val scape = Soundscape(sink) { choice }.also { it.reset(2) }
-    private val w = ballWorld(Vec(11.0, 10.0)).also { it.ballVel = Vec(5.0, 0.0) }
+    private val w = rollingBall()
+
+    private fun rollingBall() = ballWorld(Vec(11.0, 10.0)).also { it.ballVel = Vec(5.0, 0.0) }
 
     private fun dings() = sink.plays.map { it.sound }.filter { it in setOf(Sound.GOT_BALL, Sound.LOST_BALL, Sound.FREE_BALL) }
 
@@ -61,6 +63,7 @@ class PossessionSoundTest {
     // The gain of a ball rolling d metres ahead, a frame after e.
     private fun rolledAt(d: Double, e: Event?): Double {
         choice = BallSound.WOOD
+        val w = rollingBall()
         scape.reset(2)
         sink.run(scape, w, 0.01, events = listOfNotNull(e))
         w.ball = Vec(w.player.x + d, w.player.y)
@@ -102,5 +105,18 @@ class PossessionSoundTest {
             assertEquals(chosen == BallSound.RATTLE, sink.of(Sound.RATTLE).isNotEmpty())
             assertEquals(if (chosen == BallSound.RATTLE) 1 else 0, sink.rollEnds - ends) // a rattle does not end the roll by itself
         }
+    }
+
+    @Test
+    fun aPauseDoesNotEndTheKickedSoundAndANewRoundDoes() {
+        sink.run(scape, w, 0.1, events = listOf(Event.Kick(11.0, 10.0)))
+        scape.reset(2)
+        sink.rolls.clear()
+        sink.run(scape, w, 0.1)
+        assertEquals(BallSound.GLASS, sink.rolls.last().sound)
+        scape.reset(2)
+        sink.rolls.clear()
+        sink.run(scape, rollingBall(), 0.1)
+        assertTrue(sink.rolls.isEmpty() && sink.of(Sound.RATTLE).isNotEmpty())
     }
 }

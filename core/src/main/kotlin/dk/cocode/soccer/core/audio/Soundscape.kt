@@ -48,7 +48,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
     private var hot: Boolean? = null
     private var ding: Sound? = null // of who had the ball a frame ago; null before the round's first
-    private var kicked = false // the ball is free since a kick
+    private var kickedIn: World? = null // the round whose ball is free since a kick; a pause does not end that
     private var steady = false // a steady ball sounds now
 
     fun reset(level: Int) {
@@ -59,7 +59,6 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         beacon = 0.6
         hot = null
         ding = null
-        kicked = false
         endRoll()
     }
 
@@ -90,7 +89,8 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         }
         if (ding != null && now != ding) sink.play(now)
         ding = now
-        kicked = now == Sound.FREE_BALL && (kicked || events.any { it is Event.Kick || it is Event.MateKick || it is Event.RivalKick || it is Event.Clear })
+        if (now != Sound.FREE_BALL) kickedIn = null
+        else if (events.any { it is Event.Kick || it is Event.MateKick || it is Event.RivalKick || it is Event.Clear }) kickedIn = w
     }
 
     // A sound at `at`, heard by the player: the distance fixes its gain, the side its pan.
@@ -114,7 +114,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         if (speed > ROLLING) {
             tick = every
             if (w.hasBall) return endRoll()
-            val sound = if (kicked) ballSound().kicked() else ballSound()
+            val sound = if (kickedIn === w) ballSound().kicked() else ballSound()
             if (sound != BallSound.RATTLE) return roll(w, sound)
             endRoll()
             rattle(w, speed, dt)
@@ -136,7 +136,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     }
 
     // A kicked ball fades as it goes away from the player, more than other sounds do, so it is heard to leave (the tester, #121).
-    private fun fade(w: World) = if (kicked) kickFade(dist(w.player, w.ball)) else 1.0
+    private fun fade(w: World) = if (kickedIn === w) kickFade(dist(w.player, w.ball)) else 1.0
 
     // As loud at any speed, so the ball is clear to the last moment.
     private fun roll(w: World, sound: BallSound) {
