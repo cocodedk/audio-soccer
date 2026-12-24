@@ -89,6 +89,26 @@ class DribbleTest {
         assertTrue(w.ball.x > w.player.x, "the ball is ahead again")
     }
 
+    // Two arrow buttons held together, one let go and pressed again, for as long as a finger takes (the tester, #141).
+    @Test
+    fun theBallComesAlongThroughEveryChangeOfDirectionInTheOpenAndAlongTheBoards() {
+        val ways = listOf(-1, 0, 1).flatMap { f -> listOf(-1, 0, 1).map { r -> snap8(f.toDouble(), r.toDouble()) } }
+        for (seed in 1..20) {
+            val rand = seeded(seed)
+            val w = createWorld(Vec(30.0, 15.0), Vec(30.5, 15.0), hasBall = true)
+            var gap = 0.0
+            repeat(60) {
+                val way = ways.random(rand)
+                repeat(rand.nextInt(3, 90)) {
+                    step(w, DT, way)
+                    assertTrue(w.hasBall) { "seed $seed: lost at ${w.player}, running $way" }
+                    gap = max(gap, dist(w.player, w.ball))
+                }
+            }
+            assertTrue(gap < CONTROL_DIST + 0.3, "seed $seed: $gap m away")
+        }
+    }
+
     @Test
     fun aBallPastLoseDistIsNoLongerYours() {
         val w = createWorld(Vec(10.0, 10.0), Vec(10.5, 10.0), hasBall = true)
