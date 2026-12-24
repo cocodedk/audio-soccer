@@ -24,7 +24,7 @@ sealed interface Event {
     data class Here(val side: Side) : Event // the teammate calls for the ball: a kick to that side reaches him
     data class MateTake(val x: Double, val y: Double) : Event // the teammate has the ball
     data class MateKick(val x: Double, val y: Double, val pass: Boolean) : Event // he passes to the player, or shoots
-    data class Clear(val x: Double, val y: Double, val own: Boolean) : Event // a keeper who came out kicks the ball away; own: the player's
+    data class Clear(val x: Double, val y: Double, val own: Boolean) : Event // a keeper kicks the ball away; own: the player's
     data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double) : Event // ours: the player's side has the ball next
     data object Conceded : Event // a goal in the player's own
     data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)

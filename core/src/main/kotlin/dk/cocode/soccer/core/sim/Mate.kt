@@ -38,6 +38,7 @@ class Mate(var pos: Vec, private val rand: Random) {
         moving = rest == 0.0
         if (!moving) return
         when {
+            w.keeperHolds -> run(Vec(PITCH_L / 2, pos.y), dt)
             hasBall -> attack(w, dt, events)
             !w.hasBall && canTake(w) -> take(w, events)
             !w.hasBall && dist(pos, w.ball) < dist(w.player, w.ball) -> run(w.ball, dt)
