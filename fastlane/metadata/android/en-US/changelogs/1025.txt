@@ -1,0 +1,1 @@
+Version 0.1.25. In the matches with an opponent, the soft note near the edge of the pitch starts sooner, and near the line it repeats very quickly, so you have more time to turn with the ball. When your opponent has a corner, you hear how far to move, and which way, to be in the way of the shot. In Persian, the text of the shot button is clearer.
