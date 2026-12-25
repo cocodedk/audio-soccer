@@ -30,7 +30,10 @@ internal class Arranger(private val pad: PadChoices, private val ui: () -> UiStr
             d == null -> if (phase == Phase.DOWN) pick(t)
             t.id != d.from.id -> Unit
             phase == Phase.MOVE -> move(d, t)
-            phase == Phase.UP -> if (d.moved) drop(d) else tap(d, t.tMs)
+            phase == Phase.UP -> {
+                move(d, t)
+                if (d.moved) drop(d) else tap(d, t.tMs)
+            }
             else -> reset() // a cancelled drag: the button goes back
         }
     }

@@ -108,6 +108,14 @@ class ArrangeTest {
     }
 
     @Test
+    fun aFlickWhoseOnlyMoveIsTheLiftIsADrag() {
+        val r = arrange()
+        r.touch(Phase.DOWN, 1, 100f, 600f)
+        r.touch(Phase.UP, 1, 100f, 500f)
+        assertEquals(0.625f, r.prefs.padNow().spots.getValue(Arrow.LEFT).y, 0.001f)
+    }
+
+    @Test
     fun onlyTwoTapsInARowOnTheButtonAreADoubleTap() {
         val r = arrange()
         r.tap(100f, 600f)
