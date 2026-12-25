@@ -47,7 +47,7 @@ internal class Surroundings(private val play: (Sound, World, Vec) -> Unit) {
         val every = EDGE_FASTEST + dist(out, w.ball) / EDGE * (EDGE_SLOWEST - EDGE_FASTEST)
         wait = min(wait - dt, every) // closing in shortens the wait at once
         if (wait > 0) return
-        wait = every
+        wait += every // what a frame ran over counts for the next one
         play(Sound.EDGE, w, out)
     }
 
