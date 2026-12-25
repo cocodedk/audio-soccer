@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Arrow
@@ -29,6 +30,9 @@ interface UiStrings {
     fun shotButton(on: Boolean): String // the shot button beside the arrows (#135): on, a tap no longer kicks
     val arrange: String // the Settings item that opens the screen to place them
     val arrangeIntro: String // said on that screen
+    val buttonSounds: String // the Settings item that opens the screen to swap their sounds (#166)
+    val buttonSoundsIntro: String // said on that screen
+    fun buttonSound(a: Arrow, sound: ArrowTone): String // its item for a button, with the sound it makes
     fun arrowName(a: Arrow): String // a button, "the up button"
     fun placed(name: String): String // a button let go where it may stay
     fun duplicate(a: Arrow): String // what a double tap on a button does there, for a screen reader to say: "duplicate this button"

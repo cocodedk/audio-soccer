@@ -21,7 +21,7 @@ class MenuItemsTest {
         override fun nextLanguage() { calls += "language" }
         override fun nextEngine() { calls += "engine" }
         override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink(), {}) { calls += "said" }
-        override val pad = PadChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
+        override val pad = PadChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink(), {}) { calls += "said" }
         override val rival = RivalChoice(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
         override fun resume() { calls += "resume" }
         override fun giveUp() { calls += "giveUp" }
@@ -130,8 +130,8 @@ class MenuItemsTest {
     @Test
     fun turningTheArrowButtonsOnOffersTheArrangeScreen() {
         assertEquals("said", choose(Screen.Settings, 6))
-        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", "Shot button: off", ui.arrange), options(Screen.Settings).subList(6, 10).map { it.text })
-        assertEquals("open Arrange", choose(Screen.Settings, 9))
+        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", "Shot button: off", ui.arrange, ui.buttonSounds), options(Screen.Settings).subList(6, 11).map { it.text })
+        assertEquals(listOf("open Arrange", "open ButtonSounds"), listOf(9, 10).map { choose(Screen.Settings, it) })
         assertTrue(options(Screen.Arrange).isEmpty())
         assertEquals(listOf(true, true, false), listOf(Screen.Play(1), Screen.Arrange, Screen.Settings).map(choices.pad::hidesBar))
         choose(Screen.Settings, 6) // off

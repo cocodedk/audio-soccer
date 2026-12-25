@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Arrow
@@ -7,6 +8,8 @@ import dk.cocode.soccer.core.input.Arrow
 // English: the lines of the menus, settings, hand-over and pause screens, and how to play. From prototype/js/i18n/
 // en-phone.js where it has them, trimmed as the owner approved on 2026-11-13; the rest is new. The kicking tip is
 // the last line of how to play, not part of the intro.
+private fun String.capital() = replaceFirstChar { it.uppercase() }
+
 internal object EnUi : UiStrings {
     override val greeting = "Audio Soccer. Hold a finger on the screen to hear the options, or swipe to move through them. Tap to hear the option again, double-tap to choose."
     override val levelNames = listOf(
@@ -26,12 +29,22 @@ internal object EnUi : UiStrings {
     override val arrange = "Arrange the buttons"
     override val arrangeIntro =
         "Drag each button to where you want it. To duplicate a button, tap it twice. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture."
+    override val buttonSounds = "Sounds of the arrow buttons"
+    override val buttonSoundsIntro = "Choose a button to give it the next sound. The button that had that sound gets this one's."
+    override fun buttonSound(a: Arrow, sound: ArrowTone) = "${arrowName(a).capital()}: " +
+        when (sound) {
+            ArrowTone.BREEZE -> "breeze"
+            ArrowTone.HUM -> "low hum"
+            ArrowTone.WAVES -> "waves"
+            ArrowTone.CHIRR -> "cricket"
+            ArrowTone.NOTE -> "note"
+        }
     override fun arrowName(a: Arrow) = (if (a.isCopy) "the second " else "the ") +
         when (a.of) { Arrow.UP -> "up button"; Arrow.DOWN -> "down button"; Arrow.LEFT -> "left button"; Arrow.RIGHT -> "right button"; else -> "shot button" }
-    override fun placed(name: String) = "${name.replaceFirstChar { it.uppercase() }} is placed."
+    override fun placed(name: String) = "${name.capital()} is placed."
     override fun duplicate(a: Arrow) = if (a.isCopy) "remove this button" else "duplicate this button"
     override fun duplicated(copy: String) = "You now have ${copy.replaceFirst("the", "a")}. Drag it to where you want it. To remove it, tap it twice."
-    override fun removed(copy: String) = "${copy.replaceFirstChar { it.uppercase() }} is removed."
+    override fun removed(copy: String) = "${copy.capital()} is removed."
     override fun cantPlace(name: String) = "You can't put it here: it would cover $name."
     override val learnSounds = "Learn the sounds"
     override val headphoneCheck = "Headphone check: left ear, then right ear"

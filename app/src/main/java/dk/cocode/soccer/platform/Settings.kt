@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.preferences.preferencesDataStore
@@ -33,6 +34,7 @@ private val BALL_SOUND = stringPreferencesKey("ballSound")
 private val STRENGTH = stringPreferencesKey("strength")
 private val ARROWS = booleanPreferencesKey("arrows")
 private val PAD = stringPreferencesKey("pad")
+private val ARROW_SOUNDS = stringPreferencesKey("arrowSounds")
 private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
 private fun allWonKey(level: Int) = booleanPreferencesKey("allWon$level")
 
@@ -84,6 +86,8 @@ class Settings internal constructor(
 
     override val pad: Flow<Pad> = prefs.map { Pad.decode(it[PAD]) }.distinctUntilChanged()
 
+    override val arrowSounds: Flow<ArrowSounds> = prefs.map { ArrowSounds.decode(it[ARROW_SOUNDS]) }.distinctUntilChanged()
+
     override val records: Flow<Records> = prefs.map { p ->
         val levels = 1..LEVEL_COUNT
         Records(
@@ -127,6 +131,10 @@ class Settings internal constructor(
 
     override suspend fun setPad(pad: Pad) {
         store.edit { it[PAD] = pad.encode() }
+    }
+
+    override suspend fun setArrowSounds(sounds: ArrowSounds) {
+        store.edit { it[ARROW_SOUNDS] = sounds.encode() }
     }
 
     override suspend fun setRecords(records: Records) {

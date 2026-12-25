@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.RUNS
 import dk.cocode.soccer.core.game.DRILL_STAGES
 import dk.cocode.soccer.core.game.DUEL_LEVEL
 import dk.cocode.soccer.core.game.MATCH_LEVEL
@@ -51,6 +52,7 @@ internal fun optionsFor(
 ): List<Option> {
     val back = Option(ui.backToMenu, c::home)
     val toDrill = Option(ui.speedDrill) { c.open(Screen.Drill) }
+    val toSettings = Option(ui.settings) { c.open(Screen.Settings) }
     val resume = Option(ui.resume, c::resume)
     return when (screen) {
         Screen.Home -> ui.levelNames.mapIndexed { i, name -> Option(levelLabel(i + 1, name)) { c.startLevel(i + 1) } } + listOf(
@@ -60,7 +62,7 @@ internal fun optionsFor(
             Option(ui.speedDrill) { c.open(Screen.Drill) },
             Option(ui.learnSounds) { c.open(Screen.Learn) },
             Option(ui.howToPlay) { c.open(Screen.Help) },
-            Option(ui.settings) { c.open(Screen.Settings) },
+            toSettings,
         )
         Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
             sound(ui, c) + headphoneCheck(ui, c) + arrows(ui, c) + Option(ui.opponent(c.rival.strength), c.rival::next) + back
@@ -78,6 +80,7 @@ internal fun optionsFor(
             screen.logs.indices.map { i -> Option(ui.sendRound(i + 1)) { c.send(i + 1) } }
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
         Screen.Drill -> (1..DRILL_STAGES).map { n -> Option(levelLabel(drillLevel(n), ui.stage(n))) { c.startLevel(drillLevel(n)) } } + back
+        Screen.ButtonSounds -> RUNS.map { a -> Option(ui.buttonSound(a, c.pad.soundOf(a))) { c.pad.nextSound(a) } } + toSettings
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
         Screen.NoEngine, is Screen.Play, Screen.Arrange -> emptyList()
     }
@@ -94,13 +97,14 @@ private fun sound(ui: UiStrings, c: Choices) = listOf(
 private fun headphoneCheck(ui: UiStrings, c: Choices) =
     if (c.voice.headphones) listOf(Option(ui.headphoneCheck) { c.open(Screen.HeadphoneCheck) }) else emptyList()
 
-// The arrow buttons (#62): on or off, and while on their size (#106), a shot button beside them (#135) and the screen to
-// arrange them.
+// The arrow buttons (#62): on or off, and while on their size (#106), a shot button beside them (#135) and the screens to
+// arrange them and to swap their sounds (#166).
 private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on), c.pad::toggle)) +
     if (!c.pad.on) emptyList() else listOf(
         Option(ui.arrowSize(c.pad.pad.small, c.pad.otherSizeFits), c.pad::nextSize),
         Option(ui.shotButton(c.pad.pad.shot), c.pad::toggleShot),
         Option(ui.arrange) { c.open(Screen.Arrange) },
+        Option(ui.buttonSounds) { c.open(Screen.ButtonSounds) },
     )
 
 // The text a screen shows above its options.
@@ -116,6 +120,7 @@ internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen
 internal fun entryLines(screen: Screen, ui: UiStrings): List<Line> = when (screen) {
     Screen.Home -> listOf(menuLine(ui.greeting))
     Screen.Arrange -> listOf(menuLine(ui.arrangeIntro))
+    Screen.ButtonSounds -> listOf(menuLine(ui.buttonSoundsIntro)) // and the first button (Stage.announce)
     is Screen.Paused -> listOf(menuLine(ui.paused)) // and the option the cursor is on (Stage.announce)
     Screen.Help -> ui.howToPlayLines.map { Line(it, Priority.HIGH, key = HELP_KEY, many = true, waitMs = HELP_WAIT_MS) }
     else -> emptyList()

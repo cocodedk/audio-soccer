@@ -23,8 +23,9 @@ class ArrowSoundTest {
         assertEquals(0, mixer.voiceCount)
     }
 
-    private fun stereo(a: Arrow, headphones: Boolean = false, seconds: Double = 0.5) = Mixer(1).run {
+    private fun stereo(a: Arrow, headphones: Boolean = false, seconds: Double = 0.5, sounds: ArrowSounds = ArrowSounds()) = Mixer(1).run {
         headphones(headphones)
+        arrowSounds(sounds)
         hold(setOf(a))
         renderStereo(seconds)
     }
@@ -59,6 +60,14 @@ class ArrowSoundTest {
         }
         val speaker = stereo(Arrow.LEFT)
         assertArrayEquals(speaker.channel(0), speaker.channel(1))
+    }
+
+    // The tester swaps them (#166): with headphones it still comes from the side of the button.
+    @Test
+    fun aButtonWithTheSoundOfAnotherIsHeardOnItsOwnSide() {
+        val left = stereo(Arrow.LEFT, true, seconds = 1.0, sounds = ArrowSounds().next(Arrow.LEFT))
+        assertTrue(left.channel(0).rms() > 3 * left.channel(1).rms())
+        assertTrue(left.channel(0).bandEnergy(1910.0, 2010.0) > 10 * left.channel(0).bandEnergy(650.0, 750.0))
     }
 
     @Test

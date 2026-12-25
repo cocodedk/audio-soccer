@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Arrow
@@ -25,6 +26,16 @@ internal object FaUi : UiStrings {
     override val arrange = "چیدن دکمه‌ها"
     override val arrangeIntro =
         "هر دکمه را به جایی که می‌خواهید بکشید. برای ساختن یک دکمهٔ دوم، دو بار روی آن بزنید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
+    override val buttonSounds = "صدای دکمه‌های جهت"
+    override val buttonSoundsIntro = "یک دکمه را انتخاب کنید تا صدای بعدی را بگیرد. دکمه‌ای که آن صدا را داشت، صدای این دکمه را می‌گیرد."
+    override fun buttonSound(a: Arrow, sound: ArrowTone) = "${arrowName(a)}: " +
+        when (sound) {
+            ArrowTone.BREEZE -> "نسیم"
+            ArrowTone.HUM -> "وزوز بم"
+            ArrowTone.WAVES -> "موج"
+            ArrowTone.CHIRR -> "جیرجیرک"
+            ArrowTone.NOTE -> "نت"
+        }
     override fun arrowName(a: Arrow) = (if (a.isCopy) "دومین " else "") +
         when (a.of) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست"; else -> "دکمهٔ شوت" }
     override fun placed(name: String) = "$name گذاشته شد."

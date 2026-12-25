@@ -1,5 +1,7 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.ArrowSounds
+import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.input.Pad
@@ -10,12 +12,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// The arrow buttons the player chose (#62): whether they are on, and the pad: where each button is. Loaded from
-// prefs and saved there through save (Talk.save). changed is called after a choice made on the Settings menu, to say it.
+// The arrow buttons the player chose (#62): whether they are on, the pad (where each button is), and which sound each makes (#166),
+// which the sink is told. Loaded from prefs and saved there through save (Talk.save). changed is called after a choice made on a
+// menu, to say it, and listen after a button got another sound, to let the player hear it.
 internal class PadChoices(
     private val prefs: Prefs,
     private val scope: CoroutineScope,
     private val save: suspend (suspend () -> Unit) -> Unit,
+    private val sink: SoundSink,
+    private val listen: (Arrow) -> Unit,
     private val changed: () -> Unit,
 ) {
     var on = false
@@ -23,6 +28,11 @@ internal class PadChoices(
     private val shown = MutableStateFlow(Pad.DEFAULT)
     val pads: StateFlow<Pad> = shown // the pad as drawn, a button mid-drag included
     val pad: Pad get() = shown.value
+    private var sounds = ArrowSounds()
+        set(now) {
+            field = now
+            sink.arrowSounds(now)
+        }
     var widthDp = 0f // the screen the touches come from
         private set
     var heightDp = 0f
@@ -43,6 +53,7 @@ internal class PadChoices(
         scope.launch {
             on = prefs.arrows.first()
             shown.value = prefs.pad.first()
+            sounds = prefs.arrowSounds.first()
         }
     }
 
@@ -51,6 +62,16 @@ internal class PadChoices(
         on = now
         scope.launch { save { prefs.setArrows(now) } }
         changed()
+    }
+
+    fun soundOf(a: Arrow) = sounds.of(a)
+
+    fun nextSound(a: Arrow) {
+        val now = sounds.next(a)
+        sounds = now
+        scope.launch { save { prefs.setArrowSounds(now) } }
+        changed()
+        listen(a)
     }
 
     private val resized get() = pad.copy(small = !pad.small)

@@ -2,9 +2,16 @@ package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.SoundSink
+import dk.cocode.soccer.core.audio.Soundscape
+import dk.cocode.soccer.core.input.Arrow
+import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.platform.Audio
 
-// What sounds outside a round, and when the audio runs: on a screen that makes sound, and for as long as a ball chosen in
+private const val ROLL_SPEED = 5.0 // m/s
+private val LISTENER = Vec(10.0, 10.0)
+
+// What sounds outside a round, and when the audio runs: on a screen that makes sound, and for as long as a sound chosen in
 // Settings is heard. It runs the sound tours and that preview.
 internal class ScreenSound(
     private val audio: Audio,
@@ -15,7 +22,7 @@ internal class ScreenSound(
     private val option: () -> String, // the text of the option the cursor is on
 ) {
     private var learn: Learn? = null
-    private var preview: BallPreview? = null
+    private var preview: Preview? = null
 
     fun screenChanged(before: Screen, now: Screen) {
         val running = before.makesSound || preview != null
@@ -34,16 +41,21 @@ internal class ScreenSound(
     // Advances the tour on the screen by dt seconds. True once it is over.
     fun tourOver(dt: Double): Boolean = learn?.update(dt) == true
 
-    // Lets the player hear the ball just chosen, once the option that names it has been said, while the cursor stays on it.
+    // The rolling ball (#87): one a few metres ahead rolls, played by the game's own soundscape.
     fun previewBall() {
+        val scape = Soundscape(sink, ballSound)
+        val world = World(LISTENER, Vec(LISTENER.x + SPOT, LISTENER.y), ballVel = Vec(ROLL_SPEED, 0.0))
+        listen({ scape.update(world, it, emptyList()) }, scape::endRoll)
+    }
+
+    // An arrow button (#166), as if a finger held it.
+    fun previewArrow(a: Arrow) = listen({ sink.hold(setOf(a)) }, { sink.hold(emptySet()) })
+
+    // Lets the player hear the sound just chosen, once the option that names it has been said, while the cursor stays on it.
+    private fun listen(play: (Double) -> Unit, end: () -> Unit) {
         if (preview == null) audio.start() else sink.silence()
         val name = option()
-        preview = BallPreview(
-            sink,
-            ballSound(),
-            nameHeard = { nameHeard(name, it, readerOn()) { talk.queue.isSaying(OPTION_KEY) } },
-            wanted = { option() == name },
-        )
+        preview = Preview({ nameHeard(name, it, readerOn()) { talk.queue.isSaying(OPTION_KEY) } }, { option() == name }, play, end)
     }
 
     fun updatePreview(dt: Double) {
