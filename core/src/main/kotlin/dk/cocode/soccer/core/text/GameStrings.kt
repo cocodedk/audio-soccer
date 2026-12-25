@@ -106,6 +106,11 @@ interface GameStrings {
     fun corner(ours: Boolean, side: String): String
     fun goalKick(ours: Boolean): String
     val crossHint: String // after a corner of the player's, when there is a teammate
+    val dirForward: String
+    val dirBack: String
+    fun moveBy(m: String, way: String): String
+    fun moveBoth(a: String, b: String): String
+    fun blockMove(move: String): String // after a corner of the opponent's (#173)
 
     // the sound tour
     val learnEnd: String

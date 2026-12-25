@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.*
 import dk.cocode.soccer.core.text.Lang
+import dk.cocode.soccer.core.text.GameStrings
 import dk.cocode.soccer.core.text.gameStrings
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -135,8 +136,23 @@ class RestartsTest {
         fun text(e: Event.Out, team: Boolean) = after(e, world(team)).let { outText(DUEL_LEVEL, RoundStats(0.0, false), e, it, s) }
         assertEquals("Corner for you, on the left. You 0, opponent 0. 5 minutes left. Goal, 16 metres, move 10 metres right.", text(e, team = false))
         assertTrue(text(e, team = true).endsWith("left."))
-        assertTrue(text(e.copy(ours = false, x = 0.0), team = false).endsWith("left."))
         assertTrue(text(e.copy(restart = Restart.THROW_IN, x = 50.0), team = false).endsWith("left."))
+    }
+
+    // He runs and shoots along the line from the corner to the player's goal, so that is where to be (#173).
+    @Test
+    fun aCornerOfTheOpponentsEndsWithTheWayIntoTheShot() {
+        fun text(player: Vec, strings: GameStrings = s): String {
+            val e = Event.Out(Restart.CORNER, false, 0.0, 0.0)
+            return outText(DUEL_LEVEL, RoundStats(0.0, false), e, after(e).also { it.player = player }, strings)
+        }
+        val shot = "To be in the way of the shot, move"
+        assertTrue(text(Vec(12.0, 15.0)).endsWith("5 minutes left. $shot 6 metres back and 9 metres left."), text(Vec(12.0, 15.0)))
+        assertTrue(text(Vec(0.0, 9.0)).endsWith("$shot 6 metres forward and 3 metres left."), text(Vec(0.0, 9.0)))
+        assertTrue(text(Vec(20.0, 2.0)).endsWith("$shot 11 metres back."), "past the ball: to the ball")
+        assertTrue(text(Vec(1.0, 2.0)).endsWith("$shot 5 metres forward and 4 metres right."), text(Vec(1.0, 2.0)))
+        assertTrue(text(Vec(6.0, 6.0)).endsWith("5 minutes left."), "there already")
+        assertTrue(text(Vec(20.0, 2.0), gameStrings(Lang.FA)).endsWith("برای اینکه در مسیر شوت باشید، ۱۱ متر به عقب بروید."))
     }
 
     @Test

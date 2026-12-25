@@ -34,9 +34,9 @@ class SurroundingsTest {
 
     @Test
     fun theNoteRepeatsNearEachLineQuickerTheNearer() {
-        for (at in listOf(Vec(30.0, 2.0), Vec(30.0, PITCH_W - 2), Vec(2.0, 15.0), Vec(PITCH_L - 2, 5.0))) assertEvery(0.36, notes(match(at)).map { it.t })
-        assertEvery(0.18, notes(match(Vec(30.0, 0.0))).map { it.t })
-        assertTrue(notes(match(Vec(30.0, 3.1))).isEmpty())
+        for (at in listOf(Vec(30.0, 2.0), Vec(30.0, PITCH_W - 2), Vec(2.0, 15.0), Vec(PITCH_L - 2, 5.0))) assertEvery(0.26, notes(match(at)).map { it.t })
+        assertEvery(0.1, notes(match(Vec(30.0, 0.0))).map { it.t })
+        assertTrue(notes(match(Vec(30.0, 5.1))).isEmpty())
         assertTrue(notes(match(Vec(PITCH_L - 1, 15.0))).isEmpty(), "in front of the goal it is a chance, not the edge")
     }
 

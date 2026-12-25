@@ -22,7 +22,7 @@ internal object FaUi : UiStrings {
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"
     override fun arrowSize(small: Boolean, fits: Boolean) =
         if (!small) "اندازهٔ دکمه‌های جهت: معمولی" else "اندازهٔ دکمه‌های جهت: کوچک" + if (fits) "" else ". برای اندازهٔ معمولی، اول آن‌ها را از هم دور کنید."
-    override fun shotButton(on: Boolean) = if (on) "دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه به جای دیگر صفحه شوت نمی‌زند." else "دکمهٔ شوت: خاموش"
+    override fun shotButton(on: Boolean) = if (on) "دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه با یک انگشت به قسمت‌های دیگر صفحه به عنوان شوت عمل نخواهد کرد." else "دکمهٔ شوت: خاموش"
     override val arrange = "چیدن دکمه‌ها"
     override val arrangeIntro =
         "هر دکمه را به جایی که می‌خواهید بکشید. برای ساختن یک دکمهٔ دوم، دو بار روی آن بزنید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."

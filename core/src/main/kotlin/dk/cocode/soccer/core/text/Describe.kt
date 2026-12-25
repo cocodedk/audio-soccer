@@ -18,9 +18,11 @@ import dk.cocode.soccer.core.sim.aimedIn
 import dk.cocode.soccer.core.sim.crossingY
 import dk.cocode.soccer.core.sim.dist
 import dk.cocode.soccer.core.sim.goalSide
+import dk.cocode.soccer.core.sim.nearestOnRun
 import dk.cocode.soccer.core.sim.rollDistance
 import dk.cocode.soccer.core.sim.roundHalfUp
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
@@ -92,4 +94,15 @@ fun guideText(p: Vec, s: GameStrings, from: Vec = p): String {
     // to the nearest line a straight kick would score from
     val move = if (from.y > AIM_HIGH) from.y - AIM_HIGH else AIM_LOW - from.y
     return s.guideMove(head, metresText(max(1.0, move), s), side)
+}
+
+// At a corner of the opponent's (#173): the shortest way to his run at the goal, to take the ball or be in the way of the shot. "To be
+// in the way of the shot, move 5 metres back and 3 metres left." Null when the player is there already.
+fun blockText(w: World, s: GameStrings): String? {
+    val to = nearestOnRun(w.ball, w.player)
+    val ahead = to.x - w.player.x
+    val right = to.y - w.player.y
+    return listOf(ahead to if (ahead > 0) s.dirForward else s.dirBack, right to if (right > 0) s.dirRight else s.dirLeft)
+        .mapNotNull { (m, name) -> if (roundHalfUp(abs(m)) > 0) s.moveBy(metresText(abs(m), s), name) else null }
+        .reduceOrNull(s::moveBoth)?.let(s::blockMove)
 }

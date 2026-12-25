@@ -13,6 +13,7 @@ import dk.cocode.soccer.core.sim.clamp
 import dk.cocode.soccer.core.sim.dist
 import dk.cocode.soccer.core.sim.toward
 import dk.cocode.soccer.core.text.GameStrings
+import dk.cocode.soccer.core.text.blockText
 import dk.cocode.soccer.core.text.guideText
 import kotlin.random.Random
 
@@ -57,10 +58,15 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
 }
 
 // Whose ball it is, then the score and the time left, since the game stands still until the player's move (the tester, #149).
-// w is the world play goes on in. A corner the player shoots from ends with the way to the goal, to get ready for it (#165).
+// w is the world play goes on in. A corner ends with where to go: the way to the
+// goal when the player shoots from it (#165), the way to block the shot when it is the opponent's (#173).
 internal fun outText(level: Int, stats: RoundStats, e: Event.Out, w: World, s: GameStrings): String {
     val crosses = w.cross != null
-    val guide = if (e.restart == Restart.CORNER && w.hasBall && !crosses) s.whereGuide(guideText(w.player, s, w.ball)) else null
+    val guide = when {
+        e.restart != Restart.CORNER || crosses -> null
+        e.ours -> s.whereGuide(guideText(w.player, s, w.ball))
+        else -> blockText(w, s)
+    }
     return listOfNotNull(outLine(e, crosses, s), countLine(level, stats, s), timeLeft(stats.time, s), guide).joinToString(" ")
 }
 

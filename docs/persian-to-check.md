@@ -31,7 +31,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | arrows(on), in FaUi.kt, new #62 | Arrow buttons: on / Arrow buttons: off | دکمه‌های جهت: روشن / دکمه‌های جهت: خاموش |
 | arrange, in FaUi.kt, reworded #135 | Arrange the buttons | چیدن دکمه‌ها |
 | arrangeIntro, in FaUi.kt, reworded #135 | Drag each button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture. | هر دکمه را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید. |
-| shotButton(on), in FaUi.kt, new #135 | Shot button: on. Press it to kick. A tap anywhere else does not kick. / Shot button: off | دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه به جای دیگر صفحه شوت نمی‌زند. / دکمهٔ شوت: خاموش |
+| shotButton(on), in FaUi.kt, in the tester's own words #174 | Shot button: on. Press it to kick. A tap anywhere else does not kick. / Shot button: off | دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه با یک انگشت به قسمت‌های دیگر صفحه به عنوان شوت عمل نخواهد کرد. / دکمهٔ شوت: خاموش |
 | arrowName(SHOT), in FaUi.kt, new #135 | the shot button | دکمهٔ شوت |
 | arrowName(a), in FaUi.kt, new #62 | the up / down / left / right button | دکمهٔ بالا / پایین / چپ / راست |
 | placed(name), in FaUi.kt, new #62 | The up button is placed. | {name} گذاشته شد. |
@@ -58,6 +58,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | matePasses, in FaGame.kt, new #129 | Pass to you! | پاس به شما! |
 | mateShoots, in FaGame.kt, new #129 | Your teammate shoots! | هم‌تیمی شما شوت می‌زند! |
 | whereMate(pos), in FaGame.kt, new #129 | Teammate {pos}. | هم‌تیمی {pos}. |
+| blockMove(move), with moveBy and moveBoth, in FaGame.kt, new #173 | To be in the way of the shot, move 5 metres back and 3 metres left. | برای اینکه در مسیر شوت باشید، ۵ متر به عقب و ۳ متر به چپ بروید. |
 | throwIn(ours, side), in FaGame.kt, new #138 | Throw-in for you / for your opponent, on the {side}. | اوت برای شما / برای حریف، سمت {side}. |
 | corner(ours, side), in FaGame.kt, new #138 | Corner for you / for your opponent, on the {side}. | کرنر برای شما / برای حریف، سمت {side}. |
 | goalKick(ours), in FaGame.kt, new #138 | Goal kick for you / for your opponent. | ضربهٔ دروازه برای شما / برای حریف. |
