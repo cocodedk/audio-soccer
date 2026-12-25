@@ -50,4 +50,12 @@ class CopyTest {
         assertEquals(setOf(SHOT), pad.boxes(w, h).near(60f, 60f))
         assertFalse(SHOT_COPY in pad.copy(shot = false).boxes(w, h))
     }
+
+    @Test
+    fun theSecondShotButtonFindsAClearPlaceAgainWhenAnotherTookItsOwn() {
+        val pad = Pad.DEFAULT.withShot(w, h).withCopy(SHOT, w, h).moved(SHOT_COPY, 60f, 60f, w, h).copy(shot = false)
+        val taken = pad.moved(LEFT, 70f, 70f, w, h)
+        assertTrue(taken.withShot(w, h).isClear(w, h))
+        assertEquals(taken.spots[LEFT], taken.withShot(w, h).spots[LEFT])
+    }
 }

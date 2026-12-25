@@ -106,4 +106,18 @@ class ArrangeTest {
         assertEquals("The second left button is removed.", r.spoken.last())
         assertEquals(Pad.DEFAULT, r.prefs.padNow())
     }
+
+    @Test
+    fun onlyTwoTapsInARowOnTheButtonAreADoubleTap() {
+        val r = arrange()
+        r.tap(100f, 600f)
+        r.tap(20f, 400f) // on no button
+        r.tap(100f, 600f)
+        r.touch(Phase.DOWN, 1, 100f, 600f) // a drag there and back is no tap
+        r.touch(Phase.MOVE, 1, 100f, 700f)
+        r.touch(Phase.MOVE, 1, 100f, 600f)
+        r.touch(Phase.UP, 1, 100f, 600f)
+        r.tap(100f, 600f)
+        assertEquals(Pad.DEFAULT.spots.keys, r.prefs.padNow().spots.keys)
+    }
 }

@@ -98,8 +98,10 @@ data class Pad(val spots: Map<Arrow, Spot>, val small: Boolean = false, val shot
     // Whether no button covers another.
     fun isClear(widthDp: Float, heightDp: Float) = buttons.all { clash(it, widthDp, heightDp) == null }
 
-    // The pad with a shot button: where it was last, or when it would cover another there, at the clear place nearest to that.
-    fun withShot(widthDp: Float, heightDp: Float): Pad = copy(shot = true).placed(Arrow.SHOT, spots.getValue(Arrow.SHOT), widthDp, heightDp)
+    // The pad with a shot button, and its copy if it had one: where it was last, or when it would cover another there, at the clear
+    // place nearest to that.
+    fun withShot(widthDp: Float, heightDp: Float): Pad =
+        listOf(Arrow.SHOT, Arrow.SHOT_COPY).filter { it in spots }.fold(copy(shot = true)) { pad, a -> pad.placed(a, spots.getValue(a), widthDp, heightDp) }
 
     // The pad with a copy of a button, at the clear place nearest to it; the same pad when it has one.
     fun withCopy(a: Arrow, widthDp: Float, heightDp: Float): Pad =
