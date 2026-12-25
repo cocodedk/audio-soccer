@@ -24,7 +24,7 @@ class ArrowsTest {
         assertEquals(Box(52f, 552f, 148f, 648f), pad.box(LEFT, w, h).rounded())
         assertEquals(Box(304f, 72f, 400f, 168f), pad.moved(UP, 390f, 120f, w, h).box(UP, w, h).rounded()) // kept inside the edge
         assertEquals(Box(0f, 0f, 50f, 50f), pad.box(UP, 50f, 50f)) // never bigger than the screen
-        for ((sw, sh) in listOf(w to h, 360f to 640f)) assertTrue(Arrow.entries.all { pad.clash(it, sw, sh) == null })
+        for ((sw, sh) in listOf(w to h, 360f to 640f)) assertTrue(pad.spots.keys.all { pad.clash(it, sw, sh) == null })
         assertEquals(setOf(UP, DOWN, LEFT, RIGHT), pad.boxes(w, h).keys)
     }
 

@@ -32,12 +32,12 @@ internal class ArrowSound(rng: Random, private val arrow: Arrow, pan: Double) : 
 
     override fun sample(): Double {
         n++
-        return when (arrow) {
+        return when (arrow.of) {
             Arrow.UP -> BREEZE * breeze.process(rng.noise()) * swell(1.3, 0.25)
             Arrow.DOWN -> HUM * (wave(294.0) + 0.9 * wave(588.0) + 0.6 * wave(882.0)) * swell(9.0, 0.3)
             Arrow.LEFT -> WAVES * water.process(rng.noise()) * swell(3.5, 0.4)
             Arrow.RIGHT -> CHIRR * (wave(1960.0) + 0.5 * wave(2450.0)) * swell(16.0, 0.45)
-            Arrow.SHOT -> NOTE * wave(1175.0) * swell(2.0, 0.1)
+            else -> NOTE * wave(1175.0) * swell(2.0, 0.1)
         }
     }
 }

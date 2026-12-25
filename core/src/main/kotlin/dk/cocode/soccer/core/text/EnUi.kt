@@ -25,9 +25,13 @@ internal object EnUi : UiStrings {
     override fun shotButton(on: Boolean) = if (on) "Shot button: on. Press it to kick. A tap anywhere else does not kick." else "Shot button: off"
     override val arrange = "Arrange the buttons"
     override val arrangeIntro =
-        "Drag each button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture."
-    override fun arrowName(a: Arrow) = when (a) { Arrow.UP -> "the up button"; Arrow.DOWN -> "the down button"; Arrow.LEFT -> "the left button"; Arrow.RIGHT -> "the right button"; Arrow.SHOT -> "the shot button" }
+        "Drag each button to where you want it. To duplicate a button, tap it twice. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture."
+    override fun arrowName(a: Arrow) = (if (a.isCopy) "the second " else "the ") +
+        when (a.of) { Arrow.UP -> "up button"; Arrow.DOWN -> "down button"; Arrow.LEFT -> "left button"; Arrow.RIGHT -> "right button"; else -> "shot button" }
     override fun placed(name: String) = "${name.replaceFirstChar { it.uppercase() }} is placed."
+    override fun duplicate(a: Arrow) = if (a.isCopy) "remove this button" else "duplicate this button"
+    override fun duplicated(copy: String) = "You now have ${copy.replaceFirst("the", "a")}. Drag it to where you want it. To remove it, tap it twice."
+    override fun removed(copy: String) = "${copy.replaceFirstChar { it.uppercase() }} is removed."
     override fun cantPlace(name: String) = "You can't put it here: it would cover $name."
     override val learnSounds = "Learn the sounds"
     override val headphoneCheck = "Headphone check: left ear, then right ear"

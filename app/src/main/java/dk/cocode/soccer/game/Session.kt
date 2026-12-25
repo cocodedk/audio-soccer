@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import android.util.Log
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.game.isDrill
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.MenuInput
 import dk.cocode.soccer.core.input.Phase
 import dk.cocode.soccer.core.input.PlayInput
@@ -79,7 +80,8 @@ class Session(
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
     private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones, rival::strength)
-    private val fingers = Fingers(stage, run, reader, nowMs, ::home, Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) })
+    private val arranger = Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) }
+    private val fingers = Fingers(stage, run, reader, nowMs, ::home, arranger)
     private val mutableAwake = MutableStateFlow(false)
 
     val screen: StateFlow<Screen> get() = stage.screen
@@ -121,6 +123,7 @@ class Session(
 
     fun menu(input: MenuInput) = stage.menu(input)
     fun choose(index: Int) = stage.choose(index)
+    fun duplicate(button: Arrow) = arranger.duplicate(button) // on the arrange screen, by a screen reader's double tap (#151)
     fun play(input: PlayInput) = run.play(input)
     fun steer(dir: Vec) = run.steer(dir)
 

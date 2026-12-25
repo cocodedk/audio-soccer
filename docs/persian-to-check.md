@@ -84,6 +84,11 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | stageMissed(stage), in FaGame.kt, new #66 | Stage {stage}: not stopped. | سطح {stage}: متوقف نشد. |
 | ballPast, in FaGame.kt, new #66 | The ball reached your goal. | توپ به دروازهٔ شما رسید. |
 | rollingBall (FaUi), four choices | Rolling ball: rattle / on wood / on tiles / on glass | صدای توپ غلتان: تق‌تق / روی چوب / روی کاشی / روی شیشه |
+| arrangeIntro, in FaUi.kt, reworded #151 | (added) To duplicate a button, tap it twice. | برای ساختن یک دکمهٔ دوم، دو بار روی آن بزنید. |
+| arrowName, in FaUi.kt, new for a copy #151 | the second left button | دومین دکمهٔ چپ |
+| duplicate, in FaUi.kt, new #151 | duplicate this button / remove this button | ساختن یک دکمهٔ دوم / برداشتن این دکمه |
+| duplicated, in FaUi.kt, new #151 | You now have a second left button. Drag it to where you want it. To remove it, tap it twice. | حالا دومین دکمهٔ چپ را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید. |
+| removed, in FaUi.kt, new #151 | The second left button is removed. | دومین دکمهٔ چپ برداشته شد. |
 
 ## Reused word for word from the trial
 

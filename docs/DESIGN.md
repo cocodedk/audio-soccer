@@ -268,7 +268,8 @@ replaces the earlier rule that TalkBack always stays on.
   sized with the others.
 - **Arrow button sizes, and one finger on two** (the tester, 2026-12-23, #106): the buttons are 96 dp, or 64 dp when the player
   chooses small. A finger within 20 dp of a second button holds that one too, unless it runs the opposite way, so where up and
-  left are side by side one finger runs diagonally. The buttons do not grow back to normal while they would cover each other;
+  left are side by side one finger runs diagonally. While arranging, two taps on a button give it a second
+  one, so that up can have a left on one side and a right on the other; two taps on the second one remove it (the tester, 2026-12-25, #151). The buttons do not grow back to normal while they would cover each other;
   the option says so.
 - **The match** (the tester, 2026-12-17, #40; the first part of the full match, #103): five minutes against the automatic
   keeper, to score as many goals as you can. It is on the main menu, open from the start. After a goal the game says how many
