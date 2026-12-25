@@ -153,7 +153,7 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     moveKeeper(w, dt, events)
     if (!w.rivalsHaveBall && !w.mateHasBall) {
         moveBall(w, dt, events)
-        hitPlayers(w, events)
+        if (events.none { it is Event.Out }) hitPlayers(w, events)
     }
     if (w.rolls && ballAhead && w.ball.x < w.player.x) events.add(Event.Past(w.ball.x, w.ball.y)) // the drill's beep
     return events
