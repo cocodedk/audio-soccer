@@ -23,11 +23,11 @@ class AudioOutTest : AudioTestBase() {
     }
 
     @Test
-    fun streamsTheMixerAsMonoPcmAt44100OnAGameTrack() {
+    fun streamsTheMixerAsMonoPcmAt48000OnAGameTrack() {
         mixer.play(Sound.TICK)
         val write = firstWrite()
         val format = write.track.format
-        assertEquals(44100, format.sampleRate)
+        assertEquals(48000, format.sampleRate)
         assertEquals(AudioFormat.CHANNEL_OUT_STEREO, format.channelMask)
         assertEquals(AudioFormat.ENCODING_PCM_16BIT, format.encoding)
         val attributes = ReflectionHelpers.getField<AudioAttributes>(write.track, "mAttributes")
@@ -38,14 +38,24 @@ class AudioOutTest : AudioTestBase() {
     }
 
     @Test
-    fun writesTwentyMillisecondsAtATime() {
-        assertEquals(CHANNELS * 882, firstWrite().samples.size) // 20 ms, left and right
+    fun writesTenMillisecondsAtATime() {
+        assertEquals(CHANNELS * 480, firstWrite().samples.size) // 10 ms, left and right
     }
 
     @Test
-    fun writesTheTrackMinimumWhenItIsLarger() {
-        ShadowAudioTrack.setMinBufferSize(20_000)
-        assertEquals(10_000, firstWrite().samples.size)
+    fun theTrackHoldsLittleAndGrowsEachTimeItRanDry() {
+        ShadowAudioTrack.setMinBufferSize(20_000) // 5000 frames
+        val out = AudioOut(mixer)
+        out.start()
+        repeat(3) { awaitWrite() }
+        assertEquals(listOf(1920), RecordingAudioTrackShadow.held.toList())
+        RecordingAudioTrackShadow.underruns = 2
+        repeat(5) { awaitWrite() }
+        stopAndWait(out)
+        assertEquals(listOf(1920, 2400), RecordingAudioTrackShadow.held.toList())
+        out.start() // it keeps what it learned
+        stopAndWait(out)
+        assertEquals(2400, RecordingAudioTrackShadow.held[2])
     }
 
     @Test

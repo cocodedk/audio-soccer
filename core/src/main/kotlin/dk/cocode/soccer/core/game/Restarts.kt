@@ -55,6 +55,10 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
     }
 }
 
+// Whose ball it is, then the score and the time left, since the game stands still until the player's move (the tester, #149).
+internal fun outText(level: Int, stats: RoundStats, e: Event.Out, crosses: Boolean, s: GameStrings) =
+    "${outLine(e, crosses, s)} ${countLine(level, stats, s)} ${timeLeft(stats.time, s)}"
+
 internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {
     val side = if (e.y < PITCH_W / 2) s.dirLeft else s.dirRight
     return when (e.restart) {

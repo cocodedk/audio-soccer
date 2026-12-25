@@ -46,7 +46,7 @@ class TeamTest {
     }
 
     @Test
-    fun theTeammateHasAStepLikeThePlayersAndADingOfHisOwn() {
+    fun theTeammateHasAStepLikeThePlayersAndGettingTheBallMakesNoSound() {
         val sink = RecordingSink()
         val scape = Soundscape(sink)
         val w = world()
@@ -57,7 +57,14 @@ class TeamTest {
         assertEquals(3, sink.of(Sound.STEP).size)
         w.hasBall = false
         mate.hasBall = true
-        sink.run(scape, w, 0.1, events = listOf(Event.MateTake(20.0, 15.0), Event.MateKick(20.0, 15.0, pass = true), Event.Here(Side.LEFT)))
-        assertEquals(listOf(1, 1, 1), listOf(Sound.MATE_BALL, Sound.TAP, Sound.KICK).map { sink.of(it).size })
+        w.ballVel = Vec(3.0, 0.0) // he runs with it
+        val before = sink.plays.size
+        sink.run(scape, w, 0.02, events = listOf(Event.MateTake(20.0, 15.0), Event.Here(Side.LEFT)))
+        assertEquals(emptyList<Sound>(), sink.plays.drop(before).map { it.sound } - setOf(Sound.RATTLE, Sound.STEP))
+        sink.run(scape, w, 0.02, events = listOf(Event.MateKick(20.0, 15.0, pass = true)))
+        assertEquals(1, sink.of(Sound.KICK).size)
+        mate.hasBall = false
+        sink.run(scape, w, 0.02)
+        assertEquals(1, sink.of(Sound.FREE_BALL).size, "his pass is still heard to leave")
     }
 }

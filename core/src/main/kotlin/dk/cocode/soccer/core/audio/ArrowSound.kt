@@ -6,6 +6,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 private const val RAMP_SECONDS = 0.05 // at once to the ear, with no click
+private const val SHOT_RAMP_SECONDS = 0.005 // the shot button is only tapped, so its note is there from the start
 internal const val ARROW_SIDE_PAN = 0.8 // with headphones, left's sound is mostly in the left ear, right's in the right
 
 // The level of each that makes them as loud to the ear as each other, and all quieter than the ball, a far one too.
@@ -13,13 +14,13 @@ private const val BREEZE = 0.052
 private const val HUM = 0.022
 private const val WAVES = 0.175
 private const val CHIRR = 0.0195
-private const val NOTE = 0.018
+private const val NOTE = 0.055 // but this one is louder than the others (the tester, #148)
 
 // The sound of a held arrow button (the tester, #80, #90): it tells the player a finger is on a button, and which one, for as long
 // as it is held. Each is a sound of its own kind, so they are told apart on the phone's speaker: up a light breeze that comes
 // and goes, down a low purring hum, left soft waves, right a gentle chirr. The shot
 // button has a soft steady note (#135).
-internal class ArrowSound(rng: Random, private val arrow: Arrow, pan: Double) : Bed(rng, RAMP_SECONDS, pan) {
+internal class ArrowSound(rng: Random, private val arrow: Arrow, pan: Double) : Bed(rng, if (arrow == Arrow.SHOT) SHOT_RAMP_SECONDS else RAMP_SECONDS, pan) {
     private val breeze = Biquad(FilterType.BANDPASS, 3300.0, 0.8)
     private val water = Biquad(FilterType.BANDPASS, 620.0, 1.2)
     private var n = 0

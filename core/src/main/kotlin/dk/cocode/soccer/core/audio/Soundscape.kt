@@ -32,6 +32,8 @@ private const val PAN_SPAN = 10.0 // m to the side from which a sound is in one 
 
 internal fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
 
+private enum class Owner(val ding: Sound?) { PLAYER(Sound.GOT_BALL), MATE(null), RIVALS(Sound.LOST_BALL), NOBODY(Sound.FREE_BALL) }
+
 // Turns the world into sound each frame (ball rattle or tick, footsteps (Footsteps.kt), goal chime, crowd swell)
 // and plays the sound of each world event. From prototype/js/soundscape.js, speakers path: a sound's gain is the trial's own
 // gain times distanceGain of how far it is from the player, fixed when it is triggered. With headphones the sink also pans it
@@ -47,7 +49,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     private var beacon = 0.0
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
     private var hot: Boolean? = null
-    private var ding: Sound? = null // of who had the ball a frame ago; null before the round's first
+    private var owner: Owner? = null // of the ball, a frame ago; null before the round's first
     private var kickedIn: World? = null // the round whose ball is free since a kick; a pause does not end that
     private var steady = false // a steady ball sounds now
 
@@ -58,7 +60,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         tick = 0.3
         beacon = 0.6
         hot = null
-        ding = null
+        owner = null
         endRoll()
     }
 
@@ -79,17 +81,18 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         for (e in events) event(e, w)
     }
 
-    // A small ding each time the ball changes hands, one for each who can have it, nobody too (the tester, #114, #121).
+    // A small ding each time the ball changes hands, one for each who can have it, nobody too (the tester, #114, #121). The teammate
+    // has none, and no tap: it was taken for the opponent's (the tester, #148). The voice says that he has it.
     private fun possession(w: World, events: List<Event>) {
         val now = when {
-            w.hasBall -> Sound.GOT_BALL
-            w.oursHaveBall -> Sound.MATE_BALL
-            w.rivalsHaveBall -> Sound.LOST_BALL
-            else -> Sound.FREE_BALL
+            w.hasBall -> Owner.PLAYER
+            w.mateHasBall -> Owner.MATE
+            w.rivalsHaveBall -> Owner.RIVALS
+            else -> Owner.NOBODY
         }
-        if (ding != null && now != ding) sink.play(now)
-        ding = now
-        if (now != Sound.FREE_BALL) kickedIn = null
+        if (owner != null && now != owner) now.ding?.let { sink.play(it) }
+        owner = now
+        if (now != Owner.NOBODY) kickedIn = null
         else if (events.any { it is Event.Kick || it is Event.MateKick || it is Event.RivalKick || it is Event.Clear }) kickedIn = w
     }
 
@@ -161,7 +164,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     }
 
     // A gentle swell only: the crowd must never cover the ball's tick. No bed where a round ends on taking the ball (level 1 and the drill).
-    private fun crowd(w: World) {
+    fun crowd(w: World) {
         val nowHot = w.ball.x > 2 * THIRD
         if (nowHot == hot) return
         hot = nowHot
@@ -173,7 +176,6 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
             is Event.Take -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.Tap -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.RivalTake -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
-            is Event.MateTake -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.MateKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.Kick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.Clear -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
@@ -186,12 +188,11 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
             is Event.Save -> spatial(Sound.SAVE, w, Vec(e.x, e.y), 1.0)
             is Event.Dive -> spatial(Sound.BRUSH, w, Vec(e.x, e.y), 1.0) // he slides over the grass
             is Event.Past -> spatial(Sound.PAST, w, Vec(e.x, e.y), 1.0)
-            // The cheer and the whistle must not dim with distance, so no distance gain here.
             is Event.Goal -> {
-                sink.play(Sound.GOAL)
+                sink.play(Sound.GOAL) // the cheer and the whistle must not dim with distance
                 sink.crowd(0.3)
             }
-            is Event.Voy, is Event.Here, is Event.Out, Event.NoKick -> Unit // spoken (Game), not played
+            is Event.Voy, is Event.Here, is Event.MateTake, is Event.Out, Event.NoKick -> Unit // spoken (Game), not played
         }
     }
 

@@ -13,7 +13,6 @@ import dk.cocode.soccer.core.audio.Sound.GOT_BALL
 import dk.cocode.soccer.core.audio.Sound.KEEPER_STEP
 import dk.cocode.soccer.core.audio.Sound.KICK
 import dk.cocode.soccer.core.audio.Sound.LOST_BALL
-import dk.cocode.soccer.core.audio.Sound.MATE_BALL
 import dk.cocode.soccer.core.audio.Sound.POST
 import dk.cocode.soccer.core.audio.Sound.RATTLE
 import dk.cocode.soccer.core.audio.Sound.RIVAL_STEP
@@ -31,7 +30,7 @@ class SfxTest {
     private val lengths = mapOf(
         TICK to 0.06, TAP to 0.07, KICK to 0.13, BOARD to 0.1, END_WALL to 0.18, BRUSH to 0.13, STEP to 0.05,
         KEEPER_STEP to 0.05, CHIME to 0.92, POST to 1.0, SAVE to 0.12, GOAL to 2.8, FANFARE to 1.24, PAST to 0.08,
-        RIVAL_STEP to 0.085, CONCEDED to 1.0, GOT_BALL to 0.14, LOST_BALL to 0.14, FREE_BALL to 0.16, MATE_BALL to 0.14,
+        RIVAL_STEP to 0.085, CONCEDED to 1.0, GOT_BALL to 0.14, LOST_BALL to 0.14, FREE_BALL to 0.16,
     )
 
     @Test
@@ -117,7 +116,8 @@ class SfxTest {
     // The wall's noise sits at 330 Hz and the board's at 750 Hz: the wall has the lower balance.
     @Test
     fun anEndWallIsLowerAndHeavierThanABoard() {
-        fun lowOverHigh(sound: Sound) = playOnce(sound, 0.2).let { it.bandEnergy(280.0, 380.0) / it.bandEnergy(650.0, 850.0) }
+        val seeds = 1L..6L // a noise differs from one time to the next
+        fun lowOverHigh(sound: Sound) = seeds.map { playOnce(sound, 0.2, seed = it) }.let { all -> all.sumOf { it.bandEnergy(280.0, 380.0) } / all.sumOf { it.bandEnergy(650.0, 850.0) } }
         assertTrue(lowOverHigh(END_WALL) > 2 * lowOverHigh(BOARD))
     }
 

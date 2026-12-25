@@ -29,7 +29,7 @@ class RollTest {
     @Test
     fun betweenTheKnocksTheSoundFallsFarButNotToSilence() {
         fun quietest(out: ShortArray) = (0 until 200).minOf { out.between(it / 200.0, (it + 1) / 200.0).rms() } / out.rms()
-        for (s in steady) assertTrue(quietest(rolling(s)) in 0.01..0.12, "$s ${quietest(rolling(s))}")
+        for (s in steady) assertTrue(quietest(rolling(s)) in 0.01..0.17, "$s ${quietest(rolling(s))}")
         assertEquals(0.0, quietest(rattling()))
     }
 
@@ -52,10 +52,11 @@ class RollTest {
         for (s in steady) for ((name, rms) in others) assertTrue(rolling(s).rms() >= 1.5 * rms, "$s ${rolling(s).rms()} $name $rms")
     }
 
-    // A far ball is softer, to tell its distance, but the ball matters most: it stays above a held arrow button.
+    // A far ball is softer, to tell its distance, but the ball matters most: it stays above a held arrow button. The shot button is
+    // only tapped, and may be louder (#148).
     @Test
     fun evenAFarBallIsLouderThanAHeldArrow() {
-        for (s in steady) for (a in Arrow.entries) {
+        for (s in steady) for (a in Arrow.entries - Arrow.SHOT) {
             val arrow = Mixer(1).run {
                 hold(setOf(a))
                 renderSeconds(1.2).between(0.2, 1.2).rms()

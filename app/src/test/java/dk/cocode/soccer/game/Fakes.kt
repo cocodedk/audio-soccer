@@ -134,7 +134,10 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
         onPlay(sound)
     }
 
-    override fun crowd(level: Double) = Unit
+    var crowd = 0.0
+    override fun crowd(level: Double) {
+        crowd = level
+    }
 
     override fun silence() {
         silences += 1
