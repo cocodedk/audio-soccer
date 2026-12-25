@@ -7,7 +7,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-const val SAMPLE_RATE = 44100
+const val SAMPLE_RATE = 48000 // what phones play at themselves: Android's quick way out takes no other (#148)
 const val CHANNELS = 2 // render() gives left and right samples in turn
 
 // Frames mixed at a time, so a render of any length needs no more than this one scratch buffer.

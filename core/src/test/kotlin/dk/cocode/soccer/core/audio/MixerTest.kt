@@ -107,14 +107,14 @@ class MixerTest {
 
     @Test
     fun aLongRenderEqualsTheSameTimeInSmallBlocks() {
-        val whole = Mixer(1).apply { play(Sound.GOAL) }.renderStereo(1.0) // 44100 frames: several chunks
+        val whole = Mixer(1).apply { play(Sound.GOAL) }.renderStereo(1.0) // 48000 frames: several chunks
         val mixer = Mixer(1)
         mixer.play(Sound.GOAL)
         val parts = ShortArray(whole.size)
-        val block = ShortArray(882)
+        val block = ShortArray(960)
         for (i in 0 until 100) {
-            mixer.render(block, 441)
-            block.copyInto(parts, i * 882)
+            mixer.render(block, 480)
+            block.copyInto(parts, i * 960)
         }
         assertArrayEquals(whole, parts)
     }

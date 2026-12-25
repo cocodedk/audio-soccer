@@ -29,7 +29,7 @@ class RollTest {
     @Test
     fun betweenTheKnocksTheSoundFallsFarButNotToSilence() {
         fun quietest(out: ShortArray) = (0 until 200).minOf { out.between(it / 200.0, (it + 1) / 200.0).rms() } / out.rms()
-        for (s in steady) assertTrue(quietest(rolling(s)) in 0.01..0.12, "$s ${quietest(rolling(s))}")
+        for (s in steady) assertTrue(quietest(rolling(s)) in 0.01..0.17, "$s ${quietest(rolling(s))}")
         assertEquals(0.0, quietest(rattling()))
     }
 

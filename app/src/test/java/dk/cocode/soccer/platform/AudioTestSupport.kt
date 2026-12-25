@@ -12,6 +12,7 @@ import org.robolectric.annotation.Implements
 import org.robolectric.annotation.RealObject
 import org.robolectric.shadows.ShadowAudioTrack
 import org.robolectric.shadows.ShadowLog
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -33,6 +34,15 @@ class RecordingAudioTrackShadow : ShadowAudioTrack() {
     }
 
     @Implementation
+    fun native_get_underrun_count(): Int = underruns
+
+    @Implementation
+    fun native_set_buffer_size_frames(frames: Int): Int = frames.also { held += it }
+
+    @Implementation
+    override fun native_get_buffer_size_frames(): Int = held.last()
+
+    @Implementation
     override fun play() {
         onPlay?.invoke(track)
         super.play()
@@ -51,12 +61,19 @@ class RecordingAudioTrackShadow : ShadowAudioTrack() {
         @Volatile
         var gate: CountDownLatch? = null
 
+        // How often the track ran dry, as it says, and the frames it was told it may hold, in turn.
+        @Volatile
+        var underruns = 0
+        val held = CopyOnWriteArrayList<Int>()
+
         // The stock shadow keeps the minimum buffer size from one test to the next.
         fun reset() {
             gate?.countDown()
             gate = null
             onWrite = null
             onPlay = null
+            underruns = 0
+            held.clear()
             setMinBufferSize(DEFAULT_MIN_BUFFER_SIZE)
         }
     }

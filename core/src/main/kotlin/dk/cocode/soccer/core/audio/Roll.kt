@@ -27,7 +27,7 @@ private val TILE = Floor(
     listOf(FloorTone(760.0, 0.016, 0.8), FloorTone(2150.0, 0.012, 0.8), FloorTone(4300.0, 0.006, 0.4)), rollHz = 1100.0, rollLevel = 0.1, level = 0.265, makeup = 1.1,
 )
 private val GLASS = Floor(
-    listOf(FloorTone(1250.0, 0.02, 0.6), FloorTone(2900.0, 0.022, 0.7), FloorTone(5200.0, 0.014, 0.35)), rollHz = 1700.0, rollLevel = 0.08, level = 0.25, makeup = 1.25,
+    listOf(FloorTone(1250.0, 0.02, 0.6), FloorTone(2900.0, 0.022, 0.7), FloorTone(5200.0, 0.014, 0.35)), rollHz = 1700.0, rollLevel = 0.08, level = 0.26, makeup = 1.25,
 )
 
 // A ball rolling on a hard floor without a gap (#87, #90), chosen by the player in place of the rattle: knocks over a trace of noise.

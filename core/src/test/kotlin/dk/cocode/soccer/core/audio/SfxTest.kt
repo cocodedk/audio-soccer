@@ -116,7 +116,8 @@ class SfxTest {
     // The wall's noise sits at 330 Hz and the board's at 750 Hz: the wall has the lower balance.
     @Test
     fun anEndWallIsLowerAndHeavierThanABoard() {
-        fun lowOverHigh(sound: Sound) = playOnce(sound, 0.2).let { it.bandEnergy(280.0, 380.0) / it.bandEnergy(650.0, 850.0) }
+        val seeds = 1L..6L // a noise differs from one time to the next
+        fun lowOverHigh(sound: Sound) = seeds.map { playOnce(sound, 0.2, seed = it) }.let { all -> all.sumOf { it.bandEnergy(280.0, 380.0) } / all.sumOf { it.bandEnergy(650.0, 850.0) } }
         assertTrue(lowOverHigh(END_WALL) > 2 * lowOverHigh(BOARD))
     }
 

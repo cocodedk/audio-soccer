@@ -136,10 +136,9 @@ internal class Round(
         for (e in events) log("event ${e.name}")
         if (playing && w != null) {
             logs.last().frame(game.time, w, dir, events)
-            val here = game.world === w
-            if (!(here && game.standsStill)) soundscape.update(w, dt, events) // quiet until play goes on (the tester, #149)
+            if (!game.standsStill || game.world !== w) soundscape.update(w, dt, events) // quiet until play goes on (the tester, #149)
             lineUp.update(w, events)?.let(haptics::buzz)
-            if (game.phase == Phase.PLAY && here && !game.standsStill) cues.update(w)
+            if (game.phase == Phase.PLAY && !game.standsStill) cues.update(w)
             logPosition(w, dt)
         }
         if (game.phase != Phase.PLAY) soundscape.endRoll()

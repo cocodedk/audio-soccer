@@ -32,6 +32,8 @@ private const val PAN_SPAN = 10.0 // m to the side from which a sound is in one 
 
 internal fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
 
+private enum class Owner(val ding: Sound?) { PLAYER(Sound.GOT_BALL), MATE(null), RIVALS(Sound.LOST_BALL), NOBODY(Sound.FREE_BALL) }
+
 // Turns the world into sound each frame (ball rattle or tick, footsteps (Footsteps.kt), goal chime, crowd swell)
 // and plays the sound of each world event. From prototype/js/soundscape.js, speakers path: a sound's gain is the trial's own
 // gain times distanceGain of how far it is from the player, fixed when it is triggered. With headphones the sink also pans it
@@ -47,8 +49,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     private var beacon = 0.0
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
     private var hot: Boolean? = null
-    private var ding: Sound? = null // of who had the ball a frame ago
-    private var dings = false // from the round's second frame on
+    private var owner: Owner? = null // of the ball, a frame ago; null before the round's first
     private var kickedIn: World? = null // the round whose ball is free since a kick; a pause does not end that
     private var steady = false // a steady ball sounds now
 
@@ -59,7 +60,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         tick = 0.3
         beacon = 0.6
         hot = null
-        dings = false
+        owner = null
         endRoll()
     }
 
@@ -84,15 +85,14 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     // has none, and no tap: it was taken for the opponent's (the tester, #148). The voice says that he has it.
     private fun possession(w: World, events: List<Event>) {
         val now = when {
-            w.hasBall -> Sound.GOT_BALL
-            w.mateHasBall -> null
-            w.rivalsHaveBall -> Sound.LOST_BALL
-            else -> Sound.FREE_BALL
+            w.hasBall -> Owner.PLAYER
+            w.mateHasBall -> Owner.MATE
+            w.rivalsHaveBall -> Owner.RIVALS
+            else -> Owner.NOBODY
         }
-        if (dings && now != null && now != ding) sink.play(now)
-        ding = now
-        dings = true
-        if (now != Sound.FREE_BALL) kickedIn = null
+        if (owner != null && now != owner) now.ding?.let { sink.play(it) }
+        owner = now
+        if (now != Owner.NOBODY) kickedIn = null
         else if (events.any { it is Event.Kick || it is Event.MateKick || it is Event.RivalKick || it is Event.Clear }) kickedIn = w
     }
 
