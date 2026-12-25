@@ -68,6 +68,9 @@ internal class PadChoices(
         changed()
     }
 
+    // A button gets a copy, unless it has one; a copy goes (#151).
+    fun duplicate(a: Arrow) = place(if (a.isCopy) pad.copy(spots = pad.spots - a) else pad.withCopy(a, widthDp, heightDp))
+
     // A pad drawn but not kept: a button being dragged.
     fun show(now: Pad) {
         shown.value = now

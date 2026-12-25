@@ -16,7 +16,7 @@ internal const val TURN_COS = 0.5f // a move more than 60 degrees off the run is
 internal const val TAP_MS = 300L // a finger lifted within this, without moving, is a tap
 internal const val CHORD_MS = 150L // fingers landing this close together belong to one tap
 internal const val SWIPE_DP = 60f // a stroke at least this long is a swipe
-internal const val DOUBLE_MS = 350L // a second tap landing within this of the first one's lift is a double-tap
+const val DOUBLE_MS = 350L // a second tap landing within this of the first one's lift is a double-tap
 
 // True once an offset from where a finger landed has left the dead zone.
 internal fun pastDead(dx: Float, dy: Float) = hypot(dx, dy) >= DEAD_DP

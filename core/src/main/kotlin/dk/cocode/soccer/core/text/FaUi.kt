@@ -24,9 +24,13 @@ internal object FaUi : UiStrings {
     override fun shotButton(on: Boolean) = if (on) "دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه به جای دیگر صفحه شوت نمی‌زند." else "دکمهٔ شوت: خاموش"
     override val arrange = "چیدن دکمه‌ها"
     override val arrangeIntro =
-        "هر دکمه را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
-    override fun arrowName(a: Arrow) = when (a) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست"; Arrow.SHOT -> "دکمهٔ شوت" }
+        "هر دکمه را به جایی که می‌خواهید بکشید. برای ساختن یک دکمهٔ دوم، دو بار روی آن بزنید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
+    override fun arrowName(a: Arrow) = (if (a.isCopy) "دومین " else "") +
+        when (a.of) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست"; else -> "دکمهٔ شوت" }
     override fun placed(name: String) = "$name گذاشته شد."
+    override fun duplicate(a: Arrow) = if (a.isCopy) "برداشتن این دکمه" else "ساختن یک دکمهٔ دوم"
+    override fun duplicated(copy: String) = "حالا $copy را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید."
+    override fun removed(copy: String) = "$copy برداشته شد."
     override fun cantPlace(name: String) = "اینجا نمی‌شود گذاشت: روی $name می‌افتد."
     override val learnSounds = "آشنایی با صداها"
     override val headphoneCheck = "آزمایش هدفون: اول گوش چپ، بعد گوش راست"

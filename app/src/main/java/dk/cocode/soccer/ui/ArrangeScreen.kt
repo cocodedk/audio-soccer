@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import dk.cocode.soccer.game.Session
 
@@ -23,7 +24,7 @@ fun ArrangeScreen(session: Session, insets: WindowInsets = WindowInsets.safeDraw
     val said by session.lastLine.collectAsState()
     Box(Modifier.fillMaxSize()) {
         Text(said, Modifier.windowInsetsPadding(insets).padding(16.dp).then(Polite))
-        ArrowButtons(pad, session.ui::arrowName)
+        ArrowButtons(pad, session.ui::arrowName) { a -> onClick(session.ui.duplicate(a)) { session.duplicate(a); true } }
         Box(Modifier.fillMaxSize().touchSurface(session))
     }
 }

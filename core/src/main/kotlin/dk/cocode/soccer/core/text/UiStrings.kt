@@ -31,6 +31,9 @@ interface UiStrings {
     val arrangeIntro: String // said on that screen
     fun arrowName(a: Arrow): String // a button, "the up button"
     fun placed(name: String): String // a button let go where it may stay
+    fun duplicate(a: Arrow): String // what a double tap on a button does there, for a screen reader to say: "duplicate this button"
+    fun duplicated(copy: String): String // there is a copy of it, named (#151)
+    fun removed(copy: String): String // and now there is not
     fun cantPlace(name: String): String // a button let go on top of the one named, so it went back
     val headphoneCheck: String // the Settings item, shown while Sound is for headphones: a kick in each ear
     val howToPlay: String // the menu item

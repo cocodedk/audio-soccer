@@ -75,4 +75,35 @@ class ArrangeTest {
         r.touch(Phase.UP, 1, 100f, 400f)
         assertEquals("The up button is placed.", r.session.lastLine.value)
     }
+
+    private fun Rig.tap(x: Float, y: Float) {
+        touch(Phase.DOWN, 1, x, y)
+        touch(Phase.UP, 1, x + 5, y)
+    }
+
+    // The tester, #151: a second left button, so that one finger can hold up and left as well as up and right.
+    @Test
+    fun twoTapsOnAButtonGiveItASecondOneAndTwoOnThatRemoveIt() {
+        val r = arrange()
+        r.tap(100f, 600f)
+        assertEquals("the left button", r.spoken.last())
+        assertEquals(Pad.DEFAULT, r.prefs.padNow())
+        r.tap(100f, 600f)
+        assertEquals("You now have a second left button. Drag it to where you want it. To remove it, tap it twice.", r.spoken.last())
+        val pad = r.prefs.padNow()
+        assertEquals(true, pad.isClear(400f, 800f))
+        val box = pad.box(Arrow.LEFT_COPY, 400f, 800f)
+        r.tap(100f, 600f) // a third tap starts over
+        r.now += 600
+        r.tap(100f, 600f) // too late for a double tap
+        r.tap(200f, 120f) // on another button
+        assertEquals(pad, r.prefs.padNow())
+        r.session.duplicate(Arrow.LEFT) // it has one
+        assertEquals(pad, r.prefs.padNow())
+        r.tap(box.left + 20, box.top + 20)
+        assertEquals("the second left button", r.spoken.last())
+        r.tap(box.left + 20, box.top + 20)
+        assertEquals("The second left button is removed.", r.spoken.last())
+        assertEquals(Pad.DEFAULT, r.prefs.padNow())
+    }
 }
