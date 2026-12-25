@@ -38,4 +38,19 @@ class SessionMatchTest {
         r.choose(r.en.backToMenu)
         assertEquals("${r.en.match}. Best $goals goals.", r.items[3])
     }
+
+    // One against one stands still until the player's move: no ticking ball and no calls until then (the tester, #149).
+    @Test
+    fun aMatchWithAnOpponentIsQuietUntilThePlayerMoves() {
+        val r = Rig()
+        r.choose(r.en.duel)
+        r.beginRound()
+        val said = r.spoken.size
+        val played = r.sink.plays.size
+        r.frames(4.0)
+        assertEquals(said to played, r.spoken.size to r.sink.plays.size)
+        r.session.steer(Vec(1.0, 0.0))
+        r.frames(1.0)
+        assertTrue(r.sink.plays.size > played)
+    }
 }

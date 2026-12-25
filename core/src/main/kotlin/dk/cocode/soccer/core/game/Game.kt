@@ -45,6 +45,7 @@ class Game(
     // Playing: a round is on, or the pause after one (or after a goal in the match) runs down.
     val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN
     val time: Double get() = stats.time
+    val standsStill: Boolean get() = !clock && levelSpec(level).duel // a match with an opponent waits for the player's move
 
     // The round in play (its counters are live), and the rounds of this level closed so far.
     internal var stats = RoundStats(startDist = 0.0, startBehind = false) // a blank one until the first round
@@ -131,7 +132,7 @@ class Game(
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
             is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
-            is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outLine(e, it.cross != null, strings)) }
+            is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outText(level, stats, e, it.cross != null, strings)) }
             else -> Unit
         }
         eventLine(e, strings)?.let(say)
@@ -139,9 +140,8 @@ class Game(
 
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
         val w = checkNotNull(world)
-        if (!clock && (dir.x != 0.0 || dir.y != 0.0 || kickQueued)) clock = true
-        if (!clock && levelSpec(level).waits) return
-        if (clock) stats.time += dt
+        clock = clock || dir != Vec.ZERO || kickQueued
+        if (clock) stats.time += dt else if (levelSpec(level).waits) return
         val n = max(1, ceil(dt / SUB_STEP).toInt())
         val kick = kickQueued
         kickQueued = false

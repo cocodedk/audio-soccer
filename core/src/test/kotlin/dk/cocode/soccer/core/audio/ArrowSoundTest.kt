@@ -35,8 +35,16 @@ class ArrowSoundTest {
         val place = mapOf(Arrow.UP to 3300.0, Arrow.DOWN to 294.0, Arrow.LEFT to 700.0, Arrow.RIGHT to 1960.0, Arrow.SHOT to 1175.0)
         val out = Arrow.entries.associateWith { stereo(it, seconds = 1.0).channel(0) }
         for ((a, hz) in place) assertEquals(a, out.maxBy { it.value.bandEnergy(hz - 50, hz + 50) }.key)
-        val levels = out.values.map { it.rms() }
-        assertTrue(levels.max() < 2 * levels.min(), "balanced: $levels")
+        val levels = out.mapValues { it.value.rms() }
+        val runs = (levels - Arrow.SHOT).values
+        assertTrue(runs.max() < 2 * runs.min(), "balanced: $levels")
+        assertTrue(levels.getValue(Arrow.SHOT) > 2 * runs.max(), "the shot's is louder (#148): $levels")
+    }
+
+    @Test
+    fun theShotButtonSoundsFromTheFirstMoment() {
+        val out = stereo(Arrow.SHOT).channel(0)
+        assertTrue(out.between(0.005, 0.015).rms() > 0.75 * out.between(0.1, 0.4).rms())
     }
 
     @Test

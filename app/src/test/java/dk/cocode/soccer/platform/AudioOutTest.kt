@@ -38,14 +38,18 @@ class AudioOutTest : AudioTestBase() {
     }
 
     @Test
-    fun writesTwentyMillisecondsAtATime() {
-        assertEquals(CHANNELS * 882, firstWrite().samples.size) // 20 ms, left and right
+    fun writesTenMillisecondsAtATime() {
+        assertEquals(CHANNELS * 441, firstWrite().samples.size) // 10 ms, left and right
     }
 
     @Test
-    fun writesTheTrackMinimumWhenItIsLarger() {
+    fun theTrackHoldsItsMinimumAndOneWriteMore() {
         ShadowAudioTrack.setMinBufferSize(20_000)
-        assertEquals(10_000, firstWrite().samples.size)
+        val out = AudioOut(mixer)
+        out.start()
+        val track = awaitWrite().track
+        assertEquals((20_000 + 4 * 441) / 4, track.bufferSizeInFrames)
+        stopAndWait(out)
     }
 
     @Test

@@ -118,7 +118,7 @@ class RestartsTest {
         before.ball = Vec(30.0, 0.5)
         before.ballVel = Vec(0.0, -KICK_SPEED)
         h.game.update(0.05, Vec.ZERO)
-        assertEquals("Throw-in for your opponent, on the left.", h.texts().last())
+        assertEquals("Throw-in for your opponent, on the left. You 0, opponent 0. 5 minutes left.", h.texts().last())
         assertTrue(h.world !== before && h.world.rivalsHaveBall)
         val still = h.world.rivals.single().pos
         val time = h.game.time

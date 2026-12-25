@@ -117,5 +117,4 @@ interface GameStrings {
     val learnGot: String
     val learnLost: String
     val learnFree: String
-    val learnMate: String
 }

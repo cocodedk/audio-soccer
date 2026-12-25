@@ -14,8 +14,8 @@ private const val FANFARE_STEP = 0.11 // s between the notes of its run
 private const val PAST_HZ = 1760.0 // the drill's short, sharp beep as the ball rolls past the player (#66): A6, 80 ms
 private const val PAST_DUR = 0.08
 private const val PAST_GAIN = 0.5
-// Small dings that say who has the ball (#114, #121): the player, one an octave lower for the opponent, two quick ones between
-// them for nobody, and one that rises for the teammate (#129).
+// Small dings that say who has the ball (#114, #121): the player, one an octave lower for the opponent, and two quick ones
+// between them for nobody.
 private const val GOT_HZ = 1319.0
 private const val LOST_HZ = GOT_HZ / 2
 private const val FREE_HZ = 932.0
@@ -53,7 +53,6 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.CONCEDED -> conceded()
             Sound.GOT_BALL -> tone(GOT_HZ, GOT_HZ, DING_DUR, DING_GAIN)
             Sound.LOST_BALL -> tone(LOST_HZ, LOST_HZ, DING_DUR, DING_GAIN)
-            Sound.MATE_BALL -> tone(FREE_HZ, GOT_HZ, DING_DUR, DING_GAIN)
             Sound.FREE_BALL -> repeat(2) { tone(FREE_HZ, FREE_HZ, DING_DUR / 2, DING_GAIN, at = it * FREE_GAP) }
             Sound.PAST -> tone(PAST_HZ, PAST_HZ, PAST_DUR, PAST_GAIN, attack = 0.002)
         }
@@ -106,9 +105,10 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         burst(dur = 0.018, freq = 4600.0, q = 8.0, gain = 0.28)
     }
 
+    // Three times as loud as the trial's: the tester found it weak (#148).
     private fun kick() {
-        tone(150.0, 45.0, 0.13, 0.1)
-        burst(dur = 0.03, type = LOWPASS, freq = 1500.0, gain = 0.06)
+        tone(150.0, 45.0, 0.13, 0.3)
+        burst(dur = 0.03, type = LOWPASS, freq = 1500.0, gain = 0.2)
     }
 
     // Side boards: a wooden knock.

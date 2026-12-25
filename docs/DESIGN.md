@@ -289,10 +289,12 @@ replaces the earlier rule that TalkBack always stays on.
   ball, to where a kick with Left or Right held reaches him, and calls "Here, left!" or "Here, right!" when it would. With the
   ball he runs at the goal and shoots, or passes to the player when he is pressed and the player is free. He goes for a free ball
   when he is nearer to it than the player. The nearer opponent goes for the ball while the other waits for a pass, which the one
-  with the ball gives half the time when he is pressed. The teammate steps like the player and has a ding of his own.
+  with the ball gives half the time when he is pressed. The teammate steps like the player. When he gets the ball only the voice
+  says so: any sound there was taken for the opponent's (the tester, 2026-12-25, #148).
 - **Throw-ins, corners and goal kicks** (the tester, 2026-12-22, #138), in the two matches with an opponent; everywhere else the boards
   bounce the ball back. The side that did not touch it last has the ball next. The game says what it is, whose and on which side,
-  one of that side has the ball there (at a goal kick their keeper), nobody else is within 6 m, and nothing moves before the player does. About one save in
+  one of that side has the ball there (at a goal kick their keeper), nobody else is within 6 m, and nothing moves before the player does. Until then, as at a
+  kick-off, no call and no ticking ball is heard, and the game says the score and the time left (the tester, 2026-12-25, #149). About one save in
   three goes behind the goal: without that there would be no corners. A goal kick is the keeper's: he has the ball for 1.5 seconds and
   kicks it to the middle. So he does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
   16 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in
