@@ -132,7 +132,7 @@ class Game(
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
             is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
-            is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outText(level, stats, e, it.cross != null, strings)) }
+            is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outText(level, stats, e, it, strings)) }
             else -> Unit
         }
         eventLine(e, strings)?.let(say)

@@ -49,7 +49,7 @@ fun lineOutcome(y: Double): LineOutcome = when {
 // In the matches with an opponent the ball is out there: Game starts play again, and the side that did not have it last
 // has the ball. Everywhere else it bounces.
 internal fun out(w: World, restart: Restart, x: Double, y: Double, events: MutableList<Event>) {
-    if (w.ownKeeper != null) events.add(Event.Out(restart, !w.lastOurs, x, y))
+    if (w.goesOut) events.add(Event.Out(restart, !w.lastOurs, x, y))
 }
 
 // Over a goal line: a corner when the side that defends it had the ball last, else a goal kick.

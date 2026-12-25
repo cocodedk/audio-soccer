@@ -90,6 +90,8 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | duplicated, in FaUi.kt, new #151 | You now have a second left button. Drag it to where you want it. To remove it, tap it twice. | حالا دومین دکمهٔ چپ را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید. |
 | removed, in FaUi.kt, new #151 | The second left button is removed. | دومین دکمهٔ چپ برداشته شد. |
 | hit, in FaGame.kt, new #150 | It hits your opponent! / It hits you! / It hits your teammate! / It hits the keeper! | به حریف خورد! / به شما خورد! / به هم‌تیمی شما خورد! / به دروازه‌بان خورد! |
+| learnPassed, in FaGame.kt, new #160 | You pass an opponent, or an opponent passes you. | از حریف رد می‌شوید، یا حریف از شما رد می‌شود. |
+| learnEdge, in FaGame.kt, new #159 | The ball is near the edge of the pitch. | توپ نزدیک خط زمین است. |
 
 ## Reused word for word from the trial
 

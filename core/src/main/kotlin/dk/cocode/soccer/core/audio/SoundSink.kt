@@ -3,7 +3,7 @@ package dk.cocode.soccer.core.audio
 import dk.cocode.soccer.core.input.Arrow
 
 // The game's sounds. Every one is synthesized (recipes in Sfx.kt); the app has no audio files.
-enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME, POST, SAVE, GOAL, KEEPER_STEP, FANFARE, PAST, RIVAL_STEP, CONCEDED, GOT_BALL, LOST_BALL, FREE_BALL, BODY }
+enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME, POST, SAVE, GOAL, KEEPER_STEP, FANFARE, PAST, RIVAL_STEP, CONCEDED, GOT_BALL, LOST_BALL, FREE_BALL, BODY, EDGE, PASSED }
 
 // What a rolling ball sounds like, the player's choice (#87): the rattle, whose grains come faster the faster it rolls, or a
 // steady sound without gaps (Roll.kt), of a ball on wood, on tiles or on glass (#90).
