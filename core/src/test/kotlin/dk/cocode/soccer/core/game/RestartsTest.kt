@@ -128,6 +128,17 @@ class RestartsTest {
         assertFalse(still == h.world.rivals.single().pos)
     }
 
+    // The tester gets ready for the side before he runs (#165). With a teammate to cross to, the kick goes to him.
+    @Test
+    fun aCornerOfThePlayersEndsWithTheWayToTheGoal() {
+        val e = Event.Out(Restart.CORNER, true, PITCH_L, 0.0)
+        fun text(e: Event.Out, team: Boolean) = after(e, world(team)).let { outText(DUEL_LEVEL, RoundStats(0.0, false), e, it, s) }
+        assertEquals("Corner for you, on the left. You 0, opponent 0. 5 minutes left. Goal, 16 metres, move 10 metres right.", text(e, team = false))
+        assertTrue(text(e, team = true).endsWith("left."))
+        assertTrue(text(e.copy(ours = false, x = 0.0), team = false).endsWith("left."))
+        assertTrue(text(e.copy(restart = Restart.THROW_IN, x = 50.0), team = false).endsWith("left."))
+    }
+
     @Test
     fun aBallThatGoesOutAsTimeRunsOutEndsTheMatch() {
         val h = GameHarness().apply { game.startLevel(DUEL_LEVEL) }

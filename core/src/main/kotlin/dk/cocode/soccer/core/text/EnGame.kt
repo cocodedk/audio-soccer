@@ -127,6 +127,8 @@ internal object EnGame : GameStrings {
     override val learnGot = "You get the ball."
     override val learnLost = "Your opponent gets the ball."
     override val learnFree = "Nobody has the ball."
+    override val learnPassed = "You pass an opponent, or an opponent passes you."
+    override val learnEdge = "The ball is near the edge of the pitch."
 }
 
 private fun plural(n: Int, word: String) = "$n $word" + if (n == 1) "" else "s"
