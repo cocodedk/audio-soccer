@@ -13,6 +13,7 @@ import dk.cocode.soccer.core.sim.clamp
 import dk.cocode.soccer.core.sim.dist
 import dk.cocode.soccer.core.sim.toward
 import dk.cocode.soccer.core.text.GameStrings
+import dk.cocode.soccer.core.text.guideText
 import kotlin.random.Random
 
 // Play after the ball went out, in the matches with an opponent (#138): one of the side whose ball it is has it there, at a goal
@@ -56,8 +57,12 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
 }
 
 // Whose ball it is, then the score and the time left, since the game stands still until the player's move (the tester, #149).
-internal fun outText(level: Int, stats: RoundStats, e: Event.Out, crosses: Boolean, s: GameStrings) =
-    "${outLine(e, crosses, s)} ${countLine(level, stats, s)} ${timeLeft(stats.time, s)}"
+// w is the world play goes on in. A corner the player shoots from ends with the way to the goal, to get ready for it (#165).
+internal fun outText(level: Int, stats: RoundStats, e: Event.Out, w: World, s: GameStrings): String {
+    val crosses = w.cross != null
+    val guide = if (e.restart == Restart.CORNER && w.hasBall && !crosses) s.whereGuide(guideText(w.player, s, w.ball)) else null
+    return listOfNotNull(outLine(e, crosses, s), countLine(level, stats, s), timeLeft(stats.time, s), guide).joinToString(" ")
+}
 
 internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {
     val side = if (e.y < PITCH_W / 2) s.dirLeft else s.dirRight

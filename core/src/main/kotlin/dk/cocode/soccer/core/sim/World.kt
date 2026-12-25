@@ -35,6 +35,7 @@ class World(
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
 
+    val goesOut: Boolean get() = ownKeeper != null // the ball, over a line, in the matches with an opponent; everywhere else it bounces
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
     val mateHasBall: Boolean get() = mate?.hasBall == true
     val oursHaveBall: Boolean get() = hasBall || mateHasBall

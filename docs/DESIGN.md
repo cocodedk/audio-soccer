@@ -295,10 +295,14 @@ replaces the earlier rule that TalkBack always stays on.
   when he is nearer to it than the player. The nearer opponent goes for the ball while the other waits for a pass, which the one
   with the ball gives half the time when he is pressed. The teammate steps like the player. When he gets the ball only the voice
   says so: any sound there was taken for the opponent's (the tester, 2026-12-25, #148).
+- **The edge and the opponents near by** (the tester, 2026-12-25, #159, #160), in the same two matches: while a ball that would be the
+  opponents' is within 3 m of going out, a soft sinking note repeats from that side, quicker the nearer. In front of the goal it is quiet: that is a chance. A small rising ding says that the player and an opponent within
+  4 m to the side passed each other, whoever passed; in simulated matches that is about 15 times in five minutes.
 - **Throw-ins, corners and goal kicks** (the tester, 2026-12-22, #138), in the two matches with an opponent; everywhere else the boards
   bounce the ball back. The side that did not touch it last has the ball next. The game says what it is, whose and on which side,
   one of that side has the ball there (at a goal kick their keeper), nobody else is within 6 m, and nothing moves before the player does. Until then, as at a
-  kick-off, no call and no ticking ball is heard, and the game says the score and the time left (the tester, 2026-12-25, #149). About one save in
+  kick-off, no call and no ticking ball is heard, and the game says the score and the time left (the tester, 2026-12-25, #149). For
+  a corner the player shoots from it then also says the way to the goal, so they are ready for that side (the tester, 2026-12-25, #165). About one save in
   three goes behind the goal: without that there would be no corners. A goal kick is the keeper's: he has the ball for 1.5 seconds and
   kicks it to the middle. So he does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
   16 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in

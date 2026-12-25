@@ -120,4 +120,6 @@ interface GameStrings {
     val learnGot: String
     val learnLost: String
     val learnFree: String
+    val learnPassed: String
+    val learnEdge: String
 }
