@@ -77,4 +77,16 @@ class SurroundingsTest {
         assertEquals(0, dings(2.0, 0.3, -0.3, 0.3, 2.0), "side by side is not past")
         assertEquals(0, dings(2.0, -2.0, aside = 4.5), "too far to the side")
     }
+
+    @Test
+    fun aPauseInTheMiddleOfAPassDoesNotLoseTheDing() {
+        val w = match(Vec(30.0, 15.0))
+        val rival = w.rivals.single()
+        for (x in listOf(2.0, 0.3, -1.0)) {
+            rival.pos = Vec(30.0 + x, 15.0)
+            sink.run(scape, w, 0.05)
+            scape.reset(1) // as Round.resume does
+        }
+        assertEquals(1, sink.of(Sound.PASSED).size)
+    }
 }

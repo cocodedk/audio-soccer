@@ -22,11 +22,10 @@ private const val ASIDE = 4.0 // m: one who passes further to the side than this
 // and where.
 internal class Surroundings(private val play: (Sound, World, Vec) -> Unit) {
     private var wait = 0.0 // seconds to the next note
-    private val inFront = HashMap<Rival, Boolean>() // whether each opponent was last in front of the player
+    private val inFront = HashMap<Rival, Boolean>() // whether each opponent was last in front of the player; a restart brings new ones, a pause does not
 
     fun reset() {
         wait = 0.0
-        inFront.clear()
     }
 
     fun update(w: World, dt: Double) {
