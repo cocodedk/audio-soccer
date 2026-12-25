@@ -3,6 +3,9 @@ package dk.cocode.soccer.core.sim
 // Which side of the pitch: the player's left or right board, or the end wall (END only on a Bump).
 enum class Side { LEFT, RIGHT, END }
 
+// Whom a shot can hit: an opponent, the player, their teammate.
+enum class Body { RIVAL, PLAYER, MATE, KEEPER }
+
 // How play goes on when the ball is out, in the matches with an opponent (#138).
 enum class Restart { THROW_IN, CORNER, GOAL_KICK }
 
@@ -26,6 +29,7 @@ sealed interface Event {
     data class MateKick(val x: Double, val y: Double, val pass: Boolean) : Event // he passes to the player, or shoots
     data class Clear(val x: Double, val y: Double, val own: Boolean) : Event // a keeper kicks the ball away; own: the player's
     data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double) : Event // ours: the player's side has the ball next
+    data class Hit(val x: Double, val y: Double, val on: Body) : Event // a shot hit a player (#150)
     data object Conceded : Event // a goal in the player's own
     data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)
 

@@ -300,6 +300,12 @@ replaces the earlier rule that TalkBack always stays on.
   kicks it to the middle. So he does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
   16 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in
   front of the goal, unless the player runs with the ball first. Simulated matches have three to seven stops.
+- **A bit of chance** (the tester, 2026-12-25, #150), in the matches with an opponent and the same for both sides. A shot that passes
+  within 0.8 m of a player of the other side hits him three times in ten: half of those come back, the others are turned a little
+  and fly on. One shot in twenty that a keeper could save slips off his hands, into the goal or onto a post. A shot on the post goes in once in ten,
+  goes out three times in ten, and otherwise comes back into play. The game says whom the ball hits. One against one a player
+  is seldom hit, since the opponent mostly runs behind the one who shoots. In 200 simulated matches a setting the player won 1 to 9
+  points more often than before.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
   sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.

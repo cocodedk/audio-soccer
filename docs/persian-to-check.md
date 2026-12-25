@@ -89,6 +89,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | duplicate, in FaUi.kt, new #151 | duplicate this button / remove this button | ساختن یک دکمهٔ دوم / برداشتن این دکمه |
 | duplicated, in FaUi.kt, new #151 | You now have a second left button. Drag it to where you want it. To remove it, tap it twice. | حالا دومین دکمهٔ چپ را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید. |
 | removed, in FaUi.kt, new #151 | The second left button is removed. | دومین دکمهٔ چپ برداشته شد. |
+| hit, in FaGame.kt, new #150 | It hits your opponent! / It hits you! / It hits your teammate! / It hits the keeper! | به حریف خورد! / به شما خورد! / به هم‌تیمی شما خورد! / به دروازه‌بان خورد! |
 
 ## Reused word for word from the trial
 

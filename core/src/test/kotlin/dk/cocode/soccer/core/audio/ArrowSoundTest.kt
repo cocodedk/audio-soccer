@@ -36,7 +36,7 @@ class ArrowSoundTest {
         val out = Arrow.entries.associateWith { stereo(it, seconds = 1.0).channel(0) }
         for ((a, hz) in place) assertEquals(a, out.maxBy { it.value.bandEnergy(hz - 50, hz + 50) }.key)
         val levels = out.mapValues { it.value.rms() }
-        val runs = (levels - Arrow.SHOT).values
+        val runs = levels.filterKeys { it.of != Arrow.SHOT }.values
         assertTrue(runs.max() < 2 * runs.min(), "balanced: $levels")
         assertTrue(levels.getValue(Arrow.SHOT) > 2 * runs.max(), "the shot's is louder (#148): $levels")
     }

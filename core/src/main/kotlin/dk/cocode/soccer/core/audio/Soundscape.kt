@@ -141,7 +141,6 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     // A kicked ball fades as it goes away from the player, more than other sounds do, so it is heard to leave (the tester, #121).
     private fun fade(w: World) = if (kickedIn === w) kickFade(dist(w.player, w.ball)) else 1.0
 
-    // As loud at any speed, so the ball is clear to the last moment.
     private fun roll(w: World, sound: BallSound) {
         steady = true
         sink.roll(sound, distanceGain(dist(w.player, w.ball)) * fade(w), isBehind(w, w.ball), side(w, w.ball))
@@ -180,6 +179,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
             is Event.Kick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.Clear -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
             is Event.RivalKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
+            is Event.Hit -> spatial(Sound.BODY, w, Vec(e.x, e.y), 1.0)
             is Event.Conceded -> sink.play(Sound.CONCEDED)
             is Event.Bump -> spatial(if (e.side == Side.END) Sound.END_WALL else Sound.BOARD, w, Vec(e.x, e.y), 0.8)
             is Event.Board -> ballSound(Sound.BOARD, w, Vec(e.x, e.y), force(e.speed))

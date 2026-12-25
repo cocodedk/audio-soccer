@@ -52,6 +52,10 @@ internal fun out(w: World, restart: Restart, x: Double, y: Double, events: Mutab
     if (w.ownKeeper != null) events.add(Event.Out(restart, !w.lastOurs, x, y))
 }
 
+// Over a goal line: a corner when the side that defends it had the ball last, else a goal kick.
+internal fun outAtEnd(w: World, line: Double, y: Double, events: MutableList<Event>) =
+    out(w, if (w.lastOurs == (line == 0.0)) Restart.CORNER else Restart.GOAL_KICK, line, y, events)
+
 private fun sideBoards(w: World, speed: Double, events: MutableList<Event>) {
     val b = w.ball
     val v = w.ballVel
@@ -81,11 +85,7 @@ private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: M
     val keeper = if (own) w.ownKeeper else w.keeper
     w.shot = false
     when (lineOutcome(y)) {
-        LineOutcome.POST -> {
-            w.ball = Vec(2 * line - b.x, b.y)
-            w.ballVel = Vec(-v.x * POST_BOUNCE, v.y)
-            events.add(Event.Post(line, if (y < GOAL.y) POST_LEFT else POST_RIGHT, speed))
-        }
+        LineOutcome.POST -> onPost(w, line, y, speed, events)
         LineOutcome.GOAL ->
             if (keeper != null && !keeper.isOut && abs(keeper.pos.y - y) <= KEEPER_REACH) {
                 if (keeper.stops(w, Vec(line, y), speed, events)) return
@@ -93,17 +93,14 @@ private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: M
                 w.ballVel = Vec(-out * abs(v.x) * SAVE_BOUNCE, v.y * 0.3 + (y - keeper.pos.y) * 2)
                 events.add(Event.Save(line, y, speed, own))
             } else {
-                w.ball = Vec(line + out * 0.6, y)
-                w.ballVel = Vec.ZERO
-                w.scored = true
-                events.add(if (own) Event.Conceded else Event.Goal(line, y, speed))
+                goesIn(w, line, y, speed, events)
             }
         LineOutcome.WALL -> {
             w.ball = Vec(2 * line - b.x, b.y)
             w.ballVel = Vec(-v.x * BALL_BOUNCE, v.y)
             val wide = if (!shot || own) null else if (y < GOAL.y) Side.LEFT else Side.RIGHT
             events.add(Event.EndWall(line, y, speed, wide))
-            out(w, if (w.lastOurs == own) Restart.CORNER else Restart.GOAL_KICK, line, y, events)
+            outAtEnd(w, line, y, events)
         }
     }
 }

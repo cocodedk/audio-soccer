@@ -56,7 +56,7 @@ class RollTest {
     // only tapped, and may be louder (#148).
     @Test
     fun evenAFarBallIsLouderThanAHeldArrow() {
-        for (s in steady) for (a in Arrow.entries - Arrow.SHOT) {
+        for (s in steady) for (a in Arrow.entries.filter { it.of != Arrow.SHOT }) {
             val arrow = Mixer(1).run {
                 hold(setOf(a))
                 renderSeconds(1.2).between(0.2, 1.2).rms()

@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
+import dk.cocode.soccer.core.sim.Body
 import dk.cocode.soccer.core.sim.Strength
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -27,6 +28,7 @@ class StringsTest {
                     Arrow::class.java -> Arrow.UP
                     BallSound::class.java -> BallSound.WOOD
                     Strength::class.java -> Strength.HARD
+                    Body::class.java -> Body.MATE
                     else -> 2
                 }
             }
