@@ -13,6 +13,13 @@ private const val STAND_OFF = 1.5 // s: who loses the ball, or misses it, cannot
 private const val PASSES = 0.5 // how often he is ready to pass, drawn each time he gets the ball
 private const val AFTER_SHOT = 1.0 // s he stands after a shot
 
+// The place nearest to p on the run of an opponent who starts with the ball, at a corner: straight at the goal, to where he shoots (#173).
+internal fun nearestOnRun(ball: Vec, p: Vec): Vec {
+    val way = toward(ball, OWN_GOAL)
+    val end = (RIVAL_SHOT_X - ball.x) / way.x
+    return ball.along(way, clamp((p.x - ball.x) * way.x + (p.y - ball.y) * way.y, 0.0, end))
+}
+
 // rest: the seconds he still stands. voyArmed: as the keeper's, he shouts once each time he comes close.
 class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = false) {
     var moving = false

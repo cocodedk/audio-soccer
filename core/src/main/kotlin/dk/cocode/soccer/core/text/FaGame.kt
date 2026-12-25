@@ -115,6 +115,11 @@ internal object FaGame : GameStrings {
     override fun corner(ours: Boolean, side: String) = digits("کرنر ${whose(ours)}، سمت $side.")
     override fun goalKick(ours: Boolean) = "ضربهٔ دروازه ${whose(ours)}."
     override val crossHint = "شوت کنید تا توپ جلوی دروازه به هم‌تیمی برسد."
+    override val dirForward = "جلو"
+    override val dirBack = "عقب"
+    override fun moveBy(m: String, way: String) = digits("$m به $way")
+    override fun moveBoth(a: String, b: String) = digits("$a و $b")
+    override fun blockMove(move: String) = digits("برای اینکه در مسیر شوت باشید، $move بروید.")
 
     // the sound tour
     override val learnEnd = "صداها همین‌ها بود."

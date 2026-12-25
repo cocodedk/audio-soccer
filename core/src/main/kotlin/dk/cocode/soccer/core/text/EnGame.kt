@@ -113,6 +113,11 @@ internal object EnGame : GameStrings {
     override fun corner(ours: Boolean, side: String) = "Corner ${whose(ours)}, on the $side."
     override fun goalKick(ours: Boolean) = "Goal kick ${whose(ours)}."
     override val crossHint = "Kick to send the ball to your teammate, in front of the goal."
+    override val dirForward = "forward"
+    override val dirBack = "back"
+    override fun moveBy(m: String, way: String) = "$m $way"
+    override fun moveBoth(a: String, b: String) = "$a and $b"
+    override fun blockMove(move: String) = "To be in the way of the shot, move $move."
 
     // the sound tour
     override val learnEnd = "That is all the sounds."

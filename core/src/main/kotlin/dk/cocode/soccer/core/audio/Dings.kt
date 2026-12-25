@@ -14,5 +14,5 @@ internal const val PASSED_HZ = 1047.0 // the player and an opponent passed each 
 internal const val PASSED_HIGH_HZ = 1568.0
 internal const val EDGE_HZ = 620.0 // the ball is near a line: a soft note that sinks, over and over (#159)
 internal const val EDGE_LOW_HZ = 470.0
-internal const val EDGE_DUR = 0.15
+internal const val EDGE_DUR = 0.08
 internal const val EDGE_GAIN = 0.16

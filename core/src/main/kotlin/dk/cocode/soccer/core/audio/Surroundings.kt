@@ -11,9 +11,9 @@ import dk.cocode.soccer.core.sim.lineOutcome
 import kotlin.math.abs
 import kotlin.math.min
 
-private const val EDGE = 3.0 // m: a ball this near a line is close to going out
-private const val EDGE_SLOWEST = 0.45 // s between the soft notes at EDGE from the line
-private const val EDGE_FASTEST = 0.18 // and on it
+private const val EDGE = 5.0 // m: a ball this near a line is close to going out, more than a second at a run (#172)
+private const val EDGE_SLOWEST = 0.5 // s between the soft notes at EDGE from the line
+private const val EDGE_FASTEST = 0.1 // and on it, with hardly a gap between them
 private const val CLEAR_OF = 0.7 // m in front or behind from which one has passed the other: side by side is neither
 private const val ASIDE = 4.0 // m: one who passes further to the side than this is not heard
 
@@ -47,7 +47,7 @@ internal class Surroundings(private val play: (Sound, World, Vec) -> Unit) {
         val every = EDGE_FASTEST + dist(out, w.ball) / EDGE * (EDGE_SLOWEST - EDGE_FASTEST)
         wait = min(wait - dt, every) // closing in shortens the wait at once
         if (wait > 0) return
-        wait = every
+        wait += every // what a frame ran over counts for the next one
         play(Sound.EDGE, w, out)
     }
 
