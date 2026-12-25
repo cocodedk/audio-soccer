@@ -80,12 +80,12 @@ internal class Stage(
         option.choose()
     }
 
-    // What the game says on entering the screen, or when the screen reader goes off on it: its lines, and on Settings, the pause
-    // menu and the drill's stages the option the cursor is on, said after them and not cutting them off.
+    // What the game says on entering the screen, or when the screen reader goes off on it: its lines, and on some menus the option the
+    // cursor is on, said after them and not cutting them off.
     fun announce() {
         if (!ready) return
         entryLines(current, talk.ui).forEach(talk::say)
-        if (current == Screen.Settings || current == Screen.PausedSettings || current is Screen.Paused || current == Screen.Drill) talk.say(menuLine(options[focus.value].text))
+        if (current.saysOption) talk.say(menuLine(options[focus.value].text))
     }
 
     // The app came back to the front on this screen: the pause menu says its own lines, any other menu its focused option.

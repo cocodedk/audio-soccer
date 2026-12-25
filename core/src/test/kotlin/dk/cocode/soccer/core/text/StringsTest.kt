@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.sim.Body
@@ -26,6 +27,7 @@ class StringsTest {
                     java.lang.Float::class.java, java.lang.Float.TYPE -> 1.5f
                     java.lang.Boolean.TYPE -> true
                     Arrow::class.java -> Arrow.UP
+                    ArrowTone::class.java -> ArrowTone.HUM
                     BallSound::class.java -> BallSound.WOOD
                     Strength::class.java -> Strength.HARD
                     Body::class.java -> Body.MATE
@@ -171,6 +173,8 @@ class StringsTest {
         assertEquals(listOf("Sound: for the phone's speaker", "Sound: for headphones, louder, from left and right"), listOf(false, true).map(en::sound))
         assertEquals(listOf("صدا: برای بلندگوی گوشی", "صدا: برای هدفون، بلندتر، از چپ و راست"), listOf(false, true).map(fa::sound))
         assertEquals(listOf("Rolling ball: rattle", "Rolling ball: on wood", "Rolling ball: on tiles", "Rolling ball: on glass"), BallSound.entries.map(en::rollingBall))
+        assertEquals(listOf("breeze", "low hum", "waves", "cricket", "note").map { "The left button: $it" }, ArrowTone.entries.map { en.buttonSound(Arrow.LEFT, it) })
+        assertEquals(listOf("نسیم", "وزوز بم", "موج", "جیرجیرک", "نت").map { "دکمهٔ چپ: $it" }, ArrowTone.entries.map { fa.buttonSound(Arrow.LEFT, it) })
         assertEquals(listOf("صدای توپ غلتان: تق‌تق", "صدای توپ غلتان: روی چوب", "صدای توپ غلتان: روی کاشی", "صدای توپ غلتان: روی شیشه"), BallSound.entries.map(fa::rollingBall))
     }
 

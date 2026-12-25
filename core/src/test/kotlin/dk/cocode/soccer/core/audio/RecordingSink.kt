@@ -31,6 +31,8 @@ class RecordingSink : SoundSink {
 
     override fun hold(held: Set<Arrow>) = Unit
 
+    override fun arrowSounds(sounds: ArrowSounds) = Unit
+
     class Rolled(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double)
 
     val rolls = mutableListOf<Rolled>()

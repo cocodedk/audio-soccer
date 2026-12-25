@@ -12,6 +12,7 @@ sealed interface Screen {
     data object HeadphoneCheck : Screen // the left and right test, opened from Settings
     data object Drill : Screen // the speed drill's stages, opened from Home
     data object Arrange : Screen // where the arrow buttons go, opened from Settings (#62)
+    data object ButtonSounds : Screen // which sound each arrow button makes, opened from Settings (#166)
     data object NoEngine : Screen // no speech engine, or it will not start: nothing the game says can be heard
     data class HandOver(val level: Int) : Screen // waiting for the screen reader to go off
     data class Play(val level: Int) : Screen
@@ -29,3 +30,7 @@ internal val Screen.isTour: Boolean get() = this === Screen.Learn || this === Sc
 
 // Play and the tours make sound: the audio output runs on them and on nothing else.
 internal val Screen.makesSound: Boolean get() = this is Screen.Play || isTour
+
+// The menus that say the option the cursor is on as they open.
+internal val Screen.saysOption: Boolean
+    get() = this is Screen.Paused || this === Screen.Settings || this === Screen.PausedSettings || this === Screen.Drill || this === Screen.ButtonSounds

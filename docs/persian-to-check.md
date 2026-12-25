@@ -90,6 +90,9 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | duplicated, in FaUi.kt, new #151 | You now have a second left button. Drag it to where you want it. To remove it, tap it twice. | حالا دومین دکمهٔ چپ را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید. |
 | removed, in FaUi.kt, new #151 | The second left button is removed. | دومین دکمهٔ چپ برداشته شد. |
 | hit, in FaGame.kt, new #150 | It hits your opponent! / It hits you! / It hits your teammate! / It hits the keeper! | به حریف خورد! / به شما خورد! / به هم‌تیمی شما خورد! / به دروازه‌بان خورد! |
+| buttonSounds, in FaUi.kt, new #166 | Sounds of the arrow buttons | صدای دکمه‌های جهت |
+| buttonSoundsIntro, in FaUi.kt, new #166 | Choose a button to give it the next sound. The button that had that sound gets this one's. | یک دکمه را انتخاب کنید تا صدای بعدی را بگیرد. دکمه‌ای که آن صدا را داشت، صدای این دکمه را می‌گیرد. |
+| buttonSound, in FaUi.kt, new #166 | The up button: breeze / low hum / waves / cricket | دکمهٔ بالا: نسیم / وزوز بم / موج / جیرجیرک |
 | learnPassed, in FaGame.kt, new #160 | You pass an opponent, or an opponent passes you. | از حریف رد می‌شوید، یا حریف از شما رد می‌شود. |
 | learnEdge, in FaGame.kt, new #159 | The ball is near the edge of the pitch. | توپ نزدیک خط زمین است. |
 

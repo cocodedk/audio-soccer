@@ -1,5 +1,6 @@
 package dk.cocode.soccer.platform
 
+import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Pad
@@ -86,6 +87,10 @@ class SettingsTest {
         val moved = Pad.DEFAULT.moved(Arrow.UP, 10f, 10f, 100f, 100f)
         settings.setPad(moved)
         assertEquals(moved, settings.pad.first())
+        assertEquals(ArrowSounds(), settings.arrowSounds.first())
+        val swapped = ArrowSounds().next(Arrow.LEFT)
+        settings.setArrowSounds(swapped)
+        assertEquals(swapped, settings.arrowSounds.first())
     }
 
     @Test

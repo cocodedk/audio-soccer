@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
@@ -108,6 +109,12 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
 
     override fun hold(held: Set<Arrow>) {
         holds += held
+    }
+
+    var arrowSounds = ArrowSounds()
+
+    override fun arrowSounds(sounds: ArrowSounds) {
+        arrowSounds = sounds
     }
 
     val rolls = mutableListOf<BallSound>()

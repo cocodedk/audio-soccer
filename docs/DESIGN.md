@@ -271,6 +271,9 @@ replaces the earlier rule that TalkBack always stays on.
   left are side by side one finger runs diagonally. While arranging, two taps on a button give it a second
   one, so that up can have a left on one side and a right on the other; two taps on the second one remove it (the tester, 2026-12-25, #151). The buttons do not grow back to normal while they would cover each other;
   the option says so.
+- **Swapping the arrow buttons' sounds** (the tester, 2026-12-25, #166): on a screen of its own in Settings, choosing a button gives it the
+  next of the four sounds, and the button that had that sound gets this one's, so no two sound the same. The new sound is heard for a
+  moment. With headphones it comes from the button's side, not the sound's. The shot button keeps its note.
 - **The match** (the tester, 2026-12-17, #40; the first part of the full match, #103): five minutes against the automatic
   keeper, to score as many goals as you can. It is on the main menu, open from the start. After a goal the game says how many
   there are, and after a short pause the player has the ball in their own half again. The clock stands still from a goal to the

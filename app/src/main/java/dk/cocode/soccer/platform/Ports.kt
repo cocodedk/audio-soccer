@@ -1,5 +1,6 @@
 package dk.cocode.soccer.platform
 
+import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.input.Pad
@@ -69,6 +70,7 @@ interface Prefs {
     val ballSound: Flow<BallSound> // a rolling ball's: the rattle if none was chosen
     val arrows: Flow<Boolean> // the arrow buttons: off if none was chosen
     val pad: Flow<Pad> // where the arrow buttons are: Pad.DEFAULT if none was kept
+    val arrowSounds: Flow<ArrowSounds> // which sound each arrow button makes
     suspend fun setLang(lang: Lang)
     suspend fun setEngine(pkg: String)
     suspend fun setRecords(records: Records)
@@ -79,4 +81,5 @@ interface Prefs {
     suspend fun setBallSound(sound: BallSound)
     suspend fun setArrows(on: Boolean)
     suspend fun setPad(pad: Pad)
+    suspend fun setArrowSounds(sounds: ArrowSounds)
 }

@@ -19,6 +19,7 @@ private sealed interface Command {
     data object Silence : Command
     class Headphones(val on: Boolean) : Command
     class SetHeld(val held: Set<Arrow>) : Command
+    class SetArrowSounds(val sounds: ArrowSounds) : Command
     data object EndRoll : Command
     class SetRoll(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double) : Command
 }
@@ -39,6 +40,7 @@ class Mixer(seed: Long) : SoundSink {
     private val right = FloatArray(CHUNK)
     private var crowd: Crowd? = null
     private val held = arrayOfNulls<ArrowSound>(Arrow.entries.size) // by the arrow's ordinal
+    private var arrowSounds = ArrowSounds()
     private var roll: Roll? = null
 
     internal val voiceCount get() = voices.size
@@ -63,6 +65,8 @@ class Mixer(seed: Long) : SoundSink {
     override fun silence() = push(Command.Silence)
 
     override fun hold(held: Set<Arrow>) = push(Command.SetHeld(held))
+
+    override fun arrowSounds(sounds: ArrowSounds) = push(Command.SetArrowSounds(sounds))
 
     override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
         if (gain.isFinite()) push(Command.SetRoll(sound, gain, behind, ear(pan)))
@@ -107,6 +111,7 @@ class Mixer(seed: Long) : SoundSink {
                 Command.Silence -> silenceAll()
                 is Command.Headphones -> limiter.loudness = if (c.on) Loudness.HEADPHONES else Loudness.SPEAKERS
                 is Command.SetHeld -> setHeld(c.held)
+                is Command.SetArrowSounds -> arrowSounds = c.sounds
                 is Command.SetRoll -> setRoll(c)
                 Command.EndRoll -> stopRoll()
             }
@@ -158,7 +163,7 @@ class Mixer(seed: Long) : SoundSink {
                 s.ramp(0.0)
                 held[a.ordinal] = null
             } else if (s == null && a in now) {
-                val new = ArrowSound(Random(rng.nextLong()), a, panned(a.right * ARROW_SIDE_PAN))
+                val new = ArrowSound(Random(rng.nextLong()), arrowSounds.of(a), panned(a.right * ARROW_SIDE_PAN))
                 held[a.ordinal] = new
                 voices += new
                 new.ramp(1.0)

@@ -1,6 +1,5 @@
 package dk.cocode.soccer.core.audio
 
-import dk.cocode.soccer.core.input.Arrow
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
@@ -17,10 +16,10 @@ private const val CHIRR = 0.0195
 private const val NOTE = 0.055 // but this one is louder than the others (the tester, #148)
 
 // The sound of a held arrow button (the tester, #80, #90): it tells the player a finger is on a button, and which one, for as long
-// as it is held. Each is a sound of its own kind, so they are told apart on the phone's speaker: up a light breeze that comes
-// and goes, down a low purring hum, left soft waves, right a gentle chirr. The shot
-// button has a soft steady note (#135).
-internal class ArrowSound(rng: Random, private val arrow: Arrow, pan: Double) : Bed(rng, if (arrow == Arrow.SHOT) SHOT_RAMP_SECONDS else RAMP_SECONDS, pan) {
+// as it is held. Each is a sound of its own kind, so they are told apart on the phone's speaker: a light breeze that comes and goes, a
+// low purring hum, soft waves, a gentle chirr. Which button makes which is the player's choice (ArrowSounds.kt); the shot button
+// has a soft steady note (#135).
+internal class ArrowSound(rng: Random, private val tone: ArrowTone, pan: Double) : Bed(rng, if (tone == ArrowTone.NOTE) SHOT_RAMP_SECONDS else RAMP_SECONDS, pan) {
     private val breeze = Biquad(FilterType.BANDPASS, 3300.0, 0.8)
     private val water = Biquad(FilterType.BANDPASS, 620.0, 1.2)
     private var n = 0
@@ -32,12 +31,12 @@ internal class ArrowSound(rng: Random, private val arrow: Arrow, pan: Double) : 
 
     override fun sample(): Double {
         n++
-        return when (arrow.of) {
-            Arrow.UP -> BREEZE * breeze.process(rng.noise()) * swell(1.3, 0.25)
-            Arrow.DOWN -> HUM * (wave(294.0) + 0.9 * wave(588.0) + 0.6 * wave(882.0)) * swell(9.0, 0.3)
-            Arrow.LEFT -> WAVES * water.process(rng.noise()) * swell(3.5, 0.4)
-            Arrow.RIGHT -> CHIRR * (wave(1960.0) + 0.5 * wave(2450.0)) * swell(16.0, 0.45)
-            else -> NOTE * wave(1175.0) * swell(2.0, 0.1)
+        return when (tone) {
+            ArrowTone.BREEZE -> BREEZE * breeze.process(rng.noise()) * swell(1.3, 0.25)
+            ArrowTone.HUM -> HUM * (wave(294.0) + 0.9 * wave(588.0) + 0.6 * wave(882.0)) * swell(9.0, 0.3)
+            ArrowTone.WAVES -> WAVES * water.process(rng.noise()) * swell(3.5, 0.4)
+            ArrowTone.CHIRR -> CHIRR * (wave(1960.0) + 0.5 * wave(2450.0)) * swell(16.0, 0.45)
+            ArrowTone.NOTE -> NOTE * wave(1175.0) * swell(2.0, 0.1)
         }
     }
 }

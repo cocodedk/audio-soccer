@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
@@ -60,6 +61,16 @@ class FakePrefs(
     override suspend fun setPad(pad: Pad) {
         if (failWrites) throw IOException("disk full")
         pads.value = pad
+    }
+
+    private val soundsOf = MutableStateFlow(ArrowSounds())
+    override val arrowSounds: Flow<ArrowSounds> = soundsOf
+
+    fun arrowSoundsNow() = soundsOf.value
+
+    override suspend fun setArrowSounds(sounds: ArrowSounds) {
+        if (failWrites) throw IOException("disk full")
+        soundsOf.value = sounds
     }
 
     private val langs = MutableStateFlow(lang)

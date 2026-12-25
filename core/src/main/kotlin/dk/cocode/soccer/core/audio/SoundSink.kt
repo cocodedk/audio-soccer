@@ -31,6 +31,9 @@ interface SoundSink {
     // The arrow buttons a finger is on now (#80): each has a sound of its own (ArrowSound.kt) until it is no longer in the set.
     fun hold(held: Set<Arrow>)
 
+    // Which sound each of them makes, the player's choice (#166). Takes effect for the buttons held after it.
+    fun arrowSounds(sounds: ArrowSounds)
+
     // A steady ball (any but RATTLE) rolls here now, told every frame: its sound follows until endRoll().
     fun roll(sound: BallSound, gain: Double, behind: Boolean = false, pan: Double = 0.0)
 
