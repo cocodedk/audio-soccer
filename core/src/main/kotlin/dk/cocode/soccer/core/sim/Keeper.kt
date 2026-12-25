@@ -7,7 +7,7 @@ import kotlin.random.Random
 
 // The keepers. In the levels and the five-minute match he slides along his goal line. In the one-against-one match (#111, #122) he
 // also dives at shots, and comes out to take the ball and kick it to the middle. A shot he saves he tips behind the line, or it flies
-// off his foot, or he holds it and then kicks it to the middle, as he does at a goal kick (the tester, #143).
+// off his foot, or off his hands onto the post or in, or he holds it and then kicks it to the middle, as he does at a goal kick (the tester, #143).
 
 private const val OUT_FROM = 14 // m from the middle of his goal: a ball this near brings him out
 private const val OUT_SPEED = 2.6 // m/s: slower than the player, so he can be passed
@@ -16,7 +16,8 @@ private const val BEATEN = 2.5 // s he stands after missing it
 private const val OUT_DIVE = 6.0 // m/s: his dive at a shot when he is away from his line (#132)
 private const val OUT_SAVES = 0.45 // how often that dive can stop the ball; otherwise it goes past him, however near
 private const val TIPS = 0.35 // how many of his saves go behind the line, for a corner (#138)
-private const val FOOT_SAVES = 0.3 // and how many he makes with his foot; he holds the rest
+private const val FOOT_SAVES = 0.25 // and how many he makes with his foot
+private const val SLIPS = 0.05 // and how many shots go off his hands into the goal or onto a post (#150); he holds the rest
 private const val HOLD = 1.5 // s he has the ball before he kicks it to the middle
 private const val FOOT_NEAR = 16.0 // m from his goal line: where a ball off his foot ends up, at the nearest; past OUT_FROM
 private const val FOOT_FAR = 30.0 // and at the furthest
@@ -52,6 +53,10 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
     internal fun stops(w: World, at: Vec, speed: Double, events: MutableList<Event>): Boolean {
         val draws = match ?: return false
         val how = draws.nextDouble()
+        if (how in TIPS + FOOT_SAVES..<TIPS + FOOT_SAVES + SLIPS) {
+            slips(w, at, speed, draws, events)
+            return true
+        }
         events.add(Event.Save(at.x, at.y, speed, own))
         take(w, pos)
         when {
@@ -63,6 +68,20 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
             else -> hold = HOLD
         }
         return true
+    }
+
+    // Off his hands: no save. On his line the ball goes in or onto the nearer post; away from it, it flies on, a little to the side.
+    private fun slips(w: World, at: Vec, speed: Double, draws: Random, events: MutableList<Event>) {
+        events.add(Event.Hit(at.x, at.y, Body.KEEPER))
+        w.lastOurs = own
+        if (isOut) {
+            saves = false
+            w.turnBall(draws)
+        } else if (draws.nextBoolean()) {
+            goesIn(w, at.x, at.y, speed, events)
+        } else {
+            onPost(w, at.x, if (at.y < goal.y) POST_LEFT else POST_RIGHT, speed, events)
+        }
     }
 
     internal fun goalKick(w: World) {

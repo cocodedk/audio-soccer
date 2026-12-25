@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.sim.Body
+
 // فارسی: what the game says, word for word from prototype/js/i18n/fa.js but for the new records lines. Formal "شما" throughout and
 // a ZWNJ (U+200C) where Persian needs it. Persian digits: digits() turns any ASCII digit that reaches a result into
 // one, and a decimal point into ٫, so every member that takes a parameter goes through it.
@@ -91,6 +93,7 @@ internal object FaGame : GameStrings {
     override val keeperClears = "دروازه‌بان حریف توپ را دور کرد"
     override val ownSaved = "دروازه‌بان شما گرفت!"
     override val conceded = "گل برای حریف!"
+    override fun hit(on: Body) = when (on) { Body.RIVAL -> "به حریف خورد!"; Body.PLAYER -> "به شما خورد!"; Body.MATE -> "به هم‌تیمی شما خورد!"; Body.KEEPER -> "به دروازه‌بان خورد!" }
     override fun score(you: Int, rival: Int) = digits("شما $you، حریف $rival.")
     override fun whereRival(pos: String) = digits("حریف $pos.")
     override fun duelOver(you: Int, rival: Int) = digits("مسابقه تمام شد. " + when {

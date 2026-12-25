@@ -54,6 +54,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.GOT_BALL -> tone(GOT_HZ, GOT_HZ, DING_DUR, DING_GAIN)
             Sound.LOST_BALL -> tone(LOST_HZ, LOST_HZ, DING_DUR, DING_GAIN)
             Sound.FREE_BALL -> repeat(2) { tone(FREE_HZ, FREE_HZ, DING_DUR / 2, DING_GAIN, at = it * FREE_GAP) }
+            Sound.BODY -> body()
             Sound.PAST -> tone(PAST_HZ, PAST_HZ, PAST_DUR, PAST_GAIN, attack = 0.002)
         }
     }
@@ -142,6 +143,12 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         tone(200.0, 90.0, 0.12, 0.1)
         burst(dur = 0.06, type = LOWPASS, freq = 900.0, gain = 0.1)
         burst(dur = 0.03, freq = 2200.0, q = 1.5, gain = 0.08, at = 0.01)
+    }
+
+    // A shot against a player: a dull thump, lower and longer than a kick.
+    private fun body() {
+        tone(130.0, 60.0, 0.16, 0.3)
+        burst(dur = 0.08, type = LOWPASS, freq = 600.0, gain = 0.35)
     }
 
     // The whole goal sound: the net, the cheer and the whistle, at the volumes the trial's soundscape gave them.

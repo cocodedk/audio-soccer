@@ -31,6 +31,8 @@ class World(
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
     var cross: Vec? = null // a corner of the player's: where their kick goes, until they run with the ball or lose it
+    var offPost = false // the ball came back off a post, and is still fast
+    var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
 
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
@@ -149,7 +151,10 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     w.mate?.move(w, dt, events)
     w.rivals.forEach { it.move(w, dt, events) }
     moveKeeper(w, dt, events)
-    if (!w.rivalsHaveBall && !w.mateHasBall) moveBall(w, dt, events)
+    if (!w.rivalsHaveBall && !w.mateHasBall) {
+        moveBall(w, dt, events)
+        hitPlayers(w, events)
+    }
     if (w.rolls && ballAhead && w.ball.x < w.player.x) events.add(Event.Past(w.ball.x, w.ball.y)) // the drill's beep
     return events
 }

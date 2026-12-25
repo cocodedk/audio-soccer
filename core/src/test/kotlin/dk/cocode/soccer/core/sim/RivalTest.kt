@@ -80,7 +80,7 @@ class RivalTest {
         val (saved, events) = shoot(0.5, 15.0)
         assertEquals(0.0, events.ofType<Event.Save>().single().x)
         assertTrue(!saved.scored && saved.ball.x > 0)
-        assertEquals(0.0, shoot(0.8 / 6.1, 17.5).second.ofType<Event.Post>().single().x)
+        assertEquals(0.0, shoot(0.8 / 6.1, 17.5).second.ofType<Event.Post>().first().x)
         assertEquals(null, shoot(0.0, 17.5).second.ofType<Event.EndWall>().single().wide)
     }
 

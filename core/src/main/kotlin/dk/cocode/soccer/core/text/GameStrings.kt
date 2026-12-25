@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.sim.Body
+
 // What the game says, from prototype/js/i18n/en.js. (UiStrings has what the app takes of the page text in en-ui.js and the
 // phone test in en-phone.js.) A {slot} of the JS text is a
 // parameter: Int where the slot held a number, String where the caller has already formatted it. The Persian
@@ -86,6 +88,7 @@ interface GameStrings {
     val ownClears: String // the player's keeper came out and kicked the ball away
     val keeperClears: String // and the other one
     val ownSaved: String // the keeper of the player's own goal
+    fun hit(on: Body): String // a shot hit somebody (#150)
     fun score(you: Int, rival: Int): String // after a goal, and in the where line
     fun whereRival(pos: String): String
     fun duelOver(you: Int, rival: Int): String // the summary: won, a draw or lost

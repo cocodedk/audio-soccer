@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.sim.Body
+
 // English: what the game says. From prototype/js/i18n/en.js, word for word, but for the records lines, which are new.
 internal object EnGame : GameStrings {
     // describe.js: clock positions, thirds, where am I, the goal guide
@@ -89,6 +91,7 @@ internal object EnGame : GameStrings {
     override val keeperClears = "The other keeper kicks it away"
     override val ownSaved = "Your keeper saved it!"
     override val conceded = "Goal for your opponent!"
+    override fun hit(on: Body) = "It hits " + when (on) { Body.RIVAL -> "your opponent!"; Body.PLAYER -> "you!"; Body.MATE -> "your teammate!"; Body.KEEPER -> "the keeper!" }
     override fun score(you: Int, rival: Int) = "You $you, opponent $rival."
     override fun whereRival(pos: String) = "Opponent $pos."
     override fun duelOver(you: Int, rival: Int) = "Match over. " + when {
