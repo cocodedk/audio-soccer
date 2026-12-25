@@ -23,8 +23,6 @@ import kotlin.math.min
 private const val BALL_DRAWN = 0.45
 private const val PLAYER_DRAWN = 0.7
 private const val POST_DRAWN = 0.3
-private val LEFT_POST = Vec(PITCH_L, POST_LEFT)
-private val RIGHT_POST = Vec(PITCH_L, POST_RIGHT)
 
 // Where the pitch is on a canvas of width x height: as large as fits, in the middle, turned so that up the screen is toward the
 // goal and right is the player's right. A point (x toward the goal, y from the player's left) lands at (y, PITCH_L - x).
@@ -50,10 +48,15 @@ internal fun DrawScope.drawPitch(pitch: Pitch?) {
         drawCircle(colour, (radius * frame.scale).toFloat(), frame.at(v), style = style)
 
     drawRect(Palette.lines, Offset(frame.left, frame.top), frame.size, style = Stroke(frame.scale * 0.2f))
-    drawLine(Palette.accent, frame.at(LEFT_POST), frame.at(RIGHT_POST), strokeWidth = frame.scale * 0.5f)
-    disc(Palette.accent, LEFT_POST, POST_DRAWN)
-    disc(Palette.accent, RIGHT_POST, POST_DRAWN)
+    // A goal on the end line at x: the line between its posts, and the posts.
+    fun goal(colour: Color, x: Double) {
+        val posts = listOf(Vec(x, POST_LEFT), Vec(x, POST_RIGHT))
+        drawLine(colour, frame.at(posts[0]), frame.at(posts[1]), strokeWidth = frame.scale * 0.5f)
+        posts.forEach { disc(colour, it, POST_DRAWN) }
+    }
+    goal(Palette.accent, PITCH_L)
     if (pitch == null) return
+    if (pitch.ownKeeper != null) goal(Palette.player, 0.0) // the player's own, in a match where they have one to defend (#153)
     // An opponent is a ring in the keepers' colour, so he is told from them.
     listOfNotNull(pitch.keeper, pitch.ownKeeper).forEach { disc(Palette.keeper, it, PLAYER_DRAWN) }
     pitch.rivals.forEach { disc(Palette.keeper, it, PLAYER_DRAWN, Stroke(frame.scale * 0.4f)) }

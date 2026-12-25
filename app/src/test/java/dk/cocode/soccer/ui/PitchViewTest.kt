@@ -106,6 +106,16 @@ class PitchViewTest {
     }
 
     @Test
+    fun thePlayersOwnGoalIsDrawnInTheirColourWhereTheyHaveOneToDefend() {
+        val bottom = HEIGHT - 1
+        assertEquals(Palette.lines.toArgb(), draw(pitch()).getPixel(WIDTH / 2, bottom)) // none
+        val bitmap = draw(pitch().copy(ownKeeper = Vec(5.0, 15.0)))
+        assertEquals(Palette.player.toArgb(), bitmap.getPixel(WIDTH / 2, bottom))
+        assertEquals(Palette.player.toArgb(), bitmap.getPixel((10 * POST_LEFT).toInt(), bottom)) // a post
+        assertEquals(Palette.accent.toArgb(), bitmap.getPixel(WIDTH / 2, 1)) // the goal to attack stays as it was
+    }
+
+    @Test
     fun theTeammateIsARingInThePlayersColour() {
         val mate = Vec(30.0, 15.0)
         val bitmap = draw(pitch().copy(mate = mate))
