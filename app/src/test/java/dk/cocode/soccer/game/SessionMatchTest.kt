@@ -47,7 +47,9 @@ class SessionMatchTest {
         r.beginRound()
         val said = r.spoken.size
         val played = r.sink.plays.size
+        r.sink.crowd = 0.3 // the cheer of a goal just before
         r.frames(4.0)
+        assertEquals(0.045, r.sink.crowd, 0.0)
         assertEquals(said to played, r.spoken.size to r.sink.plays.size)
         r.session.steer(Vec(1.0, 0.0))
         r.frames(1.0)

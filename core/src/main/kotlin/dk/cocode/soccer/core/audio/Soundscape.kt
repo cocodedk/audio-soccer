@@ -164,7 +164,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     }
 
     // A gentle swell only: the crowd must never cover the ball's tick. No bed where a round ends on taking the ball (level 1 and the drill).
-    private fun crowd(w: World) {
+    fun crowd(w: World) {
         val nowHot = w.ball.x > 2 * THIRD
         if (nowHot == hot) return
         hot = nowHot
