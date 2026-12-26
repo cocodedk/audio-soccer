@@ -15,12 +15,8 @@ data class ArrowSounds(private val tones: List<ArrowTone> = TONES) {
     // A copy sounds like its button.
     fun of(a: Arrow): ArrowTone = tones.getOrElse(RUNS.indexOf(a.of)) { ArrowTone.NOTE }
 
-    // Arrow a takes the next of the sounds, and the arrow that had it takes a's.
-    fun next(a: Arrow): ArrowSounds {
-        val old = of(a)
-        val new = TONES[(TONES.indexOf(old) + 1) % TONES.size]
-        return ArrowSounds(tones.map { if (it == old) new else if (it == new) old else it })
-    }
+    // Two buttons swap their sounds; the others keep theirs (#177).
+    fun swapped(a: Arrow, b: Arrow) = ArrowSounds(tones.map { if (it == of(a)) of(b) else if (it == of(b)) of(a) else it })
 
     // One line to keep on the phone.
     fun encode() = tones.joinToString(" ") { it.name }

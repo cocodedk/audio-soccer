@@ -32,6 +32,7 @@ interface UiStrings {
     val arrangeIntro: String // said on that screen
     val buttonSounds: String // the Settings item that opens the screen to swap their sounds (#166)
     val buttonSoundsIntro: String // said on that screen
+    fun swapWith(button: String): String // the item of the button chosen first, given its text (#177)
     fun buttonSound(a: Arrow, sound: ArrowTone): String // its item for a button, with the sound it makes
     fun arrowName(a: Arrow): String // a button, "the up button"
     fun placed(name: String): String // a button let go where it may stay

@@ -14,14 +14,14 @@ import kotlinx.coroutines.launch
 
 // The arrow buttons the player chose (#62): whether they are on, the pad (where each button is), and which sound each makes (#166),
 // which the sink is told. Loaded from prefs and saved there through save (Talk.save). changed is called after a choice made on a
-// menu, to say it, and listen after a button got another sound, to let the player hear it.
+// menu, to say it and the other button that changed with it, if any, and listen to let the player hear a button.
 internal class PadChoices(
     private val prefs: Prefs,
     private val scope: CoroutineScope,
     private val save: suspend (suspend () -> Unit) -> Unit,
     private val sink: SoundSink,
     private val listen: (Arrow) -> Unit,
-    private val changed: () -> Unit,
+    private val changed: (Arrow?) -> Unit,
 ) {
     var on = false
         private set
@@ -33,6 +33,8 @@ internal class PadChoices(
             field = now
             sink.arrowSounds(now)
         }
+    var picked: Arrow? = null // the button whose sound the next one chosen takes, while the player swaps two (#177)
+        private set
     var widthDp = 0f // the screen the touches come from
         private set
     var heightDp = 0f
@@ -61,17 +63,30 @@ internal class PadChoices(
         val now = !on
         on = now
         scope.launch { save { prefs.setArrows(now) } }
-        changed()
+        changed(null)
     }
 
     fun soundOf(a: Arrow) = sounds.of(a)
 
-    fun nextSound(a: Arrow) {
-        val now = sounds.next(a)
-        sounds = now
-        scope.launch { save { prefs.setArrowSounds(now) } }
-        changed()
+    // The first button chosen is picked, and the second one swaps sounds with it; the same one again is let go.
+    fun swapSound(a: Arrow) {
+        val first = picked
+        if (first == a) {
+            unpick()
+            return changed(null)
+        }
+        picked = if (first == null) a else null
+        if (first != null) {
+            val now = sounds.swapped(first, a)
+            sounds = now
+            scope.launch { save { prefs.setArrowSounds(now) } }
+        }
+        changed(first)
         listen(a)
+    }
+
+    fun unpick() {
+        picked = null
     }
 
     private val resized get() = pad.copy(small = !pad.small)
@@ -81,12 +96,12 @@ internal class PadChoices(
 
     fun nextSize() {
         if (otherSizeFits) place(resized)
-        changed()
+        changed(null)
     }
 
     fun toggleShot() {
         place(if (pad.shot) pad.copy(shot = false) else pad.withShot(widthDp, heightDp))
-        changed()
+        changed(null)
     }
 
     // A button gets a copy, unless it has one; a copy goes (#151).

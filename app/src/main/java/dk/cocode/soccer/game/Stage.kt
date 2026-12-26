@@ -113,10 +113,11 @@ internal class Stage(
         announce()
     }
 
-    // A setting was stepped: its option, now with the new value and in the new language, then the notice if Persian was not had.
-    fun saySetting() {
+    // A setting was stepped: its option, now with the new value and in the new language, with what else changed along with it,
+    // then the notice if Persian was not had.
+    fun saySetting(also: String? = null) {
         refresh()
-        sayOption(focus.value)
+        talk.say(optionLine(listOfNotNull(options[focus.value].text, also).joinToString(". ")))
         sayEnglishOnly()
     }
 

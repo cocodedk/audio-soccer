@@ -88,7 +88,7 @@ class SettingsTest {
         settings.setPad(moved)
         assertEquals(moved, settings.pad.first())
         assertEquals(ArrowSounds(), settings.arrowSounds.first())
-        val swapped = ArrowSounds().next(Arrow.LEFT)
+        val swapped = ArrowSounds().swapped(Arrow.LEFT, Arrow.RIGHT)
         settings.setArrowSounds(swapped)
         assertEquals(swapped, settings.arrowSounds.first())
     }

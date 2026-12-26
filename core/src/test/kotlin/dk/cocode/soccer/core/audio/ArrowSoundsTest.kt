@@ -18,22 +18,15 @@ class ArrowSoundsTest {
     @Test
     fun twoButtonsSwapTheirSoundsAndACopySoundsLikeItsButton() {
         assertEquals(listOf(BREEZE, HUM, WAVES, CHIRR), own.all())
-        val swapped = own.next(Arrow.UP)
+        val swapped = own.swapped(Arrow.UP, Arrow.DOWN)
         assertEquals(listOf(HUM, BREEZE, WAVES, CHIRR), swapped.all())
         assertEquals(HUM, swapped.of(Arrow.UP_COPY))
         assertEquals(listOf(NOTE, NOTE), listOf(Arrow.SHOT, Arrow.SHOT_COPY).map(swapped::of))
     }
 
     @Test
-    fun aButtonStepsThroughEverySoundAndNoTwoEverShareOne() {
-        val steps = generateSequence(own) { it.next(Arrow.RIGHT) }.take(5).toList()
-        assertEquals(listOf(CHIRR, BREEZE, HUM, WAVES, CHIRR), steps.map { it.of(Arrow.RIGHT) })
-        for (s in steps) assertEquals(own.all().toSet(), s.all().toSet())
-    }
-
-    @Test
     fun theyAreKeptAsALineAndOneThatCannotBeReadIsTheFirstSounds() {
-        val swapped = own.next(Arrow.LEFT)
+        val swapped = own.swapped(Arrow.LEFT, Arrow.UP)
         assertEquals(swapped, ArrowSounds.decode(swapped.encode()))
         for (line in listOf(null, "", "BREEZE HUM WAVES", "HUM HUM WAVES CHIRR", "BREEZE HUM WAVES CHIRR HUM", "BREEZE HUM WAVES NOTE")) assertEquals(own, ArrowSounds.decode(line))
     }
