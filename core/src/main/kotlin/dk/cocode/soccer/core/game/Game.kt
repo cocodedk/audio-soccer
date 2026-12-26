@@ -30,6 +30,7 @@ class Game(
     private val onLevelDone: (LevelResult) -> Unit,
     private val records: Records, // the player's, as the level starts
     private val sides: Sides, // in the matches with an opponent
+    private val hush: () -> Unit, // stops the voice: what it says is for the one the player was until now (#182)
     private val onWon: () -> Unit, // a round was won: the shell plays the fanfare
 ) {
     var level = 0
@@ -58,7 +59,7 @@ class Game(
     private var clock = false // the round clock starts at the first arrow press (or kick)
 
     private fun whereLine() =
-        if (afterGoal) timeLeft(stats.time, strings) else whereLine(level, round, stats, whereText(checkNotNull(world), strings), strings)
+        if (afterGoal) standing(level, stats, strings) else whereLine(level, round, stats, whereText(checkNotNull(world), strings), strings)
 
     private val afterGoal: Boolean get() = phase == Phase.BETWEEN && closed.size < round // in the match, whose round goes on
 
@@ -100,7 +101,7 @@ class Game(
     private fun goal(mine: Boolean) {
         if (!levelSpec(level).match) return endRound(Ending.SUCCESS, strings.goal)
         if (mine) stats.goals += 1 else stats.conceded += 1
-        breather(goalLine(level, stats, mine, strings), won = mine)
+        breather(if (mine) strings.goal else strings.conceded, won = mine)
     }
 
     private fun finishLevel() {
@@ -119,18 +120,18 @@ class Game(
         say(wideLine(e, strings))
     }
 
-    // dir: the direction held this step (a kick records whether it angled left or right).
-    private fun onEvent(e: Event, dir: Vec) {
+    private fun onEvent(e: Event, dir: Vec) { // dir: the direction held this step (a kick records whether it angled left or right)
         settleKick(stats.shots, e)
         when (e) {
             is Event.Take ->
                 if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
-                else say(Line(strings.gotBall, key = "got", gapMs = 1500))
+                else say(gotLine(levelSpec(level).duel, strings))
             is Event.Kick -> stats.kicked(kickRecord(e, dir))
             is Event.Bump -> stats.bumps += 1
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
             is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
+            is Event.Change -> hush()
             is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outText(level, stats, e, it, strings)) }
             else -> Unit
         }
@@ -164,7 +165,7 @@ class Game(
             wait -= frame
             if (wait <= 0) when {
                 afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
-                afterGoal -> kickOff(setupRound(level, rand, checkNotNull(world).ball.x > PITCH_L, sides.size).toWorld(), timeLeft(stats.time, strings))
+                afterGoal -> kickOff(setupRound(level, rand, checkNotNull(world).ball.x > PITCH_L, sides.size).toWorld(), standing(level, stats, strings))
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
             }

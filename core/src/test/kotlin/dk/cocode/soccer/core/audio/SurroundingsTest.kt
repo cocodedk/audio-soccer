@@ -49,15 +49,16 @@ class SurroundingsTest {
     }
 
     @Test
-    fun onlyABallThatWouldBeTheOpponentsIsHeard() {
+    fun whoeverHasTheBallIsHeardNearTheEdgeButNotAKickOrAKeeper() {
         val at = Vec(30.0, 1.0)
         fun quiet(change: World.() -> Unit) = notes(match(at).apply(change)).isEmpty()
         assertTrue(!quiet { hasBall = false }, "the player's own, rolling free")
-        assertTrue(quiet { hasBall = false; lastOurs = false })
+        assertTrue(!quiet { hasBall = false; lastOurs = false }, "the opponents', lying there")
         assertTrue(quiet { hasBall = false; ballVel = Vec(14.0, 0.0) }, "a kick")
-        assertTrue(quiet { hasBall = false; mates = listOf(Mate(at, seeded(1)).also { it.hasBall = true }) })
+        assertTrue(!quiet { hasBall = false; mates = listOf(Mate(at, seeded(1)).also { it.hasBall = true }) })
         assertTrue(quiet { hasBall = false; checkNotNull(keeper).goalKick(this) }, "a keeper has it")
         assertTrue(quiet { ownKeeper = null }, "a level with boards")
+        assertTrue(quiet { ball = Vec(1.0, 15.0); hasBall = false; lastOurs = false }, "the opponents' before the player's goal")
     }
 
     private fun dings(vararg ahead: Double, aside: Double = 1.0): Int {

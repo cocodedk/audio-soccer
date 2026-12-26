@@ -19,7 +19,7 @@ private const val CLEAR_OF = 0.7 // m in front or behind from which one has pass
 private const val ASIDE = 4.0 // m: one who passes further to the side than this is not heard
 
 // What the player is near in a match with an opponent (the tester, #159, #160): a soft note that repeats while the ball is close to
-// going out for the opponents, and a small ding as the player passes an opponent or is passed. play is the soundscape's: a sound,
+// going out, whoever has it or had it last (#183), and a small ding as the player passes an opponent or is passed. play is the soundscape's: a sound,
 // and where.
 internal class Surroundings(private val play: (Sound, World, Vec) -> Unit) {
     private var wait = 0.0 // seconds to the next note
@@ -54,12 +54,14 @@ internal class Surroundings(private val play: (Sound, World, Vec) -> Unit) {
         play(Sound.EDGE, w, out)
     }
 
-    // The place within EDGE m where the ball would go out for the opponents, on a side line or an end line, but not in the goal the
-    // player attacks; null when there is none.
+    // The place within EDGE m where the ball would go out, on a side line or an end line, but not in a goal, unless it is the player's own
+    // and their side has the ball; null when there is none.
     private fun nearOut(w: World): Vec? {
-        if (!w.goesOut || !w.lastOurs || w.mateHasBall || w.keeperHolds || w.flying) return null
+        if (!w.goesOut || w.keeperHolds || w.flying) return null
         val b = w.ball
-        val end = Vec(PITCH_L, b.y).takeIf { lineOutcome(b.y) == LineOutcome.WALL }
-        return listOfNotNull(Vec(b.x, 0.0), Vec(b.x, PITCH_W), Vec(0.0, b.y), end).minBy { dist(it, b) }.takeIf { dist(it, b) < EDGE }
+        val beside = lineOutcome(b.y) == LineOutcome.WALL
+        val ownEnd = Vec(0.0, b.y).takeIf { beside || w.lastOurs }
+        val end = Vec(PITCH_L, b.y).takeIf { beside }
+        return listOfNotNull(Vec(b.x, 0.0), Vec(b.x, PITCH_W), ownEnd, end).minBy { dist(it, b) }.takeIf { dist(it, b) < EDGE }
     }
 }

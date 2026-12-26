@@ -72,7 +72,7 @@ internal fun outText(level: Int, stats: RoundStats, e: Event.Out, w: World, s: G
         e.ours -> s.whereGuide(guideText(w.player, s, w.ball))
         else -> blockText(w, s)
     }
-    return listOfNotNull(outLine(e, crosses, s), countLine(level, stats, s), timeLeft(stats.time, s), guide).joinToString(" ")
+    return listOfNotNull(outLine(e, crosses, s), standing(level, stats, s), guide).joinToString(" ")
 }
 
 internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {

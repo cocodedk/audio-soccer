@@ -37,12 +37,13 @@ class DuelTest {
     @Test
     fun bothSidesGoalsCountAndTheOneWhoConcededStarts() {
         score(mine = true)
-        assertEquals("Goal! You 1, opponent 0.", h.texts().last())
+        assertEquals("Goal!", h.texts().last())
         assertEquals(1, h.wins)
         h.nextRound()
+        assertEquals("You 1, opponent 0. 5 minutes left.", h.texts().last())
         assertTrue(!h.world.hasBall && h.world.rivals.single().hasBall)
         score(mine = false)
-        assertEquals("Goal for your opponent! You 1, opponent 1.", h.texts().last())
+        assertEquals("Goal for your opponent!", h.texts().last())
         assertEquals(1, h.wins) // no fanfare for his
         h.nextRound()
         assertTrue(h.world.hasBall && !h.world.rivals.single().hasBall)
@@ -64,7 +65,7 @@ class DuelTest {
         assertEquals(listOf("Match over. You won 2 to 1.", "Match over. A draw, 1 to 1.", "Match over. You lost 0 to 1."), over(Lang.EN))
         assertEquals(listOf("شما ۲ بر ۱ بردید.", "۱ بر ۱ مساوی شد.", "شما ۰ بر ۱ باختید.").map { "مسابقه تمام شد. $it" }, over(Lang.FA))
         val fa = gameStrings(Lang.FA)
-        assertEquals("گل برای حریف! شما ۰، حریف ۱.", goalLine(DUEL_LEVEL, RoundStats(0.0, false, conceded = 1), mine = false, fa))
+        assertEquals("شما ۰، حریف ۱. ${timeLeft(0.0, fa)}", standing(DUEL_LEVEL, RoundStats(0.0, false, conceded = 1), fa))
         assertEquals("حریف ساعت ۳.", fa.whereRival("ساعت 3"))
     }
 

@@ -24,7 +24,8 @@ class GameHarness(seed: Int = 1, lang: Lang = Lang.EN, records: Records = Record
     val said = mutableListOf<Line>()
     val done = mutableListOf<LevelResult>()
     var wins = 0 // rounds won
-    val game = Game(seeded(seed), strings, { said += it }, { done += it }, records, Sides(strength, size)) { wins += 1 }
+    var hushed = 0 // lines said before the voice was last stopped
+    val game = Game(seeded(seed), strings, { said += it }, { done += it }, records, Sides(strength, size), { hushed = said.size }) { wins += 1 }
     val world: World get() = checkNotNull(game.world)
 
     fun texts() = said.map { it.text }

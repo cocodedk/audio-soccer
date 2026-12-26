@@ -116,7 +116,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
 // Right is held (Up and Down are ignored). Aim help acts only when that line already crosses the goal line
 // within the mouth +- AIM_MARGIN: it is then corrected to cross no further than AIM_INSIDE_POST inside
 // the nearer post. Everywhere else, lining up with the goal is the player's job. Any ball you have
-// (within LOSE_DIST) can be kicked.
+// (within LOSE_DIST) can be kicked, and one that passes by (passesBy).
 fun kickDir(b: Vec, dir: Vec): Vec {
     val a = sign(dir.y) * KICK_ANGLE
     var dx = cos(a)
@@ -131,14 +131,19 @@ fun kickDir(b: Vec, dir: Vec): Vec {
     return Vec(dx / len, dy / len)
 }
 
+// In the matches with an opponent a ball too fast to take can be kicked as it passes within reach (the tester, #185), but not a
+// shot of the player's side, nor the player's own pass in the full match.
+private fun World.passesBy() = goesOut && flying && rest == 0.0 && dist(player, ball) < reach && !(lastOurs && (shot || control?.passing == true))
+
 fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
-    if (!w.hasBall) {
+    if (!w.hasBall && !w.passesBy()) {
         events.add(Event.NoKick)
         return false
     }
     val to = w.cross ?: w.control?.receiver(w, dir)
     w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir))
     w.shot = to == null || w.cross != null
+    w.lastOurs = true
     w.control?.passing = to != null
     w.hasBall = false
     events.add(Event.Kick(w.ball.x, w.ball.y))

@@ -30,19 +30,19 @@ class MatchTest {
         val before = h.world
         assertNotNull(before.keeper)
         score()
-        assertEquals("Goal! So far 1 goal.", h.texts().last())
+        assertEquals("Goal!", h.texts().last())
         assertEquals(Phase.BETWEEN, h.game.phase)
         assertEquals(1, h.wins)
         h.nextRound()
         assertEquals(Phase.PLAY, h.game.phase)
         assertNotSame(before, h.world)
         assertTrue(h.world.hasBall && h.world.player.x < 30)
-        assertEquals("4 minutes 30 seconds left.", h.texts().last())
+        assertEquals("So far 1 goal. 4 minutes 30 seconds left.", h.texts().last())
         val time = h.game.time
         h.tick(5.0)
         assertEquals(time, h.game.time)
         score()
-        assertEquals("Goal! So far 2 goals.", h.texts().last())
+        assertEquals("Goal!", h.texts().last())
         assertTrue(h.game.rounds.isEmpty() && h.done.isEmpty())
     }
 
@@ -70,20 +70,20 @@ class MatchTest {
         score()
         h.game.stats.time = MATCH_SECONDS
         h.nextRound()
-        assertEquals(listOf("Goal! So far 1 goal.", "Time is up."), h.texts().takeLast(2))
+        assertEquals(listOf("Goal!", "Time is up."), h.texts().takeLast(2))
         h.nextRound()
         assertEquals(1, h.done.single().rounds.single().goals)
     }
 
     @Test
-    fun theWhereLineSaysTheGoalsAndTheTimeAndAPauseAfterAGoalTheTime() {
+    fun theWhereLineSaysTheGoalsAndTheTimeAlsoAfterAPauseThatFollowsAGoal() {
         h.game.startLevel(MATCH_LEVEL)
         h.game.action(Action.WHERE)
         assertTrue(h.texts().last().startsWith("So far no goals. 5 minutes left. "), h.texts().last())
         score()
         h.game.pause()
         h.game.resume()
-        assertEquals("5 minutes left.", h.texts().last())
+        assertEquals("So far 1 goal. 5 minutes left.", h.texts().last())
         h.game.action(Action.KICK) // nothing to kick in the pause after a goal
         assertEquals(Phase.BETWEEN, h.game.phase)
         h.game.action(Action.GIVE_UP) // but the match can be given up in it
