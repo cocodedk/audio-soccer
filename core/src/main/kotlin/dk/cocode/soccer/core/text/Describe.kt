@@ -7,10 +7,9 @@ import dk.cocode.soccer.core.sim.DRIBBLE_DIST
 import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.GoalSide
 import dk.cocode.soccer.core.sim.KICK_ANGLE
-import dk.cocode.soccer.core.sim.KICK_SPEED
 import dk.cocode.soccer.core.sim.PITCH_L
 import dk.cocode.soccer.core.sim.PITCH_W
-import dk.cocode.soccer.core.sim.TAKE_MAX_SPEED
+import dk.cocode.soccer.core.sim.SHOT_RANGE
 import dk.cocode.soccer.core.sim.THIRD
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
@@ -19,7 +18,6 @@ import dk.cocode.soccer.core.sim.crossingY
 import dk.cocode.soccer.core.sim.dist
 import dk.cocode.soccer.core.sim.goalSide
 import dk.cocode.soccer.core.sim.nearestOnRun
-import dk.cocode.soccer.core.sim.rollDistance
 import dk.cocode.soccer.core.sim.roundHalfUp
 import kotlin.math.PI
 import kotlin.math.abs
@@ -29,10 +27,6 @@ import kotlin.math.max
 
 // Pure text descriptions: clock positions, thirds, where-am-I, the goal guide. From prototype/js/describe.js. No audio.
 // The words come from GameStrings, so every function takes the strings of the language to speak.
-
-// How far a kick reaches the goal line with the speed of a real shot (it slows to a pass below TAKE_MAX_SPEED):
-// about 24 m. Further out the goal is too far to shoot at.
-val SHOT_RANGE = rollDistance(KICK_SPEED, TAKE_MAX_SPEED)
 
 // 12 o'clock = toward the goal you attack (+x), 3 = your right (+y), 6 = behind, 9 = your left.
 fun clockHour(ahead: Double, right: Double): Int {
@@ -62,6 +56,9 @@ fun sideText(y: Double, s: GameStrings): String = when {
     else -> s.sideCentre
 }
 
+private const val MATES_NAMED = 1 // the nearest, of the many in the full match (#152)
+private const val RIVALS_NAMED = 2
+
 // "Middle third, by the left board. Ball 2 o'clock, 3 metres. Goal, 23 metres, slightly right."
 // The goal part is guideText: it names the direction in words, which is what lining up needs.
 fun whereText(w: World, s: GameStrings): String {
@@ -72,9 +69,13 @@ fun whereText(w: World, s: GameStrings): String {
         s.whereBall(clockTo(p, w.ball, s)),
         s.whereGuide(guideText(p, s, from)),
         w.keeper?.let { s.whereKeeper(clockTo(p, it.pos, s)) },
-    ) + w.mates.map { s.whereMate(clockTo(p, it.pos, s)) } + w.rivals.map { s.whereRival(clockTo(p, it.pos, s)) }
+    ) + w.mates.map { it.pos }.nearest(p, MATES_NAMED).map { s.whereMate(clockTo(p, it, s)) } +
+        w.rivals.map { it.pos }.nearest(p, RIVALS_NAMED).map { s.whereRival(clockTo(p, it, s)) }
     return places.joinToString(" ")
 }
+
+// The n nearest to p, or, when there are no more than that, all as they are.
+private fun List<Vec>.nearest(p: Vec, n: Int) = if (size <= n) this else sortedBy { dist(p, it) }.take(n)
 
 // What the goal part of W says, judged by the kick itself: "straight ahead" only when a straight kick would score
 // (with aim help), "slightly left/right" only when the 15 degree kick toward the goal would, otherwise the side and

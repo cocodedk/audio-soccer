@@ -44,9 +44,10 @@ class RoundLog {
     private fun tenth(v: Double) = if (v < 0) "-${tenths(-v)}" else tenths(v)
 }
 
-// What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match" (or "one against one", "two against two"), in English whatever the game speaks.
+// What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match" (or "one against one", "two against two", "full match"), in English whatever the game speaks.
 fun roundTitle(level: Int, round: Int): String = when {
     isDrill(level) -> "stage ${stageOf(level)}"
+    levelSpec(level).full -> "full match"
     levelSpec(level).team -> "two against two"
     levelSpec(level).duel -> "one against one"
     levelSpec(level).match -> "match"

@@ -295,6 +295,17 @@ replaces the earlier rule that TalkBack always stays on.
   when he is nearer to it than the player. The nearer opponent goes for the ball while the other waits for a pass, which the one
   with the ball gives half the time when he is pressed. The teammate steps like the player. When he gets the ball only the voice
   says so: any sound there was taken for the opponent's (the tester, 2026-12-25, #148).
+- **The full match** (#152; the last part of #103): 3, 5, 7, 9 or 11 players on each side, the goalkeeper counted, as many as the
+  player chooses in Settings; it starts at five. Everybody has a place in the team, in lines from the back to the front, and the whole
+  team moves along with the ball, so they are spread over the pitch. The player is always the one of their side who plays the ball: when
+  a teammate gets it, or is at least 2 m nearer to it, the player becomes that teammate and a short sound of two rising notes says so.
+  Nobody changes while a kick is on its way or a keeper has the ball, and not twice within a second. A kick with Left or Right held
+  goes to the freest teammate on that side within 25 m, unless it is a shot at the goal, and a free teammate calls "Here, left!" now and
+  then. Of the opponents the nearest who is not yet passed goes for the ball. The one with the ball passes when he is pressed, seven times
+  in ten, to the one with the most room, or shoots when he is within 16 m of the goal. So that it does not sound crowded (#167), only the steps
+  of the nearest three within 10 m are heard, and of whoever has the ball; only the opponent nearest to the ball dings in passing; and
+  "where am I" names the two nearest opponents and the nearest teammate. In simulated matches at five a side both sides score about
+  the same, and the player becomes another one 11 times a minute.
 - **The edge and the opponents near by** (the tester, 2026-12-25, #159, #160), in the same two matches: while a ball that would be the
   opponents' is within 5 m of going out, a soft sinking note repeats from that side, quicker the nearer: twice a second at first, ten
   times a second on the line, with hardly a gap (the tester, 2026-12-25, #172). In front of the goal it is quiet: that is a chance. A small rising ding says that the player and an opponent within

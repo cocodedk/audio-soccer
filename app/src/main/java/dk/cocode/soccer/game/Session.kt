@@ -79,7 +79,7 @@ class Session(
 
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
-    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones, rival::strength)
+    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones, rival::sides)
     private val arranger = Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) }
     private val fingers = Fingers(stage, run, reader, nowMs, ::home, arranger)
     private val mutableAwake = MutableStateFlow(false)

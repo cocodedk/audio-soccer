@@ -8,7 +8,7 @@ import dk.cocode.soccer.core.sim.arrows
 import dk.cocode.soccer.core.sim.createWorld
 import dk.cocode.soccer.core.sim.goalSide
 import dk.cocode.soccer.core.sim.step
-import dk.cocode.soccer.core.text.SHOT_RANGE
+import dk.cocode.soccer.core.sim.SHOT_RANGE
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

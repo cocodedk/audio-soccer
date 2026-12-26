@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.sim.SHOT_RANGE
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.createWorld
 import org.junit.jupiter.api.Assertions.assertEquals

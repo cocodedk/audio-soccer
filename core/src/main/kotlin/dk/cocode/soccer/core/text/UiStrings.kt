@@ -22,6 +22,7 @@ interface UiStrings {
     val match: String // the Home item that starts the match
     val duel: String // the Home item that starts the one-against-one match
     val team: String // and the two-against-two (#129)
+    fun full(size: Int): String // and the full match, with so many on each side (#152)
     val speedDrill: String // the Home item that opens the drill's stages
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String
@@ -51,6 +52,7 @@ interface UiStrings {
     fun sound(headphones: Boolean): String // the Settings item: the game's sounds made for the speaker or for headphones
     fun rollingBall(sound: BallSound): String // the Settings item: what a rolling ball sounds like (#87)
     fun opponent(strength: Strength): String // the Settings item: how strong he is, one against one (#127)
+    fun teamSize(size: Int): String // and the one for how many are on each side in the full match (#152)
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

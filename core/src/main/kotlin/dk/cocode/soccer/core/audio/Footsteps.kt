@@ -32,8 +32,9 @@ internal class Footsteps(private val sink: SoundSink, private val spatial: (Soun
             if (keeper?.moving == true) theirs(keeper, Sound.KEEPER_STEP, KEEPER_STEP_EVERY, keeper.pos, false, w, dt)
             return
         }
-        for (r in w.rivals) if (r.moving) theirs(r, Sound.RIVAL_STEP, RIVAL_STEP_EVERY, r.pos, isBehind(w, r.pos), w, dt)
-        for (m in w.mates) if (m.moving) theirs(m, Sound.STEP, MATE_STEP_EVERY, m.pos, isBehind(w, m.pos), w, dt)
+        val (rivals, mates) = heard(w)
+        for (r in rivals) if (r.moving) theirs(r, Sound.RIVAL_STEP, RIVAL_STEP_EVERY, r.pos, isBehind(w, r.pos), w, dt)
+        for (m in mates) if (m.moving) theirs(m, Sound.STEP, MATE_STEP_EVERY, m.pos, isBehind(w, m.pos), w, dt)
         keeper?.let { out(it, Sound.RIVAL_STEP, w, dt) }
         w.ownKeeper?.let { out(it, Sound.STEP, w, dt) }
     }

@@ -43,9 +43,9 @@ class MenuItemsTest {
     fun homeHasTheLevelsTheMatchTheDrillThenLearnHelpAndSettings() {
         val o = options(Screen.Home)
         val levels = ui.levelNames.mapIndexed { i, name -> "${i + 1} $name" } // what levelLabel made of each
-        assertEquals(levels + listOf("14 ${ui.match}", ui.duel, ui.team, ui.speedDrill, ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
-        assertEquals(listOf("level 1", "level 2", "level 3", "level 14", "level 15", "level 16"), (0..5).map { choose(Screen.Home, it) })
-        assertEquals(listOf("open Drill", "open Learn", "open Help", "open Settings"), (6..9).map { choose(Screen.Home, it) })
+        assertEquals(levels + listOf("14 ${ui.match}", ui.duel, ui.team, ui.full(5), ui.speedDrill, ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
+        assertEquals(listOf("level 1", "level 2", "level 3", "level 14", "level 15", "level 16", "level 17"), (0..6).map { choose(Screen.Home, it) })
+        assertEquals(listOf("open Drill", "open Learn", "open Help", "open Settings"), (7..10).map { choose(Screen.Home, it) })
     }
 
     @Test
@@ -57,7 +57,7 @@ class MenuItemsTest {
 
     @Test
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
-        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", "Arrow buttons: off", "Opponents: medium", ui.backToMenu)
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", "Arrow buttons: off", "Opponents: medium", ui.teamSize(5), ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
         assertEquals(listOf("language", "engine", "said", "said", "said", "said", "open HeadphoneCheck"), (0..6).map { choose(Screen.Settings, it) }) // Sound turned on the check
         assertEquals(true, choices.voice.headphones)
@@ -144,7 +144,7 @@ class MenuItemsTest {
         assertEquals(ui.headphoneCheck, options(Screen.Settings)[6].text)
         assertEquals("open HeadphoneCheck", choose(Screen.Settings, 6))
         assertEquals(ui.backToMenu, options(Screen.Settings).last().text)
-        assertEquals("home", choose(Screen.Settings, 9))
+        assertEquals("home", choose(Screen.Settings, 10))
         assertTrue(options(Screen.PausedSettings).none { it.text == ui.headphoneCheck })
         assertEquals("home", choose(Screen.HeadphoneCheck, 0))
     }

@@ -2,7 +2,6 @@ package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.PITCH_L
-import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.kickRecord
@@ -30,7 +29,7 @@ class Game(
     private val say: (Line) -> Unit,
     private val onLevelDone: (LevelResult) -> Unit,
     private val records: Records, // the player's, as the level starts
-    private val strength: Strength, // of the opponent, one against one
+    private val sides: Sides, // in the matches with an opponent
     private val onWon: () -> Unit, // a round was won: the shell plays the fanfare
 ) {
     var level = 0
@@ -65,13 +64,13 @@ class Game(
 
     private fun nextRound() {
         round += 1
-        val setup = setupRound(level, rand)
+        val setup = setupRound(level, rand, size = sides.size)
         stats = newStats(setup)
-        kickOff(setup.toWorld(), startLine(level, round, strings))
+        kickOff(setup.toWorld(), startLine(level, round, strings, sides.size))
     }
 
     private fun kickOff(start: World, text: String) {
-        world = start.also { w -> w.rivals.forEach { it.strength = strength } }
+        world = start.also { w -> w.rivals.forEach { it.strength = sides.strength } }
         phase = Phase.PLAY
         clock = false
         kickQueued = false
@@ -165,7 +164,7 @@ class Game(
             wait -= frame
             if (wait <= 0) when {
                 afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
-                afterGoal -> kickOff(setupRound(level, rand, rivalStarts = checkNotNull(world).ball.x > PITCH_L).toWorld(), timeLeft(stats.time, strings))
+                afterGoal -> kickOff(setupRound(level, rand, checkNotNull(world).ball.x > PITCH_L, sides.size).toWorld(), timeLeft(stats.time, strings))
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
             }

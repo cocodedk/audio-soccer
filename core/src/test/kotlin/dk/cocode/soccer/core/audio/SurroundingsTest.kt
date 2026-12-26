@@ -1,7 +1,9 @@
 package dk.cocode.soccer.core.audio
 
 import dk.cocode.soccer.core.game.duelSetup
+import dk.cocode.soccer.core.game.fullSetup
 import dk.cocode.soccer.core.game.toWorld
+import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.Mate
 import dk.cocode.soccer.core.sim.PITCH_L
 import dk.cocode.soccer.core.sim.PITCH_W
@@ -88,5 +90,26 @@ class SurroundingsTest {
             scape.reset(1) // as Round.resume does
         }
         assertEquals(1, sink.of(Sound.PASSED).size)
+    }
+
+    @Test
+    fun inTheFullMatchOnlyTheOneNearestToTheBallIsHeardPassing() {
+        fun dings(events: List<Event> = emptyList(), who: Int = 0): Int {
+            val w = fullSetup(5, rivalStarts = false, seeded(1)).toWorld()
+            w.player = Vec(30.0, 15.0)
+            w.ball = Vec(32.0, 15.0)
+            w.rivals.forEachIndexed { i, it -> it.pos = Vec(50.0, 5.0 * i) }
+            w.rivals[0].pos = Vec(32.0, 15.0)
+            w.rivals[1].pos = Vec(32.0, 17.0)
+            sink.plays.clear()
+            sink.run(scape, w, 0.05)
+            w.rivals[who].pos = Vec(28.0, 15.0)
+            w.ball = w.rivals[0].pos
+            sink.run(scape, w, 0.01, events = events)
+            return sink.of(Sound.PASSED).size
+        }
+        assertEquals(1, dings())
+        assertEquals(0, dings(who = 1), "not the nearest to the ball")
+        assertEquals(0, dings(listOf(Event.Change(35.0, 15.0))), "the player is another one now")
     }
 }

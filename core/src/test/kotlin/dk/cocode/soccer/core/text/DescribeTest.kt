@@ -6,6 +6,7 @@ import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.KICK_ANGLE
 import dk.cocode.soccer.core.sim.KICK_SPEED
 import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.SHOT_RANGE
 import dk.cocode.soccer.core.sim.TAKE_MAX_SPEED
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.aimedIn
