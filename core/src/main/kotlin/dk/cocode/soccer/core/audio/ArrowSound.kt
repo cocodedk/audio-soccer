@@ -1,7 +1,5 @@
 package dk.cocode.soccer.core.audio
 
-import kotlin.math.PI
-import kotlin.math.sin
 import kotlin.random.Random
 
 private const val RAMP_SECONDS = 0.05 // at once to the ear, with no click
@@ -22,21 +20,12 @@ private const val NOTE = 0.055 // but this one is louder than the others (the te
 internal class ArrowSound(rng: Random, private val tone: ArrowTone, pan: Double) : Bed(rng, if (tone == ArrowTone.NOTE) SHOT_RAMP_SECONDS else RAMP_SECONDS, pan) {
     private val breeze = Biquad(FilterType.BANDPASS, 3300.0, 0.8)
     private val water = Biquad(FilterType.BANDPASS, 620.0, 1.2)
-    private var n = 0
 
-    private fun wave(hz: Double) = sin(2 * PI * hz * n / SAMPLE_RATE)
-
-    // Swells between 1 - 2 * depth and 1, so many times a second.
-    private fun swell(hz: Double, depth: Double) = 1 - depth + depth * wave(hz)
-
-    override fun sample(): Double {
-        n++
-        return when (tone) {
-            ArrowTone.BREEZE -> BREEZE * breeze.process(rng.noise()) * swell(1.3, 0.25)
-            ArrowTone.HUM -> HUM * (wave(294.0) + 0.9 * wave(588.0) + 0.6 * wave(882.0)) * swell(9.0, 0.3)
-            ArrowTone.WAVES -> WAVES * water.process(rng.noise()) * swell(3.5, 0.4)
-            ArrowTone.CHIRR -> CHIRR * (wave(1960.0) + 0.5 * wave(2450.0)) * swell(16.0, 0.45)
-            ArrowTone.NOTE -> NOTE * wave(1175.0) * swell(2.0, 0.1)
-        }
+    override fun sample(): Double = when (tone) {
+        ArrowTone.BREEZE -> BREEZE * breeze.process(rng.noise()) * swell(1.3, 0.25)
+        ArrowTone.HUM -> HUM * (wave(294.0) + 0.9 * wave(588.0) + 0.6 * wave(882.0)) * swell(9.0, 0.3)
+        ArrowTone.WAVES -> WAVES * water.process(rng.noise()) * swell(3.5, 0.4)
+        ArrowTone.CHIRR -> CHIRR * (wave(1960.0) + 0.5 * wave(2450.0)) * swell(16.0, 0.45)
+        ArrowTone.NOTE -> NOTE * wave(1175.0) * swell(2.0, 0.1)
     }
 }

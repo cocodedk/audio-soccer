@@ -50,8 +50,8 @@ class FullSimTest {
         return when {
             w.ball.x > 50 -> kick(SideWord.RIGHT) // across the keeper
             free != null && w.rivals.any { dist(it.pos, w.player) < 4 } -> kick(free)
-            w.ball.y < 12.2 -> dirOf.getValue(SideWord.RIGHT)
-            w.ball.y > 13.8 -> dirOf.getValue(SideWord.LEFT)
+            w.player.y < 12.2 -> dirOf.getValue(SideWord.RIGHT)
+            w.player.y > 13.8 -> dirOf.getValue(SideWord.LEFT)
             else -> dirOf.getValue(SideWord.AHEAD)
         }
     }

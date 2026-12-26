@@ -39,6 +39,12 @@ class RecordingSink : SoundSink {
 
     var rollEnds = 0
 
+    val comings = mutableListOf<Map<Coming, Double>>()
+
+    override fun coming(levels: Map<Coming, Double>) {
+        comings += levels
+    }
+
     override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
         rolls += Rolled(sound, gain, behind, pan)
     }

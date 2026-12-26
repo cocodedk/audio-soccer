@@ -45,7 +45,7 @@ internal class ScreenSound(
     fun previewBall() {
         val scape = Soundscape(sink, ballSound)
         val world = World(LISTENER, Vec(LISTENER.x + SPOT, LISTENER.y), ballVel = Vec(ROLL_SPEED, 0.0))
-        listen({ scape.update(world, it, emptyList()) }, scape::endRoll)
+        listen({ scape.update(world, it, emptyList()) }, scape::hush)
     }
 
     // An arrow button (#166), as if a finger held it.

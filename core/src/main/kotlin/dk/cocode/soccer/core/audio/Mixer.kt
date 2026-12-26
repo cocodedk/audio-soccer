@@ -21,6 +21,7 @@ private sealed interface Command {
     class SetHeld(val held: Set<Arrow>) : Command
     class SetArrowSounds(val sounds: ArrowSounds) : Command
     data object EndRoll : Command
+    class SetComing(val levels: Map<Coming, Double>) : Command
     class SetRoll(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double) : Command
 }
 
@@ -42,6 +43,7 @@ class Mixer(seed: Long) : SoundSink {
     private val held = arrayOfNulls<ArrowSound>(Arrow.entries.size) // by the arrow's ordinal
     private var arrowSounds = ArrowSounds()
     private var roll: Roll? = null
+    private val coming = ComingSounds(rng, voices)
 
     internal val voiceCount get() = voices.size
 
@@ -73,6 +75,8 @@ class Mixer(seed: Long) : SoundSink {
     }
 
     override fun endRoll() = push(Command.EndRoll)
+
+    override fun coming(levels: Map<Coming, Double>) = push(Command.SetComing(levels))
 
     private fun push(command: Command) {
         while (true) {
@@ -114,6 +118,7 @@ class Mixer(seed: Long) : SoundSink {
                 is Command.SetArrowSounds -> arrowSounds = c.sounds
                 is Command.SetRoll -> setRoll(c)
                 Command.EndRoll -> stopRoll()
+                is Command.SetComing -> coming.set(c.levels, ::panned)
             }
         }
     }
@@ -123,6 +128,7 @@ class Mixer(seed: Long) : SoundSink {
         crowd = null
         roll = null
         held.fill(null)
+        coming.clear()
         for (i in voices.indices) voices[i].fadeOut()
     }
 
@@ -158,15 +164,8 @@ class Mixer(seed: Long) : SoundSink {
     // The sound of a button let go ramps down and ends itself; one held anew starts its own voice; one still held goes on.
     private fun setHeld(now: Set<Arrow>) {
         for (a in Arrow.entries) {
-            val s = held[a.ordinal]
-            if (s != null && a !in now) {
-                s.ramp(0.0)
-                held[a.ordinal] = null
-            } else if (s == null && a in now) {
-                val new = ArrowSound(Random(rng.nextLong()), arrowSounds.of(a), panned(a.right * ARROW_SIDE_PAN))
-                held[a.ordinal] = new
-                voices += new
-                new.ramp(1.0)
+            voices.keep(held, a.ordinal, a in now) {
+                ArrowSound(Random(rng.nextLong()), arrowSounds.of(a), panned(a.right * ARROW_SIDE_PAN)).also { it.ramp(1.0) }
             }
         }
     }

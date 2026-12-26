@@ -307,6 +307,10 @@ replaces the earlier rule that TalkBack always stays on.
   of the nearest three within 10 m are heard, and of whoever has the ball; only the opponent nearest to the ball dings in passing; and
   "where am I" names the two nearest opponents and the nearest teammate. In simulated matches at five a side both sides score about
   the same, and the player becomes another one 11 times a minute.
+- **Who comes from the side** (the tester, 2026-12-25, #161), in the full match: a soft steady sound, in the manner of the arrow buttons',
+  while a player within 7 m comes toward the player from the left or the right, louder the nearer. There are four: a teammate's is a
+  hollow tone and an opponent's a rough breath, low from the left and high from the right, so they are told apart on the phone's speaker
+  too. Somebody mostly in front or behind is not heard this way. At five a side each of them sounds about a tenth of the time.
 - **The edge and the opponents near by** (the tester, 2026-12-25, #159, #160), in the same two matches: while the ball
   is within 5 m of going out, whoever has it, and also when it lies there (the tester, 2026-12-26, #183), a soft sinking note repeats from that side, quicker the nearer: twice a second at first, ten
   times a second on the line, with hardly a gap (the tester, 2026-12-25, #172). In front of the goal it is quiet: that is a chance. A small rising ding says that the player and an opponent within
