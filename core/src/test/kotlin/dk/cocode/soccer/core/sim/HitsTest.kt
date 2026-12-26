@@ -146,7 +146,7 @@ class HitsTest {
     fun aBallThatWentOutHitsNobody() {
         val w = shot()
         w.rivals = listOf(Rival(Vec(30.3, 29.5), Always(0.1)))
-        w.ball = Vec(30.0, 29.95)
+        w.ball = Vec(30.0, 30.05)
         w.ballVel = Vec(10.0, 10.0)
         val events = step(w, DT)
         assertTrue(events.has<Event.Out>() && !events.has<Event.Hit>())

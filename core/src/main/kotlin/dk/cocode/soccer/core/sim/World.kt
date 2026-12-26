@@ -39,6 +39,8 @@ class World(
 
     val crowded: Boolean get() = control != null // the full match, with more players than can be heard at once
     val goesOut: Boolean get() = ownKeeper != null // the ball, over a line, in the matches with an opponent; everywhere else it bounces
+    internal val over: Double get() = if (goesOut) BALL_RADIUS else 0.0 // m the middle of the ball is past a line when the ball is over it
+    internal val postTouch: Double get() = if (goesOut) POST_TOUCH else POST_TOLERANCE // m from the middle of a post where the ball touches it
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
     val mateHasBall: Boolean get() = mates.any { it.hasBall }
     val oursHaveBall: Boolean get() = hasBall || mateHasBall

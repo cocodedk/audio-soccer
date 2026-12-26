@@ -315,6 +315,9 @@ replaces the earlier rule that TalkBack always stays on.
   goal, instead of straight in front of the ball. When the ball is within 14 m of his goal he comes out only when that is better than
   staying: to an attacker when no defender is within 2.5 m of the attacker's way to the goal, and to a free ball when he is nearer to it
   than any attacker. He still misses as in the smaller matches, where he comes out whenever the ball is near.
+- **The ball's size** (the tester, 2026-12-25, #163): in the matches with an opponent the ball is 22 cm across, as a real football. It is
+  out, or a goal, only when all of it is over the line, and it touches a post, 12 cm thick, when its middle passes within 17 cm of it.
+  How near a ball hits a player or is saved by a keeper already counted the ball in. The levels are as before.
 - **The edge and the opponents near by** (the tester, 2026-12-25, #159, #160), in the same two matches: while the ball
   is within 5 m of going out, whoever has it, and also when it lies there (the tester, 2026-12-26, #183), a soft sinking note repeats from that side, quicker the nearer: twice a second at first, ten
   times a second on the line, with hardly a gap (the tester, 2026-12-25, #172). In front of the goal it is quiet: that is a chance. A small rising ding says that the player and an opponent within

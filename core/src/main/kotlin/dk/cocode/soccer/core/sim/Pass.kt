@@ -27,9 +27,11 @@ internal fun World.carry(at: Vec, way: Vec, speed: Double) {
     ballVel = Vec.ZERO.along(way, speed)
 }
 
-// The velocity of a shot at the goal on the line goalX.
-internal fun shotAt(ball: Vec, goalX: Double, rand: Random): Vec =
-    kicked(toward(ball, Vec(goalX, rand.nextDouble(POST_LEFT - SHOT_WIDE, POST_RIGHT + SHOT_WIDE))))
+// The velocity of a shot at the goal on the line goalX. A ball that lies on the line, its middle past it, is shot as if it lay before it.
+internal fun shotAt(ball: Vec, goalX: Double, rand: Random): Vec {
+    val from = if (ball.x in 0.0..PITCH_L) ball else Vec(clamp(ball.x, BALL_RADIUS, PITCH_L - BALL_RADIUS), ball.y)
+    return kicked(toward(from, Vec(goalX, rand.nextDouble(POST_LEFT - SHOT_WIDE, POST_RIGHT + SHOT_WIDE))))
+}
 
 // Where a teammate waits: ahead of the ball but no further than last, on the side of the pitch with more room, on the line of a
 // kick with Left or Right held. With no room ahead he keeps to the side, out of the way of a shot.
