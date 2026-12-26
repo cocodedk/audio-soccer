@@ -57,5 +57,8 @@ internal fun toward(from: Vec, to: Vec): Vec {
 // The point d metres from here in the unit direction way.
 internal fun Vec.along(way: Vec, d: Double) = Vec(x + way.x * d, y + way.y * d)
 
+// The point nearest to p on the way from a point in the unit direction way, no further along it than end.
+internal fun nearestOn(p: Vec, from: Vec, way: Vec, end: Double) = from.along(way, clamp((p.x - from.x) * way.x + (p.y - from.y) * way.y, 0.0, end))
+
 // The velocity of a ball kicked in the unit direction way.
 internal fun kicked(way: Vec) = Vec.ZERO.along(way, KICK_SPEED)

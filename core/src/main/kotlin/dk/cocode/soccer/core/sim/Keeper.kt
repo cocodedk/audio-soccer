@@ -102,8 +102,8 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
     }
 
     // He follows the ball's y (inside the band in front of the goal) at KEEPER_SPEED while the player dribbles, and at his dive speed
-    // from the moment a shot is kicked until the ball is saved, hits a post or stops.
-    private fun follow(w: World, most: Double) = slide(pos.x, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), 0.0, most)
+    // from the moment a shot is kicked until the ball is saved, hits a post or stops. y: where he goes instead, in the full match.
+    private fun follow(w: World, most: Double, y: Double = inBand(w.ball.y)) = slide(pos.x, y, 0.0, most)
 
     private fun slide(x: Double, y: Double, mostX: Double, mostY: Double) {
         val next = Vec(pos.x + clamp(x - pos.x, -mostX, mostX), pos.y + clamp(y - pos.y, -mostY, mostY))
@@ -125,11 +125,13 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
             rest > 0 -> moving = false
             atHim && isOut -> diveOut(w, draws, dt, events)
             atHim -> follow(w, most)
-            !w.shot && !ours && !w.flying && dist(w.ball, goal) < OUT_FROM -> comeOut(w, foeHas, draws, dt, events)
-            isOut -> slide(line, clamp(w.ball.y, KEEPER_MIN_Y, KEEPER_MAX_Y), OUT_SPEED * dt, KEEPER_SPEED * dt)
-            else -> follow(w, most)
+            !w.shot && !ours && !w.flying && dist(w.ball, goal) < OUT_FROM && shouldComeOut(w, own, goal, pos, foeHas) -> comeOut(w, foeHas, draws, dt, events)
+            isOut -> slide(line, place(w), OUT_SPEED * dt, KEEPER_SPEED * dt)
+            else -> follow(w, most, place(w))
         }
     }
+
+    private fun place(w: World) = if (w.crowded) bestPlace(w.ball, line) else inBand(w.ball.y)
 
     private fun keep(w: World, draws: Random, dt: Double, events: MutableList<Event>) {
         moving = false
