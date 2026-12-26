@@ -19,6 +19,17 @@ class KeeperSenseTest {
         assertTrue(bestPlace(Vec(line, 2.0), line) in POST_LEFT..GOAL.y, "between the posts, also for a ball on his line")
     }
 
+    @Test
+    fun atAShotFromTheSideHeStaysInFrontOfHisGoal() {
+        val w = attack(others = Vec(30.0, 5.0))
+        w.rivals[0].hasBall = false
+        w.ball = Vec(8.0, 3.0)
+        w.ballVel = Vec(-9.0, 12.0)
+        w.shot = true
+        repeat(20) { moveKeeper(w, 0.1, mutableListOf()) }
+        assertTrue(checkNotNull(w.ownKeeper).pos.y in POST_LEFT..GOAL.y, "between the posts, not beside them")
+    }
+
     // An opponent with the ball 10 m from the player's goal; the player and every teammate at one place.
     private fun attack(others: Vec) = fullSetup(5, rivalStarts = false, Always(0.9)).toWorld().also { w ->
         w.hasBall = false
