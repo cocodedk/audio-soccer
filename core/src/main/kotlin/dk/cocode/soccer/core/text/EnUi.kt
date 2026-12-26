@@ -30,7 +30,8 @@ internal object EnUi : UiStrings {
     override val arrangeIntro =
         "Drag each button to where you want it. To duplicate a button, tap it twice. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture."
     override val buttonSounds = "Sounds of the arrow buttons"
-    override val buttonSoundsIntro = "Choose a button to give it the next sound. The button that had that sound gets this one's."
+    override val buttonSoundsIntro = "Choose a button, then choose another one. The two swap their sounds."
+    override fun swapWith(button: String) = "$button. Now choose the button to swap it with, or this one again to change nothing."
     override fun buttonSound(a: Arrow, sound: ArrowTone) = "${arrowName(a).capital()}: " +
         when (sound) {
             ArrowTone.BREEZE -> "breeze"

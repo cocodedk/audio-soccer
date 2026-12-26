@@ -27,7 +27,8 @@ internal object FaUi : UiStrings {
     override val arrangeIntro =
         "هر دکمه را به جایی که می‌خواهید بکشید. برای ساختن یک دکمهٔ دوم، دو بار روی آن بزنید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
     override val buttonSounds = "صدای دکمه‌های جهت"
-    override val buttonSoundsIntro = "یک دکمه را انتخاب کنید تا صدای بعدی را بگیرد. دکمه‌ای که آن صدا را داشت، صدای این دکمه را می‌گیرد."
+    override val buttonSoundsIntro = "یک دکمه را انتخاب کنید، بعد یک دکمهٔ دیگر را. صدای این دو با هم عوض می‌شود."
+    override fun swapWith(button: String) = "$button. حالا دکمه‌ای را انتخاب کنید که صدایش با این عوض شود. اگر نمی‌خواهید چیزی تغییر کند، دوباره همین را انتخاب کنید."
     override fun buttonSound(a: Arrow, sound: ArrowTone) = "${arrowName(a)}: " +
         when (sound) {
             ArrowTone.BREEZE -> "نسیم"

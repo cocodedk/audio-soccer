@@ -80,7 +80,7 @@ internal fun optionsFor(
             screen.logs.indices.map { i -> Option(ui.sendRound(i + 1)) { c.send(i + 1) } }
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
         Screen.Drill -> (1..DRILL_STAGES).map { n -> Option(levelLabel(drillLevel(n), ui.stage(n))) { c.startLevel(drillLevel(n)) } } + back
-        Screen.ButtonSounds -> RUNS.map { a -> Option(ui.buttonSound(a, c.pad.soundOf(a))) { c.pad.nextSound(a) } } + toSettings
+        Screen.ButtonSounds -> swaps(ui, c.pad) + toSettings
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
         Screen.NoEngine, is Screen.Play, Screen.Arrange -> emptyList()
     }
@@ -104,8 +104,17 @@ private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on
         Option(ui.arrowSize(c.pad.pad.small, c.pad.otherSizeFits), c.pad::nextSize),
         Option(ui.shotButton(c.pad.pad.shot), c.pad::toggleShot),
         Option(ui.arrange) { c.open(Screen.Arrange) },
-        Option(ui.buttonSounds) { c.open(Screen.ButtonSounds) },
+        Option(ui.buttonSounds) {
+            c.pad.unpick()
+            c.open(Screen.ButtonSounds)
+        },
     )
+
+// Each arrow button with its sound; the one picked asks for the second (#177).
+private fun swaps(ui: UiStrings, pad: PadChoices) = RUNS.map { a ->
+    val text = ui.buttonSound(a, pad.soundOf(a))
+    Option(if (a == pad.picked) ui.swapWith(text) else text) { pad.swapSound(a) }
+}
 
 // The text a screen shows above its options.
 internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen) {

@@ -46,7 +46,7 @@ class Session(
 ) {
     private var visible = true // false while the app is in the background
     private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewBall() }) { stage.saySetting() }
-    internal val pad = PadChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewArrow(it) }) { stage.saySetting() }
+    internal val pad: PadChoices = PadChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewArrow(it) }) { a -> stage.saySetting(a?.let { ui.buttonSound(it, pad.soundOf(it)) }) }
     private val rival = RivalChoice(prefs, scope, { talk.save(it) }) { stage.saySetting() }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private val sounds = ScreenSound(audio, sink, talk, reader.on::value, voice::ball) { items.value[focus.value] }
