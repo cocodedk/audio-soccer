@@ -76,7 +76,8 @@ class Mixer(seed: Long) : SoundSink {
 
     override fun endRoll() = push(Command.EndRoll)
 
-    override fun coming(levels: Map<Coming, Double>) = push(Command.SetComing(levels))
+    // A level that is not a finite number, or not above 0.0, is as if it was left out.
+    override fun coming(levels: Map<Coming, Double>) = push(Command.SetComing(levels.filterValues { it.isFinite() && it > 0 }))
 
     private fun push(command: Command) {
         while (true) {

@@ -89,6 +89,25 @@ class ComingTest {
     }
 
     @Test
+    fun aChangeOfPlayerOnSuchAFrameIsNotTakenForSomebodyRunning() {
+        val w = world().also { it.rivals[0].pos = Vec(30.0, 25.0) }
+        scape.update(w, FRAME, emptyList())
+        scape.update(w, 0.0, listOf(Event.Change(30.0, 20.0)))
+        w.player = Vec(30.0, 20.0)
+        sink.comings.clear()
+        scape.update(w, FRAME, emptyList())
+        assertTrue(sink.comings.all { it.isEmpty() })
+    }
+
+    @Test
+    fun aLevelThatIsNoSoundIsLeftOut() {
+        val mixer = Mixer(1)
+        mixer.coming(mapOf(Coming.MATE_LEFT to Double.NaN, Coming.MATE_RIGHT to 0.0, Coming.RIVAL_LEFT to -1.0))
+        mixer.render(ShortArray(200), 100)
+        assertEquals(0, mixer.voiceCount)
+    }
+
+    @Test
     fun theSmallerMatchesHaveNone() {
         val w = duelSetup(rivalStarts = false, seeded(1), team = true).toWorld().also { it.player = Vec(30.0, 15.0) }
         run(w, Vec(30.0, 7.0), Vec(0.0, 3.0)) { w.rivals[0].pos = it }

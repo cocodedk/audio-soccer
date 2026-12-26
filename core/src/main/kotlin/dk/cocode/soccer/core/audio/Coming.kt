@@ -38,8 +38,8 @@ internal class Approach(private val hear: (Map<Coming, Double>) -> Unit) {
     }
 
     fun update(w: World, dt: Double, events: List<Event>) {
-        if (!w.crowded || dt <= 0) return // the first frame after a pause takes no time
         if (events.any { it is Event.Change }) tracks.clear() // the player is somewhere else
+        if (!w.crowded || dt <= 0) return // the first frame after a pause takes no time
         val levels = HashMap<Coming, Double>()
         for (r in w.rivals) follow(r, r.pos, w, dt, levels)
         for (m in w.mates) follow(m, m.pos, w, dt, levels)
