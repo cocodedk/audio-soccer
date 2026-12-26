@@ -34,9 +34,8 @@ internal fun duelSetup(rivalStarts: Boolean, rand: Random, team: Boolean = false
     return RoundSetup(player, ball, hasBall = !rivalStarts, keeper = false, reach = DUEL_REACH, rivals = rivals, mates = mates)
 }
 
-// What is said after a goal: whose it was, and the count.
-internal fun goalLine(level: Int, stats: RoundStats, mine: Boolean, s: GameStrings) =
-    "${if (mine) s.goal else s.conceded} ${countLine(level, stats, s)}"
+// How the match stands, said as play goes on after a goal or a ball that went out: the count and the time left (#184).
+internal fun standing(level: Int, stats: RoundStats, s: GameStrings) = "${countLine(level, stats, s)} ${timeLeft(stats.time, s)}"
 
 internal fun countLine(level: Int, stats: RoundStats, s: GameStrings) =
     if (levelSpec(level).duel) s.score(stats.goals, stats.conceded) else s.soFar(s.goals(stats.goals))

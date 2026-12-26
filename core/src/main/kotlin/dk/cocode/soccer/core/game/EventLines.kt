@@ -23,6 +23,10 @@ internal fun eventLine(e: Event, s: GameStrings): Line? = when (e) {
     else -> null
 }
 
+// The player has the ball. In a match with an opponent it is said at once, over any other line (#185).
+internal fun gotLine(duel: Boolean, s: GameStrings) =
+    Line(s.gotBall, if (duel) Priority.HIGH else Priority.NORMAL, cut = duel, key = "got", gapMs = 1500)
+
 // The ball hit the end wall beside the goal: a shot that went wide, or, at a lower rate, a dribble.
 internal fun wideLine(e: Event.EndWall, s: GameStrings): Line {
     fun name(side: Side) = if (side == Side.LEFT) s.dirLeft else s.dirRight

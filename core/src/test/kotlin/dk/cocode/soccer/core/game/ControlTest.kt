@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.*
+import dk.cocode.soccer.core.speech.Priority
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -111,6 +112,18 @@ class ControlTest {
             kick(w, held, mutableListOf())
             assertTrue(taken(w, held), "held $held")
         }
+    }
+
+    @Test
+    fun theVoiceStopsBeforeTheNewPlayerIsSpokenTo() {
+        val h = GameHarness(size = 5)
+        h.game.startLevel(FULL_LEVEL)
+        val mate = h.world.mates.first()
+        h.place(player = Vec(5.0, 5.0), ball = mate.pos)
+        h.world.hasBall = false
+        h.game.update(0.05, left)
+        assertEquals(1, h.hushed, "the start line was cut off")
+        assertTrue(h.said.last().let { it.text == "Got the ball" && it.priority == Priority.HIGH && it.cut })
     }
 
     @Test

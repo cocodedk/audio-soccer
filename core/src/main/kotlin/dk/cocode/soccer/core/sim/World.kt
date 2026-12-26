@@ -34,6 +34,7 @@ class World(
     var cross: Vec? = null // a corner of the player's: where their kick goes, until they run with the ball or lose it
     var offPost = false // the ball came back off a post, and is still fast
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
+    internal var lastKick = Double.NEGATIVE_INFINITY // when the player last kicked, on the clock t
     var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
 
     val crowded: Boolean get() = control != null // the full match, with more players than can be heard at once
@@ -116,7 +117,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
 // Right is held (Up and Down are ignored). Aim help acts only when that line already crosses the goal line
 // within the mouth +- AIM_MARGIN: it is then corrected to cross no further than AIM_INSIDE_POST inside
 // the nearer post. Everywhere else, lining up with the goal is the player's job. Any ball you have
-// (within LOSE_DIST) can be kicked.
+// (within LOSE_DIST) can be kicked, and one that passes by (passesBy).
 fun kickDir(b: Vec, dir: Vec): Vec {
     val a = sign(dir.y) * KICK_ANGLE
     var dx = cos(a)
@@ -131,14 +132,20 @@ fun kickDir(b: Vec, dir: Vec): Vec {
     return Vec(dx / len, dy / len)
 }
 
+// In the matches with an opponent a ball too fast to take can be kicked as it passes within reach (the tester, #185), but not the
+// one the player just kicked.
+private fun World.passesBy() = goesOut && flying && rest == 0.0 && dist(player, ball) < reach && t - lastKick > KICK_GAP
+
 fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
-    if (!w.hasBall) {
+    if (!w.hasBall && !w.passesBy()) {
         events.add(Event.NoKick)
         return false
     }
     val to = w.cross ?: w.control?.receiver(w, dir)
     w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir))
     w.shot = to == null || w.cross != null
+    w.lastOurs = true
+    w.lastKick = w.t
     w.control?.passing = to != null
     w.hasBall = false
     events.add(Event.Kick(w.ball.x, w.ball.y))

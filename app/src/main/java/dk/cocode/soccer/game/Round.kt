@@ -58,7 +58,7 @@ internal class Round(
     ballSound: () -> BallSound, // the player's choice for the rolling ball (#87)
     headphones: () -> Boolean, // the Sound setting
 ) {
-    private val game = Game(rand, talk.strings, talk::say, onDone, records, sides) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
+    private val game = Game(rand, talk.strings, talk::say, onDone, records, sides, talk::clear) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, headphones, nowMs)
     private val soundscape = Soundscape(sink, ballSound)
     private val lineUp = LineUp()

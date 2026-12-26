@@ -275,9 +275,9 @@ replaces the earlier rule that TalkBack always stays on.
   button and then another, and the two swap sounds; the others keep theirs (#177: stepping one button through the sounds changed another
   one each time, and mixed them up for him). The game says both, and the sound of the button chosen is heard for a moment. With headphones it comes from the button's side, not the sound's. The shot button keeps its note.
 - **The match** (the tester, 2026-12-17, #40; the first part of the full match, #103): five minutes against the automatic
-  keeper, to score as many goals as you can. It is on the main menu, open from the start. After a goal the game says how many
-  there are, and after a short pause the player has the ball in their own half again. The clock stands still from a goal to the
-  first move after it, and each new start says the time left. The menu option and the summary tell the most goals so far.
+  keeper, to score as many goals as you can. It is on the main menu, open from the start. After a goal the game says "Goal!",
+  and after a short pause the player has the ball in their own half again. The clock stands still from a goal to the
+  first move after it, and each new start says the goals so far and the time left (the tester, 2026-12-26, #184). The menu option and the summary tell the most goals so far.
 - **One against one** (the tester, 2026-12-23, #111; the second part of #103): five minutes, the player and an opponent, with an
   automatic keeper in each goal. The opponent runs to the ball, takes it, runs at the player's goal and shoots; he is slower than
   the player, and slower still with the ball. The player takes the ball by coming within 1.2 m of it; the opponent gets it from a
@@ -299,6 +299,7 @@ replaces the earlier rule that TalkBack always stays on.
   player chooses in Settings; it starts at five. Everybody has a place in the team, in lines from the back to the front, and the whole
   team moves along with the ball, so they are spread over the pitch. The player is always the one of their side who plays the ball: when
   a teammate gets it, or is at least 2 m nearer to it, the player becomes that teammate and a short sound of two rising notes says so.
+  The voice stops at once then, and gives the directions for the new player (the tester, 2026-12-26, #182).
   Nobody changes while a kick is on its way or a keeper has the ball, and not twice within a second. A kick with Left or Right held
   goes to the freest teammate on that side within 25 m, unless it is a shot at the goal, and a free teammate calls "Here, left!" now and
   then. Of the opponents the nearest who is not yet passed goes for the ball. The one with the ball passes when he is pressed, seven times
@@ -306,8 +307,8 @@ replaces the earlier rule that TalkBack always stays on.
   of the nearest three within 10 m are heard, and of whoever has the ball; only the opponent nearest to the ball dings in passing; and
   "where am I" names the two nearest opponents and the nearest teammate. In simulated matches at five a side both sides score about
   the same, and the player becomes another one 11 times a minute.
-- **The edge and the opponents near by** (the tester, 2026-12-25, #159, #160), in the same two matches: while a ball that would be the
-  opponents' is within 5 m of going out, a soft sinking note repeats from that side, quicker the nearer: twice a second at first, ten
+- **The edge and the opponents near by** (the tester, 2026-12-25, #159, #160), in the same two matches: while the ball
+  is within 5 m of going out, whoever has it, and also when it lies there (the tester, 2026-12-26, #183), a soft sinking note repeats from that side, quicker the nearer: twice a second at first, ten
   times a second on the line, with hardly a gap (the tester, 2026-12-25, #172). In front of the goal it is quiet: that is a chance. A small rising ding says that the player and an opponent within
   4 m to the side passed each other, whoever passed; in simulated matches that is about 15 times in five minutes.
 - **Throw-ins, corners and goal kicks** (the tester, 2026-12-22, #138), in the two matches with an opponent; everywhere else the boards
@@ -327,6 +328,8 @@ replaces the earlier rule that TalkBack always stays on.
   goes out three times in ten, and otherwise comes back into play. The game says whom the ball hits. One against one a player
   is seldom hit, since the opponent mostly runs behind the one who shoots. In 200 simulated matches a setting the player won 1 to 9
   points more often than before.
+- **A shot at a rolling ball** (the tester, 2026-12-26, #185), in the matches with an opponent: a kick also works on a ball that rolls
+  past within 1.2 m, too fast to take, that nobody has. No warning tells of it. It does not work within half a second of the player's own kick.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
   sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.

@@ -137,7 +137,7 @@ internal fun closeStats(level: Int, s: RoundStats, ending: Ending): RoundStats =
 // The where line (G): the round, in the drill the stage or in the match the goals and the time left, then where things are.
 internal fun whereLine(level: Int, round: Int, stats: RoundStats, place: String, s: GameStrings): String = when {
     levelSpec(level).drill -> s.stageIntro(stageOf(level), place)
-    levelSpec(level).match -> "${countLine(level, stats, s)} ${timeLeft(stats.time, s)} $place"
+    levelSpec(level).match -> "${standing(level, stats, s)} $place"
     else -> s.whereRound(round, levelSpec(level).rounds, place)
 }
 
