@@ -75,7 +75,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
                 rest = STAND_OFF
                 return
             }
-            if (w.hasBall) w.rest = STAND_OFF else w.mate?.robbed()
+            if (w.hasBall) w.rest = STAND_OFF else w.mates.forEach { it.robbed() }
         }
         w.hasBall = false
         w.shot = false
@@ -86,7 +86,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
 
     private fun attack(w: World, other: Rival?, dt: Double, events: MutableList<Event>) {
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
-        val pressed = listOfNotNull(w.player, w.mate?.pos).any { dist(it, pos) < CROWDED }
+        val pressed = (w.mates.map { it.pos } + w.player).any { dist(it, pos) < CROWDED }
         if (other != null && pressed && (passes ?: (rand.nextDouble() < PASSES).also { passes = it })) return kick(w, passed(w.ball, other.pos), shot = false, events)
         val way = toward(pos, OWN_GOAL)
         run(way, strength.dribble, dt)

@@ -53,7 +53,7 @@ class SurroundingsTest {
         assertTrue(!quiet { hasBall = false }, "the player's own, rolling free")
         assertTrue(quiet { hasBall = false; lastOurs = false })
         assertTrue(quiet { hasBall = false; ballVel = Vec(14.0, 0.0) }, "a kick")
-        assertTrue(quiet { hasBall = false; mate = Mate(at, seeded(1)).also { it.hasBall = true } })
+        assertTrue(quiet { hasBall = false; mates = listOf(Mate(at, seeded(1)).also { it.hasBall = true }) })
         assertTrue(quiet { hasBall = false; checkNotNull(keeper).goalKick(this) }, "a keeper has it")
         assertTrue(quiet { ownKeeper = null }, "a level with boards")
     }

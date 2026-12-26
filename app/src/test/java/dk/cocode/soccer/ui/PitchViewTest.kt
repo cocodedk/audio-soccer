@@ -118,7 +118,7 @@ class PitchViewTest {
     @Test
     fun theTeammateIsARingInThePlayersColour() {
         val mate = Vec(30.0, 15.0)
-        val bitmap = draw(pitch().copy(mate = mate))
+        val bitmap = draw(pitch().copy(mates = listOf(mate)))
         assertEquals(empty, bitmap.at(mate))
         assertEquals(Palette.player.toArgb(), bitmap.at(Vec(mate.x, mate.y + 0.7)))
     }

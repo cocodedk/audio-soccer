@@ -27,7 +27,7 @@ class World(
     var rolls = false // the speed drill's ball: it rolls without slowing, and is taken at any speed
     var reach = DRIBBLE_DIST // a free ball is taken within this distance, and the opponent's
     var rivals = emptyList<Rival>() // the opponents: one, in the one-against-one match
-    var mate: Mate? = null // the player's teammate, in the two-against-two match
+    var mates = emptyList<Mate>() // the player's teammates: one, in the two-against-two match
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
     var cross: Vec? = null // a corner of the player's: where their kick goes, until they run with the ball or lose it
@@ -37,7 +37,7 @@ class World(
 
     val goesOut: Boolean get() = ownKeeper != null // the ball, over a line, in the matches with an opponent; everywhere else it bounces
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
-    val mateHasBall: Boolean get() = mate?.hasBall == true
+    val mateHasBall: Boolean get() = mates.any { it.hasBall }
     val oursHaveBall: Boolean get() = hasBall || mateHasBall
     val keeperHolds: Boolean get() = keeper?.holds == true || ownKeeper?.holds == true // nobody can take it from him
 
@@ -149,7 +149,7 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     movePlayer(w, dir, dt, events)
     if (kick) kick(w, dir, events)
     updatePossession(w, dir, events)
-    w.mate?.move(w, dt, events)
+    w.mates.forEach { it.move(w, dt, events) }
     w.rivals.forEach { it.move(w, dt, events) }
     moveKeeper(w, dt, events)
     if (!w.rivalsHaveBall && !w.mateHasBall) {

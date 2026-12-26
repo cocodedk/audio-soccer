@@ -74,7 +74,7 @@ class RestartsTest {
             assertEquals(ours && !byKeeper, w.hasBall)
             assertEquals(if (ours || byKeeper) 0 else 1, w.rivals.count { it.hasBall })
             assertEquals(byKeeper, w.keeperHolds)
-            val others = w.rivals.filter { !it.hasBall }.map { it.pos } + checkNotNull(w.mate).pos + if (w.hasBall) emptyList() else listOf(w.player)
+            val others = w.rivals.filter { !it.hasBall }.map { it.pos } + w.mates.single().pos + if (w.hasBall) emptyList() else listOf(w.player)
             assertTrue(others.all { dist(it, w.ball) >= 5.9 && it.x in 0.0..PITCH_L && it.y in 0.0..PITCH_W }, "$restart $ours $others")
         }
     }

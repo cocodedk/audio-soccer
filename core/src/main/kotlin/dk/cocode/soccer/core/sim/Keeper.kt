@@ -97,7 +97,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         w.shot = false
         w.lastOurs = own
         w.hasBall = false
-        w.mate?.robbed()
+        w.mates.forEach { it.robbed() }
         w.rivals.forEach { it.hasBall = false }
     }
 

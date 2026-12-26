@@ -27,7 +27,7 @@ class HitsTest {
         w.lastOurs = ours
         w.player = Vec(3.0, 28.0)
         val near = Vec(30.0, 10.0 + side)
-        if (ours) w.rivals.first().pos = near else if (team) checkNotNull(w.mate).pos = near else w.player = near
+        if (ours) w.rivals.first().pos = near else if (team) w.mates.single().pos = near else w.player = near
         w.ball = Vec(if (ours) 28.0 else 32.0, 10.0)
         w.ballVel = Vec(if (ours) KICK_SPEED else -KICK_SPEED, 0.0)
         w.shot = true
