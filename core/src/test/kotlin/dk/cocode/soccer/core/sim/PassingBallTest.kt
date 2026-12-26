@@ -26,13 +26,15 @@ class PassingBallTest {
         val w = world()
         assertTrue(kicked(w))
         assertTrue(w.ballVel.x > 13 && w.shot && w.lastOurs)
-        assertTrue(kicked(world { lastOurs = true }), "a teammate's pass, first time")
+        assertTrue(kicked(world { lastOurs = true; shot = true }), "a shot of the opponents that came off a teammate")
     }
 
     @Test
-    fun notOutOfReachNorTheirOwnShotNorWhenRobbedNorInTheLevels() {
+    fun notOutOfReachNorTheirOwnKickNorWhenRobbedNorInTheLevels() {
         assertFalse(kicked(world { ball = Vec(31.3, 15.0) }))
-        assertFalse(kicked(world { lastOurs = true; shot = true }), "their own shot, just kicked")
+        val w = world()
+        assertTrue(kicked(w))
+        assertFalse(kicked(w), "their own shot, just kicked")
         assertFalse(kicked(world { rest = 1.0 }))
         assertFalse(kicked(world { ownKeeper = null }))
     }

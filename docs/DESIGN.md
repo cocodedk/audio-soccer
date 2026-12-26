@@ -329,7 +329,7 @@ replaces the earlier rule that TalkBack always stays on.
   is seldom hit, since the opponent mostly runs behind the one who shoots. In 200 simulated matches a setting the player won 1 to 9
   points more often than before.
 - **A shot at a rolling ball** (the tester, 2026-12-26, #185), in the matches with an opponent: a kick also works on a ball that rolls
-  past within 1.2 m, too fast to take, that nobody has. No warning tells of it. It does not work on a shot of the player's side, nor on the player's own pass in the full match.
+  past within 1.2 m, too fast to take, that nobody has. No warning tells of it. It does not work within half a second of the player's own kick.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
   sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.

@@ -26,6 +26,7 @@ const val DRIBBLE_DIST = 0.8 // a free ball is taken within this distance
 const val TAKE_MAX_SPEED = 5.0 // a ball faster than this can't be taken
 const val TAP_SPEED = 5.0 // speed of a dribble tap
 const val TAP_AHEAD = 0.9 // a tap starts the ball this far ahead of the player
+const val KICK_GAP = 0.5 // seconds in which a ball the player kicked is out of reach, so it is not kicked twice
 const val TAP_GAP = 0.35 // seconds between taps, in step with the footsteps
 const val LOSE_DIST = 3.0 // possession is lost beyond this distance
 const val FRICTION = 3.5 // m/s^2 of rolling deceleration
