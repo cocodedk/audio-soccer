@@ -71,6 +71,17 @@ class ControlTest {
         assertTrue(w.hasBall, "it reached the teammate, who the player is now")
     }
 
+    // Whether a teammate gets the ball that is on its way, and has it half a second later, with that direction held.
+    private fun taken(w: World, held: Vec): Boolean {
+        repeat(480) {
+            if (step(w, DT, held).any { it is Event.Take || it is Event.RivalTake }) {
+                repeat(60) { step(w, DT, held) }
+                return w.hasBall
+            }
+        }
+        return false
+    }
+
     // The arrow is still held after the kick: the one it goes to must not run off before it is there.
     @Test
     fun aPassReachesTheTeammateWhateverIsHeldAfterTheKick() {
@@ -82,9 +93,23 @@ class ControlTest {
             w.hasBall = true
             w.mates[1].pos = Vec(x, 6.0)
             kick(w, left, mutableListOf())
-            var taken: Boolean? = null
-            repeat(480) { if (taken == null) step(w, DT, held).firstOrNull { it is Event.Take || it is Event.RivalTake }?.let { taken = it is Event.Take } }
-            assertEquals(true, taken, "held $held, from x $x")
+            assertTrue(taken(w, held), "held $held, from x $x")
+        }
+    }
+
+    @Test
+    fun soDoesACornerCross() {
+        for (held in listOf(Vec(1.0, 0.0), Vec(-1.0, 0.0), left, right)) {
+            val there = Vec(52.0, 15.0)
+            val w = world(player = Vec(58.5, 1.0), back = Vec(30.0, 12.0), l = there, r = Vec(40.0, 28.0), ball = Vec(59.0, 1.0), hasBall = true)
+            run(w, 1.5)
+            w.player = Vec(58.5, 1.0)
+            w.ball = Vec(59.0, 1.0)
+            w.hasBall = true
+            w.cross = there
+            w.mates[1].pos = there
+            kick(w, held, mutableListOf())
+            assertTrue(taken(w, held), "held $held")
         }
     }
 
