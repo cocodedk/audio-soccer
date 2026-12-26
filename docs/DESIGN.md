@@ -311,6 +311,10 @@ replaces the earlier rule that TalkBack always stays on.
   while a player within 7 m comes toward the player from the left or the right, louder the nearer. There are four: a teammate's is a
   hollow tone and an opponent's a rough breath, low from the left and high from the right, so they are told apart on the phone's speaker
   too. Somebody mostly in front or behind is not heard this way. At five a side each of them sounds about a tenth of the time.
+- **The keeper of the full match** (the tester, 2026-12-25, #162) stands on his line where he halves the angle the ball has to the
+  goal, instead of straight in front of the ball. When the ball is within 14 m of his goal he comes out only when that is better than
+  staying: to an attacker when no defender is within 2.5 m of the attacker's way to the goal, and to a free ball when he is nearer to it
+  than any attacker. He still misses as in the smaller matches, where he comes out whenever the ball is near.
 - **The edge and the opponents near by** (the tester, 2026-12-25, #159, #160), in the same two matches: while the ball
   is within 5 m of going out, whoever has it, and also when it lies there (the tester, 2026-12-26, #183), a soft sinking note repeats from that side, quicker the nearer: twice a second at first, ten
   times a second on the line, with hardly a gap (the tester, 2026-12-25, #172). In front of the goal it is quiet: that is a chance. A small rising ding says that the player and an opponent within
