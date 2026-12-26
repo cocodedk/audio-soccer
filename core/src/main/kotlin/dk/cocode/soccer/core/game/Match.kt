@@ -16,7 +16,7 @@ import kotlin.random.Random
 
 internal const val MATCH_SECONDS = 300.0 // of play: the clock stands still from a goal to the first move after it
 private const val MINUTE = 60
-private const val DUEL_REACH = 1.2 // m: how near the player must come to take the ball, as in the speed drill (#66)
+internal const val DUEL_REACH = 1.2 // m: how near the player must come to take the ball, as in the speed drill (#66)
 private const val RIVAL_X = 45.0 // where the opponent waits while the player starts with the ball
 private const val RIVAL_BALL_X = 42.0 // and where he starts with it himself
 private const val MATE_AHEAD = 8.0 // a teammate starts this far in front

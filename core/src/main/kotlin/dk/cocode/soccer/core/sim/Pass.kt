@@ -10,11 +10,16 @@ import kotlin.random.Random
 // What the teammate and the opponents do alike in the matches (#111, #129): carry the ball, shoot and pass.
 
 internal const val CROWDED = 3.0 // m: a player of the other side this close makes one pass
+internal const val BACK_PASS = 4.0 // m: in the full match nobody passes to one further behind them than this, if there is another
+internal const val HERE_EVERY = 6.0 // s from one call for the ball to the next
 private const val CARRY = 0.6 // m: the ball is this far ahead of the one who runs with it
 private const val SHOT_WIDE = 0.8 // m: a shot may miss the goal by this much
 private const val AHEAD = 12.0 // m: how far in front of the ball a teammate waits for a pass
 private const val PASS_ROOM = 5.0 // m: nearer than this the line of the kick is within his reach of a straight shot
 private const val PASS_ARRIVES = 4.0 // m/s a pass still has where it is meant to be: under TAKE_MAX_SPEED, so it can be taken
+
+// How far the nearest of the other side is from there.
+internal fun roomAt(at: Vec, foes: List<Vec>): Double = foes.minOf { dist(it, at) }
 
 // One at that place runs with the ball: it rolls, so it is heard.
 internal fun World.carry(at: Vec, way: Vec, speed: Double) {

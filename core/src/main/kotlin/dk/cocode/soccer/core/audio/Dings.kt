@@ -16,3 +16,6 @@ internal const val EDGE_HZ = 620.0 // the ball is near a line: a soft note that 
 internal const val EDGE_LOW_HZ = 470.0
 internal const val EDGE_DUR = 0.08
 internal const val EDGE_GAIN = 0.16
+internal val CHANGE_HZ = doubleArrayOf(392.0, 587.0) // the player is another one of their side now: two short notes going up (#152)
+internal const val CHANGE_DUR = 0.07
+internal const val CHANGE_GAIN = 0.3

@@ -6,11 +6,15 @@ import kotlin.random.Random
 
 // The opponent of the one-against-one match (#111). He runs to the ball, takes it, runs at the player's goal and shoots. He is a
 // little slower than the player, and slower still with the ball, so he can be caught. With a teammate (#129) the nearer of the two
-// goes for the ball and the other waits for a pass, which the one with the ball gives half the time when he is pressed.
+// goes for the ball and the other waits for a pass, which the one with the ball gives half the time when he is pressed. In the full
+// match (#152) the nearest goes for the ball, the others keep to their places, and a pass goes to the one with the most room.
 
 private const val RIVAL_SHOT_X = 6.0 // m from the player's goal line: where he shoots
 private const val STAND_OFF = 1.5 // s: who loses the ball, or misses it, cannot take it for this long
+private const val PRESSED_SHOT_X = 16.0 // m from the player's goal line: where he shoots in the full match when one of them is close
+private const val IN_FRONT = 4.0 // m
 private const val PASSES = 0.5 // how often he is ready to pass, drawn each time he gets the ball
+private const val TEAM_PASSES = 0.7 // and in the full match
 private const val AFTER_SHOT = 1.0 // s he stands after a shot
 
 // The place nearest to p on the run of an opponent who starts with the ball, at a corner: straight at the goal, to where he shoots (#173).
@@ -20,12 +24,14 @@ internal fun nearestOnRun(ball: Vec, p: Vec): Vec {
     return ball.along(way, clamp((p.x - ball.x) * way.x + (p.y - ball.y) * way.y, 0.0, end))
 }
 
-// rest: the seconds he still stands. voyArmed: as the keeper's, he shouts once each time he comes close.
-class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = false) {
+// home: his place in the team, in the full match. rest: the seconds he still stands. voyArmed: as the keeper's, he shouts once each time he comes close.
+class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = false, internal val home: Vec? = null) {
     var moving = false
     internal var strength = Strength.MEDIUM
     private var rest = 0.0
     private var voyArmed = true
+    private val passOften = if (home == null) PASSES else TEAM_PASSES
+    private val pressedShotX = if (home == null) RIVAL_SHOT_X else PRESSED_SHOT_X
     private var passes: Boolean? = null // drawn when he first runs with the ball
 
     // The player took the ball from him.
@@ -38,21 +44,31 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         rest = max(0.0, rest - dt)
         moving = rest == 0.0
         if (!moving) return
-        val other = w.rivals.firstOrNull { it !== this }
+        val mine = wayTo(w)
         when {
-            w.keeperHolds -> goTo(Vec(PITCH_L / 2, pos.y), dt)
-            hasBall -> attack(w, other, dt, events)
-            other != null && (other.hasBall || dist(other.pos, w.ball) < dist(pos, w.ball)) -> wait(w, dt)
+            w.keeperHolds -> goTo(place(w, Vec(PITCH_L / 2, pos.y)), dt)
+            hasBall -> attack(w, dt, events)
+            w.rivals.any { it !== this && (it.hasBall || it.wayTo(w) < mine) } -> wait(w, dt)
             else -> chase(w, dt, events)
         }
+    }
+
+    // How far he is from the ball. In the full match one who stands does not count, and with the ball the player's it is measured to
+    // its next metres, so that somebody who is not yet passed goes for it.
+    private fun wayTo(w: World): Double = when {
+        home == null -> dist(pos, w.ball)
+        rest > 0 -> Double.MAX_VALUE
+        else -> dist(pos, if (w.hasBall) Vec(clamp(pos.x, w.ball.x, w.ball.x + IN_FRONT), w.ball.y) else w.ball)
     }
 
     private fun run(way: Vec, speed: Double, dt: Double) {
         pos = pos.along(way, speed * dt)
     }
 
+    private fun place(w: World, otherwise: Vec) = home?.let { placeAt(it, w.ball) } ?: otherwise
+
     private fun wait(w: World, dt: Double) {
-        if (w.flying) moving = false else goTo(waitingAt(w.ball, RIVAL_SHOT_X), dt)
+        if (w.flying) moving = false else goTo(place(w, waitingAt(w.ball, RIVAL_SHOT_X)), dt)
     }
 
     private fun goTo(to: Vec, dt: Double) {
@@ -84,13 +100,20 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         events.add(Event.RivalTake(w.ball.x, w.ball.y))
     }
 
-    private fun attack(w: World, other: Rival?, dt: Double, events: MutableList<Event>) {
+    private fun attack(w: World, dt: Double, events: MutableList<Event>) {
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
-        val pressed = (w.mates.map { it.pos } + w.player).any { dist(it, pos) < CROWDED }
-        if (other != null && pressed && (passes ?: (rand.nextDouble() < PASSES).also { passes = it })) return kick(w, passed(w.ball, other.pos), shot = false, events)
+        val foes = w.mates.map { it.pos } + w.player
+        val pressed = w.rivals.size > 1 && foes.any { dist(it, pos) < CROWDED }
+        if (pressed && pos.x < pressedShotX) return shoot(w, events)
+        if (pressed && (passes ?: (rand.nextDouble() < passOften).also { passes = it })) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
         val way = toward(pos, OWN_GOAL)
         run(way, strength.dribble, dt)
         w.carry(pos, way, strength.dribble)
+    }
+
+    private fun receiver(w: World, foes: List<Vec>): Vec {
+        val others = w.rivals.filter { it !== this }.map { it.pos }
+        return others.filter { it.x < pos.x + BACK_PASS }.ifEmpty { others }.maxBy { roomAt(it, foes) }
     }
 
     private fun shoot(w: World, events: MutableList<Event>) {

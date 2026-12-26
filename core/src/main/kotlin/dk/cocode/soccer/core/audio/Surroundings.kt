@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.audio
 
+import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.LineOutcome
 import dk.cocode.soccer.core.sim.PITCH_L
 import dk.cocode.soccer.core.sim.PITCH_W
@@ -28,13 +29,15 @@ internal class Surroundings(private val play: (Sound, World, Vec) -> Unit) {
         wait = 0.0
     }
 
-    fun update(w: World, dt: Double) {
+    fun update(w: World, dt: Double, events: List<Event>) {
         edge(w, dt)
+        if (events.any { it is Event.Change }) inFront.clear() // the player is somewhere else, and has passed nobody
+        val passing = heardPassing(w)
         for (r in w.rivals) {
             val ahead = r.pos.x - w.player.x
             if (abs(ahead) < CLEAR_OF) continue
             val front = ahead > 0
-            if (inFront.put(r, front) == !front && abs(r.pos.y - w.player.y) <= ASIDE) play(Sound.PASSED, w, r.pos)
+            if (inFront.put(r, front) == !front && abs(r.pos.y - w.player.y) <= ASIDE && r in passing) play(Sound.PASSED, w, r.pos)
         }
     }
 

@@ -102,6 +102,8 @@ internal object EnGame : GameStrings {
 
     // the two-against-two match
     override val teamIntro = "Two against two. You have five minutes. Hold left or right and kick to pass to your teammate."
+    override fun fullIntro(size: Int) =
+        "$size against $size. You have five minutes. You are always the player nearest to the ball, and a short sound tells you when you become another one. To pass, hold left or right and kick."
     override fun here(side: String) = "Here, $side!"
     override val mateBall = "Your teammate has the ball"
     override val matePasses = "Pass to you!"
@@ -133,6 +135,7 @@ internal object EnGame : GameStrings {
     override val learnLost = "Your opponent gets the ball."
     override val learnFree = "Nobody has the ball."
     override val learnPassed = "You pass an opponent, or an opponent passes you."
+    override val learnChange = "In the full match: you are now another player of your team."
     override val learnEdge = "The ball is near the edge of the pitch."
 }
 

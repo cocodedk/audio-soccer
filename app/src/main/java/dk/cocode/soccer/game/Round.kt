@@ -16,16 +16,17 @@ import dk.cocode.soccer.core.game.GUIDE_KEY
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.Phase
 import dk.cocode.soccer.core.game.Records
+import dk.cocode.soccer.core.game.Sides
 import dk.cocode.soccer.core.game.RoundLog
 import dk.cocode.soccer.core.input.PlayGestures
 import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.input.near
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.input.Phase as TouchPhase
+import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.Mate
 import dk.cocode.soccer.core.sim.Rival
-import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.name
 import dk.cocode.soccer.platform.Haptics
@@ -44,7 +45,7 @@ data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: 
 internal class Round(
     val level: Int,
     records: Records, // the player's, as the level starts
-    strength: Strength, // the opponent's, one against one
+    sides: Sides, // in the matches with an opponent
     rand: Random,
     private val talk: Talk,
     private val nowMs: () -> Long,
@@ -57,7 +58,7 @@ internal class Round(
     ballSound: () -> BallSound, // the player's choice for the rolling ball (#87)
     headphones: () -> Boolean, // the Sound setting
 ) {
-    private val game = Game(rand, talk.strings, talk::say, onDone, records, strength) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
+    private val game = Game(rand, talk.strings, talk::say, onDone, records, sides) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, headphones, nowMs)
     private val soundscape = Soundscape(sink, ballSound)
     private val lineUp = LineUp()
@@ -140,6 +141,7 @@ internal class Round(
             if (!game.standsStill || game.world !== w) soundscape.update(w, dt, events)
             else soundscape.crowd(w) // only the crowd, until play goes on (the tester, #149)
             lineUp.update(w, events)?.let(haptics::buzz)
+            if (events.any { it is Event.Change }) cues.reset(w) // the calls start over from where the player is now (#152)
             if (game.phase == Phase.PLAY && !game.standsStill) cues.update(w)
             logPosition(w, dt)
         }

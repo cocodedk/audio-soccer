@@ -121,11 +121,11 @@ class LevelsTest {
 
     @Test
     fun aRoundIntroIsTheRoundAndTheTaskAndNothingElseInEveryLevel() {
-        assertEquals("Round 1. Find the ball.", startLine(1, 1, en))
-        assertEquals("Round 2. Score a goal.", startLine(2, 2, en))
-        assertEquals("Round 1. Beat the keeper.", startLine(3, 1, en), "level 3 too")
-        assertEquals("دور ۱. توپ را پیدا کنید.", startLine(1, 1, fa))
-        assertEquals("دور ۳. گل بزنید.", startLine(2, 3, fa))
+        assertEquals("Round 1. Find the ball.", startLine(1, 1, en, size = 5))
+        assertEquals("Round 2. Score a goal.", startLine(2, 2, en, size = 5))
+        assertEquals("Round 1. Beat the keeper.", startLine(3, 1, en, size = 5), "level 3 too")
+        assertEquals("دور ۱. توپ را پیدا کنید.", startLine(1, 1, fa, size = 5))
+        assertEquals("دور ۳. گل بزنید.", startLine(2, 3, fa, size = 5))
     }
 
     private fun roundOf(success: Boolean, time: Double) = closeStats(

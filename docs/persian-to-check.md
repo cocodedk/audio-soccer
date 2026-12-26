@@ -91,6 +91,10 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | duplicated, in FaUi.kt, new #151 | You now have a second left button. Drag it to where you want it. To remove it, tap it twice. | حالا دومین دکمهٔ چپ را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید. |
 | removed, in FaUi.kt, new #151 | The second left button is removed. | دومین دکمهٔ چپ برداشته شد. |
 | hit, in FaGame.kt, new #150 | It hits your opponent! / It hits you! / It hits your teammate! / It hits the keeper! | به حریف خورد! / به شما خورد! / به هم‌تیمی شما خورد! / به دروازه‌بان خورد! |
+| full(size), in FaUi.kt, new #152 | Full match: 5 against 5, five minutes | مسابقهٔ کامل: ۵ به ۵، پنج دقیقه |
+| teamSize(size), in FaUi.kt, new #152 | Players on each side in the full match, with the goalkeeper: 5 | تعداد بازیکنان هر تیم در مسابقهٔ کامل، با دروازه‌بان: ۵ |
+| fullIntro(size), in FaGame.kt, new #152 | 5 against 5. You have five minutes. You are always the player nearest to the ball, and a short sound tells you when you become another one. To pass, hold left or right and kick. | ۵ به ۵. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. برای پاس، چپ یا راست را نگه دارید و شوت کنید. |
+| learnChange, in FaGame.kt, new #152 | In the full match: you are now another player of your team. | در مسابقهٔ کامل: حالا بازیکن دیگری از تیم خود هستید. |
 | buttonSounds, in FaUi.kt, new #166 | Sounds of the arrow buttons | صدای دکمه‌های جهت |
 | buttonSoundsIntro, in FaUi.kt, reworded #177 | Choose a button, then choose another one. The two swap their sounds. | یک دکمه را انتخاب کنید، بعد یک دکمهٔ دیگر را. صدای این دو با هم عوض می‌شود. |
 | swapWith, in FaUi.kt, new #177 | The up button: breeze. Now choose the button to swap it with, or this one again to change nothing. | دکمهٔ بالا: نسیم. حالا دکمه‌ای را انتخاب کنید که صدایش با این عوض شود. اگر نمی‌خواهید چیزی تغییر کند، دوباره همین را انتخاب کنید. |

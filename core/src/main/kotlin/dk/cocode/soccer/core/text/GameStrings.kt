@@ -95,6 +95,7 @@ interface GameStrings {
 
     // the two-against-two match (#129)
     val teamIntro: String
+    fun fullIntro(size: Int): String // the full match (#152)
     fun here(side: String): String // the teammate calls: a kick to that side reaches him
     val mateBall: String // he has the ball
     val matePasses: String // to the player
@@ -126,5 +127,6 @@ interface GameStrings {
     val learnLost: String
     val learnFree: String
     val learnPassed: String
+    val learnChange: String
     val learnEdge: String
 }

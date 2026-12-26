@@ -6,7 +6,7 @@ import dk.cocode.soccer.core.sim.Side
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.close
 import dk.cocode.soccer.core.text.Lang
-import dk.cocode.soccer.core.text.SHOT_RANGE
+import dk.cocode.soccer.core.sim.SHOT_RANGE
 import dk.cocode.soccer.core.text.gameStrings
 import dk.cocode.soccer.core.text.guideText
 import org.junit.jupiter.api.Assertions.assertEquals

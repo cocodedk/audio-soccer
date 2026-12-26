@@ -5,6 +5,7 @@ import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.TEAM_SIZE
 import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.platform.Prefs
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,7 @@ class FakePrefs(
     arrows: Boolean = false,
     ballSound: BallSound = BallSound.RATTLE,
     strength: Strength = Strength.MEDIUM,
+    teamSize: Int = TEAM_SIZE,
 ) : Prefs {
     private val balls = MutableStateFlow(ballSound)
     override val ballSound: Flow<BallSound> = balls
@@ -38,6 +40,16 @@ class FakePrefs(
     override val strength: Flow<Strength> = strengths
 
     fun strengthNow() = strengths.value
+
+    private val sizes = MutableStateFlow(teamSize)
+    override val teamSize: Flow<Int> = sizes
+
+    fun teamSizeNow() = sizes.value
+
+    override suspend fun setTeamSize(size: Int) {
+        if (failWrites) throw IOException("disk full")
+        sizes.value = size
+    }
 
     override suspend fun setStrength(strength: Strength) {
         if (failWrites) throw IOException("disk full")

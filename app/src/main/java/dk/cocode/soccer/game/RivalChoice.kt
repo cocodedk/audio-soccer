@@ -1,13 +1,17 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.game.Sides
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.TEAM_SIZE
+import dk.cocode.soccer.core.sim.TEAM_SIZES
 import dk.cocode.soccer.platform.Prefs
 import dk.cocode.soccer.platform.after
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// How strong the player wants the opponent of the one-against-one match (#127). As VoiceChoices, from prefs and to them.
+// How strong the player wants the opponents of the matches (#127), and how many on each side in the full match (#152). As VoiceChoices,
+// from prefs and to them.
 internal class RivalChoice(
     private val prefs: Prefs,
     private val scope: CoroutineScope,
@@ -16,9 +20,22 @@ internal class RivalChoice(
 ) {
     var strength = Strength.MEDIUM
         private set
+    var size = TEAM_SIZE
+        private set
+    val sides get() = Sides(strength, size)
 
     fun load() {
-        scope.launch { strength = prefs.strength.first() }
+        scope.launch {
+            strength = prefs.strength.first()
+            size = prefs.teamSize.first()
+        }
+    }
+
+    fun nextSize() {
+        val now = TEAM_SIZES.after(size)
+        size = now
+        scope.launch { save { prefs.setTeamSize(now) } }
+        changed()
     }
 
     fun next() {

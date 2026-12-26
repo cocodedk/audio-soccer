@@ -26,8 +26,9 @@ class World(
     var speed = PLAYER_SPEED // how fast the player runs (the speed drill raises it)
     var rolls = false // the speed drill's ball: it rolls without slowing, and is taken at any speed
     var reach = DRIBBLE_DIST // a free ball is taken within this distance, and the opponent's
-    var rivals = emptyList<Rival>() // the opponents: one, in the one-against-one match
-    var mates = emptyList<Mate>() // the player's teammates: one, in the two-against-two match
+    var rivals = emptyList<Rival>() // the opponents, in the matches with any
+    var mates = emptyList<Mate>() // the player's teammates, in two against two and the full match
+    internal var control: Control? = null // who the player is, in the full match (#152)
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
     var cross: Vec? = null // a corner of the player's: where their kick goes, until they run with the ball or lose it
@@ -35,6 +36,7 @@ class World(
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
 
+    val crowded: Boolean get() = control != null // the full match, with more players than can be heard at once
     val goesOut: Boolean get() = ownKeeper != null // the ball, over a line, in the matches with an opponent; everywhere else it bounces
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
     val mateHasBall: Boolean get() = mates.any { it.hasBall }
@@ -78,6 +80,14 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
     events.add(Event.Tap(b.x, b.y))
 }
 
+// The ball is the player's now.
+internal fun World.gets(events: MutableList<Event>) {
+    hasBall = true
+    rivals.forEach { it.robbed() }
+    shot = false
+    events.add(Event.Take(ball.x, ball.y))
+}
+
 // Take a still or slow ball within DRIBBLE_DIST. In possession and within CONTROL_DIST, tap it on
 // in the direction you run whenever you catch up with it or turn, so it stays about 1 m ahead. Stop, and
 // the ball stops with you, so it is still close enough to take along when you set off another way.
@@ -87,10 +97,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     if (w.hasBall && d > LOSE_DIST) w.hasBall = false
     if (!w.hasBall) {
         if (w.mateHasBall || w.keeperHolds || w.rest > 0 || d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
-        w.hasBall = true
-        w.rivals.forEach { it.robbed() }
-        w.shot = false
-        events.add(Event.Take(b.x, b.y))
+        w.gets(events)
         if (w.playerMoving) tap(w, dir, events) else w.ballVel = Vec.ZERO
         return
     }
@@ -129,8 +136,10 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
         events.add(Event.NoKick)
         return false
     }
-    w.ballVel = w.cross?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir))
-    w.shot = true
+    val to = w.cross ?: w.control?.receiver(w, dir)
+    w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir))
+    w.shot = to == null || w.cross != null
+    w.control?.passing = to != null
     w.hasBall = false
     events.add(Event.Kick(w.ball.x, w.ball.y))
     return true
@@ -149,6 +158,7 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     movePlayer(w, dir, dt, events)
     if (kick) kick(w, dir, events)
     updatePossession(w, dir, events)
+    w.control?.update(w, dt, events)
     w.mates.forEach { it.move(w, dt, events) }
     w.rivals.forEach { it.move(w, dt, events) }
     moveKeeper(w, dt, events)

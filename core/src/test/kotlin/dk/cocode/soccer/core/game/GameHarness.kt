@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.TEAM_SIZE
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.arrows
@@ -18,12 +19,12 @@ private const val FRAME = 0.05
 
 // A game with a seeded start, the lines it said, the rounds it won and the levels it finished.
 // game.test.mjs runs game.js under node with no sound or speech engine: here the lines are just collected.
-class GameHarness(seed: Int = 1, lang: Lang = Lang.EN, records: Records = Records(), strength: Strength = Strength.MEDIUM) {
+class GameHarness(seed: Int = 1, lang: Lang = Lang.EN, records: Records = Records(), strength: Strength = Strength.MEDIUM, size: Int = TEAM_SIZE) {
     val strings = gameStrings(lang)
     val said = mutableListOf<Line>()
     val done = mutableListOf<LevelResult>()
     var wins = 0 // rounds won
-    val game = Game(seeded(seed), strings, { said += it }, { done += it }, records, strength) { wins += 1 }
+    val game = Game(seeded(seed), strings, { said += it }, { done += it }, records, Sides(strength, size)) { wins += 1 }
     val world: World get() = checkNotNull(game.world)
 
     fun texts() = said.map { it.text }

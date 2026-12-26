@@ -10,16 +10,17 @@ import kotlin.random.Random
 // The player's teammate in the two-against-two match (#129). While the player has the ball he runs ahead of it, where a kick with
 // Left or Right held reaches him. With the ball he runs at the goal and shoots, or passes to the player when an opponent is close.
 // He calls "Here" when a kick to his side would reach him. He goes for a free ball, or the opponents', when he is nearer to it than the player.
+// In the full match (#152) he only keeps to his place: there the player is always the one who plays the ball.
 
 private const val MATE_SPEED = 3.4 // m/s, against PLAYER_SPEED 4
 private const val MATE_DRIBBLE = 3.2 // m/s with the ball
 private const val MATE_SHOT_X = PITCH_L - 6 // where he shoots
 private const val PASS_REACH = 1.2 // m: how near a pass must come for him to stop it, at any speed
 private const val BEHIND = 4.0 // m: he does not pass to a player further back than this
-private const val HERE_EVERY = 6.0 // s from one "Here" to the next
 private const val AFTER_KICK = 1.0 // s he stands after a kick
 
-class Mate(var pos: Vec, private val rand: Random) {
+// home: his place in the team, in the full match.
+class Mate(var pos: Vec, private val rand: Random, internal var home: Vec? = null) {
     var hasBall = false
     var moving = false
         private set
@@ -37,7 +38,9 @@ class Mate(var pos: Vec, private val rand: Random) {
         quiet = max(0.0, quiet - dt)
         moving = rest == 0.0
         if (!moving) return
+        val place = home
         when {
+            place != null -> if (w.flying || w.control?.passing == true) moving = false else run(placeAt(place, w.ball), dt)
             w.keeperHolds -> run(Vec(PITCH_L / 2, pos.y), dt)
             hasBall -> attack(w, dt, events)
             !w.hasBall && canTake(w) -> take(w, events)
