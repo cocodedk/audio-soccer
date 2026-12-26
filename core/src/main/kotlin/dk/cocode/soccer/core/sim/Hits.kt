@@ -36,7 +36,7 @@ private class Man(val who: Any, val at: Vec, val body: Body)
 // The players of the side that did not have the ball last.
 private fun World.others() =
     if (lastOurs) rivals.map { Man(it, it.pos, Body.RIVAL) }
-    else listOfNotNull(Man(this, player, Body.PLAYER), mate?.let { Man(it, it.pos, Body.MATE) })
+    else listOf(Man(this, player, Body.PLAYER)) + mates.map { Man(it, it.pos, Body.MATE) }
 
 // A shot, or a ball that came back off the post, passes the players of the side that did not kick it. Each time it comes close to one
 // there is one draw.

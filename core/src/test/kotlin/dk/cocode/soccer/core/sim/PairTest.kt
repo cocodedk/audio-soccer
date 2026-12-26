@@ -16,7 +16,7 @@ class PairTest {
         val w = world(0.9)
         val (near, far) = w.rivals
         w.player = Vec(5.0, 5.0)
-        checkNotNull(w.mate).pos = Vec(5.0, 25.0)
+        w.mates.single().pos = Vec(5.0, 25.0)
         w.hasBall = false
         w.ball = Vec(40.0, 10.0)
         near.pos = Vec(43.0, 10.0)
@@ -63,7 +63,7 @@ class PairTest {
         w.ball = Vec(20.5, 10.0)
         w.hasBall = false
         w.ballVel = Vec(KICK_SPEED, 0.0)
-        val mate = checkNotNull(w.mate)
+        val mate = w.mates.single()
         mate.pos = Vec(40.0, 13.0)
         w.rivals.last().pos = Vec(55.0, 25.0)
         w.rivals.first().pos = Vec(30.0, 25.0)
@@ -85,7 +85,7 @@ class PairTest {
             w.player = Vec(x - 0.5, 14.0)
             w.ball = Vec(x, 14.0)
             w.rivals.forEach { it.pos = Vec(1.0, 29.0) }
-            checkNotNull(w.mate).pos = waitingAt(w.ball, 54.0)
+            w.mates.single().pos = waitingAt(w.ball, 54.0)
             w.hasBall = false
             w.shot = true
             w.ballVel = Vec(KICK_SPEED, 0.0)
@@ -100,7 +100,7 @@ class PairTest {
             w.player = Vec(20.0, y)
             w.ball = Vec(20.5, y)
             w.rivals.forEach { it.pos = Vec(1.0, 29.0) }
-            checkNotNull(w.mate).pos = waitingAt(w.ball, 54.0)
+            w.mates.single().pos = waitingAt(w.ball, 54.0)
             assertEquals(listOf(side), run(w, 3.0).ofType<Event.Here>().map { it.side })
         }
     }
@@ -110,8 +110,8 @@ class PairTest {
         val w = world(0.5)
         w.player = Vec(20.0, 10.0)
         w.ball = Vec(20.5, 10.0)
-        checkNotNull(w.mate).pos = waitingAt(w.ball, 54.0)
-        w.rivals.forEach { it.pos = checkNotNull(w.mate).pos }
+        w.mates.single().pos = waitingAt(w.ball, 54.0)
+        w.rivals.forEach { it.pos = w.mates.single().pos }
         assertFalse(step(w, DT).has<Event.Here>())
     }
 }

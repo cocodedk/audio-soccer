@@ -48,10 +48,11 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val hasBall = e.ours && !byKeeper
     val taker = if (e.ours || byKeeper) null else w.rivals.minBy { dist(it.pos, ball) }
     val rivals = w.rivals.map { if (it === taker) Rival(Vec(ball.x + FEET, ball.y), rand, hasBall = true) else Rival(it.pos.clearOf(ball), rand) }
-    val cross = Vec(CROSS_X, PITCH_W / 2).takeIf { w.mate != null && e.ours && e.restart == Restart.CORNER }
-    val mate = w.mate?.let { Mate(cross ?: it.pos.clearOf(ball), rand) }
+    val cross = Vec(CROSS_X, PITCH_W / 2).takeIf { w.mates.isNotEmpty() && e.ours && e.restart == Restart.CORNER }
+    val crosser = cross?.let { c -> w.mates.minBy { dist(it.pos, c) } }
+    val mates = w.mates.map { Mate(cross?.takeIf { _ -> it === crosser } ?: it.pos.clearOf(ball), rand) }
     val player = if (hasBall) Vec(ball.x - FEET, ball.y) else w.player.clearOf(ball)
-    return RoundSetup(player, ball, hasBall = hasBall, keeper = false, reach = w.reach, rivals = rivals, mate = mate).toWorld().also {
+    return RoundSetup(player, ball, hasBall = hasBall, keeper = false, reach = w.reach, rivals = rivals, mates = mates).toWorld().also {
         it.cross = cross
         if (byKeeper) checkNotNull(if (e.ours) it.ownKeeper else it.keeper).goalKick(it)
     }

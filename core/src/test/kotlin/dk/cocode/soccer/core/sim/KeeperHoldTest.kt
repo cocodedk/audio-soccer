@@ -43,11 +43,11 @@ class KeeperHoldTest {
         w.player = w.ball
         val near = Vec(6.0, 12.0)
         w.rivals.forEach { it.pos = near }
-        checkNotNull(w.mate).pos = near
+        w.mates.single().pos = near
         val events = run(w, 1.2)
         assertFalse(events.has<Event.Take>() || events.has<Event.RivalTake>() || events.has<Event.MateTake>())
         assertTrue(w.keeperHolds && !w.hasBall)
-        assertTrue((w.rivals.map { it.pos } + checkNotNull(w.mate).pos).all { it.x > near.x + 2 && it.y == near.y })
+        assertTrue((w.rivals.map { it.pos } + w.mates.single().pos).all { it.x > near.x + 2 && it.y == near.y })
     }
 
     @Test

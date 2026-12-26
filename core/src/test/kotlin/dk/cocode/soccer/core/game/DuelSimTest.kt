@@ -28,9 +28,9 @@ class DuelSimTest {
             val late = if (heard.size > delay) heard.removeFirst() else SideWord.AHEAD
             val dir = when {
                 !w.hasBall -> dirOf.getValue(late)
-                passes && w.rivals.any { dist(it.pos, w.player) < 4 } && w.mate!!.pos.x > w.ball.x + 3 -> {
+                passes && w.rivals.any { dist(it.pos, w.player) < 4 } && w.mates.single().pos.x > w.ball.x + 3 -> {
                     h.game.action(Action.KICK)
-                    dirOf.getValue(if (w.mate!!.pos.y < w.ball.y) SideWord.LEFT else SideWord.RIGHT)
+                    dirOf.getValue(if (w.mates.single().pos.y < w.ball.y) SideWord.LEFT else SideWord.RIGHT)
                 }
                 w.ball.x > 50 -> { h.game.action(Action.KICK); dirOf.getValue(SideWord.RIGHT) } // across the keeper
                 w.ball.y < 12.2 -> dirOf.getValue(SideWord.RIGHT)

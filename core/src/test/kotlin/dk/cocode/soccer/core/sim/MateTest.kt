@@ -16,10 +16,10 @@ class MateTest {
         it.player = Vec(20.0, 10.0)
         it.ball = Vec(20.5, 10.0)
         it.rivals.single().pos = Vec(1.0, 29.0)
-        it.mate = Mate(at, Always(share))
+        it.mates = listOf(Mate(at, Always(share)))
     }
 
-    private fun mate(w: World) = checkNotNull(w.mate)
+    private fun mate(w: World) = w.mates.single()
 
     @Test
     fun heWaitsAheadWhereAKickToHisSideReachesHim() {

@@ -25,9 +25,9 @@ class TeamTest {
         val h = GameHarness().apply { game.startLevel(TEAM_LEVEL) }
         assertEquals(s.teamIntro, h.texts().last())
         assertEquals(2, h.world.rivals.size)
-        assertTrue(checkNotNull(h.world.mate).pos.x > h.world.player.x)
+        assertTrue(h.world.mates.single().pos.x > h.world.player.x)
         assertEquals("two against two", roundTitle(TEAM_LEVEL, 1))
-        assertNull(setupRound(DUEL_LEVEL, seeded(1)).mate)
+        assertTrue(setupRound(DUEL_LEVEL, seeded(1)).mates.isEmpty())
     }
 
     @Test
@@ -50,7 +50,7 @@ class TeamTest {
         val sink = RecordingSink()
         val scape = Soundscape(sink)
         val w = world()
-        val mate = checkNotNull(w.mate)
+        val mate = w.mates.single()
         mate.move(w, 0.01, mutableListOf())
         assertTrue(mate.moving)
         sink.run(scape, w, 1.0)

@@ -23,6 +23,7 @@ import dk.cocode.soccer.core.input.near
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.input.Phase as TouchPhase
 import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.Mate
 import dk.cocode.soccer.core.sim.Rival
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.World
@@ -34,7 +35,7 @@ import kotlin.random.Random
 private const val POSITION_EVERY = 1.0 // seconds between the player's position in the log
 
 // Where the pieces on the pitch are, for drawing: the world as the screen needs it.
-data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: Boolean, val rivals: List<Vec> = emptyList(), val ownKeeper: Vec? = null, val mate: Vec? = null)
+data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: Boolean, val rivals: List<Vec> = emptyList(), val ownKeeper: Vec? = null, val mates: List<Vec> = emptyList())
 
 // One level in play: the game, and what the shell adds around it each frame. A won round plays the fanfare. The game's events
 // go to the soundscape, the line-up and the log, the cues speak what they see, and the line-up buzzes the phone. Each of them
@@ -68,7 +69,7 @@ internal class Round(
 
     val logs = mutableListOf<RoundLog>() // one for each round begun, for the player to send us if they like (#79)
 
-    val pitch: Pitch? get() = game.world?.let { Pitch(it.player, it.ball, it.keeper?.pos, it.hasBall, it.rivals.map(Rival::pos), it.ownKeeper?.pos, it.mate?.pos) }
+    val pitch: Pitch? get() = game.world?.let { Pitch(it.player, it.ball, it.keeper?.pos, it.hasBall, it.rivals.map(Rival::pos), it.ownKeeper?.pos, it.mates.map(Mate::pos)) }
 
     fun start() {
         game.startLevel(level)
