@@ -40,7 +40,7 @@ class Mate(var pos: Vec, private val rand: Random, internal var home: Vec? = nul
         if (!moving) return
         val place = home
         when {
-            place != null -> if (w.flying) moving = false else run(placeAt(place, w.ball), dt)
+            place != null -> if (w.flying || w.control?.passing == true) moving = false else run(placeAt(place, w.ball), dt)
             w.keeperHolds -> run(Vec(PITCH_L / 2, pos.y), dt)
             hasBall -> attack(w, dt, events)
             !w.hasBall && canTake(w) -> take(w, events)

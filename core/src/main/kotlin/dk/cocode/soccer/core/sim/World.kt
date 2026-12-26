@@ -139,6 +139,7 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
     val mate = if (w.cross == null) w.control?.receiver(w, dir) else null
     w.ballVel = (w.cross ?: mate)?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir))
     w.shot = mate == null
+    w.control?.passing = mate != null
     w.hasBall = false
     events.add(Event.Kick(w.ball.x, w.ball.y))
     return true

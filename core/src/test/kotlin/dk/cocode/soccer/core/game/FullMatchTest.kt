@@ -18,6 +18,8 @@ class FullMatchTest {
             val ours = w.mates.map { it.pos } + w.player
             val theirs = w.rivals.map { it.pos }
             assertTrue(ours.all { it.x < PITCH_L / 2 } && theirs.all { it.x > PITCH_L / 2 })
+            val all = ours + theirs
+            assertTrue(all.all { a -> all.all { it === a || dist(it, a) > 2 } }, "nobody starts where another one does")
             assertEquals(1, (ours + theirs).count { dist(it, w.ball) < 5 }, "one has the ball")
             assertEquals(rivalStarts, w.rivals.any { it.hasBall })
             assertEquals(!rivalStarts, w.hasBall)

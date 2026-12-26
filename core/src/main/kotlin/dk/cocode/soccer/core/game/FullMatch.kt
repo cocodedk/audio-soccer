@@ -7,7 +7,6 @@ import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.homes
 import dk.cocode.soccer.core.sim.mirrored
-import kotlin.math.min
 import kotlin.random.Random
 
 // The full match (#152): from 3 to 11 on each side, the goalkeepers counted. A kick-off is in the middle of the pitch, everybody is
@@ -20,7 +19,7 @@ class Sides(val strength: Strength, val size: Int)
 internal fun fullSetup(size: Int, rivalStarts: Boolean, rand: Random): RoundSetup {
     val homes = homes(size)
     val front = homes.last() // whose place it is to take the kick-off
-    fun start(home: Vec) = Vec(min(home.x, MIDDLE.x - STAND_BACK), home.y)
+    fun start(home: Vec) = Vec(home.x * (MIDDLE.x - STAND_BACK) / front.x, home.y) // the whole team pushed back into its half
     val rivals = homes.map { home ->
         val taker = rivalStarts && home == front
         Rival(if (taker) Vec(MIDDLE.x + FEET, MIDDLE.y) else start(home).mirrored(), rand, hasBall = taker, home = home.mirrored())

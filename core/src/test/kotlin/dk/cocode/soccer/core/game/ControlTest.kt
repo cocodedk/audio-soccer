@@ -71,6 +71,23 @@ class ControlTest {
         assertTrue(w.hasBall, "it reached the teammate, who the player is now")
     }
 
+    // The arrow is still held after the kick: the one it goes to must not run off before it is there.
+    @Test
+    fun aPassReachesTheTeammateWhateverIsHeldAfterTheKick() {
+        for (held in listOf(Vec(1.0, 0.0), Vec(-1.0, 0.0), left, right)) for (x in listOf(24.0, 30.0, 38.0)) {
+            val w = world(player = Vec(20.0, 15.0), back = Vec(8.0, 12.0), l = Vec(x, 6.0), r = Vec(28.0, 28.0), ball = Vec(20.5, 15.0), hasBall = true)
+            run(w, 1.5) // so long that a change would be due
+            w.player = Vec(20.0, 15.0)
+            w.ball = Vec(20.5, 15.0)
+            w.hasBall = true
+            w.mates[1].pos = Vec(x, 6.0)
+            kick(w, left, mutableListOf())
+            var taken: Boolean? = null
+            repeat(480) { if (taken == null) step(w, DT, held).firstOrNull { it is Event.Take || it is Event.RivalTake }?.let { taken = it is Event.Take } }
+            assertEquals(true, taken, "held $held, from x $x")
+        }
+    }
+
     @Test
     fun nobodyBehindOrTooFarOrTooNearIsPassedToAndAShotAtTheGoalStaysAShot() {
         val w = world(player = Vec(20.0, 15.0), back = Vec(8.0, 12.0), l = Vec(21.0, 13.0), r = Vec(50.0, 24.0), ball = Vec(20.5, 15.0), hasBall = true)

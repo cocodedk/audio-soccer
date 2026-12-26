@@ -9,28 +9,32 @@ import kotlin.math.sign
 
 private const val NEARER = 2.0 // m by which a teammate must be nearer to the ball
 private const val STAYS = 1.0 // s from one change to the next, unless a teammate gets the ball
+private const val ROLLED_BY = 1.0 // m/s: a pass this slow has reached nobody
 private const val PASS_FROM = 4.0 // m: nobody nearer than this is passed to
 private const val PASS_TO = 25.0 // and nobody further away
 private const val CALLS_AFTER = 1.0 // s with the ball before a teammate calls for it
 private const val CALLS_LOOK = 0.2 // and from one look for somebody free to the next
 private val SIDEWAYS = listOf(Side.LEFT to Vec(0.0, -1.0), Side.RIGHT to Vec(0.0, 1.0))
 
-// home: the place in the team of the one who the player is now.
+// home: the place in the team of the one who the player is now. passing: a pass of theirs is on its way, and its receiver waits for it.
 internal class Control(var home: Vec) {
+    var passing = false
     private var since = 0.0 // seconds since the last change
     private var quiet = CALLS_AFTER // seconds before a teammate may call
 
     fun update(w: World, dt: Double, events: MutableList<Event>) {
         since += dt
+        val speed = hypot(w.ballVel.x, w.ballVel.y)
+        if (w.oursHaveBall || w.rivalsHaveBall || w.keeperHolds || speed < ROLLED_BY) passing = false
         if (w.hasBall) return call(w, dt, events)
         quiet = CALLS_AFTER
         if (w.keeperHolds) return
         val near = w.mates.minBy { dist(it.pos, w.ball) }
         val d = dist(near.pos, w.ball)
-        if (!w.rivalsHaveBall && d < w.reach && hypot(w.ballVel.x, w.ballVel.y) <= TAKE_MAX_SPEED) {
+        if (!w.rivalsHaveBall && d < w.reach && speed <= TAKE_MAX_SPEED) {
             become(near, w, events)
             w.gets(events)
-        } else if (!w.flying && since >= STAYS && d + NEARER < dist(w.player, w.ball)) {
+        } else if (!w.flying && !passing && since >= STAYS && d + NEARER < dist(w.player, w.ball)) {
             become(near, w, events)
         }
     }
