@@ -59,7 +59,7 @@ internal class Surroundings(private val play: (Sound, World, Vec) -> Unit) {
     private fun nearOut(w: World): Vec? {
         if (!w.goesOut || w.keeperHolds || w.flying) return null
         val b = w.ball
-        val beside = lineOutcome(b.y) == LineOutcome.WALL
+        val beside = lineOutcome(b.y, w.postTouch) == LineOutcome.WALL
         val ownEnd = Vec(0.0, b.y).takeIf { beside || w.lastOurs }
         val end = Vec(PITCH_L, b.y).takeIf { beside }
         return listOfNotNull(Vec(b.x, 0.0), Vec(b.x, PITCH_W), ownEnd, end).minBy { dist(it, b) }.takeIf { dist(it, b) < EDGE }

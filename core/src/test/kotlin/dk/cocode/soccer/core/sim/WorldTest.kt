@@ -74,13 +74,13 @@ class WorldTest {
 
     @Test
     fun lineOutcomeIsGoalBetweenThePostsPostWithin25cmWallOutside() {
-        assertEquals(LineOutcome.GOAL, lineOutcome(15.0))
-        assertEquals(LineOutcome.GOAL, lineOutcome(13.05))
-        assertEquals(LineOutcome.POST, lineOutcome(12.75))
-        assertEquals(LineOutcome.POST, lineOutcome(12.55))
-        assertEquals(LineOutcome.POST, lineOutcome(17.45))
-        assertEquals(LineOutcome.WALL, lineOutcome(12.45))
-        assertEquals(LineOutcome.WALL, lineOutcome(17.75))
+        assertEquals(LineOutcome.GOAL, lineOutcome(15.0, POST_TOLERANCE))
+        assertEquals(LineOutcome.GOAL, lineOutcome(13.05, POST_TOLERANCE))
+        assertEquals(LineOutcome.POST, lineOutcome(12.75, POST_TOLERANCE))
+        assertEquals(LineOutcome.POST, lineOutcome(12.55, POST_TOLERANCE))
+        assertEquals(LineOutcome.POST, lineOutcome(17.45, POST_TOLERANCE))
+        assertEquals(LineOutcome.WALL, lineOutcome(12.45, POST_TOLERANCE))
+        assertEquals(LineOutcome.WALL, lineOutcome(17.75, POST_TOLERANCE))
     }
 
     private fun shoot(y: Double, keeper: Boolean = false): Pair<World, List<Event>> {

@@ -44,8 +44,8 @@ val SHOT_RANGE = rollDistance(KICK_SPEED, TAKE_MAX_SPEED)
 // What happens to a ball crossing the goal line at height y.
 enum class LineOutcome { POST, GOAL, WALL }
 
-fun lineOutcome(y: Double): LineOutcome = when {
-    abs(y - POST_LEFT) <= POST_TOLERANCE || abs(y - POST_RIGHT) <= POST_TOLERANCE -> LineOutcome.POST
+fun lineOutcome(y: Double, touch: Double): LineOutcome = when {
+    abs(y - POST_LEFT) <= touch || abs(y - POST_RIGHT) <= touch -> LineOutcome.POST
     y > POST_LEFT && y < POST_RIGHT -> LineOutcome.GOAL
     else -> LineOutcome.WALL
 }
@@ -63,12 +63,12 @@ internal fun outAtEnd(w: World, line: Double, y: Double, events: MutableList<Eve
 private fun sideBoards(w: World, speed: Double, events: MutableList<Event>) {
     val b = w.ball
     val v = w.ballVel
-    if (b.y < 0) {
+    if (b.y < -w.over) {
         w.ball = Vec(b.x, -b.y)
         w.ballVel = Vec(v.x, -v.y * BALL_BOUNCE)
         events.add(Event.Board(Side.LEFT, b.x, 0.0, speed))
         out(w, Restart.THROW_IN, b.x, 0.0, events)
-    } else if (b.y > PITCH_W) {
+    } else if (b.y > PITCH_W + w.over) {
         w.ball = Vec(b.x, 2 * PITCH_W - b.y)
         w.ballVel = Vec(v.x, -v.y * BALL_BOUNCE)
         events.add(Event.Board(Side.RIGHT, b.x, PITCH_W, speed))
@@ -83,12 +83,12 @@ private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: M
     val v = w.ballVel
     val line = if (own) 0.0 else PITCH_L
     val out = if (own) -1 else 1
-    val u = (line - prev.x) / (b.x - prev.x)
+    val u = (line + out * w.over - prev.x) / (b.x - prev.x)
     val y = prev.y + (b.y - prev.y) * u
     val shot = w.shot
     val keeper = if (own) w.ownKeeper else w.keeper
     w.shot = false
-    when (lineOutcome(y)) {
+    when (lineOutcome(y, w.postTouch)) {
         LineOutcome.POST -> onPost(w, line, y, speed, events)
         LineOutcome.GOAL ->
             if (keeper != null && !keeper.isOut && abs(keeper.pos.y - y) <= KEEPER_REACH) {
@@ -124,13 +124,13 @@ fun moveBall(w: World, dt: Double, events: MutableList<Event>) {
     w.ball = Vec(prev.x + slowed.x * dt, prev.y + slowed.y * dt)
     sideBoards(w, speed, events)
     val b = w.ball
-    if (b.x < 0 && w.ownKeeper != null) {
+    if (b.x < -w.over && w.goesOut) {
         goalLine(w, prev, speed, own = true, events)
-    } else if (b.x < 0) {
+    } else if (b.x < -w.over) {
         w.ball = Vec(-b.x, b.y)
         w.ballVel = Vec(-w.ballVel.x * BALL_BOUNCE, w.ballVel.y)
         events.add(Event.EndWall(0.0, b.y, speed, null))
-    } else if (b.x > PITCH_L && prev.x <= PITCH_L) {
+    } else if (b.x > PITCH_L + w.over && prev.x <= PITCH_L + w.over) {
         goalLine(w, prev, speed, own = false, events)
     }
 }
