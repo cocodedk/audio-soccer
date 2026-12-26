@@ -138,6 +138,8 @@ internal object FaGame : GameStrings {
     override val learnFree = "توپ دست هیچ‌کس نیست."
     override val learnPassed = "از حریف رد می‌شوید، یا حریف از شما رد می‌شود."
     override val learnChange = "در مسابقهٔ کامل: حالا بازیکن دیگری از تیم خود هستید."
+    override fun learnMate(side: String) = digits("در مسابقهٔ کامل: هم‌تیمی از سمت $side شما می‌آید.")
+    override fun learnRival(side: String) = digits("در مسابقهٔ کامل: حریف از سمت $side شما می‌آید.")
     override val learnEdge = "توپ نزدیک خط زمین است."
 }
 

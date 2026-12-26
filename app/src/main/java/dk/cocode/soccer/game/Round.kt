@@ -145,7 +145,7 @@ internal class Round(
             if (game.phase == Phase.PLAY && !game.standsStill) cues.update(w)
             logPosition(w, dt)
         }
-        if (game.phase != Phase.PLAY) soundscape.endRoll()
+        if (game.phase != Phase.PLAY) soundscape.hush()
         if (game.world !== world) newRound()
     }
 

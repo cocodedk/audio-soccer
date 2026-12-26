@@ -38,4 +38,7 @@ interface SoundSink {
     fun roll(sound: BallSound, gain: Double, behind: Boolean = false, pan: Double = 0.0)
 
     fun endRoll()
+
+    // Who comes toward the player from the side now, and how loud each is (Coming.kt). Each goes on until a later call leaves it out.
+    fun coming(levels: Map<Coming, Double>)
 }

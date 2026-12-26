@@ -49,6 +49,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
     private val possession = Possession(sink)
     private val surroundings = Surroundings { sound, w, at -> spatial(sound, w, at, 1.0) }
+    private val approach = Approach(sink::coming)
     private var hot: Boolean? = null
     private var steady = false // a steady ball sounds now
 
@@ -61,11 +62,17 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         hot = null
         possession.reset()
         surroundings.reset()
-        endRoll()
+        hush()
     }
 
-    // The round is over or the ball still: a steady ball goes quiet, as the rattle does by itself.
-    fun endRoll() {
+    // The round is over: what goes on by itself goes quiet.
+    fun hush() {
+        endRoll()
+        approach.hush()
+    }
+
+    // The ball is still: a steady ball goes quiet, as the rattle does by itself.
+    private fun endRoll() {
         if (steady) sink.endRoll()
         steady = false
     }
@@ -77,6 +84,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         ball(w, dt)
         steps.update(w, dt)
         surroundings.update(w, dt, events)
+        approach.update(w, dt, events)
         chime(w, dt)
         crowd(w)
         for (e in events) event(e, w)

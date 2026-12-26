@@ -2,6 +2,7 @@ package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.Coming
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.cues.Buzz
@@ -127,6 +128,12 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
 
     override fun endRoll() {
         rolling = false
+    }
+
+    val comings = mutableListOf<Map<Coming, Double>>()
+
+    override fun coming(levels: Map<Coming, Double>) {
+        comings += levels
     }
 
     override fun headphones(on: Boolean) {

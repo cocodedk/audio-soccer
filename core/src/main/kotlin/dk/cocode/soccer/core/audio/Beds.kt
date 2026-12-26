@@ -1,5 +1,7 @@
 package dk.cocode.soccer.core.audio
 
+import kotlin.math.PI
+import kotlin.math.sin
 import kotlin.random.Random
 
 // How long the crowd bed takes to reach a new level: the trial's ordinary swells run 1.2 to 2 s (its goal swell 0.3 s,
@@ -12,6 +14,7 @@ internal abstract class Bed(protected val rng: Random, private val rampSeconds: 
     private var target = 0.0
     private var step = 0.0
     private var left = 0
+    private var n = 0 // the sample it is at
 
     fun ramp(to: Double) {
         target = to
@@ -21,6 +24,11 @@ internal abstract class Bed(protected val rng: Random, private val rampSeconds: 
 
     protected abstract fun sample(): Double
 
+    protected fun wave(hz: Double) = sin(2 * PI * hz * n / SAMPLE_RATE)
+
+    // Swells between 1 - 2 * depth and 1, so many times a second.
+    protected fun swell(hz: Double, depth: Double) = 1 - depth + depth * wave(hz)
+
     override fun next(): Double {
         if (left > 0) {
             level += step
@@ -29,8 +37,20 @@ internal abstract class Bed(protected val rng: Random, private val rampSeconds: 
                 if (target == 0.0) end()
             }
         }
+        n++
         return sample() * level
     }
+}
+
+// Starts or ends one of the steady voices kept in slots: its voice while it is on, null when it is not (it ramps down and ends itself).
+internal fun <B : Bed> MutableList<Voice>.keep(slots: Array<B?>, i: Int, on: Boolean, new: () -> B): B? {
+    if (on) return slots[i] ?: new().also {
+        slots[i] = it
+        add(it)
+    }
+    slots[i]?.ramp(0.0)
+    slots[i] = null
+    return null
 }
 
 // The crowd: noise through the trial's band and low filters.

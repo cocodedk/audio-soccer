@@ -128,5 +128,7 @@ interface GameStrings {
     val learnFree: String
     val learnPassed: String
     val learnChange: String
+    fun learnMate(side: String): String // who comes from the side in the full match (#161)
+    fun learnRival(side: String): String
     val learnEdge: String
 }
