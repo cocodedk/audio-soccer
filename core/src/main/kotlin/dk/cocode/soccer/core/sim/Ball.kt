@@ -76,8 +76,8 @@ private fun sideBoards(w: World, speed: Double, events: MutableList<Event>) {
     }
 }
 
-// The ball crossed a goal line this step, coming from `prev`: it is a post, a save, a goal or the end wall. own: the line of the
-// player's own goal, in the one-against-one match.
+// The ball got over a goal line this step, coming from `prev`, and the place where all of it was over decides: it is a post, a save,
+// a goal or the end wall. own: the line of the player's own goal, in the one-against-one match.
 private fun goalLine(w: World, prev: Vec, speed: Double, own: Boolean, events: MutableList<Event>) {
     val b = w.ball
     val v = w.ballVel

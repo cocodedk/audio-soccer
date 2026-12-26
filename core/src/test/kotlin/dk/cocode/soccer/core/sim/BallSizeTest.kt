@@ -45,4 +45,13 @@ class BallSizeTest {
         assertEquals(listOf(LineOutcome.POST, LineOutcome.GOAL, LineOutcome.WALL), outcomes)
         assertTrue(rolled(Vec(PITCH_L - 0.05, POST_LEFT + 0.1), Vec(1.0, 0.0), DT * 8).has<Event.Post>())
     }
+
+    @Test
+    fun aShotAtABallThatLiesOnTheGoalLineGoesOverIt() {
+        assertTrue(shotAt(Vec(PITCH_L + 0.1, 10.0), PITCH_L, seeded(1)).x > 0)
+        assertTrue(shotAt(Vec(-0.1, 10.0), 0.0, seeded(1)).x < 0)
+        val aslant = Vec(0.05, -1.0)
+        assertTrue(rolled(Vec(PITCH_L + 0.1, 13.5), aslant, DT * 12).has<Event.Goal>(), "it is judged where it is, not where it came from")
+        assertTrue(rolled(Vec(-0.1, 13.5), Vec(-aslant.x, aslant.y), DT * 12).has<Event.Conceded>())
+    }
 }
