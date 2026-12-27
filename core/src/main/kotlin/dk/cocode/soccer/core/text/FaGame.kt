@@ -36,6 +36,7 @@ internal object FaGame : GameStrings {
     override val callLeft = "چپ"
     override val callRight = "راست"
     override val callBehind = "پشت سر"
+    override val callBack = "عقب"
     override val boardCallLeft = "دیواره چپ"
     override val boardCallRight = "دیواره راست"
     override val behind = "توپ پشت سر شماست"
@@ -138,8 +139,9 @@ internal object FaGame : GameStrings {
     override val learnFree = "توپ دست هیچ‌کس نیست."
     override val learnPassed = "از حریف رد می‌شوید، یا حریف از شما رد می‌شود."
     override val learnChange = "در مسابقهٔ کامل: حالا بازیکن دیگری از تیم خود هستید."
-    override fun learnMate(side: String) = digits("در مسابقهٔ کامل: هم‌تیمی از سمت $side شما می‌آید.")
-    override fun learnRival(side: String) = digits("در مسابقهٔ کامل: حریف از سمت $side شما می‌آید.")
+    override fun learnRival(side: String) = digits("در مسابقهٔ کامل: حریف در سمت $side شما با توپ می‌دود.")
+    override val learnPressing = "در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود."
+    override val learnPressingBehind = "همان صدا، پشت سر شما. خیلی گرفته‌تر است."
     override val learnEdge = "توپ نزدیک خط زمین است."
 }
 

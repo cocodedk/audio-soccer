@@ -32,7 +32,7 @@ class TeamTest {
 
     @Test
     fun itSaysTheCallThePassesAndWhereEverybodyIs() {
-        fun said(e: Event) = eventLine(e, s)?.text
+        fun said(e: Event) = eventLine(e, s, full = false)?.text
         assertEquals("Here, left!", said(Event.Here(Side.LEFT)))
         assertEquals("Here, right!", said(Event.Here(Side.RIGHT)))
         assertEquals("Your teammate has the ball", said(Event.MateTake(1.0, 1.0)))

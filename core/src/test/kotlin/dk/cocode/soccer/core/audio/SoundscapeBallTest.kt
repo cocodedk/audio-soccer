@@ -114,7 +114,7 @@ class SoundscapeBallTest {
         choice = BallSound.GLASS // chosen in a pause
         sink.run(steady, w, 0.01)
         assertTrue(sink.rolls.last().behind)
-        assertEquals(BallSound.GLASS, sink.rolls.last().sound)
+        assertEquals(Floor.GLASS, sink.rolls.last().floor)
         close(distanceGain(2.0), sink.rolls.last().gain)
         assertEquals(0, sink.rollEnds)
         w.ballVel = Vec.ZERO

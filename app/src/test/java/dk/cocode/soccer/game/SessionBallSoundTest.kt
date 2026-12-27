@@ -1,6 +1,7 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.Floor
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.input.MenuInput
 import dk.cocode.soccer.core.input.PlayInput
@@ -37,7 +38,7 @@ class SessionBallSoundTest {
         assertTrue(r.sink.rolls.isEmpty()) // their own ball is silent (#114)
         r.session.play(PlayInput.KICK)
         r.frames(0.5)
-        assertEquals(setOf(BallSound.WOOD), r.sink.rolls.toSet()) // a kicked ball, for a player who chose glass (#142)
+        assertEquals(setOf(Floor.WOOD), r.sink.rolls.toSet()) // a kicked ball, for a player who chose glass (#142)
         assertFalse(Sound.RATTLE in r.sink.plays)
     }
 
@@ -49,7 +50,7 @@ class SessionBallSoundTest {
         assertTrue(r.sink.rolls.isEmpty() && r.sink.plays.isEmpty()) // its name is still being said
         r.speech.release()
         r.frames(1.0)
-        assertEquals(BallSound.WOOD, r.sink.rolls.last())
+        assertEquals(Floor.WOOD, r.sink.rolls.last())
         assertTrue(r.sink.rolling)
         assertEquals(listOf("start"), r.audio.calls)
         r.frames(1.0)
@@ -77,7 +78,7 @@ class SessionBallSoundTest {
         assertEquals(listOf("start"), r.audio.calls)
         assertEquals(1, r.sink.silences)
         r.frames(1.0)
-        assertEquals(listOf(BallSound.WOOD, BallSound.TILE), r.sink.rolls.distinct())
+        assertEquals(listOf(Floor.WOOD, Floor.TILE), r.sink.rolls.distinct())
         r.frames(2.0)
         assertEquals(listOf("start", "stop"), r.audio.calls)
     }

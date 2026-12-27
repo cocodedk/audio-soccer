@@ -27,9 +27,10 @@ fun playOnce(
     behind: Boolean = false,
     stretch: Double = 1.0,
     seed: Long = 1L,
+    deep: Boolean = false,
 ): ShortArray {
     val mixer = Mixer(seed)
-    mixer.play(sound, gain, behind, stretch)
+    mixer.play(sound, gain, behind, stretch, deep = deep)
     return mixer.renderSeconds(seconds)
 }
 

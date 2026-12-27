@@ -34,6 +34,7 @@ internal object EnGame : GameStrings {
     override val callLeft = "left"
     override val callRight = "right"
     override val callBehind = "behind"
+    override val callBack = "back"
     override val boardCallLeft = "left board"
     override val boardCallRight = "right board"
     override val behind = "Ball behind you"
@@ -136,8 +137,9 @@ internal object EnGame : GameStrings {
     override val learnFree = "Nobody has the ball."
     override val learnPassed = "You pass an opponent, or an opponent passes you."
     override val learnChange = "In the full match: you are now another player of your team."
-    override fun learnMate(side: String) = "In the full match: a teammate comes from your $side."
-    override fun learnRival(side: String) = "In the full match: an opponent comes from your $side."
+    override fun learnRival(side: String) = "In the full match: an opponent runs with the ball on your $side."
+    override val learnPressing = "In the full match: you have the ball, and an opponent comes near, straight ahead of you."
+    override val learnPressingBehind = "The same, behind you. It sounds much duller."
     override val learnEdge = "The ball is near the edge of the pitch."
 }
 

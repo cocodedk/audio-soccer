@@ -3,6 +3,10 @@ package dk.cocode.soccer.core.sim
 // Which side of the pitch: the player's left or right board, or the end wall (END only on a Bump).
 enum class Side { LEFT, RIGHT, END }
 
+// Where a teammate who calls for the ball is, in the full match; a kick with that arrow held goes to them (#194).
+// Ahead comes first: who is straight ahead, and a little to one side, is ahead.
+enum class Way(internal val dir: Vec) { AHEAD(Vec(1.0, 0.0)), LEFT(Vec(0.0, -1.0)), RIGHT(Vec(0.0, 1.0)), BACK(Vec(-1.0, 0.0)) }
+
 // Whom a shot can hit: an opponent, the player, their teammate.
 enum class Body { RIVAL, PLAYER, MATE, KEEPER }
 
@@ -25,6 +29,7 @@ sealed interface Event {
     data class RivalKick(val x: Double, val y: Double, val pass: Boolean = false) : Event // he shoots, or passes to his teammate
     data class Dive(val x: Double, val y: Double) : Event // a keeper away from his line throws himself at a shot
     data class Here(val side: Side) : Event // the teammate calls for the ball: a kick to that side reaches him
+    data class Call(val way: Way) : Event // so does one in the full match
     data class Change(val x: Double, val y: Double) : Event // the player is another one of their side now, who is there (#152)
     data class MateTake(val x: Double, val y: Double) : Event // the teammate has the ball
     data class MateKick(val x: Double, val y: Double, val pass: Boolean) : Event // he passes to the player, or shoots

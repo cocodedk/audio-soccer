@@ -1,0 +1,87 @@
+package dk.cocode.soccer.core.audio
+
+import dk.cocode.soccer.core.game.fullSetup
+import dk.cocode.soccer.core.game.toWorld
+import dk.cocode.soccer.core.sim.Vec
+import dk.cocode.soccer.core.sim.seeded
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+// What the ball and the steps sound like in the full match only (#193).
+class FullMatchSoundTest {
+    private val sink = RecordingSink()
+    private var choice = BallSound.WOOD
+    private val scape = Soundscape(sink) { choice }.also { it.reset(1) }
+    private val w = fullSetup(5, rivalStarts = false, seeded(1)).toWorld().also {
+        it.player = Vec(30.0, 15.0)
+        it.ballVel = Vec(4.0, 0.0)
+    }
+
+    // An opponent runs with the ball there: the floor it is heard on.
+    private fun floorAt(at: Vec): Floor {
+        w.hasBall = false
+        w.rivals[0].hasBall = true
+        w.rivals[0].pos = at
+        w.ball = at
+        sink.run(scape, w, 0.01)
+        return sink.rolls.last().floor
+    }
+
+    @Test
+    fun anOpponentWithTheBallHasASoundForEachSideAndOneInLine() {
+        assertEquals(Floor.BARREL, floorAt(Vec(40.0, 10.0)))
+        assertEquals(Floor.WOOD, floorAt(Vec(40.0, 14.5)), "in line: the player's choice")
+        assertEquals(Floor.METAL, floorAt(Vec(40.0, 20.0)))
+        assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "not yet in line")
+        floorAt(Vec(40.0, 15.0))
+        assertEquals(Floor.WOOD, floorAt(Vec(40.0, 16.3)), "still in line: it does not flutter")
+    }
+
+    @Test
+    fun behindThePlayerItIsDeepAndSoIsTheRattle() {
+        floorAt(Vec(20.0, 10.0))
+        assertTrue(sink.rolls.last().let { it.behind && it.deep })
+        choice = BallSound.RATTLE
+        w.ball = Vec(20.0, 15.0)
+        sink.run(scape, w, 0.3)
+        assertTrue(sink.of(Sound.RATTLE).last().let { it.behind && it.deep })
+    }
+
+    @Test
+    fun aBallThatNobodyHasIsAsItIsElsewhere() {
+        w.hasBall = false
+        w.ball = Vec(20.0, 10.0)
+        sink.run(scape, w, 0.1)
+        assertTrue(sink.rolls.last().let { it.floor == Floor.WOOD && it.behind && !it.deep })
+    }
+
+    @Test
+    fun thePlayersOwnBallRattlesSoftlyAndTheirStepsAreSilent() {
+        w.hasBall = true
+        w.playerMoving = true
+        w.ball = Vec(30.9, 15.0)
+        w.mates.forEach { it.pos = Vec(3.0, 3.0) }
+        sink.run(scape, w, 1.0)
+        assertTrue(sink.rolls.isEmpty() && sink.of(Sound.STEP).isEmpty())
+        assertTrue(sink.of(Sound.RATTLE).let { r -> r.size > 5 && r.all { it.gain < 0.35 } })
+    }
+
+    @Test
+    fun aTeammatesStepsBehindAreDullAsElsewhere() {
+        w.mates[0].pos = Vec(24.0, 15.0)
+        w.mates[0].move(w, 0.01, mutableListOf()) // off to their place in the team
+        sink.run(scape, w, 0.1)
+        assertTrue(sink.of(Sound.STEP).single().let { it.behind && !it.deep })
+    }
+
+    @Test
+    fun anOpponentsStepsBehindAreDeepAndMuchDuller() {
+        w.rivals[0].moving = true
+        w.rivals[0].pos = Vec(20.0, 15.0)
+        sink.run(scape, w, 0.1)
+        assertTrue(sink.of(Sound.RIVAL_STEP).single().let { it.behind && it.deep })
+        fun step(behind: Boolean) = playOnce(Sound.RIVAL_STEP, 0.2, 0.7, behind, deep = true)
+        assertTrue(step(true).rms() < 0.65 * step(false).rms(), "${step(true).rms()} ${step(false).rms()}")
+    }
+}

@@ -14,15 +14,15 @@ const val CHANNELS = 2 // render() gives left and right samples in turn
 private const val CHUNK = 1024
 
 private sealed interface Command {
-    class Play(val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double, val pan: Double) : Command
+    class Play(val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double, val pan: Double, val deep: Boolean) : Command
     class SetCrowd(val level: Double) : Command
     data object Silence : Command
     class Headphones(val on: Boolean) : Command
     class SetHeld(val held: Set<Arrow>) : Command
     class SetArrowSounds(val sounds: ArrowSounds) : Command
     data object EndRoll : Command
-    class SetComing(val levels: Map<Coming, Double>) : Command
-    class SetRoll(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double) : Command
+    class SetPressing(val level: Double, val behind: Boolean) : Command
+    class SetRoll(val floor: Floor, val gain: Double, val behind: Boolean, val pan: Double, val deep: Boolean) : Command
 }
 
 // Mixes every sound into stereo 16-bit samples, left and right interleaved: voices, then the limiter. play(), crowd() and silence() may come from any
@@ -43,15 +43,15 @@ class Mixer(seed: Long) : SoundSink {
     private val held = arrayOfNulls<ArrowSound>(Arrow.entries.size) // by the arrow's ordinal
     private var arrowSounds = ArrowSounds()
     private var roll: Roll? = null
-    private val coming = ComingSounds(rng, voices)
+    private var pressing: PressingSound? = null
 
     internal val voiceCount get() = voices.size
 
     // The trial's play() never throws, a failed sound must not break the game: a gain or stretch that is not a finite number
     // would poison the render (a NaN makes the sample conversion throw on every call), so such a sound is dropped here.
     // A pan that is not a finite number counts as the middle; one beyond an ear, as that ear.
-    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double) {
-        if (gain.isFinite() && stretch.isFinite()) push(Command.Play(sound, gain, behind, stretch, ear(pan)))
+    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double, deep: Boolean) {
+        if (gain.isFinite() && stretch.isFinite()) push(Command.Play(sound, gain, behind, stretch, ear(pan), deep))
     }
 
     private fun ear(pan: Double) = if (pan.isFinite()) pan.coerceIn(-1.0, 1.0) else 0.0
@@ -70,14 +70,16 @@ class Mixer(seed: Long) : SoundSink {
 
     override fun arrowSounds(sounds: ArrowSounds) = push(Command.SetArrowSounds(sounds))
 
-    override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
-        if (gain.isFinite()) push(Command.SetRoll(sound, gain, behind, ear(pan)))
+    override fun roll(floor: Floor, gain: Double, behind: Boolean, pan: Double, deep: Boolean) {
+        if (gain.isFinite()) push(Command.SetRoll(floor, gain, behind, ear(pan), deep))
     }
 
     override fun endRoll() = push(Command.EndRoll)
 
-    // A level that is not a finite number, or not above 0.0, is as if it was left out.
-    override fun coming(levels: Map<Coming, Double>) = push(Command.SetComing(levels.filterValues { it.isFinite() && it > 0 }))
+    // A level that is not a finite number is ignored.
+    override fun pressing(level: Double, behind: Boolean) {
+        if (level.isFinite()) push(Command.SetPressing(level, behind))
+    }
 
     private fun push(command: Command) {
         while (true) {
@@ -111,7 +113,7 @@ class Mixer(seed: Long) : SoundSink {
         val commands = pending.exchange(emptyList())
         for (i in commands.indices) {
             when (val c = commands[i]) {
-                is Command.Play -> sfx.play(c.sound, c.gain, c.behind, c.stretch, panned(c.pan))
+                is Command.Play -> sfx.play(c.sound, c.gain, if (c.behind) Dull.of(c.deep) else null, c.stretch, panned(c.pan))
                 is Command.SetCrowd -> setCrowd(c.level)
                 Command.Silence -> silenceAll()
                 is Command.Headphones -> limiter.loudness = if (c.on) Loudness.HEADPHONES else Loudness.SPEAKERS
@@ -119,7 +121,7 @@ class Mixer(seed: Long) : SoundSink {
                 is Command.SetArrowSounds -> arrowSounds = c.sounds
                 is Command.SetRoll -> setRoll(c)
                 Command.EndRoll -> stopRoll()
-                is Command.SetComing -> coming.set(c.levels, ::panned)
+                is Command.SetPressing -> setPressing(c)
             }
         }
     }
@@ -129,7 +131,7 @@ class Mixer(seed: Long) : SoundSink {
         crowd = null
         roll = null
         held.fill(null)
-        coming.clear()
+        pressing = null
         for (i in voices.indices) voices[i].fadeOut()
     }
 
@@ -144,6 +146,11 @@ class Mixer(seed: Long) : SoundSink {
         bed.ramp(level)
     }
 
+    private fun setPressing(c: Command.SetPressing) {
+        pressing = voices.keep(pressing, c.level > 0) { PressingSound(Random(rng.nextLong())) }
+        pressing?.follow(c.level, c.behind)
+    }
+
     // A pan is heard only with headphones; on the speaker both ears hear the same.
     private fun panned(pan: Double) = if (limiter.loudness == Loudness.HEADPHONES) pan else 0.0
 
@@ -152,10 +159,10 @@ class Mixer(seed: Long) : SoundSink {
         roll = null
     }
 
-    // On another floor the ball is another voice, and the one before ramps down.
+    // On another floor, or with another way to be dull, the ball is another voice, and the one before ramps down.
     private fun setRoll(c: Command.SetRoll) {
-        if (roll?.sound != c.sound) stopRoll()
-        val r = roll ?: Roll(Random(rng.nextLong()), c.sound).also {
+        if (roll?.floor != c.floor || roll?.deep != c.deep) stopRoll()
+        val r = roll ?: Roll(Random(rng.nextLong()), c.floor, c.deep).also {
             roll = it
             voices += it
         }
@@ -165,7 +172,7 @@ class Mixer(seed: Long) : SoundSink {
     // The sound of a button let go ramps down and ends itself; one held anew starts its own voice; one still held goes on.
     private fun setHeld(now: Set<Arrow>) {
         for (a in Arrow.entries) {
-            voices.keep(held, a.ordinal, a in now) {
+            held[a.ordinal] = voices.keep(held[a.ordinal], a in now) {
                 ArrowSound(Random(rng.nextLong()), arrowSounds.of(a), panned(a.right * ARROW_SIDE_PAN)).also { it.ramp(1.0) }
             }
         }

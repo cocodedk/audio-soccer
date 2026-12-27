@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test
 class ControlTest {
     private val left = Vec(0.0, -1.0)
     private val right = Vec(0.0, 1.0)
+    private val ahead = Vec(1.0, 0.0)
+    private val behind = Vec(-1.0, 0.0)
 
     // Five a side, the opponents far away and everybody of the player's side set out: the back, the left, the right, the player.
     private fun world(player: Vec, back: Vec, l: Vec, r: Vec, ball: Vec, hasBall: Boolean = false): World {
@@ -64,7 +66,7 @@ class ControlTest {
         val control = checkNotNull(w.control)
         assertEquals(Vec(28.0, 6.0), control.receiver(w, left))
         assertEquals(Vec(28.0, 24.0), control.receiver(w, right))
-        assertEquals(null, control.receiver(w, Vec(1.0, 0.0)), "straight on is a kick at the goal")
+        assertEquals(null, control.receiver(w, ahead), "nobody is straight ahead")
         kick(w, left, mutableListOf())
         assertFalse(w.hasBall)
         assertTrue(w.ballVel.x > 0 && w.ballVel.y < 0 && !w.shot, "a pass, which hits nobody on its way")
@@ -146,14 +148,52 @@ class ControlTest {
     }
 
     @Test
+    fun withUpOrDownHeldAKickGoesToATeammateStraightAheadOrBack() { // #194
+        val w = world(player = Vec(20.0, 15.0), back = Vec(8.0, 12.0), l = Vec(30.0, 11.0), r = Vec(28.0, 24.0), ball = Vec(20.5, 15.0), hasBall = true)
+        val control = checkNotNull(w.control)
+        assertEquals(listOf(Vec(30.0, 11.0), Vec(8.0, 12.0), null), listOf(ahead, behind, Vec.ZERO).map { control.receiver(w, it) })
+        val shot = world(player = Vec(46.0, 15.0), back = Vec(36.0, 15.0), l = Vec(54.0, 15.0), r = Vec(28.0, 24.0), ball = Vec(46.5, 15.0), hasBall = true)
+        assertEquals(listOf(null, null), listOf(ahead, behind).map { checkNotNull(shot.control).receiver(shot, it) }, "a shot at the goal stays a shot")
+    }
+
+    // With the player in the middle and everybody else too far to pass to but those named.
+    private fun called(w: World, secs: Double) = run(w, secs).ofType<Event.Call>().map { it.way }
+
+    @Test
+    fun aCallIsOneWordSaidOnceAndBackOnlyWhenNobodyElseIsFree() { // #194
+        val far = Vec(55.0, 29.0)
+        fun w(mate: Vec, other: Vec = far) = world(player = Vec(20.0, 15.0), back = mate, l = other, r = far, ball = Vec(20.5, 15.0), hasBall = true).also { it.mates.forEach { m -> m.home = null } }
+        assertEquals(Way.AHEAD, called(w(Vec(30.0, 15.0)), 1.1).single())
+        assertEquals(Way.BACK, called(w(Vec(10.0, 15.0)), 1.1).single())
+        assertEquals(Way.LEFT, called(w(Vec(10.0, 15.0), other = Vec(26.0, 6.0)), 1.1).single())
+    }
+
+    @Test
+    fun theSameCallIsNotSaidAgainUntilThePlayerGetsTheBallAnew() {
+        val w = world(player = Vec(20.0, 15.0), back = Vec(3.0, 12.0), l = Vec(28.0, 6.0), r = Vec(28.0, 24.0), ball = Vec(20.5, 15.0), hasBall = true)
+        w.rivals[0].pos = Vec(30.0, 24.0)
+        fun looks(secs: Double) = buildList { // nobody moves
+            repeat((secs / 0.1).toInt()) { mutableListOf<Event>().also { events -> checkNotNull(w.control).update(w, 0.1, events); addAll(events) } }
+        }.ofType<Event.Call>().map { it.way }
+        assertEquals(listOf(Way.LEFT), looks(10.0))
+        w.rivals[0].pos = Vec(30.0, 6.0)
+        assertEquals(listOf(Way.RIGHT), looks(10.0))
+        w.hasBall = false
+        w.ball = Vec(20.5, 15.0)
+        looks(0.1)
+        w.hasBall = true
+        assertEquals(listOf(Way.RIGHT), looks(2.0))
+    }
+
+    @Test
     fun aFreeTeammateCallsNowAndThenWhileThePlayerHasTheBall() {
-        fun calls(marked: Int): List<Side> {
+        fun calls(marked: Int): List<Way> {
             val w = world(player = Vec(20.0, 15.0), back = Vec(3.0, 12.0), l = Vec(28.0, 6.0), r = Vec(28.0, 24.0), ball = Vec(20.5, 15.0), hasBall = true)
-            assertTrue(run(w, 0.95).ofType<Event.Here>().isEmpty())
+            assertTrue(run(w, 0.95).ofType<Event.Call>().isEmpty())
             w.mates.drop(1).take(marked).zip(w.rivals).forEach { (mate, rival) -> rival.pos = Vec(mate.pos.x + 2, mate.pos.y) }
-            return run(w, 0.1).ofType<Event.Here>().map { it.side }
+            return run(w, 0.1).ofType<Event.Call>().map { it.way }
         }
-        assertEquals(listOf(Side.RIGHT), calls(marked = 1))
-        assertEquals(emptyList<Side>(), calls(marked = 2))
+        assertEquals(listOf(Way.RIGHT), calls(marked = 1))
+        assertEquals(listOf(Way.BACK), calls(marked = 2))
     }
 }

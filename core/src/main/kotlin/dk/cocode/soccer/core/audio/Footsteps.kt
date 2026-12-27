@@ -13,7 +13,7 @@ private const val RIVAL_STEP_EVERY = 0.4
 private const val MATE_STEP_EVERY = 0.38
 private const val OTHERS_GAIN = 0.7
 
-// The footsteps: the player's own, with the brush of a board near them, and those of the keeper, or of the opponent when there is
+// The footsteps: the player's own, but not in the full match (#193), with the brush of a board near them, and those of the keeper, or of the opponent when there is
 // one (#111). The keepers are silent on their lines then, so that steps mean him; one who has come out is heard, the player's with
 // the player's kind of step, the other with the opponent's (#122). spatial is the soundscape's: a sound, where, its gain, dull or not.
 internal class Footsteps(private val sink: SoundSink, private val spatial: (Sound, World, Vec, Double, Boolean) -> Unit) {
@@ -52,7 +52,7 @@ internal class Footsteps(private val sink: SoundSink, private val spatial: (Soun
         own -= dt
         if (own > 0) return
         own = STEP_EVERY
-        sink.play(Sound.STEP, STEP_GAIN) // a footstep is at the player's own feet
+        if (!w.crowded) sink.play(Sound.STEP, STEP_GAIN) // a footstep is at the player's own feet
         nearBoard(p)?.let { spatial(Sound.BRUSH, w, Vec(p.x, if (it == Side.LEFT) 0.0 else PITCH_W), OTHERS_GAIN, false) }
     }
 

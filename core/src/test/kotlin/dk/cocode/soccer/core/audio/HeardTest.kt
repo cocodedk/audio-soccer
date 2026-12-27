@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.game.duelSetup
 import dk.cocode.soccer.core.game.fullSetup
 import dk.cocode.soccer.core.game.toWorld
 import dk.cocode.soccer.core.sim.Event
+import dk.cocode.soccer.core.sim.Mate
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.seeded
 import dk.cocode.soccer.core.text.Lang
@@ -21,19 +22,19 @@ class HeardTest {
     }
 
     @Test
-    fun theNearestThreeAreHeardAndWhoeverHasTheBall() {
+    fun allOpponentsAreHeardAndOfTheTeammatesOnlyOneOfTheNearestThree() { // #193
         val w = world()
-        assertEquals(w.rivals.take(2) to w.mates.take(1), heard(w))
-        w.rivals.last().hasBall = true
-        assertEquals(listOf(w.rivals[0], w.rivals[1], w.rivals.last()), heard(w).first)
+        w.rivals.last().pos = Vec(59.0, 29.0)
+        assertEquals(w.rivals to w.mates.take(1), heard(w))
     }
 
     @Test
-    fun nobodyFurtherThanTenMetresIsHeard() {
+    fun noTeammateFurtherThanTenMetresIsHeard() {
         val w = world(size = 3)
-        w.rivals[0].pos = Vec(39.0, 15.0)
-        w.rivals[1].pos = Vec(41.0, 15.0)
-        assertEquals(w.rivals.take(1) to w.mates, heard(w))
+        w.mates[0].pos = Vec(19.0, 15.0)
+        assertEquals(emptyList<Mate>(), heard(w).second)
+        w.mates[0].pos = Vec(21.0, 15.0)
+        assertEquals(w.mates, heard(w).second)
     }
 
     @Test
