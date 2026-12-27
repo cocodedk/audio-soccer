@@ -8,6 +8,7 @@ import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.mirrored
+import kotlin.math.min
 import kotlin.random.Random
 
 // The full match (#152): from 3 to 11 on each side, the goalkeepers counted. A kick-off is in the middle of the pitch, everybody is
@@ -32,5 +33,5 @@ internal fun fullSetup(ours: Team, rivalStarts: Boolean, rand: Random): RoundSet
     return RoundSetup(player, MIDDLE, hasBall = !rivalStarts, keeper = false, reach = DUEL_REACH, rivals = rivals, mates = mates, home = front)
 }
 
-// The whole team pushed back into its half.
-private fun start(home: Place, front: Place) = Vec(home.at.x * (MIDDLE.x - STAND_BACK) / front.at.x, home.at.y)
+// A team whose foremost is in the other half is pushed back into its own.
+private fun start(home: Place, front: Place) = Vec(home.at.x * min(1.0, (MIDDLE.x - STAND_BACK) / front.at.x), home.at.y)

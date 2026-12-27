@@ -183,7 +183,10 @@ class StringsTest {
     fun theOpponentItemSaysHowStrongHeIs() {
         val (en, fa) = listOf(Lang.EN, Lang.FA).map(::uiStrings)
         assertEquals(listOf("easy", "medium", "hard").map { "Opponents: $it" }, Strength.entries.map(en::opponent))
-        assertEquals("سیستم، از دفاع به حمله: ۴ ۳ ۳", fa.system(listOf(4, 3, 3)))
+        assertEquals("سیستم، از دفاع به حمله: ۴ ۳ ۳", fa.system(listOf(4, 3, 3), own = false))
+        assertEquals("سیستم: چیدمان خودتان. برای برگشتن به ۴ ۳ ۳ این را انتخاب کنید.", fa.system(listOf(4, 3, 3), own = true))
+        assertEquals("Player 3, 14 metres from your goal line, 6 metres from the right", en.playerAt(3, 14, 6, left = false))
+        assertEquals("بازیکن ۳، ۱۴ متر از خط دروازهٔ شما، ۶ متر از چپ", fa.playerAt(3, 14, 6, left = true))
         assertEquals("بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس", fa.stayBack(0))
         assertEquals("بازیکنانی که در یک‌سوم حمله می‌مانند: ۲", fa.stayForward(2))
         assertEquals(listOf("none", "3").map { "Players who stay in the attacking third: $it" }, listOf(0, 3).map(en::stayForward))

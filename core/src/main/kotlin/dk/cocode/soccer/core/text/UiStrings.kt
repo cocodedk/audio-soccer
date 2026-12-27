@@ -55,7 +55,13 @@ interface UiStrings {
     fun opponent(strength: Strength): String // the Settings item: how strong he is, one against one (#127)
     fun teamSize(size: Int): String // and the one for how many are on each side in the full match (#152)
     val yourTeam: String // the item that opens the screen for how the player's team stands there, and its three items (#198, #200)
-    fun system(lines: List<Int>): String
+    fun system(lines: List<Int>, own: Boolean): String // own: the player's own places are used in its place
+    val placeTeam: String // opens the screen to place them with a finger (#199)
+    val placeTeamIntro: String // said on that screen
+    fun playerAt(n: Int, fromGoal: Int, fromSide: Int, left: Boolean): String // one of them and where they stand, in metres
+    fun tooNear(n: Int): String // let go on another one, so back again
+    val scatter: String // puts them anywhere
+    val scattered: String
     fun stayBack(n: Int): String // how many keep to the defending third
     fun stayForward(n: Int): String // and to the attacking third
     val resume: String

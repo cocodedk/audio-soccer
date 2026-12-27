@@ -47,7 +47,7 @@ class Session(
     private var visible = true // false while the app is in the background
     private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewBall() }) { stage.saySetting() }
     internal val pad: PadChoices = PadChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewArrow(it) }) { a -> stage.saySetting(a?.let { ui.buttonSound(it, pad.soundOf(it)) }) }
-    private val rival = RivalChoice(prefs, scope, { talk.save(it) }) { stage.saySetting() }
+    private val rival = RivalChoice(prefs, scope, { talk.save(it) }) { stage.saySetting(it) }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }
     private val sounds = ScreenSound(audio, sink, talk, reader.on::value, voice::ball) { items.value[focus.value] }
 
@@ -81,7 +81,8 @@ class Session(
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
     private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones, rival::sides)
     private val arranger = Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) }
-    private val fingers = Fingers(stage, run, reader, nowMs, ::home, arranger)
+    internal val placer = Placer(rival, { talk.ui }) { talk.say(optionLine(it)) }
+    private val fingers = Fingers(stage, run, reader, nowMs, ::home, arranger, placer)
     private val mutableAwake = MutableStateFlow(false)
 
     val screen: StateFlow<Screen> get() = stage.screen
@@ -111,15 +112,13 @@ class Session(
 
     // The screen the touches come from, in dp: the menu's bands are equal parts of its height; the arrow buttons sit on it.
     fun resize(widthDp: Float, heightDp: Float) {
-        fingers.resize(heightDp)
+        fingers.resize(widthDp, heightDp)
         pad.resize(widthDp, heightDp)
     }
 
-    // The app is going away: the speech engine is let go.
-    fun close() = talk.close()
+    fun close() = talk.close() // the app is going away: the speech engine is let go
 
-    // A finger's event, in dp, stamped with the event's own time (the clock of nowMs).
-    fun touch(phase: Phase, t: Touch) = fingers.touch(phase, t)
+    fun touch(phase: Phase, t: Touch) = fingers.touch(phase, t) // in dp, stamped with the event's own time (the clock of nowMs)
 
     fun menu(input: MenuInput) = stage.menu(input)
     fun choose(index: Int) = stage.choose(index)
@@ -135,6 +134,7 @@ class Session(
         is Screen.Play -> true.also { run.pause() }
         is Screen.Paused, Screen.PausedSettings, Screen.Tactics(paused = true) -> true.also { run.resume() }
         Screen.Arrange, Screen.ButtonSounds, Screen.Tactics(paused = false) -> true.also { choices.open(Screen.Settings) }
+        is Screen.Place -> true.also { choices.open(Screen.Tactics(screen.paused)) }
         is Screen.Summary -> true.also { if (isDrill(screen.result.level)) choices.open(Screen.Drill) else home() }
         else -> true.also { home() }
     }

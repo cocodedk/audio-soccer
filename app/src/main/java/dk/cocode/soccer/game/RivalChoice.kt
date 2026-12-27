@@ -17,7 +17,7 @@ internal class RivalChoice(
     private val prefs: Prefs,
     private val scope: CoroutineScope,
     private val save: suspend (suspend () -> Unit) -> Unit,
-    private val changed: () -> Unit,
+    private val changed: (String?) -> Unit,
 ) {
     var strength = Strength.MEDIUM
         private set
@@ -39,19 +39,24 @@ internal class RivalChoice(
         val now = TEAM_SIZES.after(size)
         size = now
         scope.launch { save { prefs.setTeamSize(now) } }
-        changed()
+        changed(null)
     }
 
-    fun choose(now: Team) {
+    fun keep(now: Team) {
         teams = teams + (now.size to now)
         scope.launch { save { prefs.setTeam(now) } }
-        changed()
+    }
+
+    // also: what is said after the item, when that does not tell of the change.
+    fun choose(now: Team, also: String? = null) {
+        keep(now)
+        changed(also)
     }
 
     fun next() {
         val now = Strength.entries.after(strength)
         strength = now
         scope.launch { save { prefs.setStrength(now) } }
-        changed()
+        changed(null)
     }
 }

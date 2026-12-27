@@ -8,7 +8,7 @@ import kotlin.math.max
 private const val FOLLOW_X = 0.5 // how much of the ball's way along the pitch the team goes along
 private const val FOLLOW_Y = 0.3 // and across it
 private const val SPREAD = 0.5 // how much of the team's width is left when everybody is called back
-private const val INSIDE = 3.0 // m from the lines that everybody stays
+internal const val INSIDE = 3.0 // m from the lines that everybody stays
 
 // A place in the team: where it is with the ball in the middle of the pitch, and how far back and forward it goes with the ball (#200).
 // number: which of the team's places it is.
@@ -16,6 +16,8 @@ class Place internal constructor(internal val number: Int, internal val at: Vec,
     // The same place on the other side, which attacks the other way.
     internal fun mirrored() = Place(number, at.mirrored(), PITCH_L - to, PITCH_L - from)
 }
+
+internal fun Vec.inside() = Vec(clamp(x, INSIDE, PITCH_L - INSIDE), clamp(y, INSIDE, PITCH_W - INSIDE))
 
 internal val MIDDLE = Vec(PITCH_L / 2, PITCH_W / 2)
 
@@ -36,8 +38,11 @@ internal fun guardAt(home: Place, ball: Vec): Vec {
 }
 
 // The player's side takes these places, everybody the one of their number (#198).
-internal fun World.arrange(places: List<Place>) {
-    val me = control ?: return
-    mates.forEach { it.home = places[checkNotNull(it.home).number] }
-    me.home = places[me.home.number]
+internal fun World.arrange(team: Team): World {
+    val places = team.places()
+    control?.let { me ->
+        mates.forEach { it.home = places[checkNotNull(it.home).number] }
+        me.home = places[me.home.number]
+    }
+    return this
 }

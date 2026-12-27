@@ -318,6 +318,13 @@ replaces the earlier rule that TalkBack always stays on.
   pause counts at once. At a throw-in, a corner and a goal kick both teams stand in their places,
   so the player's defenders are in front of their goal at a corner. The player is then the one at the ball, at the opponents' ball the
   one nearest to where the opponent will run, and at a goal kick the one nearest to the middle, where it goes.
+- **Placing the players with a finger** (the tester, 2026-12-27, #199): "Place your players with your finger", on the screen of the team, opens
+  the pitch as large as the screen, the player's goal at the bottom. A finger names the player nearest to it, and says how many metres from
+  the goal line and from the nearer side they stand; a drag takes that player along, and lifting the finger says where they stand now. One let
+  go within 2 m of another goes back. "Scatter your players over the pitch" puts them anywhere. These places are used in place of the
+  system, moving along with the ball as its places do, and are kept for each size until a system is chosen or somebody is moved again.
+  Changed in a pause while the match waits for the player's move, that kick-off,
+  throw-in or corner is set up again with the new places; otherwise everybody runs there.
 - **Calling everybody back** (the tester, 2026-12-27, #201): the defend button, in Settings, off until the player turns it on, stands with the
   arrow buttons and has a sound of its own, a low pulsing note. Pressed in the full match without the ball, everybody of the player's side
   runs at 4 m/s, as fast as the player, to a place between the ball and their own goal, also those who stay forward otherwise; the

@@ -12,6 +12,7 @@ import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.UiStrings
+import kotlin.random.Random
 
 // How long a line of a menu may wait behind the one before it: a menu line is never dropped for being late.
 internal const val MENU_WAIT_MS = 20000L
@@ -85,10 +86,10 @@ internal fun optionsFor(
             screen.logs.indices.map { i -> Option(ui.sendRound(i + 1)) { c.send(i + 1) } }
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
         Screen.Drill -> (1..DRILL_STAGES).map { n -> Option(levelLabel(drillLevel(n), ui.stage(n))) { c.startLevel(drillLevel(n)) } } + back
-        is Screen.Tactics -> tactics(ui, c.rival) + if (screen.paused) resume else toSettings
+        is Screen.Tactics -> tactics(ui, c, screen.paused) + if (screen.paused) resume else toSettings
         Screen.ButtonSounds -> swaps(ui, c.pad) + toSettings
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
-        Screen.NoEngine, is Screen.Play, Screen.Arrange -> emptyList()
+        Screen.NoEngine, is Screen.Play, Screen.Arrange, is Screen.Place -> emptyList()
     }
 }
 
@@ -119,12 +120,15 @@ private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on
 
 private fun extra(pad: PadChoices, a: Arrow, text: (Boolean) -> String) = Option(text(a in pad.pad.extras)) { pad.toggle(a) }
 
-// How the player's team stands in the full match (#198), and who stays in a third (#200).
-private fun tactics(ui: UiStrings, c: RivalChoice) = with(c.team) {
+// How the player's team stands in the full match (#198), each in a place of their own if the player likes (#199), and who stays in a
+// third (#200).
+private fun tactics(ui: UiStrings, c: Choices, paused: Boolean) = with(c.rival.team) {
     listOf(
-        Option(ui.system(lines)) { c.choose(nextSystem()) },
-        Option(ui.stayBack(back)) { c.choose(nextBack()) },
-        Option(ui.stayForward(forward)) { c.choose(nextForward()) },
+        Option(ui.system(lines, own != null)) { c.rival.choose(nextSystem()) },
+        Option(ui.placeTeam) { c.open(Screen.Place(paused)) },
+        Option(ui.scatter) { c.rival.choose(scattered(Random), ui.scattered) },
+        Option(ui.stayBack(back)) { c.rival.choose(nextBack()) },
+        Option(ui.stayForward(forward)) { c.rival.choose(nextForward()) },
     )
 }
 
@@ -147,6 +151,7 @@ internal fun bodyFor(screen: Screen, ui: UiStrings): List<String> = when (screen
 internal fun entryLines(screen: Screen, ui: UiStrings): List<Line> = when (screen) {
     Screen.Home -> listOf(menuLine(ui.greeting))
     Screen.Arrange -> listOf(menuLine(ui.arrangeIntro))
+    is Screen.Place -> listOf(menuLine(ui.placeTeamIntro))
     Screen.ButtonSounds -> listOf(menuLine(ui.buttonSoundsIntro)) // and the first button (Stage.announce)
     is Screen.Paused -> listOf(menuLine(ui.paused)) // and the option the cursor is on (Stage.announce)
     Screen.Help -> ui.howToPlayLines.map { Line(it, Priority.HIGH, key = HELP_KEY, many = true, waitMs = HELP_WAIT_MS) }

@@ -80,7 +80,14 @@ internal object EnUi : UiStrings {
     }
     override fun teamSize(size: Int) = "Players on each side in the full match, with the goalkeeper: $size"
     override val yourTeam = "Your team in the full match"
-    override fun system(lines: List<Int>) = "System, from defence to attack: ${lines.joinToString(" ")}"
+    override fun system(lines: List<Int>, own: Boolean) = lines.joinToString(" ").let { if (own) "System: your own places. Choose this to go back to $it." else "System, from defence to attack: $it" }
+    override val placeTeam = "Place your players with your finger"
+    override val placeTeamIntro =
+        "The screen is the pitch, with your goal at the bottom. Touch it to hear the player nearest to your finger. Drag to take that player along, and lift your finger where you want them. With a screen reader, double-tap and hold, then drag. When you are done, use the back gesture."
+    override fun playerAt(n: Int, fromGoal: Int, fromSide: Int, left: Boolean) = "Player $n, $fromGoal metres from your goal line, $fromSide metres from the ${if (left) "left" else "right"}"
+    override fun tooNear(n: Int) = "Too close to player $n, so this player went back"
+    override val scatter = "Scatter your players over the pitch"
+    override val scattered = "They stand in new places now"
     override fun stayBack(n: Int) = "Players who stay in the defending third: ${count(n)}"
     override fun stayForward(n: Int) = "Players who stay in the attacking third: ${count(n)}"
     private fun count(n: Int) = if (n == 0) "none" else "$n"

@@ -19,6 +19,7 @@ sealed interface Screen {
     data class Paused(val level: Int) : Screen
     data object PausedSettings : Screen // Settings, opened from the pause menu
     data class Tactics(val paused: Boolean) : Screen // how the player's team stands in the full match, from Settings or its pause menu (#198)
+    data class Place(val paused: Boolean) : Screen // to place them with a finger, opened from there (#199)
     data class Summary(val result: LevelResult, val logs: List<String>) : Screen
 }
 

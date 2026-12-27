@@ -26,6 +26,18 @@ class FullMatchTest {
         }
     }
 
+    // Placed by the player, they still kick off from their own half, and those who stand there already where they were put (#199).
+    @Test
+    fun aTeamInItsOwnPlacesKicksOffFromItsHalf() {
+        val deep = Team.of(3).moved(1, Vec(12.0, 20.0)).moved(0, Vec(5.0, 9.0))
+        val w = fullSetup(deep, rivalStarts = true, seeded(1)).toWorld()
+        assertEquals(Vec(12.0, 20.0) to Vec(5.0, 9.0), w.player to w.mates.single().pos)
+        for (seed in 1..20) {
+            val scattered = fullSetup(Team.of(11).scattered(seeded(seed)), rivalStarts = false, seeded(1)).toWorld()
+            assertTrue(scattered.mates.all { it.pos.x <= PITCH_L / 2 - STAND_BACK } && scattered.hasBall)
+        }
+    }
+
     @Test
     fun aTeamMovesAlongWithTheBallAndStaysOnThePitch() {
         val (back, front) = Team.of(3).places()
@@ -68,6 +80,28 @@ class FullMatchTest {
     private fun out(w: World, r: Restart, ours: Boolean, x: Double, y: Double = 0.0) = restart(w, Event.Out(r, ours, x, y), seeded(1))
 
     private fun World.ourHomes() = mates.map { it.home }.toSet() + control?.home
+
+    // Changed in the pause before a corner of theirs is taken, somebody still waits in front of the goal for it (#199).
+    @Test
+    fun aTeamChangedBeforeACornerStandsForThatCorner() {
+        val h = GameHarness(team = Team.of(5))
+        h.game.startLevel(FULL_LEVEL)
+        h.tick(0.2, UP)
+        h.world.ball = Vec(59.95, 3.0)
+        h.world.ballVel = Vec(5.0, 0.0)
+        h.world.hasBall = false
+        h.world.lastOurs = false
+        h.world.rivals.forEach { it.pos = Vec(30.0, 29.0) }
+        h.world.keeper = null
+        h.tick(0.2)
+        val corner = h.world
+        assertTrue(corner.cross != null && h.game.standsStill)
+        h.game.pause()
+        h.team = h.team.moved(0, Vec(5.0, 5.0))
+        h.game.resume()
+        assertTrue(h.world !== corner && h.world.mates.any { it.pos == h.world.cross })
+        assertTrue(h.team.places().map { it.at } == h.world.mates.map { it.home!!.at }.plus(h.world.control!!.home.at).sortedBy { at -> h.team.spots.indexOf(at) })
+    }
 
     // The tester's team stands as he arranged it whenever play goes on (#198).
     @Test
