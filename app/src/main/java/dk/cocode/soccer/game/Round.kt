@@ -147,10 +147,10 @@ internal class Round(
 
     fun frame(dt: Double) {
         gestures.tick(nowMs())?.let(::tapped)
-        if (sounding.isNotEmpty()) followFingers()
         val playing = game.phase == Phase.PLAY
         val w = game.world // the ball going out starts a new one, but its events are of this one (#138)
         val events = game.update(dt, dir)
+        if (sounding.isNotEmpty()) followFingers() // after the step, so that the game gets every press, however late the frame
         for (e in events) log("event ${e.name}")
         if (playing && w != null) {
             logs.last().frame(game.time, w, dir, events)
