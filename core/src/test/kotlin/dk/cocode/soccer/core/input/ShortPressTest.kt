@@ -47,11 +47,21 @@ class ShortPressTest {
         now += SHORT_PRESS_MS
         assertFalse(pad.tick()) // still down
         on(Phase.UP, 1, 30f)
+        assertTrue(pad.tick())
         assertEquals(emptySet<Arrow>(), pad.held)
         on(Phase.DOWN, 2, 30f)
         assertTrue(on(Phase.CANCEL, 2, 30f))
         assertEquals(emptySet<Arrow>(), pad.held)
         assertFalse(on(Phase.UP, 2, 30f))
         assertFalse(on(Phase.MOVE, 2, 30f))
+    }
+
+    // The tester's phone gives every finger the same number.
+    @Test
+    fun theSameFingerThenLandingOffTheButtonsIsTheGestures() {
+        press(1, 30f)
+        assertFalse(on(Phase.DOWN, 1, 400f))
+        assertFalse(on(Phase.UP, 1, 400f))
+        assertEquals(emptySet<Arrow>(), pad.held)
     }
 }

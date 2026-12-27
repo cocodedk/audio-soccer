@@ -54,6 +54,24 @@ class SessionArrowsTest {
         assertEquals(emptySet<Arrow>(), r.sink.holds.last())
     }
 
+    // Two fingers: the short press is over as the other one, on no button, lifts.
+    @Test
+    fun aShortPressGoesQuietAlsoWhenAnotherFingerEndsIt() {
+        val r = Rig(arrows = true)
+        r.session.resize(400f, 800f)
+        r.start(1)
+        r.touch(Phase.DOWN, 2, 200f, 500f)
+        r.touch(Phase.DOWN, 1, 200f, 120f)
+        r.touch(Phase.UP, 1, 200f, 120f)
+        r.now += 200
+        r.touch(Phase.UP, 2, 200f, 500f)
+        assertEquals(emptySet<Arrow>(), r.sink.holds.last())
+        r.touch(Phase.DOWN, 1, 200f, 120f)
+        r.touch(Phase.UP, 1, 200f, 120f)
+        r.touch(Phase.DOWN, 1, 200f, 500f) // the same number, now on no button
+        assertEquals(emptySet<Arrow>(), r.sink.holds.last())
+    }
+
     @Test
     fun withTheButtonsOffTheSameFingerIsTheSwipes() {
         val r = Rig()

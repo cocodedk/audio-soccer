@@ -74,6 +74,7 @@ class ArrowsTest {
         assertTrue(pad.on(Phase.CANCEL, Touch(4, 100f, 600f, 80)))
         assertEquals(Vec(0.0, 1.0), pad.dir) // right is still held
         assertTrue(pad.on(Phase.UP, Touch(3, 300f, 600f, 90)))
+        assertTrue(pad.tick())
         assertFalse(pad.on(Phase.UP, Touch(3, 300f, 600f, 99)))
         pad.reset()
         assertEquals(Vec.ZERO, pad.dir)

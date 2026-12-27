@@ -19,15 +19,16 @@ class ArrowPad(private val nowMs: () -> Long, private val boxes: () -> Map<Arrow
 
     // Takes a finger's event and says whether the finger is the pad's; every other finger is for the gestures.
     fun on(phase: Phase, t: Touch): Boolean = when (phase) {
-        Phase.DOWN -> at(t).also { if (it.isNotEmpty()) land(t.id, it) }.isNotEmpty()
+        Phase.DOWN -> at(t).also { land(t.id, it) }.isNotEmpty()
         Phase.MOVE -> fingers[t.id]?.also { it.on = at(t) } != null
-        Phase.UP -> (fingers[t.id]?.also { it.lifted = true } != null).also { tick() }
+        Phase.UP -> fingers[t.id]?.also { it.lifted = true } != null
         Phase.CANCEL -> fingers.remove(t.id) != null
     }
 
     private fun land(id: Int, on: Set<Arrow>) {
+        fingers.remove(id) // a phone may give the next finger the same number, and a lift may be missed
+        if (on.isEmpty()) return
         fingers.values.removeAll { it.lifted }
-        fingers.remove(id) // its lift was missed: it lands anew, after the others
         fingers[id] = Press(nowMs(), on)
     }
 
