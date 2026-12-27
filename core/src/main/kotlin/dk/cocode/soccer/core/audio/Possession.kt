@@ -15,17 +15,20 @@ internal class Possession(private val sink: SoundSink) {
         owner = null
     }
 
-    fun update(w: World, events: List<Event>) {
+    // Whether the player got the ball just now.
+    fun update(w: World, events: List<Event>): Boolean {
         val now = when {
             w.hasBall -> Owner.PLAYER
             w.mateHasBall -> Owner.MATE
             w.rivalsHaveBall -> Owner.RIVALS
             else -> Owner.NOBODY
         }
-        if (owner != null && now != owner) now.ding?.let { sink.play(it) }
+        val changed = owner != null && now != owner
+        if (changed) now.ding?.let { sink.play(it) }
         owner = now
         if (now != Owner.NOBODY) kickedIn = null
         else if (events.any { it is Event.Kick || it is Event.MateKick || it is Event.RivalKick || it is Event.Clear }) kickedIn = w
+        return changed && now == Owner.PLAYER
     }
 
     // The ball was kicked, and nobody has had it since.

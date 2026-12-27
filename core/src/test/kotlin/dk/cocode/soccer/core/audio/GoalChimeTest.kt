@@ -66,6 +66,44 @@ class GoalChimeTest {
         assertEquals(rolling + 1, chimes(), "back as soon as the player has it")
     }
 
+    // The tester could not hear it with the ball (#216): it comes at once, and as loud from far away.
+    @Test
+    fun whenThePlayerGetsTheBallItComesAtOnceAndAsLoudFromAnywhere() {
+        scape.reset(FULL_LEVEL)
+        val w = ballWorld(Vec(10.0, 15.0), player = Vec(9.5, 15.0))
+        sink.run(scape, w, 1.0)
+        assertEquals(1, chimes(), "a free ball: the next is due in a second or more")
+        w.hasBall = true
+        sink.run(scape, w, 0.05)
+        assertEquals(2, chimes(), "the player gets it")
+        w.player = Vec(50.0, 15.0)
+        sink.run(scape, w, 1.0)
+        assertEquals(setOf(CHIME_GAIN), sink.of(Sound.CHIME).map { it.gain }.toSet())
+    }
+
+    // Before a kick-off or a throw-in of theirs the player hears where the goal is, and nothing else but the crowd (#149, #216).
+    @Test
+    fun whilePlayWaitsItSoundsWhenTheBallIsThePlayers() {
+        for (theirs in listOf(true, false)) {
+            scape.reset(FULL_LEVEL)
+            sink.plays.clear()
+            val w = ballWorld(Vec(10.0, 15.0), hasBall = theirs, player = Vec(9.5, 15.0))
+            w.rivals = listOf(Rival(Vec(10.5, 15.0), seeded(1), hasBall = !theirs))
+            repeat(60) { scape.waiting(w, 1.0 / 60) }
+            assertEquals(if (theirs) listOf(Sound.CHIME) else emptyList(), sink.plays.map { it.sound })
+        }
+    }
+
+    @Test
+    fun whereGettingTheBallEndsTheRoundItStaysQuiet() {
+        scape.reset(1)
+        val w = ballWorld(Vec(10.0, 15.0), player = Vec(9.5, 15.0))
+        sink.run(scape, w, 0.1)
+        w.hasBall = true
+        sink.run(scape, w, 0.1)
+        assertEquals(0, chimes())
+    }
+
     @Test
     fun onTheWayToTheBallInTheLevelsItStaysQuiet() {
         scape.reset(2)

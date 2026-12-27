@@ -12,9 +12,10 @@ private const val PLACES_EVERY = 0.5 // seconds between two lines that say where
 
 // What happened in one round, a line for each thing, beginning with the round clock in seconds: fingers landing and lifting
 // (their id and place in dp, the phone's time of the touch in ms, and how many ms later the game got it, #197), each change of the run, the world's events, and where the player, the ball and the keeper are.
+// Its first line is what the phone has on as the round begins, which may hold the touches back (#197).
 // It is kept in memory only, for a player who chooses to send us the round (#79), and is gone with the round's summary.
-class RoundLog {
-    private val lines = mutableListOf<String>()
+class RoundLog(phone: String) {
+    private val lines = mutableListOf(phone)
     private var dir = Vec.ZERO
     private var nextPlaces = 0.0
 

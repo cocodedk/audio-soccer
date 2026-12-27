@@ -23,7 +23,7 @@ class SessionSendTest {
         val (title, text) = r.mail.sent.single()
         assertEquals("level 1, round 2", title)
         val lines = text.lines()
-        assertEquals(listOf("", "", summary.result.rounds[1].toString()), lines.take(3)) // room for a note first
+        assertEquals(listOf("", "", summary.result.rounds[1].toString(), "the phone, buttons []"), lines.take(4)) // room for a note first
         assertEquals(listOf("100.0 201.0"), taps(text)) // the second round's log, not another's
         assertEquals(1, lines.count { it.endsWith("Take") })
         assertTrue(lines.any { " run " in it } && lines.any { " player " in it && " ball " in it })

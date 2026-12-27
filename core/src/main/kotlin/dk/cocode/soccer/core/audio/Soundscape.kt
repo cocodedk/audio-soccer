@@ -21,7 +21,7 @@ import kotlin.math.min
 const val TICK_GAIN = 1.2 // a still ball's tick
 const val TICK_BEHIND_MAKEUP = 1.3 // what the dull filter takes from a tick behind the player
 const val STEP_GAIN = 0.22
-const val CHIME_GAIN = 0.4
+const val CHIME_GAIN = 0.4 // from wherever the goal is heard: how fast it beats says how far it is (#216)
 const val CHIME_FULL_BEAT = 2.0 // s: the goal chime at its slowest beat is played at its full length, a quicker beat shortens it
 const val FANFARE_GAIN = 0.6 // a won round's fanfare (Game's onWon), which sounds under the line the game says
 
@@ -48,7 +48,7 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
     private val surroundings = Surroundings { sound, w, at -> spatial(sound, w, at, 1.0) }
     private val pressing = Pressing(sink::pressing)
     private val rolling = RollingBall(sink, choice) { w, gain, deep -> ballSound(Sound.RATTLE, w, w.ball, gain, makeup = 2.0, deep) }
-    private val chime = GoalChime { sound, w, stretch -> spatial(sound, w, GOAL, CHIME_GAIN, stretch = stretch) }
+    private val chime = GoalChime { sound, w, stretch -> sink.play(sound, CHIME_GAIN, stretch = stretch, pan = side(w, GOAL)) }
     private var hot: Boolean? = null
 
     fun reset(level: Int) {
@@ -72,12 +72,12 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
     // dt: seconds since the last frame; events: what happened in it. The events go last, so a goal's crowd swell is not undone
     // by the crowd level of the same frame.
     fun update(w: World, dt: Double, events: List<Event>) {
-        possession.update(w, events)
+        val gets = possession.update(w, events)
         ball(w, dt)
         steps.update(w, dt)
         surroundings.update(w, dt, events)
         pressing.update(w)
-        chime.update(w, dt, level)
+        chime.update(w, dt, level, gets)
         crowd(w)
         for (e in events) event(e, w)
     }
@@ -112,8 +112,14 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
         }
     }
 
+    // While play waits for the player's move: only the crowd (the tester, #149), and the goal when the ball is theirs (#216).
+    fun waiting(w: World, dt: Double) {
+        chime.update(w, dt, level)
+        crowd(w)
+    }
+
     // A gentle swell only: the crowd must never cover the ball's tick. No bed where a round ends on taking the ball (level 1 and the drill).
-    fun crowd(w: World) {
+    private fun crowd(w: World) {
         val nowHot = w.ball.x > 2 * THIRD
         if (nowHot == hot) return
         hot = nowHot
