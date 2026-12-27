@@ -7,12 +7,13 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-// The steady sounds of a rolling ball, on three hard floors (#75, #87, #90).
+// The steady sounds of a rolling ball, on hard floors (#75, #87, #90, #193).
 class RollTest {
-    private val steady = BallSound.entries - BallSound.RATTLE
+    private val steady = Floor.entries
+    private val chosen = BallSound.entries.mapNotNull { it.floor }
 
-    private fun rolling(sound: BallSound, behind: Boolean = false, gain: Double = 1.0) = Mixer(1).run {
-        roll(sound, gain, behind)
+    private fun rolling(sound: Floor, behind: Boolean = false, deep: Boolean = false, gain: Double = 1.0) = Mixer(1).run {
+        roll(sound, gain, behind, deep = deep)
         renderSeconds(1.2).between(0.2, 1.2)
     }
 
@@ -68,11 +69,12 @@ class RollTest {
     // Measured plainly, so not quite 1: the ear hears a low tone less, and wood is given a little more.
     @Test
     fun theFloorsAreAboutAsLoudAsEachOtherAheadAndBehind() {
-        val wood = rolling(BallSound.WOOD).rms()
+        val wood = rolling(Floor.WOOD).rms()
         for (s in steady) {
             assertEquals(1.0, rolling(s).rms() / wood, 0.2, "$s")
-            assertEquals(1.0, rolling(s, behind = true).rms() / rolling(s).rms(), 0.2, "$s behind")
+            assertEquals(0.5, rolling(s, behind = true, deep = true).rms() / rolling(s).rms(), 0.1, "$s deep")
         }
+        for (s in chosen) assertEquals(1.0, rolling(s, behind = true).rms() / rolling(s).rms(), 0.2, "$s behind")
     }
 
     // What makes it a ball and not a wind: knocks that stand out of the roll, as many a second as in the tester's own sounds (18
@@ -89,11 +91,13 @@ class RollTest {
 
     @Test
     fun eachFloorRingsInItsOwnToneAndABallBehindIsDull() {
-        val tone = mapOf(BallSound.WOOD to 410.0, BallSound.TILE to 2150.0, BallSound.GLASS to 2900.0)
+        val tone = mapOf(Floor.WOOD to 410.0, Floor.TILE to 2150.0, Floor.GLASS to 2900.0, Floor.BARREL to 290.0, Floor.METAL to 3600.0)
         for ((s, hz) in tone) {
-            fun at(floor: BallSound) = rolling(floor).bandEnergy(hz - 100, hz + 100)
+            fun at(floor: Floor) = rolling(floor).bandEnergy(hz - 100, hz + 100)
             assertEquals(s, steady.maxBy(::at))
-            assertTrue(rolling(s, behind = true).bandEnergy(5000.0, 5500.0) < rolling(s).bandEnergy(5000.0, 5500.0) / 10, "$s")
+            fun left(from: Double, deep: Boolean) = rolling(s, behind = true, deep).bandEnergy(from, from + 500) / rolling(s).bandEnergy(from, from + 500)
+            if (s in chosen) assertTrue(left(5000.0, deep = false) < 0.1, "$s")
+            assertTrue(left(5000.0, deep = true) < 0.1, "$s deep")
         }
     }
 
@@ -101,15 +105,15 @@ class RollTest {
     fun itFollowsTheBallAsOneVoiceUntilItIsEnded() {
         val m = Mixer(1)
         m.headphones(true)
-        m.roll(BallSound.WOOD, 1.0, pan = -1.0)
+        m.roll(Floor.WOOD, 1.0, pan = -1.0)
         val left = m.renderStereo(1.3)
         assertTrue(left.channel(1).isSilent() && !left.channel(0).isSilent())
-        m.roll(BallSound.WOOD, 0.3, pan = 1.0)
+        m.roll(Floor.WOOD, 0.3, pan = 1.0)
         val right = m.renderStereo(1.3)
         assertTrue(right.channel(0).isSilent())
         assertEquals(0.3, right.channel(1).between(0.1, 1.3).rms() / left.channel(0).between(0.1, 1.3).rms(), 0.06)
         assertEquals(1, m.voiceCount)
-        m.roll(BallSound.WOOD, Double.NaN)
+        m.roll(Floor.WOOD, Double.NaN)
         m.renderSeconds(0.1)
         assertEquals(1, m.voiceCount) // not a gain: ignored
         m.endRoll()
@@ -120,30 +124,40 @@ class RollTest {
     @Test
     fun onAnotherFloorTheBallSoundsAnewAndTheOneBeforeEnds() {
         val m = Mixer(1)
-        m.roll(BallSound.WOOD, 1.0)
+        m.roll(Floor.WOOD, 1.0)
         m.renderSeconds(0.2)
-        m.roll(BallSound.GLASS, 1.0)
+        m.roll(Floor.GLASS, 1.0)
         val ring = m.renderSeconds(1.2).between(0.2, 1.2).bandEnergy(2800.0, 3000.0)
         assertEquals(1, m.voiceCount)
-        assertTrue(ring > 5 * rolling(BallSound.WOOD).bandEnergy(2800.0, 3000.0), "glass rings, not wood")
+        assertTrue(ring > 5 * rolling(Floor.WOOD).bandEnergy(2800.0, 3000.0), "glass rings, not wood")
+    }
+
+    @Test
+    fun aBallAnOpponentTakesOnTheSameFloorTurnsDeep() { // #193
+        val m = Mixer(1)
+        m.roll(Floor.WOOD, 1.0, behind = true)
+        m.renderSeconds(0.2)
+        m.roll(Floor.WOOD, 1.0, behind = true, deep = true)
+        assertEquals(0.5, m.renderSeconds(1.2).between(0.2, 1.2).rms() / rolling(Floor.WOOD).rms(), 0.1)
+        assertEquals(1, m.voiceCount)
     }
 
     @Test
     fun silenceEndsItAndABallThatRollsAfterItSoundsAgain() {
         val m = Mixer(1)
-        m.roll(BallSound.WOOD, 1.0)
+        m.roll(Floor.WOOD, 1.0)
         m.renderSeconds(0.2)
         m.silence()
         m.renderSeconds(0.2)
         assertEquals(0, m.voiceCount)
-        m.roll(BallSound.WOOD, 1.0)
+        m.roll(Floor.WOOD, 1.0)
         assertTrue(m.renderSeconds(0.2).rms() > 0)
     }
 
     @Test
     fun withHeadphonesOffBothEarsHearTheSame() {
         val m = Mixer(1)
-        m.roll(BallSound.WOOD, 1.0, pan = 1.0)
+        m.roll(Floor.WOOD, 1.0, pan = 1.0)
         val out = m.renderStereo(0.2)
         assertArrayEquals(out.channel(0), out.channel(1))
     }

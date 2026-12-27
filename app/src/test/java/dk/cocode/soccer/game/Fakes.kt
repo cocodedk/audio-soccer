@@ -1,8 +1,7 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.ArrowSounds
-import dk.cocode.soccer.core.audio.BallSound
-import dk.cocode.soccer.core.audio.Coming
+import dk.cocode.soccer.core.audio.Floor
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.cues.Buzz
@@ -118,11 +117,11 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
         arrowSounds = sounds
     }
 
-    val rolls = mutableListOf<BallSound>()
+    val rolls = mutableListOf<Floor>()
     var rolling = false
 
-    override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
-        rolls += sound
+    override fun roll(floor: Floor, gain: Double, behind: Boolean, pan: Double, deep: Boolean) {
+        rolls += floor
         rolling = true
     }
 
@@ -130,17 +129,17 @@ class FakeSink(private val onPlay: (Sound) -> Unit = {}) : SoundSink {
         rolling = false
     }
 
-    val comings = mutableListOf<Map<Coming, Double>>()
+    val pressings = mutableListOf<Pair<Double, Boolean>>()
 
-    override fun coming(levels: Map<Coming, Double>) {
-        comings += levels
+    override fun pressing(level: Double, behind: Boolean) {
+        pressings += level to behind
     }
 
     override fun headphones(on: Boolean) {
         headphones = on
     }
 
-    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double) {
+    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double, deep: Boolean) {
         plays += sound
         behinds += behind
         stretches += stretch

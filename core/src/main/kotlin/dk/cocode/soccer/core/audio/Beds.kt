@@ -9,7 +9,7 @@ import kotlin.random.Random
 private const val CROWD_RAMP_SECONDS = 1.2
 
 // A sound that goes on until it is ramped down to 0.0, which ends it: the crowd, a held arrow button, a rolling ball.
-internal abstract class Bed(protected val rng: Random, private val rampSeconds: Double, pan: Double) : Voice(0, 1.0, false, pan) {
+internal abstract class Bed(protected val rng: Random, private val rampSeconds: Double, pan: Double) : Voice(0, 1.0, null, pan) {
     private var level = 0.0
     private var target = 0.0
     private var step = 0.0
@@ -42,14 +42,10 @@ internal abstract class Bed(protected val rng: Random, private val rampSeconds: 
     }
 }
 
-// Starts or ends one of the steady voices kept in slots: its voice while it is on, null when it is not (it ramps down and ends itself).
-internal fun <B : Bed> MutableList<Voice>.keep(slots: Array<B?>, i: Int, on: Boolean, new: () -> B): B? {
-    if (on) return slots[i] ?: new().also {
-        slots[i] = it
-        add(it)
-    }
-    slots[i]?.ramp(0.0)
-    slots[i] = null
+// Starts a steady voice, or ends it (it ramps down and ends itself). Returns the voice while it is on, null when it is not.
+internal fun <B : Bed> MutableList<Voice>.keep(voice: B?, on: Boolean, new: () -> B): B? {
+    if (on) return voice ?: new().also(::add)
+    voice?.ramp(0.0)
     return null
 }
 

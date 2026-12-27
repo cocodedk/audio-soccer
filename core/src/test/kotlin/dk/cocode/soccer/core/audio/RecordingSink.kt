@@ -8,15 +8,15 @@ import org.junit.jupiter.api.Assertions.assertTrue
 
 // A sink that writes down what it is asked to play and when (the test's own clock, advanced by run()), and the crowd levels.
 class RecordingSink : SoundSink {
-    class Played(val t: Double, val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double, val pan: Double)
+    class Played(val t: Double, val sound: Sound, val gain: Double, val behind: Boolean, val stretch: Double, val pan: Double, val deep: Boolean)
 
     var t = 0.0
     val plays = mutableListOf<Played>()
     val crowds = mutableListOf<Double>()
     var silences = 0
 
-    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double) {
-        plays += Played(t, sound, gain, behind, stretch, pan)
+    override fun play(sound: Sound, gain: Double, behind: Boolean, stretch: Double, pan: Double, deep: Boolean) {
+        plays += Played(t, sound, gain, behind, stretch, pan, deep)
     }
 
     override fun headphones(on: Boolean) = Unit
@@ -33,20 +33,20 @@ class RecordingSink : SoundSink {
 
     override fun arrowSounds(sounds: ArrowSounds) = Unit
 
-    class Rolled(val sound: BallSound, val gain: Double, val behind: Boolean, val pan: Double)
+    class Rolled(val floor: Floor, val gain: Double, val behind: Boolean, val pan: Double, val deep: Boolean)
 
     val rolls = mutableListOf<Rolled>()
 
     var rollEnds = 0
 
-    val comings = mutableListOf<Map<Coming, Double>>()
+    val pressings = mutableListOf<Pair<Double, Boolean>>()
 
-    override fun coming(levels: Map<Coming, Double>) {
-        comings += levels
+    override fun pressing(level: Double, behind: Boolean) {
+        pressings += level to behind
     }
 
-    override fun roll(sound: BallSound, gain: Double, behind: Boolean, pan: Double) {
-        rolls += Rolled(sound, gain, behind, pan)
+    override fun roll(floor: Floor, gain: Double, behind: Boolean, pan: Double, deep: Boolean) {
+        rolls += Rolled(floor, gain, behind, pan, deep)
     }
 
     override fun endRoll() {

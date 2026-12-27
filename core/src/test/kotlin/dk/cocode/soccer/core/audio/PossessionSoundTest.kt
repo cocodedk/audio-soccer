@@ -95,13 +95,13 @@ class PossessionSoundTest {
             sink.plays.clear()
             sink.run(scape, w, 0.01, events = listOf(Event.RivalKick(11.0, 10.0)))
             sink.run(scape, w, 0.3)
-            assertEquals(setOf(if (chosen == BallSound.GLASS) BallSound.WOOD else BallSound.GLASS), sink.rolls.map { it.sound }.toSet())
+            assertEquals(setOf(if (chosen == BallSound.GLASS) Floor.WOOD else Floor.GLASS), sink.rolls.map { it.floor }.toSet())
             assertTrue(sink.of(Sound.RATTLE).isEmpty())
             rival.hasBall = true
             sink.rolls.clear()
             val ends = sink.rollEnds
             sink.run(scape, w, 0.3)
-            assertEquals(if (chosen == BallSound.RATTLE) emptySet() else setOf(chosen), sink.rolls.map { it.sound }.toSet())
+            assertEquals(if (chosen == BallSound.RATTLE) emptySet() else setOf(chosen.floor), sink.rolls.map { it.floor }.toSet())
             assertEquals(chosen == BallSound.RATTLE, sink.of(Sound.RATTLE).isNotEmpty())
             assertEquals(if (chosen == BallSound.RATTLE) 1 else 0, sink.rollEnds - ends) // a rattle does not end the roll by itself
         }
@@ -113,7 +113,7 @@ class PossessionSoundTest {
         scape.reset(2)
         sink.rolls.clear()
         sink.run(scape, w, 0.1)
-        assertEquals(BallSound.GLASS, sink.rolls.last().sound)
+        assertEquals(Floor.GLASS, sink.rolls.last().floor)
         scape.reset(2)
         sink.rolls.clear()
         sink.run(scape, rollingBall(), 0.1)

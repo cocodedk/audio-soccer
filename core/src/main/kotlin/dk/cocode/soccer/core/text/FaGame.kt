@@ -36,6 +36,7 @@ internal object FaGame : GameStrings {
     override val callLeft = "چپ"
     override val callRight = "راست"
     override val callBehind = "پشت سر"
+    override val callBack = "عقب"
     override val boardCallLeft = "دیواره چپ"
     override val boardCallRight = "دیواره راست"
     override val behind = "توپ پشت سر شماست"
@@ -105,7 +106,7 @@ internal object FaGame : GameStrings {
     // the two-against-two match
     override val teamIntro = "دو به دو. پنج دقیقه وقت دارید. برای پاس به هم‌تیمی، چپ یا راست را نگه دارید و شوت کنید."
     override fun fullIntro(size: Int) =
-        digits("$size به $size. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. برای پاس، چپ یا راست را نگه دارید و شوت کنید.")
+        digits("$size به $size. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. هم‌تیمی‌ها با یک کلمه می‌گویند کجا هستند. برای پاس، همان جهت را نگه دارید و شوت کنید.")
     override fun here(side: String) = digits("اینجا، $side!")
     override val mateBall = "توپ دست هم‌تیمی شماست"
     override val matePasses = "پاس به شما!"
@@ -138,8 +139,9 @@ internal object FaGame : GameStrings {
     override val learnFree = "توپ دست هیچ‌کس نیست."
     override val learnPassed = "از حریف رد می‌شوید، یا حریف از شما رد می‌شود."
     override val learnChange = "در مسابقهٔ کامل: حالا بازیکن دیگری از تیم خود هستید."
-    override fun learnMate(side: String) = digits("در مسابقهٔ کامل: هم‌تیمی از سمت $side شما می‌آید.")
-    override fun learnRival(side: String) = digits("در مسابقهٔ کامل: حریف از سمت $side شما می‌آید.")
+    override fun learnRival(side: String) = digits("در مسابقهٔ کامل: حریف در سمت $side شما با توپ می‌دود.")
+    override val learnPressing = "در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود."
+    override val learnPressingBehind = "همان صدا، پشت سر شما. خیلی گرفته‌تر است."
     override val learnEdge = "توپ نزدیک خط زمین است."
 }
 

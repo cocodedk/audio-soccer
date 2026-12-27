@@ -3,7 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.audio.CHIME_FULL_BEAT
 import dk.cocode.soccer.core.audio.CHIME_GAIN
 import dk.cocode.soccer.core.audio.STEP_GAIN
-import dk.cocode.soccer.core.audio.Coming
+import dk.cocode.soccer.core.audio.Floor
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.audio.TICK_BEHIND_MAKEUP
@@ -57,10 +57,10 @@ internal class Learn(
         Step(strings.learnFree, 0.6, listOf(Cue(0.0) { sink.play(Sound.FREE_BALL) })),
         Step(strings.learnPassed, 0.6, listOf(Cue(0.0) { sink.play(Sound.PASSED) })),
         Step(strings.learnChange, 0.6, listOf(Cue(0.0) { sink.play(Sound.CHANGE) })),
-        coming(Coming.MATE_LEFT),
-        coming(Coming.MATE_RIGHT),
-        coming(Coming.RIVAL_LEFT),
-        coming(Coming.RIVAL_RIGHT),
+        rolling(strings.learnRival(strings.dirLeft), Floor.BARREL),
+        rolling(strings.learnRival(strings.dirRight), Floor.METAL),
+        pressing(strings.learnPressing, behind = false),
+        pressing(strings.learnPressingBehind, behind = true),
         Step(strings.learnEdge, 1.2, listOf(0.0, 0.35, 0.7).map { Cue(it) { sink.play(Sound.EDGE) } }),
         Step(strings.learnVoy, 1.2, listOf(Cue(0.0) { say(menuLine(strings.voy).copy(pitch = 1.4f)) })),
     )
@@ -73,11 +73,12 @@ internal class Learn(
     private fun side(word: String, pan: Double) =
         Step(word, 1.0, listOf(0.0, 0.25, 0.5).map { Cue(it) { sink.play(Sound.KICK, CHECK_KICK_GAIN, pan = pan) } })
 
-    private fun coming(from: Coming): Step {
-        val side = if (from.left) strings.dirLeft else strings.dirRight
-        val name = if (from.mate) strings.learnMate(side) else strings.learnRival(side)
-        return Step(name, 1.4, listOf(Cue(0.0) { sink.coming(mapOf(from to 1.0)) }, Cue(1.0) { sink.coming(emptyMap()) }))
-    }
+    private fun rolling(name: String, floor: Floor) =
+        Step(name, 1.6, listOf(Cue(0.0) { sink.roll(floor, distanceGain(SPOT)) }, Cue(1.2) { sink.endRoll() }))
+
+    // An opponent comes nearer: louder five times, then gone.
+    private fun pressing(name: String, behind: Boolean) =
+        Step(name, 2.4, (1..5).map { Cue(it * 0.4 - 0.4) { sink.pressing(it / 5.0, behind) } } + Cue(2.0) { sink.pressing(0.0) })
 
     private fun ticks(behind: Boolean): List<Cue> {
         val gain = TICK_GAIN * (if (behind) TICK_BEHIND_MAKEUP else 1.0) * distanceGain(SPOT)

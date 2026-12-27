@@ -20,12 +20,12 @@ private const val PAST_GAIN = 0.5
 // frequencies are the trial's. Used on the render thread only.
 internal class Sfx(private val rng: Random, private val voices: MutableList<Voice>) {
     private var volume = 1.0
-    private var behind = false
+    private var dull: Dull? = null
     private var pan = 0.0
 
-    fun play(sound: Sound, volume: Double, behind: Boolean, stretch: Double, pan: Double) {
+    fun play(sound: Sound, volume: Double, dull: Dull?, stretch: Double, pan: Double) {
         this.volume = volume
-        this.behind = behind
+        this.dull = dull
         this.pan = pan
         when (sound) {
             Sound.RATTLE -> rattle()
@@ -64,7 +64,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         at: Double = 0.0,
         attack: Double = 0.002,
     ) {
-        voices += NoiseBurst(Random(rng.nextLong()), Biquad(type, freq, q), Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, behind, pan)
+        voices += NoiseBurst(Random(rng.nextLong()), Biquad(type, freq, q), Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, dull, pan)
     }
 
     // An oscillator gliding exponentially from f0 to f1 over dur, with an attack and an exponential decay.
@@ -77,7 +77,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         at: Double = 0.0,
         attack: Double = 0.003,
     ) {
-        voices += Tone(f0, f1, dur, wave, Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, behind, pan)
+        voices += Tone(f0, f1, dur, wave, Envelope(gain, attack, 0.0, dur - attack), frames(at), volume, dull, pan)
     }
 
     // Metallic grains of the ball's rattle, plus one mid-range grain that still gets through the lowpass of a ball
@@ -187,7 +187,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
     private fun whistle() {
         for (f in WHISTLE_HZ) {
             voices += Tone(
-                f, f, 0.36, SINE, Envelope(0.055, 0.02, 0.28, 0.06), 0, volume, behind, pan,
+                f, f, 0.36, SINE, Envelope(0.055, 0.02, 0.28, 0.06), 0, volume, dull, pan,
                 vibratoHz = 27.0, vibratoDepth = 110.0,
             )
         }

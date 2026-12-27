@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.sim
 
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.sign
 
@@ -14,13 +15,15 @@ private const val PASS_FROM = 4.0 // m: nobody nearer than this is passed to
 private const val PASS_TO = 25.0 // and nobody further away
 private const val CALLS_AFTER = 1.0 // s with the ball before a teammate calls for it
 private const val CALLS_LOOK = 0.2 // and from one look for somebody free to the next
-private val SIDEWAYS = listOf(Side.LEFT to Vec(0.0, -1.0), Side.RIGHT to Vec(0.0, 1.0))
+private const val CALLS_GAP = 3.0 // and from one call to the next
+private const val CONE = 0.5 // m to the side for each metre: so far off the line is still straight ahead, or back
 
 // home: the place in the team of the one who the player is now. passing: a pass of theirs is on its way, and its receiver waits for it.
 internal class Control(var home: Vec) {
     var passing = false
     private var since = 0.0 // seconds since the last change
     private var quiet = CALLS_AFTER // seconds before a teammate may call
+    private val called = mutableSetOf<Way>() // the calls since the player got the ball: none is said again
 
     fun update(w: World, dt: Double, events: MutableList<Event>) {
         since += dt
@@ -28,6 +31,7 @@ internal class Control(var home: Vec) {
         if (w.oursHaveBall || w.rivalsHaveBall || w.keeperHolds || speed < ROLLED_BY) passing = false
         if (w.hasBall) return call(w, dt, events)
         quiet = CALLS_AFTER
+        called.clear()
         if (w.keeperHolds) return
         val near = w.mates.minBy { dist(it.pos, w.ball) }
         val d = dist(near.pos, w.ball)
@@ -50,29 +54,33 @@ internal class Control(var home: Vec) {
         events.add(Event.Change(w.player.x, w.player.y))
     }
 
-    // Where a kick with Left or Right held goes: to the teammate on that side with the most room; null when there is none, or when
-    // the kick is a shot at the goal.
+    // Where a kick with an arrow held goes: to the teammate that way with the most room; null when there is none, or when the kick
+    // is a shot at the goal.
     fun receiver(w: World, dir: Vec): Vec? {
         val b = w.ball
         val shot = PITCH_L - b.x <= SHOT_RANGE && aimedIn(crossingY(b.x, b.y, sign(dir.y) * KICK_ANGLE))
-        if (dir.y == 0.0 || shot) return null
+        if (dir == Vec.ZERO || shot) return null
         return w.mates.map { it.pos }
-            .filter { sign(it.y - b.y) == sign(dir.y) && it.x > b.x - BACK_PASS && dist(it, b) in PASS_FROM..PASS_TO }
+            .filter { isThatWay(it, b, dir) && dist(it, b) in PASS_FROM..PASS_TO }
             .maxByOrNull { room(w, it) }
+    }
+
+    private fun isThatWay(at: Vec, ball: Vec, dir: Vec): Boolean {
+        if (dir.y != 0.0) return sign(at.y - ball.y) == sign(dir.y) && at.x > ball.x - BACK_PASS
+        return abs(at.y - ball.y) < CONE * (at.x - ball.x) * dir.x
     }
 
     private fun room(w: World, at: Vec) = roomAt(at, w.rivals.map { it.pos })
 
-    // "Here, left!" from the one a pass would go to, when nobody is close to him.
+    // One word from the one a pass would go to, when nobody is close to them; back only when nobody else is free.
     private fun call(w: World, dt: Double, events: MutableList<Event>) {
         quiet -= dt
         if (quiet > 0) return
         quiet = CALLS_LOOK
-        val free = SIDEWAYS
-            .mapNotNull { (side, dir) -> receiver(w, dir)?.let { side to room(w, it) } }
-            .maxByOrNull { (_, room) -> room }
-        if (free == null || free.second < CROWDED) return
-        quiet = HERE_EVERY
-        events.add(Event.Here(free.first))
+        val free = Way.entries.associateWith { way -> receiver(w, way.dir)?.let { room(w, it) } ?: 0.0 }.filterValues { it >= CROWDED }
+        val way = (free - Way.BACK).maxByOrNull { it.value }?.key ?: free.keys.firstOrNull() ?: return
+        if (!called.add(way)) return
+        quiet = CALLS_GAP
+        events.add(Event.Call(way))
     }
 }

@@ -3,7 +3,6 @@ package dk.cocode.soccer.core.audio
 import dk.cocode.soccer.core.cues.BEHIND
 import dk.cocode.soccer.core.cues.beaconEvery
 import dk.cocode.soccer.core.cues.distanceGain
-import dk.cocode.soccer.core.cues.kickFade
 import dk.cocode.soccer.core.cues.tickEvery
 import dk.cocode.soccer.core.game.End
 import dk.cocode.soccer.core.game.levelSpec
@@ -32,31 +31,30 @@ private const val PAN_SPAN = 10.0 // m to the side from which a sound is in one 
 
 internal fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
 
-// Turns the world into sound each frame (ball rattle or tick, who has it (Possession.kt), footsteps (Footsteps.kt), the lines and
-// the opponents near by (Surroundings.kt), goal chime, crowd swell)
+// Turns the world into sound each frame (a ball that rolls (RollingBall.kt) or ticks, who has it (Possession.kt), footsteps
+// (Footsteps.kt), the lines and the opponents near by (Surroundings.kt, Pressing.kt), goal chime, crowd swell)
 // and plays the sound of each world event. From prototype/js/soundscape.js, speakers path: a sound's gain is the trial's own
 // gain times distanceGain of how far it is from the player, fixed when it is triggered. With headphones the sink also pans it
 // by how far it is to the player's left or right (the player faces the goal: y grows to the right); Android has no HRTF for
 // game audio (docs/DESIGN.md), so this is the only change from the speaker. A ball more
 // than BEHIND m behind the player plays dull (behind), with a makeup gain for what the lowpass takes from the rattle and the
-// tick. Everything goes to the sink; the sink does the rendering, and ramps the crowd by itself.
+// tick; an opponent's in the full match is much duller (deep). Everything goes to the sink; the sink does the rendering, and ramps the crowd by itself.
 // ballSound: the player's choice for a rolling ball (#87), asked for as it rolls, since they may change it in a pause.
-class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallSound = { BallSound.RATTLE }) {
+class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSound.RATTLE }) {
     private var level = 1
-    private var grain = 0.0
     private var tick = 0.0
     private var beacon = 0.0
-    private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind) }
+    private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind, deep = w.crowded && sound == Sound.RIVAL_STEP) }
     private val possession = Possession(sink)
     private val surroundings = Surroundings { sound, w, at -> spatial(sound, w, at, 1.0) }
-    private val approach = Approach(sink::coming)
+    private val pressing = Pressing(sink::pressing)
+    private val rolling = RollingBall(sink, choice) { w, gain, deep -> ballSound(Sound.RATTLE, w, w.ball, gain, makeup = 2.0, deep) }
     private var hot: Boolean? = null
-    private var steady = false // a steady ball sounds now
 
     fun reset(level: Int) {
         this.level = level
         steps.reset()
-        grain = 0.0
+        rolling.reset()
         tick = 0.3
         beacon = 0.6
         hot = null
@@ -67,14 +65,8 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
 
     // The round is over: what goes on by itself goes quiet.
     fun hush() {
-        endRoll()
-        approach.hush()
-    }
-
-    // The ball is still: a steady ball goes quiet, as the rattle does by itself.
-    private fun endRoll() {
-        if (steady) sink.endRoll()
-        steady = false
+        rolling.end()
+        pressing.hush()
     }
 
     // dt: seconds since the last frame; events: what happened in it. The events go last, so a goal's crowd swell is not undone
@@ -84,60 +76,40 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
         ball(w, dt)
         steps.update(w, dt)
         surroundings.update(w, dt, events)
-        approach.update(w, dt, events)
+        pressing.update(w)
         chime(w, dt)
         crowd(w)
         for (e in events) event(e, w)
     }
 
     // A sound at `at`, heard by the player: the distance fixes its gain, the side its pan.
-    private fun spatial(sound: Sound, w: World, at: Vec, gain: Double, behind: Boolean = false, stretch: Double = 1.0) {
-        sink.play(sound, gain * distanceGain(dist(w.player, at)), behind, stretch, pan = side(w, at))
+    private fun spatial(sound: Sound, w: World, at: Vec, gain: Double, behind: Boolean = false, stretch: Double = 1.0, deep: Boolean = false) {
+        sink.play(sound, gain * distanceGain(dist(w.player, at)), behind, stretch, pan = side(w, at), deep = deep)
     }
 
     private fun side(w: World, at: Vec) = (at.y - w.player.y) / PAN_SPAN
 
     // A sound of the ball: dull when it is behind the player, with the makeup that gives back what the lowpass takes.
-    private fun ballSound(sound: Sound, w: World, at: Vec, gain: Double, makeup: Double = 1.0) {
+    private fun ballSound(sound: Sound, w: World, at: Vec, gain: Double, makeup: Double = 1.0, deep: Boolean = false) {
         val behind = isBehind(w, at)
-        spatial(sound, w, at, if (behind) gain * makeup else gain, behind)
+        spatial(sound, w, at, if (behind) gain * makeup else gain, behind, deep = deep)
     }
 
-    // The player's own rolling ball is silent, so that the arrow buttons' sounds are heard (the tester, #114).
     private fun ball(w: World, dt: Double) {
         val b = w.ball
         val speed = hypot(w.ballVel.x, w.ballVel.y)
         val every = tickEvery(dist(w.player, b))
         if (speed > ROLLING) {
             tick = every
-            if (w.hasBall) return endRoll()
-            val sound = if (possession.kicked(w)) ballSound().kicked() else ballSound()
-            if (sound != BallSound.RATTLE) return roll(w, sound)
-            endRoll()
-            rattle(w, speed, dt)
+            rolling.update(w, speed, dt, possession.kicked(w), side(w, b))
         } else {
-            endRoll()
+            rolling.end()
             tick = min(tick - dt, every) // closing in shortens the wait at once
             if (tick <= 0) {
                 tick = every
                 ballSound(Sound.TICK, w, b, TICK_GAIN, makeup = TICK_BEHIND_MAKEUP)
             }
         }
-    }
-
-    private fun rattle(w: World, speed: Double, dt: Double) {
-        grain -= dt
-        if (grain > 0) return
-        grain = clamp(0.16 - speed * 0.009, 0.035, 0.16)
-        ballSound(Sound.RATTLE, w, w.ball, 0.45 + min(speed / 14, 1.0) * 0.55, makeup = 2.0)
-    }
-
-    // A kicked ball fades as it goes away from the player, more than other sounds do, so it is heard to leave (the tester, #121).
-    private fun fade(w: World) = if (possession.kicked(w)) kickFade(dist(w.player, w.ball)) else 1.0
-
-    private fun roll(w: World, sound: BallSound) {
-        steady = true
-        sink.roll(sound, distanceGain(dist(w.player, w.ball)) * fade(w), isBehind(w, w.ball), side(w, w.ball))
     }
 
     // Only while you have the ball: then the goal is your target. Soft, so the ball stays the clearest sound. The wait shrinks
@@ -187,7 +159,7 @@ class Soundscape(private val sink: SoundSink, private val ballSound: () -> BallS
                 sink.play(Sound.GOAL) // the cheer and the whistle must not dim with distance
                 sink.crowd(0.3)
             }
-            is Event.Voy, is Event.Here, is Event.MateTake, is Event.Out, Event.NoKick -> Unit // spoken (Game), not played
+            is Event.Voy, is Event.Here, is Event.Call, is Event.MateTake, is Event.Out, Event.NoKick -> Unit // spoken (Game), not played
         }
     }
 

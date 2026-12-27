@@ -93,10 +93,12 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | hit, in FaGame.kt, new #150 | It hits your opponent! / It hits you! / It hits your teammate! / It hits the keeper! | به حریف خورد! / به شما خورد! / به هم‌تیمی شما خورد! / به دروازه‌بان خورد! |
 | full(size), in FaUi.kt, new #152 | Full match: 5 against 5, five minutes | مسابقهٔ کامل: ۵ به ۵، پنج دقیقه |
 | teamSize(size), in FaUi.kt, new #152 | Players on each side in the full match, with the goalkeeper: 5 | تعداد بازیکنان هر تیم در مسابقهٔ کامل، با دروازه‌بان: ۵ |
-| fullIntro(size), in FaGame.kt, new #152 | 5 against 5. You have five minutes. You are always the player nearest to the ball, and a short sound tells you when you become another one. To pass, hold left or right and kick. | ۵ به ۵. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. برای پاس، چپ یا راست را نگه دارید و شوت کنید. |
+| fullIntro(size), in FaGame.kt, new #152, reworded #194 | 5 against 5. You have five minutes. You are always the player nearest to the ball, and a short sound tells you when you become another one. Teammates call with one word where they are. To pass, hold that direction and kick. | ۵ به ۵. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. هم‌تیمی‌ها با یک کلمه می‌گویند کجا هستند. برای پاس، همان جهت را نگه دارید و شوت کنید. |
 | learnChange, in FaGame.kt, new #152 | In the full match: you are now another player of your team. | در مسابقهٔ کامل: حالا بازیکن دیگری از تیم خود هستید. |
-| learnMate(side), in FaGame.kt, new #161 | In the full match: a teammate comes from your left. | در مسابقهٔ کامل: هم‌تیمی از سمت چپ شما می‌آید. |
-| learnRival(side), in FaGame.kt, new #161 | In the full match: an opponent comes from your left. | در مسابقهٔ کامل: حریف از سمت چپ شما می‌آید. |
+| learnRival(side), in FaGame.kt, reworded #193 | In the full match: an opponent runs with the ball on your left. | در مسابقهٔ کامل: حریف در سمت چپ شما با توپ می‌دود. |
+| learnPressing, in FaGame.kt, new #193 | In the full match: you have the ball, and an opponent comes near, straight ahead of you. | در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود. |
+| learnPressingBehind, in FaGame.kt, new #193 | The same, behind you. It sounds much duller. | همان صدا، پشت سر شما. خیلی گرفته‌تر است. |
+| callBack, in FaGame.kt, new #194 | back | عقب |
 | buttonSounds, in FaUi.kt, new #166 | Sounds of the arrow buttons | صدای دکمه‌های جهت |
 | buttonSoundsIntro, in FaUi.kt, reworded #177 | Choose a button, then choose another one. The two swap their sounds. | یک دکمه را انتخاب کنید، بعد یک دکمهٔ دیگر را. صدای این دو با هم عوض می‌شود. |
 | swapWith, in FaUi.kt, new #177 | The up button: breeze. Now choose the button to swap it with, or this one again to change nothing. | دکمهٔ بالا: نسیم. حالا دکمه‌ای را انتخاب کنید که صدایش با این عوض شود. اگر نمی‌خواهید چیزی تغییر کند، دوباره همین را انتخاب کنید. |

@@ -34,6 +34,7 @@ interface GameStrings {
     val callLeft: String
     val callRight: String
     val callBehind: String
+    val callBack: String // a teammate behind the player calls for the ball, in the full match
     val boardCallLeft: String
     val boardCallRight: String
     val behind: String
@@ -128,7 +129,8 @@ interface GameStrings {
     val learnFree: String
     val learnPassed: String
     val learnChange: String
-    fun learnMate(side: String): String // who comes from the side in the full match (#161)
-    fun learnRival(side: String): String
+    fun learnRival(side: String): String // three sounds of the full match (#193)
+    val learnPressing: String
+    val learnPressingBehind: String
     val learnEdge: String
 }

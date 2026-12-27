@@ -268,7 +268,8 @@ replaces the earlier rule that TalkBack always stays on.
   sized with the others.
 - **Arrow button sizes, and one finger on two** (the tester, 2026-12-23, #106): the buttons are 96 dp, or 64 dp when the player
   chooses small. A finger within 20 dp of a second button holds that one too, unless it runs the opposite way, so where up and
-  left are side by side one finger runs diagonally. While arranging, two taps on a button give it a second
+  left are side by side one finger runs diagonally. When two fingers hold opposite buttons, the one pressed
+  last counts, and the other again when it is lifted (the tester, 2026-12-27, #192). While arranging, two taps on a button give it a second
   one, so that up can have a left on one side and a right on the other; two taps on the second one remove it (the tester, 2026-12-25, #151). The buttons do not grow back to normal while they would cover each other;
   the option says so.
 - **Swapping the arrow buttons' sounds** (the tester, 2026-12-25, #166): on a screen of its own in Settings, the player chooses one
@@ -301,16 +302,22 @@ replaces the earlier rule that TalkBack always stays on.
   a teammate gets it, or is at least 2 m nearer to it, the player becomes that teammate and a short sound of two rising notes says so.
   The voice stops at once then, and gives the directions for the new player (the tester, 2026-12-26, #182).
   Nobody changes while a kick is on its way or a keeper has the ball, and not twice within a second. A kick with Left or Right held
-  goes to the freest teammate on that side within 25 m, unless it is a shot at the goal, and a free teammate calls "Here, left!" now and
-  then. Of the opponents the nearest who is not yet passed goes for the ball. The one with the ball passes when he is pressed, seven times
-  in ten, to the one with the most room, or shoots when he is within 16 m of the goal. So that it does not sound crowded (#167), only the steps
-  of the nearest three within 10 m are heard, and of whoever has the ball; only the opponent nearest to the ball dings in passing; and
+  goes to the freest teammate on that side within 25 m, with Up held to one ahead and with Down held to one behind, unless it is a shot at
+  the goal. A free teammate calls for the ball with one word, "ahead", "left" or "right", or "back" when nobody else is free, and does not
+  say the same word again before the player has lost the ball and got it back (the tester, 2026-12-27, #194). Of the opponents the nearest who is not yet passed goes for the ball. The one with the ball passes when he is pressed, seven times
+  in ten, to the one with the most room, or shoots when he is within 16 m of the goal. The steps of all
+  opponents are heard, near or far (the tester, 2026-12-27, #193); so that it does not sound crowded (#167), a teammate's are heard only
+  when they are among the nearest three players, within 10 m; only the opponent nearest to the ball dings in passing; and
   "where am I" names the two nearest opponents and the nearest teammate. In simulated matches at five a side both sides score about
   the same, and the player becomes another one 11 times a minute.
-- **Who comes from the side** (the tester, 2026-12-25, #161), in the full match: a soft steady sound, in the manner of the arrow buttons',
-  while a player within 7 m comes toward the player from the left or the right, louder the nearer. There are four: a teammate's is a
-  hollow tone and an opponent's a rough breath, low from the left and high from the right, so they are told apart on the phone's speaker
-  too. Somebody mostly in front or behind is not heard this way. At five a side each of them sounds about a tenth of the time.
+- **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
+  with it, and nobody shouts "voy"; the thirds, the boards and the way to the goal are still said. The player's own steps are silent, and
+  their own rolling ball rattles softly under the arrow buttons. An opponent who runs with the ball is heard on a hollow, slow floor to the
+  player's left, on a bright, quick one to the right, and in the ball sound the player chose when in line (1 m to the side, and until
+  1.6 m once there). While the player has the ball, a soft tone swells as an opponent comes near and into line, from the front or from
+  behind (nothing at 8 m, full at 1.5 m), and fades as the player gets out of the way; at its loudest it is softer than every arrow button.
+  What is behind the player is much duller here than in the other matches: an opponent's steps and ball, and this tone. It replaces the
+  four soft sounds of #161.
 - **The keeper of the full match** (the tester, 2026-12-25, #162) stands on his line where he halves the angle the ball has to the
   goal, instead of straight in front of the ball. When the ball is within 14 m of his goal he comes out only when that is better than
   staying: to an attacker when no defender is within 2.5 m of the attacker's way to the goal, and to a free ball when he is nearer to it

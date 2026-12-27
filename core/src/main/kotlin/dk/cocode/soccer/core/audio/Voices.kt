@@ -12,11 +12,6 @@ private const val FLOOR = 0.0001
 // How long silence() takes to fade the sounds out, as the trial's stopAll() does.
 private const val FADE_SECONDS = 0.06
 
-private const val DULL_HZ = 2000.0 // behind: keeps the tick's 2.5 kHz tone and the rattle's mid grain
-
-// The lowpass on a sound heard from behind.
-internal fun dullFilter() = Biquad(FilterType.LOWPASS, DULL_HZ, 1.0)
-
 internal fun frames(seconds: Double) = (seconds * SAMPLE_RATE).roundToInt()
 
 // The trial's gain envelope: an exponential ramp from FLOOR up to the gain, held for hold seconds if asked (the whistle),
@@ -41,12 +36,12 @@ internal class Envelope(gain: Double, attack: Double, hold: Double, decay: Doubl
 }
 
 // One sound source in the mix. delay is the wait before it starts (the trial's `at`), gain its place in the sound's volume,
-// behind puts the 2000 Hz lowpass of a sound heard from behind on it (the trial puts one filter on the whole sound; as the
+// dull puts the lowpass of a sound heard from behind on it (the trial puts one filter on the whole sound; as the
 // filter is linear, one on each voice gives the same sum). Only the render thread touches a voice.
 // pan: -1 (left ear only) to 1 (right ear only): the near ear keeps the full level and the far one loses the pan's share,
 // so a sound in the middle is as loud in each ear as on the speaker.
-internal abstract class Voice(private var delay: Int, private val gain: Double, behind: Boolean, pan: Double) {
-    private val dull = if (behind) dullFilter() else null
+internal abstract class Voice(private var delay: Int, private val gain: Double, dull: Dull?, pan: Double) {
+    private val filter = dull?.filter()
     private var fade = 1.0
     private var fadeStep = 0.0
     private var toLeft = 0.0
@@ -94,7 +89,7 @@ internal abstract class Voice(private var delay: Int, private val gain: Double, 
                 delay--
             } else {
                 var s = next() * gain
-                if (dull != null) s = dull.process(s)
+                if (filter != null) s = filter.process(s)
                 s *= fade
                 left[i] += (s * toLeft).toFloat()
                 right[i] += (s * toRight).toFloat()
@@ -111,9 +106,9 @@ internal class NoiseBurst(
     private val envelope: Envelope,
     delay: Int,
     gain: Double,
-    behind: Boolean,
+    dull: Dull?,
     pan: Double,
-) : Voice(delay, gain, behind, pan) {
+) : Voice(delay, gain, dull, pan) {
     override fun next(): Double = filter.process(rng.noise()) * envelope.step()
 }
 
@@ -131,11 +126,11 @@ internal class Tone(
     private val envelope: Envelope,
     delay: Int,
     gain: Double,
-    behind: Boolean,
+    dull: Dull?,
     pan: Double,
     private val vibratoHz: Double = 0.0,
     private val vibratoDepth: Double = 0.0,
-) : Voice(delay, gain, behind, pan) {
+) : Voice(delay, gain, dull, pan) {
     private val glideRatio = (f1 / f0).pow(1.0 / frames(glide).coerceAtLeast(1))
     private var freq = f0
     private var phase = 0.0 // in cycles, 0 until 1

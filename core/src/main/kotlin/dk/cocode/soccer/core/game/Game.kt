@@ -135,7 +135,7 @@ class Game(
             is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outText(level, stats, e, it, strings)) }
             else -> Unit
         }
-        eventLine(e, strings)?.let(say)
+        eventLine(e, strings, levelSpec(level).full)?.let(say)
     }
 
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {

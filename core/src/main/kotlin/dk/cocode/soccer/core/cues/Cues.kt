@@ -18,7 +18,7 @@ private const val WRONG_WAY_GAP_MS = 2000L // the drill's wrong-way word comes a
 // gaps and waits the lines carry. isSaying asks that queue whether a line with a key is speaking or waiting; nowMs is the
 // clock the side calls are spaced by, in milliseconds. A side call counts as heard only once the queue starts speaking it
 // (Line.onSpoken). headphones is the player's Sound setting: without them, and without the
-// ball, lineUpCall leads to it. (The trial played a recorded clip for each word; the app speaks it.)
+// ball, lineUpCall leads to it. In the full match no word says where the ball is (the tester, #193). (The trial played a recorded clip for each word; the app speaks it.)
 class Cues(
     private val strings: GameStrings,
     private val say: (Line) -> Unit,
@@ -55,7 +55,7 @@ class Cues(
             say(Line(thirdName(third, strings)))
         }
         val ahead = w.ball.x - p.x
-        if (ballWasAhead && ahead < -BEHIND && !w.hasBall) {
+        if (ballWasAhead && ahead < -BEHIND && !w.hasBall && !w.crowded) {
             // Once it is said, the side call behind would only repeat it. (Not if the queue drops it or holds it back for its gap.)
             // On the speaker it stands in for that call only if the player is lined up: else the side comes first (#100).
             say(Line(strings.behind, key = "behind", gapMs = 4000, onSpoken = {
@@ -66,7 +66,8 @@ class Cues(
         if (ahead > 0) ballWasAhead = true else if (ahead < -BEHIND) ballWasAhead = false
         if (w.hasBall && thirdIndex(p.x) == 2) say(Line(guideText(p, strings, w.ball), key = "guide", gapMs = 6000))
         boardCall(w)
-        if (w.hasBall || headphones()) sideCall(w) else lineUpCall(w)
+        if (w.crowded) return
+        if (leadsToBall(w)) lineUpCall(w) else sideCall(w)
     }
 
     // One short word when the target's side changes. The target is the ball, or the goal once you have it.
@@ -122,9 +123,12 @@ class Cues(
         // Stepping off a bump while still near the board is not news.
         if (now != null && now != board && board != now.copy(bumped = true)) {
             val text = if (now.side == Side.LEFT) strings.boardCallLeft else strings.boardCallRight
-            val repeating = !w.hasBall && !headphones() && !caller.heard.linedUp
+            val repeating = leadsToBall(w) && !caller.heard.linedUp
             say(Line(text, Priority.LOW, cut = repeating, key = "board", gapMs = 3000, waitMs = 600))
         }
         board = now
     }
+
+    // On the speaker, words lead the player who does not have the ball to it, but not in the full match.
+    private fun leadsToBall(w: World) = !w.crowded && !w.hasBall && !headphones()
 }

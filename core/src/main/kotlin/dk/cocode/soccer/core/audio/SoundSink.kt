@@ -7,16 +7,20 @@ enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME,
 
 // What a rolling ball sounds like, the player's choice (#87): the rattle, whose grains come faster the faster it rolls, or a
 // steady sound without gaps (Roll.kt), of a ball on wood, on tiles or on glass (#90).
-enum class BallSound { RATTLE, WOOD, TILE, GLASS }
+enum class BallSound(internal val floor: Floor?) { RATTLE(null), WOOD(Floor.WOOD), TILE(Floor.TILE), GLASS(Floor.GLASS) }
+
+// What a ball rolls on in a steady sound. BARREL and METAL are no choice of the player's: in the full match an opponent runs with the ball
+// on them, to the player's left and to their right (the tester, #193).
+enum class Floor { WOOD, TILE, GLASS, BARREL, METAL }
 
 // A kicked ball that nobody has rolls on glass, so it is not taken for one that somebody runs with; for a player whose ball always
 // rolls on glass, on wood (the tester, #142).
-internal fun BallSound.kicked() = if (this == BallSound.GLASS) BallSound.WOOD else BallSound.GLASS
+internal fun BallSound.kicked() = if (this == BallSound.GLASS) Floor.WOOD else Floor.GLASS
 
-// What the soundscape plays into. behind runs the sound through a 2000 Hz lowpass; stretch (0.35 to 1) shortens the chime;
+// What the soundscape plays into. behind runs the sound through a lowpass, deep through a lower one that also takes from its level; stretch (0.35 to 1) shortens the chime;
 // pan places it from -1 (left ear) to 1 (right ear), heard only with headphones.
 interface SoundSink {
-    fun play(sound: Sound, gain: Double = 1.0, behind: Boolean = false, stretch: Double = 1.0, pan: Double = 0.0)
+    fun play(sound: Sound, gain: Double = 1.0, behind: Boolean = false, stretch: Double = 1.0, pan: Double = 0.0, deep: Boolean = false)
 
     // The player's Sound setting: on, sounds are panned and the mix is louder (Loudness.HEADPHONES); off, both ears hear the
     // same mix as the phone's speaker. Takes effect for the sounds played after it.
@@ -34,11 +38,11 @@ interface SoundSink {
     // Which sound each of them makes, the player's choice (#166). Takes effect for the buttons held after it.
     fun arrowSounds(sounds: ArrowSounds)
 
-    // A steady ball (any but RATTLE) rolls here now, told every frame: its sound follows until endRoll().
-    fun roll(sound: BallSound, gain: Double, behind: Boolean = false, pan: Double = 0.0)
+    // A ball rolls here now in a steady sound, told every frame: its sound follows until endRoll().
+    fun roll(floor: Floor, gain: Double, behind: Boolean = false, pan: Double = 0.0, deep: Boolean = false)
 
     fun endRoll()
 
-    // Who comes toward the player from the side now, and how loud each is (Coming.kt). Each goes on until a later call leaves it out.
-    fun coming(levels: Map<Coming, Double>)
+    // How near an opponent is to being in line with the player who has the ball (Pressing.kt), from 0.0, which ends the sound, to 1.0.
+    fun pressing(level: Double, behind: Boolean = false)
 }

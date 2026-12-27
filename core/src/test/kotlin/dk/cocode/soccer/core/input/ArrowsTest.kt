@@ -53,7 +53,7 @@ class ArrowsTest {
     }
 
     @Test
-    fun aFingerOnAButtonRunsThatWayTwoMakeADiagonalOppositesCancelAndOtherFingersAreNotThePads() {
+    fun aFingerOnAButtonRunsThatWayTwoMakeADiagonalOfTwoOppositesTheNewestCountsAndOtherFingersAreNotThePads() {
         val pad = ArrowPad { Pad.DEFAULT.boxes(w, h) }
         assertFalse(pad.on(Phase.DOWN, Touch(1, 20f, 400f, 0))) // on no button: for the gestures
         assertFalse(pad.on(Phase.MOVE, Touch(1, 100f, 600f, 10)))
@@ -67,9 +67,11 @@ class ArrowsTest {
         assertEquals(Vec(-half, half), pad.dir)
         assertTrue(pad.on(Phase.MOVE, Touch(2, 20f, 400f, 60))) // off every button: only right
         assertEquals(Vec(0.0, 1.0), pad.dir)
-        assertTrue(pad.on(Phase.DOWN, Touch(4, 100f, 600f, 70))) // left and right together
-        assertEquals(Vec.ZERO, pad.dir)
+        assertTrue(pad.on(Phase.DOWN, Touch(4, 100f, 600f, 70))) // left while right is held (#192)
+        assertEquals(Vec(0.0, -1.0), pad.dir)
+        assertEquals(setOf(Arrow.LEFT), pad.held)
         assertTrue(pad.on(Phase.CANCEL, Touch(4, 100f, 600f, 80)))
+        assertEquals(Vec(0.0, 1.0), pad.dir) // right is still held
         assertTrue(pad.on(Phase.UP, Touch(3, 300f, 600f, 90)))
         assertFalse(pad.on(Phase.UP, Touch(3, 300f, 600f, 99)))
         pad.reset()
