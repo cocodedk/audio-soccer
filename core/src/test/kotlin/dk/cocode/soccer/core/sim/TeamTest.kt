@@ -38,6 +38,16 @@ class TeamTest {
     }
 
     @Test
+    fun wholeTeamsThatStayInOneThirdNeverStandOnOneSpot() {
+        for (size in TEAM_SIZES) for (lines in systems(size)) for (ball in listOf(Vec(1.0, 1.0), MIDDLE, Vec(59.0, 29.0))) {
+            for (team in listOf(Team(lines, back = size - 1), Team(lines, forward = size - 1))) {
+                val at = team.places().map { placeAt(it, ball) }
+                assertTrue(at.all { a -> at.count { dist(it, a) < 1.5 } == 1 }, "$team $ball $at")
+            }
+        }
+    }
+
+    @Test
     fun howManyStayStepsUpToAllOfThemAndThenNobody() {
         val team = Team(listOf(1, 1))
         assertEquals(listOf(1, 2, 0), generateSequence(team.nextBack()) { it.nextBack() }.map { it.back }.take(3).toList())
@@ -49,7 +59,7 @@ class TeamTest {
         val team = Team(listOf(3, 5, 2), back = 2, forward = 1)
         assertEquals("3 5 2;2;1", team.encode())
         assertEquals(team, Team.decode(team.encode(), 11))
-        for (bad in listOf(null, "", "3 5 2", "9 1;0;0", "3 5 2;-1;0", "3 5 2;0;-1", "3 5 2;6;5", "x;0;0")) assertEquals(Team.of(11), Team.decode(bad, 11), "$bad")
+        for (bad in listOf(null, "", "3 5 2", "3 5 2;2;1;0", "9 1;0;0", "3 5 2;-1;0", "3 5 2;0;-1", "3 5 2;6;5", "x;0;0")) assertEquals(Team.of(11), Team.decode(bad, 11), "$bad")
     }
 
     // Chosen in a pause, it counts at once: everybody goes to a new place, the first to the first.

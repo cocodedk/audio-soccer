@@ -19,6 +19,8 @@ const val TEAM_SIZE = 5 // until the player chooses another
 private const val BACK_LINE = 14.0 // m from their own goal line, with the ball in the middle of the pitch
 private const val FRONT_LINE = 40.0
 
+private const val STAGGER = 10.0 // m of a third over which the lines that stay in it stand one behind the other
+
 private const val PARTS = ";"
 private const val NUMBERS = " "
 
@@ -32,14 +34,21 @@ data class Team(val lines: List<Int>, val back: Int = 0, val forward: Int = 0) {
     fun nextBack() = copy(back = (back + 1) % (size - forward))
     fun nextForward() = copy(forward = (forward + 1) % (size - back))
 
-    // The places. Of them the rearmost and the foremost stay in their third.
+    // The places. Of them the rearmost and the foremost stay in their third, each line at its own distance from the edge of it, so that two
+    // lines never end up as one.
     internal fun places(): List<Place> {
         val spots = spots()
         val fromBack = spots.indices.sortedBy { spots[it].x }
+        val rear = fromBack.take(back)
+        val front = fromBack.takeLast(forward)
+        fun apart(stay: List<Int>, beyond: (Double) -> Boolean): Double {
+            val lines = stay.map { spots[it].x }.distinct()
+            return STAGGER * lines.count(beyond) / lines.size
+        }
         return spots.mapIndexed { i, at ->
             when {
-                i in fromBack.take(back) -> Place(i, at, to = THIRD)
-                i in fromBack.takeLast(forward) -> Place(i, at, from = 2 * THIRD)
+                i in rear -> Place(i, at, to = THIRD - apart(rear) { it > at.x })
+                i in front -> Place(i, at, from = 2 * THIRD + apart(front) { it < at.x })
                 else -> Place(i, at)
             }
         }
@@ -60,7 +69,9 @@ data class Team(val lines: List<Int>, val back: Int = 0, val forward: Int = 0) {
 
         // The team kept by encode, or the first of that size when there is none or it cannot be read.
         fun decode(line: String?, size: Int): Team = if (line == null) of(size) else runCatching {
-            val (lines, back, forward) = line.split(PARTS)
+            val parts = line.split(PARTS)
+            check(parts.size == 3)
+            val (lines, back, forward) = parts
             Team(lines.split(NUMBERS).map(String::toInt), back.toInt(), forward.toInt()).also {
                 check(it.lines in SYSTEMS.getValue(size) && it.back >= 0 && it.forward >= 0 && it.back + it.forward < size)
             }

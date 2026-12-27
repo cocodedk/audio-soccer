@@ -44,15 +44,17 @@ private fun spot(e: Event.Out): Vec {
     }
 }
 
-private fun Vec.clearOf(ball: Vec, way: Vec = toward(ball, MIDDLE)): Vec = if (dist(this, ball) >= STAND_BACK) this else ball.along(way, STAND_BACK)
+private fun Vec.clearOf(ball: Vec): Vec = if (dist(this, ball) >= STAND_BACK) this else ball.along(toward(ball, MIDDLE), STAND_BACK)
 
 // Where one stands as play goes on: in the full match at their place in the team (#198), else where they were. Too near to the ball they
-// stand back toward the middle, in the full match the way their place is, so that no two stand on one spot.
+// stand back toward the middle; in the full match the way their place is, and those a little further off make room, so that no two stand on
+// one spot.
 private class Stand(was: Vec, val home: Place?, private val ball: Vec) {
     val at = home?.let { placeAt(it, ball) } ?: was
     val clear: Vec
         get() {
-            val itsWay = home?.let { at.clearOf(ball, toward(ball, at)) }
+            val d = dist(at, ball)
+            val itsWay = home?.let { if (d >= 2 * STAND_BACK) at else ball.along(toward(ball, at), STAND_BACK + d / 2) }
             return itsWay?.takeIf { it != ball && it.x in 0.0..PITCH_L && it.y in 0.0..PITCH_W } ?: at.clearOf(ball)
         }
 }
