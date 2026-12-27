@@ -63,7 +63,7 @@ internal class Round(
     private val soundscape = Soundscape(sink, ballSound)
     private val lineUp = LineUp()
     private val gestures = PlayGestures()
-    private val pad = ArrowPad(arrows)
+    private val pad = ArrowPad(nowMs, arrows)
     private var dir = Vec.ZERO
     private var world: World? = null
     private var sinceLog = 0.0
@@ -81,7 +81,7 @@ internal class Round(
     // which tap, and steer only while the buttons are off (the tester, #80). A finger that lands on the shot button kicks; one that
     // slides onto it does not (#135). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
-        if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t)
+        if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t, nowMs())
         if (pad.on(phase, t)) sink.hold(pad.held) else gestures.on(phase, t)?.let(::tapped) // the held buttons' sounds (#80)
         if (phase == TouchPhase.DOWN && Arrow.SHOT in arrows().near(t.x, t.y)) play(PlayInput.KICK)
         dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
@@ -132,6 +132,10 @@ internal class Round(
 
     fun frame(dt: Double) {
         gestures.tick(nowMs())?.let(::tapped)
+        if (pad.tick()) {
+            sink.hold(pad.held)
+            dir = pad.dir
+        }
         val playing = game.phase == Phase.PLAY
         val w = game.world // the ball going out starts a new one, but its events are of this one (#138)
         val events = game.update(dt, dir)

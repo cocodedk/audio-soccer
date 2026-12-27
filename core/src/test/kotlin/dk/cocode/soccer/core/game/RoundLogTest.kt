@@ -18,15 +18,15 @@ class RoundLogTest {
         val w = createWorld(Vec(5.0, 15.0), Vec(20.04, 15.0), hasBall = false, keeper = false)
         log.frame(0.0, w, Vec.ZERO, emptyList())
         log.frame(0.0, w, Vec.ZERO, emptyList()) // the clock stands until the first move: nothing new
-        log.touch(0.0, TouchPhase.DOWN, Touch(1, 100f, 200.5f, 0))
-        log.touch(0.1, TouchPhase.MOVE, Touch(1, 100f, 150f, 100))
+        log.touch(0.0, TouchPhase.DOWN, Touch(1, 100f, 200.5f, 0), 40)
+        log.touch(0.1, TouchPhase.MOVE, Touch(1, 100f, 150f, 100), 100)
         log.frame(0.1, w, UP, emptyList())
         log.frame(0.2, w, UP, listOf(Event.Take(1.0, 2.0), Event.NoKick))
-        log.touch(0.3, TouchPhase.UP, Touch(1, 100f, 150f, 300))
+        log.touch(0.3, TouchPhase.UP, Touch(1, 100f, 150f, 300), 312)
         log.frame(0.5, w, Vec.ZERO, emptyList())
         val places = "player 5.0 15.0 ball 20.0 15.0"
         assertEquals(
-            listOf("0.0 $places", "0.0 finger 1 DOWN 100.0 200.5", "0.1 run 1.0 0.0", "0.2 Take", "0.2 NoKick", "0.3 finger 1 UP 100.0 150.0", "0.5 run 0.0 0.0", "0.5 $places"),
+            listOf("0.0 $places", "0.0 finger 1 DOWN 100.0 200.5 at 0 late 40", "0.1 run 1.0 0.0", "0.2 Take", "0.2 NoKick", "0.3 finger 1 UP 100.0 150.0 at 300 late 12", "0.5 run 0.0 0.0", "0.5 $places"),
             log.text.lines(),
         )
     }

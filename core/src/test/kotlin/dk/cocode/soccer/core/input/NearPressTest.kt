@@ -30,7 +30,7 @@ class NearPressTest {
         )
         for ((arrow, presses) in ignored) for ((x, y) in presses) {
             assertNull(boxes.hit(x, y), "$x $y") // none was on a button
-            val pad = ArrowPad { boxes }
+            val pad = ArrowPad({ 0 }) { boxes }
             assertTrue(pad.on(Phase.DOWN, Touch(1, x, y, 0)))
             assertEquals(setOf(arrow), pad.held, "$x $y")
         }
@@ -38,7 +38,7 @@ class NearPressTest {
 
     @Test
     fun aPressFurtherAwayIsStillForTheGestures() {
-        val pad = ArrowPad { boxes }
+        val pad = ArrowPad({ 0 }) { boxes }
         assertTrue(pad.on(Phase.DOWN, Touch(1, 150f, 575f - NEAR_DP, 0)))
         assertFalse(pad.on(Phase.DOWN, Touch(2, 150f, 574f - NEAR_DP, 0)))
         assertFalse(pad.on(Phase.DOWN, Touch(3, 72f, 541f, 0))) // 34 dp both ways from a corner is 48 dp away
@@ -47,7 +47,7 @@ class NearPressTest {
 
     @Test
     fun aFingerThatSlidesFromOneButtonToTheNextHoldsOneOfThemAllTheWay() {
-        val pad = ArrowPad { boxes }
+        val pad = ArrowPad({ 0 }) { boxes }
         pad.on(Phase.DOWN, Touch(1, 150f, 620f, 0))
         for (y in 620..720) {
             pad.on(Phase.MOVE, Touch(1, 150f, y.toFloat(), 0))

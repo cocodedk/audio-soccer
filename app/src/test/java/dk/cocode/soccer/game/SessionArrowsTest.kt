@@ -39,6 +39,21 @@ class SessionArrowsTest {
         assertEquals(stopped, r.player)
     }
 
+    // The tester's phone hands over the press and the release at once (#197).
+    @Test
+    fun aPressReleasedBeforeTheNextFrameStillRunsAndSounds() {
+        val r = Rig(arrows = true)
+        r.session.resize(400f, 800f)
+        r.start(1)
+        val start = r.player
+        r.touch(Phase.DOWN, 1, 200f, 120f)
+        r.touch(Phase.UP, 1, 200f, 120f)
+        assertEquals(setOf(Arrow.UP), r.sink.holds.last())
+        r.frames(0.5)
+        assertEquals(0.4, r.player.x - start.x, 0.1)
+        assertEquals(emptySet<Arrow>(), r.sink.holds.last())
+    }
+
     @Test
     fun withTheButtonsOffTheSameFingerIsTheSwipes() {
         val r = Rig()
