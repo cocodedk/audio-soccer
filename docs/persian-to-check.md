@@ -101,6 +101,13 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | callBack, in FaGame.kt, new #194 | back | عقب |
 | yourTeam, in FaUi.kt, new #198 | Your team in the full match | تیم شما در مسابقهٔ کامل |
 | system(lines), in FaUi.kt, new #198 | System, from defence to attack: 4 4 2 | سیستم، از دفاع به حمله: ۴ ۴ ۲ |
+| system(lines, own), in FaUi.kt, new #199 | System: your own places. Choose this to go back to 4 4 2. | سیستم: چیدمان خودتان. برای برگشتن به ۴ ۴ ۲ این را انتخاب کنید. |
+| placeTeam, in FaUi.kt, new #199 | Place your players with your finger | چیدن بازیکنان با انگشت |
+| placeTeamIntro, in FaUi.kt, new #199 | The screen is the pitch, with your goal at the bottom. Touch it to hear the player nearest to your finger. Drag to take that player along, and lift your finger where you want them. With a screen reader, double-tap and hold, then drag. When you are done, use the back gesture. | صفحه همان زمین است و دروازهٔ شما پایین آن است. صفحه را لمس کنید تا نزدیک‌ترین بازیکن به انگشتتان را بشنوید. انگشت را بکشید تا آن بازیکن همراهش بیاید، و هر جا که می‌خواهید بایستد انگشت را بردارید. با صفحه‌خوان، دو بار بزنید و نگه دارید، بعد بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید. |
+| playerAt(n, fromGoal, fromSide, left), in FaUi.kt, new #199 | Player 3, 14 metres from your goal line, 6 metres from the left | بازیکن ۳، ۱۴ متر از خط دروازهٔ شما، ۶ متر از چپ |
+| tooNear(n), in FaUi.kt, new #199 | Too close to player 3, so this player went back | به بازیکن ۳ خیلی نزدیک است. این بازیکن به جای قبلی‌اش برگشت. |
+| scatter, in FaUi.kt, new #199 | Scatter your players over the pitch | پخش کردن بازیکنان در زمین |
+| scattered, in FaUi.kt, new #199 | They stand in new places now | حالا در جاهای تازه‌ای ایستاده‌اند |
 | stayBack(n), in FaUi.kt, new #200 | Players who stay in the defending third: none; 2 | بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس؛ ۲ |
 | stayForward(n), in FaUi.kt, new #200 | Players who stay in the attacking third: none; 2 | بازیکنانی که در یک‌سوم حمله می‌مانند: هیچ‌کس؛ ۲ |
 | defendButton(on), in FaUi.kt, new #201 | Defend button: on. In the full match, press it to call your whole team back to defend. Press it again to send them to their places. / Defend button: off | دکمهٔ دفاع: روشن. در مسابقهٔ کامل آن را فشار دهید تا همهٔ تیم برای دفاع برگردد. برای فرستادن بازیکنان به جای خودشان، دوباره فشارش دهید. / دکمهٔ دفاع: خاموش |

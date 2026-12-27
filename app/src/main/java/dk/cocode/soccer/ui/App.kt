@@ -53,6 +53,7 @@ fun App(session: Session) {
             when (screen) {
                 is Screen.Play -> PlayScreen(session)
                 Screen.Arrange -> ArrangeScreen(session)
+                is Screen.Place -> PlaceScreen(session)
                 else -> MenuScreen(session)
             }
         }

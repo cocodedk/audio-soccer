@@ -47,6 +47,37 @@ class TeamTest {
         }
     }
 
+    // The player puts them where they like (#199).
+    @Test
+    fun oneMovedGivesTheTeamItsOwnPlacesUntilASystemIsChosen() {
+        val team = Team.of(11)
+        assertEquals(0, team.nearest(Vec(10.0, 2.0)))
+        val moved = team.moved(0, Vec(70.0, -4.0))
+        assertEquals(listOf(Vec(57.0, 3.0)) + team.spots.drop(1), moved.spots)
+        assertEquals(moved.spots, moved.places().map { it.at })
+        assertEquals(moved, Team.decode(moved.encode(), 11))
+        assertEquals(null, moved.clash(0))
+        assertEquals(1, team.moved(0, team.spots[1]).clash(0))
+        assertEquals(team, moved.nextSystem())
+    }
+
+    @Test
+    fun thoseWhoStayAreTheRearmostAlsoInTheirOwnPlaces() {
+        val team = Team.of(5).copy(back = 1, forward = 1).moved(3, Vec(5.0, 20.0)).moved(0, Vec(50.0, 10.0))
+        val far = team.places().map { placeAt(it, Vec(57.0, 15.0)).x }
+        val near = team.places().map { placeAt(it, Vec(3.0, 15.0)).x }
+        assertTrue(far[3] <= THIRD && near[0] >= 2 * THIRD, "$far $near")
+    }
+
+    @Test
+    fun scatteredTheyStandAnywhereButNotOnEachOther() {
+        for (size in TEAM_SIZES) for (seed in 1..20) {
+            val team = Team.of(size).scattered(seeded(seed))
+            assertTrue(team.spots.size == size - 1 && team.spots.indices.all { team.clash(it) == null }, "$team")
+            assertEquals(team, Team.decode(team.encode(), size))
+        }
+    }
+
     @Test
     fun howManyStayStepsUpToAllOfThemAndThenNobody() {
         val team = Team(listOf(1, 1))
@@ -59,7 +90,25 @@ class TeamTest {
         val team = Team(listOf(3, 5, 2), back = 2, forward = 1)
         assertEquals("3 5 2;2;1", team.encode())
         assertEquals(team, Team.decode(team.encode(), 11))
-        for (bad in listOf(null, "", "3 5 2", "3 5 2;2;1;0", "9 1;0;0", "3 5 2;-1;0", "3 5 2;0;-1", "3 5 2;6;5", "x;0;0")) assertEquals(Team.of(11), Team.decode(bad, 11), "$bad")
+        for (bad in listOf(null, "", "3 5 2", "3 5 2;2;1;0", "3 5 2;2;1;5.0 5.0", "3 5 2;2;1;0;0", "9 1;0;0", "3 5 2;-1;0", "3 5 2;0;-1", "3 5 2;6;5", "x;0;0")) assertEquals(Team.of(11), Team.decode(bad, 11), "$bad")
+    }
+
+    // Changed while the match waits for the player's first move, everybody stands at once as they do at that kick-off, pushed back into their half
+    // (24 of 40 m), and nobody moves if nothing changed.
+    @Test
+    fun placedWhileTheMatchStandsStillTheyAreThereAtOnce() {
+        val h = GameHarness(team = Team.of(7))
+        h.game.startLevel(FULL_LEVEL)
+        fun all() = h.world.mates.map { it.pos }
+        val before = all()
+        h.game.pause()
+        h.game.resume()
+        assertEquals(before, all())
+        h.game.pause()
+        h.team = h.team.moved(0, Vec(8.0, 26.0))
+        h.game.resume()
+        assertEquals(1, all().count { dist(it, Vec(8.0 * 24 / 40, 26.0)) < 0.01 })
+        assertTrue(h.world.hasBall && h.world.player.x < 30)
     }
 
     // Chosen in a pause, it counts at once: everybody goes to a new place, the first to the first.

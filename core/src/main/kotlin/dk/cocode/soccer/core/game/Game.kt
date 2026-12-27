@@ -56,6 +56,7 @@ class Game(
     private var wait = 0.0
     private var resumeTo = Phase.PLAY
     private var kickQueued = false
+    private val opening = Opening(sides)
     private var clock = false // the round clock starts at the first arrow press (or kick)
 
     private fun whereLine() =
@@ -67,15 +68,15 @@ class Game(
         round += 1
         val setup = setupRound(level, rand, ours = sides().team)
         stats = newStats(setup)
-        kickOff(setup.toWorld(), startLine(level, round, strings, sides().team.size))
+        kickOff(opening.start(setup.toWorld()) { setupRound(level, rand, ours = it).toWorld() }) { startLine(level, round, strings, sides().team.size) }
     }
 
-    private fun kickOff(start: World, text: String) {
-        world = start.also { w -> w.rivals.forEach { it.strength = sides().strength } }
+    private fun kickOff(start: World, text: (World) -> String) {
+        world = start
         phase = Phase.PLAY
         clock = false
         kickQueued = false
-        say(Line(text, Priority.HIGH, key = GUIDE_KEY))
+        say(Line(text(start), Priority.HIGH, key = GUIDE_KEY))
     }
 
     fun startLevel(n: Int) {
@@ -132,7 +133,7 @@ class Game(
             is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
             is Event.Change -> hush()
-            is Event.Out -> restart(checkNotNull(world), e, rand).let { kickOff(it, outText(level, stats, e, it, strings)) }
+            is Event.Out -> checkNotNull(world).let { w -> kickOff(opening.start { restart(w.arrange(it), e, rand) }) { outText(level, stats, e, it, strings) } }
             else -> Unit
         }
         eventLine(e, strings, levelSpec(level).full)?.let(say)
@@ -143,8 +144,7 @@ class Game(
         clock = clock || dir != Vec.ZERO || kickQueued
         if (clock) stats.time += dt else if (levelSpec(level).waits) return
         val n = max(1, ceil(dt / SUB_STEP).toInt())
-        val kick = kickQueued
-        kickQueued = false
+        val kick = kickQueued.also { kickQueued = false }
         steps@ for (i in 0 until n) {
             for (e in step(w, dt / n, dir, kick && i == 0)) {
                 events += e
@@ -164,7 +164,7 @@ class Game(
             wait -= frame
             if (wait <= 0) when {
                 afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
-                afterGoal -> kickOff(setupRound(level, rand, checkNotNull(world).ball.x > PITCH_L, sides().team).toWorld(), standing(level, stats, strings))
+                afterGoal -> checkNotNull(world).let { w -> kickOff(opening.start { setupRound(level, rand, w.ball.x > PITCH_L, it).toWorld() }) { standing(level, stats, strings) } }
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
             }
@@ -194,7 +194,7 @@ class Game(
     fun resume() {
         if (phase != Phase.PAUSED) return
         phase = resumeTo
-        world?.arrange(sides().team.places()) // the player may have changed it in the pause
+        world = world?.let { opening.goOn(it, standsStill) }
         say(Line(if (phase == Phase.BETWEEN && !afterGoal) strings.nextRound else whereLine(), Priority.HIGH, key = GUIDE_KEY))
     }
 }

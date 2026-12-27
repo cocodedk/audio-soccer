@@ -76,7 +76,15 @@ internal object FaUi : UiStrings {
     }
     override fun teamSize(size: Int) = digits("تعداد بازیکنان هر تیم در مسابقهٔ کامل، با دروازه‌بان: $size")
     override val yourTeam = "تیم شما در مسابقهٔ کامل"
-    override fun system(lines: List<Int>) = digits("سیستم، از دفاع به حمله: ${lines.joinToString(" ")}")
+    override fun system(lines: List<Int>, own: Boolean) =
+        digits(lines.joinToString(" ").let { if (own) "سیستم: چیدمان خودتان. برای برگشتن به $it این را انتخاب کنید." else "سیستم، از دفاع به حمله: $it" })
+    override val placeTeam = "چیدن بازیکنان با انگشت"
+    override val placeTeamIntro =
+        "صفحه همان زمین است و دروازهٔ شما پایین آن است. صفحه را لمس کنید تا نزدیک‌ترین بازیکن به انگشتتان را بشنوید. انگشت را بکشید تا آن بازیکن همراهش بیاید، و هر جا که می‌خواهید بایستد انگشت را بردارید. با صفحه‌خوان، دو بار بزنید و نگه دارید، بعد بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
+    override fun playerAt(n: Int, fromGoal: Int, fromSide: Int, left: Boolean) = digits("بازیکن $n، $fromGoal متر از خط دروازهٔ شما، $fromSide متر از ${if (left) "چپ" else "راست"}")
+    override fun tooNear(n: Int) = digits("به بازیکن $n خیلی نزدیک است. این بازیکن به جای قبلی‌اش برگشت.")
+    override val scatter = "پخش کردن بازیکنان در زمین"
+    override val scattered = "حالا در جاهای تازه‌ای ایستاده‌اند"
     override fun stayBack(n: Int) = digits("بازیکنانی که در یک‌سوم دفاعی می‌مانند: ${count(n)}")
     override fun stayForward(n: Int) = digits("بازیکنانی که در یک‌سوم حمله می‌مانند: ${count(n)}")
     private fun count(n: Int) = if (n == 0) "هیچ‌کس" else "$n"
