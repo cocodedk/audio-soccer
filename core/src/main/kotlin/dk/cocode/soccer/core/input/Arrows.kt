@@ -17,7 +17,7 @@ enum class Arrow(val forward: Int, val right: Int, val glyph: String, original: 
     val runs: Boolean get() = forward != 0 || right != 0
     val copy: Arrow get() = entries.first { it.isCopy && it.of == of }
 
-    fun opposes(o: Arrow) = forward + o.forward == 0 && right + o.right == 0
+    fun opposes(o: Arrow) = runs && forward + o.forward == 0 && right + o.right == 0
 }
 
 // Each button is this many dp square: the tester found the bigger ones of no use (#80), and asked for a small size to try (#106).

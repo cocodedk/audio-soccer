@@ -95,7 +95,6 @@ class DefendTest {
             val w = passed(5)
             callBack(w, en)
             val after = restart(w, Event.Out(Restart.THROW_IN, ours, 30.0, 0.0), seeded(1))
-            step(after, 1.0 / 120)
             assertEquals(!ours, after.control!!.recalled)
             assertFalse(restart(passed(5), Event.Out(Restart.THROW_IN, ours, 30.0, 0.0), seeded(1)).control!!.recalled)
         }

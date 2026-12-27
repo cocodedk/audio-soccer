@@ -38,6 +38,14 @@ class ShotButtonTest {
     }
 
     @Test
+    fun twoFingersHoldThemBoth() {
+        val pad = ArrowPad({ 0 }) { mapOf(SHOT to Box(0f, 0f, 64f, 64f), DEFEND to Box(0f, 200f, 64f, 264f)) }
+        pad.on(Phase.DOWN, Touch(1, 32f, 32f, 0))
+        pad.on(Phase.DOWN, Touch(2, 32f, 232f, 0))
+        assertEquals(setOf(SHOT, DEFEND), pad.held)
+    }
+
+    @Test
     fun itAppearsBesideAButtonThatStandsInItsPlace() {
         val moved = Pad.DEFAULT.moved(LEFT, 200f, 440f, w, h)
         val pad = moved.with(SHOT, w, h)
