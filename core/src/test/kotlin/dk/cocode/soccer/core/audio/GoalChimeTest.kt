@@ -57,6 +57,10 @@ class GoalChimeTest {
         sink.run(scape, w, 4.0)
         assertEquals(rolling, chimes(), "their keeper has it")
         w.keeper = null
+        w.scored = true
+        sink.run(scape, w, 4.0)
+        assertEquals(rolling, chimes(), "it lies in the net")
+        w.scored = false
         w.hasBall = true
         sink.run(scape, w, 0.35)
         assertEquals(rolling + 1, chimes(), "back as soon as the player has it")
