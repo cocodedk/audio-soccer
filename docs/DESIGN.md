@@ -269,14 +269,15 @@ replaces the earlier rule that TalkBack always stays on.
   was stopped (the tester, #74): "Stage 2: stopped in 4.2 seconds, 12 metres from your goal."
 - **A shot button** (the tester, 2026-12-23, #135): a fifth button beside the arrow buttons, when the player turns it on. A finger that
   lands on it kicks as it lifts, also while another holds an arrow; one that slides onto it does not. A tap elsewhere then does not kick, while
-  taps with two and three fingers work as before. Three fingers together pause wherever they land, also on buttons, and do nothing
-  else (the tester, 2026-12-27, #220). It first appears at the clear place nearest to the middle, and is arranged and
+  taps with two and three fingers work as before. Three fingers down at the same moment pause wherever they land, also on buttons, and do nothing
+  else (the tester, 2026-12-27, #220, #223). It first appears at the clear place nearest to the middle, and is arranged and
   sized with the others.
 - **How long the shot button is held is how strong the shot is** (the tester, 2026-12-27, #214): from 10 m/s for a short press, which from
   the middle of the pitch stops in front of the goal for a teammate, to 22 m/s after 0.6 seconds, which rolls from one goal to the other. A tap
   without the button stays at 14 m/s. The button's note rises an octave on the way. Held longer the note trembles and the shot goes off its line, up to 15° to
   either side after 0.6 seconds more, so it often goes out. A short press that cuts off the start line does nothing else; one that is held on kicks. In the full match a press of up to a quarter of a second with an arrow is a
-  pass, as hard as it needs to be; held longer it is a shot. A corner stays a cross.
+  pass, as hard as it needs to be; held longer it is a shot.
+  At a corner a short press goes to the teammate in front of the goal and a longer one is a shot at the goal, with Left or Right held at that side of it (the tester, 2026-12-27, #224). It is hard to aim from there: in simulated matches about one in five goes in.
 - **Arrow button sizes, and one finger on two** (the tester, 2026-12-23, #106): the buttons are 96 dp, or 64 dp when the player
   chooses small. A finger within 20 dp of a second button holds that one too, unless it runs the opposite way, so where up and
   left are side by side one finger runs diagonally. When two fingers hold opposite buttons, the one pressed
