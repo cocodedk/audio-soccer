@@ -23,7 +23,7 @@ internal class Control(var home: Vec) {
     var passing = false
     private var since = 0.0 // seconds since the last change
     private var quiet = CALLS_AFTER // seconds before a teammate may call
-    private var called: Way? = null // the last call since the player got the ball: it is not said again
+    private val called = mutableSetOf<Way>() // the calls since the player got the ball: none is said again
 
     fun update(w: World, dt: Double, events: MutableList<Event>) {
         since += dt
@@ -31,7 +31,7 @@ internal class Control(var home: Vec) {
         if (w.oursHaveBall || w.rivalsHaveBall || w.keeperHolds || speed < ROLLED_BY) passing = false
         if (w.hasBall) return call(w, dt, events)
         quiet = CALLS_AFTER
-        called = null
+        called.clear()
         if (w.keeperHolds) return
         val near = w.mates.minBy { dist(it.pos, w.ball) }
         val d = dist(near.pos, w.ball)
@@ -79,8 +79,7 @@ internal class Control(var home: Vec) {
         quiet = CALLS_LOOK
         val free = Way.entries.associateWith { way -> receiver(w, way.dir)?.let { room(w, it) } ?: 0.0 }.filterValues { it >= CROWDED }
         val way = (free - Way.BACK).maxByOrNull { it.value }?.key ?: free.keys.firstOrNull() ?: return
-        if (way == called) return
-        called = way
+        if (!called.add(way)) return
         quiet = CALLS_GAP
         events.add(Event.Call(way))
     }

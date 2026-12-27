@@ -36,6 +36,9 @@ class FullMatchSoundTest {
         assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "not yet in line")
         floorAt(Vec(40.0, 15.0))
         assertEquals(Floor.WOOD, floorAt(Vec(40.0, 16.3)), "still in line: it does not flutter")
+        w.rivals[0].hasBall = false
+        sink.run(scape, w, 0.01)
+        assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "the next one with the ball starts anew")
     }
 
     @Test

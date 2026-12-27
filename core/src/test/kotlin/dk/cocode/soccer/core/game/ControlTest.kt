@@ -178,6 +178,9 @@ class ControlTest {
         assertEquals(listOf(Way.LEFT), looks(10.0))
         w.rivals[0].pos = Vec(30.0, 6.0)
         assertEquals(listOf(Way.RIGHT), looks(10.0))
+        w.rivals[0].pos = Vec(30.0, 24.0)
+        assertEquals(emptyList<Way>(), looks(10.0), "left was said before right")
+        w.rivals[0].pos = Vec(30.0, 6.0)
         w.hasBall = false
         w.ball = Vec(20.5, 15.0)
         looks(0.1)

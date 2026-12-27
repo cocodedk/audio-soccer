@@ -33,6 +33,7 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
 
     // pan: how far the ball is to the side. kicked: it was kicked, and nobody has had it since.
     fun update(w: World, speed: Double, dt: Double, kicked: Boolean, pan: Double) {
+        if (!w.rivalsHaveBall) inLine = false
         val floor = if (w.hasBall) null else if (kicked) choice().kicked() else floorOf(w)
         if (floor != null) {
             steady = true

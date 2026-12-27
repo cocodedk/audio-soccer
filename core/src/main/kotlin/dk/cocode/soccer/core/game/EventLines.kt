@@ -8,7 +8,7 @@ import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.GameStrings
 
-private const val CALL_WAIT_MS = 800L // a call said later would no longer be true
+private const val CALL_WAIT_MS = 2000L // it is said once, so it waits for the voice; later it might no longer be true
 
 // What the game says of a world event, or null. full: in the full match, where nobody shouts voy (#193).
 internal fun eventLine(e: Event, s: GameStrings, full: Boolean): Line? = when (e) {
