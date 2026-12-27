@@ -57,6 +57,17 @@ class PlacerTest {
     }
 
     @Test
+    fun aFingerWithTheNumberOfOneWhoseLiftWasMissedTakesItsOwnPlayer() {
+        val r = place()
+        r.touch(Phase.DOWN, 1, 150f, 460f)
+        r.touch(Phase.MOVE, 1, 50f, 550f)
+        r.touch(Phase.DOWN, 1, 150f, 200f)
+        r.touch(Phase.UP, 1, 180f, 150f)
+        assertEquals("Player 4, 45 metres from your goal line, 12 metres from the right", r.spoken.last())
+        assertEquals(Team.of(5).spots.take(3), r.prefs.teamNow(5).spots.take(3))
+    }
+
+    @Test
     fun withAScreenReaderTheLinesAreTheLastLine() {
         val r = place(readerOn = true)
         r.touch(Phase.DOWN, 1, 150f, 200f)
