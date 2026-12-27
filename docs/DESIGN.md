@@ -274,7 +274,7 @@ replaces the earlier rule that TalkBack always stays on.
 - **How long the shot button is held is how strong the shot is** (the tester, 2026-12-27, #214): from 10 m/s for a short press, which from
   the middle of the pitch stops in front of the goal for a teammate, to 22 m/s after 0.6 seconds, which rolls from one goal to the other. A tap
   without the button stays at 14 m/s. The button's note rises an octave on the way. Held longer the note trembles and the shot goes off its line, up to 15° to
-  either side after 0.6 seconds more, so it often goes out. In the full match a press of up to a quarter of a second with an arrow is a
+  either side after 0.6 seconds more, so it often goes out. A short press that cuts off the start line does nothing else; one that is held on kicks. In the full match a press of up to a quarter of a second with an arrow is a
   pass, as hard as it needs to be; held longer it is a shot. A corner stays a cross.
 - **Arrow button sizes, and one finger on two** (the tester, 2026-12-23, #106): the buttons are 96 dp, or 64 dp when the player
   chooses small. A finger within 20 dp of a second button holds that one too, unless it runs the opposite way, so where up and

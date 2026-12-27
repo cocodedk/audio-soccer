@@ -95,7 +95,7 @@ internal class Round(
     }
 
     private fun pressed(on: Set<Arrow>, t: Touch) {
-        if (Arrow.SHOT in on && !cutGuide()) shot.land(t)
+        if (Arrow.SHOT in on) shot.land(t, hushed = cutGuide())
         if (Arrow.DEFEND in on) game.action(Action.DEFEND)
     }
 

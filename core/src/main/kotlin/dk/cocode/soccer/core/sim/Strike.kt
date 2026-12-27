@@ -19,7 +19,7 @@ fun strikeOf(heldMs: Long, rand: Random): Strike {
     val wild = clamp((held - FULL_HOLD) / WILD_AFTER, 0.0, 1.0) * WILD_ANGLE
     return Strike(
         speed = WEAKEST + (STRONGEST - WEAKEST) * clamp(held / FULL_HOLD, 0.0, 1.0),
-        aside = if (rand.nextBoolean()) wild else -wild,
+        aside = if (wild > 0 && rand.nextBoolean()) -wild else wild,
         passes = held <= PASS_HOLD,
     )
 }

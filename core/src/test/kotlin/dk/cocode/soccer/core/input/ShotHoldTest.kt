@@ -20,6 +20,14 @@ class ShotHoldTest {
     }
 
     @Test
+    fun aFingerThatCutOffTheVoiceKicksOnlyWhenItHoldsOn() {
+        for ((held, kick) in listOf(250L to null, 251L to 251L)) {
+            hold.land(Touch(1, 0f, 0f, 100), hushed = true)
+            assertEquals(kick, on(Phase.UP, 1, 100 + held))
+        }
+    }
+
+    @Test
     fun aFingerTakenAwayOrLandedAnewDoesNotKick() {
         for (phase in listOf(Phase.CANCEL, Phase.DOWN)) {
             hold.land(Touch(1, 0f, 0f, 100))

@@ -48,8 +48,8 @@ class DescribeFaTest {
     @Test
     fun thePersianGuideSaysWhatTheEnglishOneDoesSameBranchForEverySpot() {
         fun branch(text: String, words: List<Regex>) = words.indexOfFirst { it.containsMatchIn(text) }
-        val english = listOf("too far", "straight ahead", "slightly", "move").map { Regex(it) }
-        val persian = listOf("خیلی دور", "درست جلو", "کمی", "بروید").map { Regex(it) }
+        val english = listOf("far out", "straight ahead", "slightly", "move").map { Regex(it) }
+        val persian = listOf("دور است", "درست جلو", "کمی", "بروید").map { Regex(it) }
         for (x in listOf(30.0, 40.0, 45.0, 50.0, 55.0)) {
             for (y in (2..58).map { it / 2.0 }) { // 1 to 29 in halves
                 assertEquals(branch(guideText(Vec(x, y), en), english), branch(guideText(Vec(x, y), fa), persian), "$x,$y")
