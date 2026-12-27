@@ -113,7 +113,8 @@ small speaker:
 
 - **Distance**: the sound of the target speeds up as the player closes in, like a parking sensor.
   A still ball ticks faster as you near it. While you have the ball, the goal's beacon speeds up as
-  you near the goal. Volume and a little reverb for far sounds add to it.
+  you near the goal. It has three sounds (#206): the usual chime in line with the goal, a low one to the left of it
+  and a high one to the right, the new one at once as you cross. Volume and a little reverb for far sounds add to it.
 - **Direction**: spoken. When the target moves to another side, one word says where it is now:
   "ahead", "left", "right" or "behind". The target is the ball, or the goal while you have the
   ball. For the ball, "ahead" means it is in front and nearly on your line; once you have heard it,
@@ -184,7 +185,8 @@ A review found five gaps in how the player finds their way by ear. Each one has 
   soft tick every second or so.
 - **The player doesn't know where they are on the pitch.** While the player has the ball, the goal
   they attack sends a short beacon, every couple of seconds from far away and faster up close.
-  Without the ball, the ball is the target and the beacon stays quiet. When the player runs close to
+  Without the ball, the ball is the target and the beacon stays quiet, but in the matches it also sounds for a still ball and
+  one rolling from the player's own side, until an opponent has it (#206). When the player runs close to
   a side board, it brushes softly, and it knocks when they hit it. On a speaker the brush can't say
   which side, so the side call says it ("left board"). Crossing into a new third plays a short cue
   and speaks the third's name.

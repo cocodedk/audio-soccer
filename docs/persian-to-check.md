@@ -115,6 +115,9 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | buttonSound(PULSE), in FaUi.kt, new #201 | pulse | نت بریده‌بریده |
 | allBack, in FaGame.kt, new #201 | Everybody back | همه برگردید عقب |
 | toPlaces, in FaGame.kt, new #201 | Back to your places | برگردید سر جای خودتان |
+| learnChimeNear, in FaGame.kt, reworded #206 | The goal chime, when you are in line with the goal. It beeps faster the closer you get. | زنگ دروازه، وقتی روبه‌روی دروازه هستید. هرچه نزدیک‌تر شوید، تندتر می‌شود. |
+| learnChimeLeft, in FaGame.kt, new #206 | You are to the left of the goal. It is on your right. | شما سمت چپ دروازه هستید. دروازه سمت راست شماست. |
+| learnChimeRight, in FaGame.kt, new #206 | You are to the right of the goal. It is on your left. | شما سمت راست دروازه هستید. دروازه سمت چپ شماست. |
 | haveBall, in FaGame.kt, new #201 | Your team has the ball | توپ دست تیم شماست |
 | onlyInFull, in FaGame.kt, new #201 | This button is for the full match | این دکمه برای مسابقهٔ کامل است |
 | buttonSounds, in FaUi.kt, new #166 | Sounds of the arrow buttons | صدای دکمه‌های جهت |

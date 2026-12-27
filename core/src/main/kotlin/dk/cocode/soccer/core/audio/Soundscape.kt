@@ -1,7 +1,6 @@
 package dk.cocode.soccer.core.audio
 
 import dk.cocode.soccer.core.cues.BEHIND
-import dk.cocode.soccer.core.cues.beaconEvery
 import dk.cocode.soccer.core.cues.distanceGain
 import dk.cocode.soccer.core.cues.tickEvery
 import dk.cocode.soccer.core.game.End
@@ -27,12 +26,13 @@ const val CHIME_FULL_BEAT = 2.0 // s: the goal chime at its slowest beat is play
 const val FANFARE_GAIN = 0.6 // a won round's fanfare (Game's onWon), which sounds under the line the game says
 
 private const val ROLLING = 0.3 // m/s: a ball faster than this rattles, a slower one counts as still and ticks
+internal val World.ballRolls get() = hypot(ballVel.x, ballVel.y) > ROLLING
 private const val PAN_SPAN = 10.0 // m to the side from which a sound is in one ear only (with headphones; the sink clamps)
 
 internal fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
 
 // Turns the world into sound each frame (a ball that rolls (RollingBall.kt) or ticks, who has it (Possession.kt), footsteps
-// (Footsteps.kt), the lines and the opponents near by (Surroundings.kt, Pressing.kt), goal chime, crowd swell)
+// (Footsteps.kt), the lines and the opponents near by (Surroundings.kt, Pressing.kt), the goal (GoalChime.kt), crowd swell)
 // and plays the sound of each world event. From prototype/js/soundscape.js, speakers path: a sound's gain is the trial's own
 // gain times distanceGain of how far it is from the player, fixed when it is triggered. With headphones the sink also pans it
 // by how far it is to the player's left or right (the player faces the goal: y grows to the right); Android has no HRTF for
@@ -43,12 +43,12 @@ internal fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
 class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSound.RATTLE }) {
     private var level = 1
     private var tick = 0.0
-    private var beacon = 0.0
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind, deep = w.crowded && sound == Sound.RIVAL_STEP) }
     private val possession = Possession(sink)
     private val surroundings = Surroundings { sound, w, at -> spatial(sound, w, at, 1.0) }
     private val pressing = Pressing(sink::pressing)
     private val rolling = RollingBall(sink, choice) { w, gain, deep -> ballSound(Sound.RATTLE, w, w.ball, gain, makeup = 2.0, deep) }
+    private val chime = GoalChime { sound, w, stretch -> spatial(sound, w, GOAL, CHIME_GAIN, stretch = stretch) }
     private var hot: Boolean? = null
 
     fun reset(level: Int) {
@@ -56,7 +56,7 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
         steps.reset()
         rolling.reset()
         tick = 0.3
-        beacon = 0.6
+        chime.reset()
         hot = null
         possession.reset()
         surroundings.reset()
@@ -77,7 +77,7 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
         steps.update(w, dt)
         surroundings.update(w, dt, events)
         pressing.update(w)
-        chime(w, dt)
+        chime.update(w, dt, level)
         crowd(w)
         for (e in events) event(e, w)
     }
@@ -99,7 +99,7 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
         val b = w.ball
         val speed = hypot(w.ballVel.x, w.ballVel.y)
         val every = tickEvery(dist(w.player, b))
-        if (speed > ROLLING) {
+        if (w.ballRolls) {
             tick = every
             rolling.update(w, speed, dt, possession.kicked(w), side(w, b))
         } else {
@@ -109,22 +109,6 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
                 tick = every
                 ballSound(Sound.TICK, w, b, TICK_GAIN, makeup = TICK_BEHIND_MAKEUP)
             }
-        }
-    }
-
-    // Only while you have the ball: then the goal is your target. Soft, so the ball stays the clearest sound. The wait shrinks
-    // as you close in on the goal (at once, like the still ball's tick), and the chime is shortened so the quick ones do not
-    // run into each other.
-    private fun chime(w: World, dt: Double) {
-        if (!w.hasBall) {
-            beacon = min(beacon, 0.3)
-            return
-        }
-        val every = beaconEvery(dist(w.player, GOAL))
-        beacon = min(beacon - dt, every)
-        if (beacon <= 0) {
-            beacon = every
-            spatial(Sound.CHIME, w, GOAL, CHIME_GAIN, stretch = every / CHIME_FULL_BEAT)
         }
     }
 

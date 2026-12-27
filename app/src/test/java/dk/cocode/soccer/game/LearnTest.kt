@@ -42,7 +42,8 @@ class LearnTest {
         val ticks = List(3) { "play TICK" }
         val expected = listOf("say ${s.learnCalls}", "say ${s.callAhead}", "say ${s.callLeft}", "say ${s.callRight}", "say ${s.callBehind}") +
             listOf("say ${s.learnTarget}", "say ${s.learnAhead}") + ticks + listOf("say ${s.learnBehind}") + ticks +
-            listOf("say ${s.learnChimeNear}") + List(5) { "play CHIME" } + listOf("say ${s.learnBoard}", "play BOARD") +
+            listOf("say ${s.learnChimeNear}") + List(5) { "play CHIME" } +
+                listOf("say ${s.learnChimeLeft}", "play CHIME_LEFT", "play CHIME_LEFT", "say ${s.learnChimeRight}", "play CHIME_RIGHT", "play CHIME_RIGHT") + listOf("say ${s.learnBoard}", "play BOARD") +
             listOf("say ${s.learnFeet}") + List(4) { "play STEP" } +
                 listOf("say ${s.learnGot}", "play GOT_BALL", "say ${s.learnLost}", "play LOST_BALL", "say ${s.learnFree}", "play FREE_BALL", "say ${s.learnPassed}", "play PASSED", "say ${s.learnChange}", "play CHANGE", "say ${s.learnRival("left")}", "say ${s.learnRival("right")}", "say ${s.learnPressing}", "say ${s.learnPressingBehind}", "say ${s.learnEdge}", "play EDGE", "play EDGE", "play EDGE", "say ${s.learnVoy}", "say ${s.voy}", "say ${s.learnEnd}")
         assertEquals(expected, events)
