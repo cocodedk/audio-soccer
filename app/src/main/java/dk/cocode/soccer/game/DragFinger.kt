@@ -23,6 +23,7 @@ internal class DragFinger<T : Any>(
     private var held: Held<T>? = null
 
     fun touch(phase: Phase, t: Touch) {
+        if (phase == Phase.DOWN && t.id == held?.from?.id) reset() // its lift was missed, and the phone gives the number again
         val h = held
         when {
             h == null -> if (phase == Phase.DOWN) held = pick(t)?.let { Held(it, t) }
