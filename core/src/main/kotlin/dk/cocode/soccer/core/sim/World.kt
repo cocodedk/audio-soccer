@@ -44,7 +44,11 @@ class World(
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
     val mateHasBall: Boolean get() = mates.any { it.hasBall }
     val oursHaveBall: Boolean get() = hasBall || mateHasBall
+    internal val oursHold: Boolean get() = oursHaveBall || ownKeeper?.holds == true // nothing to defend
     val keeperHolds: Boolean get() = keeper?.holds == true || ownKeeper?.holds == true // nobody can take it from him
+
+    // The one who goes for the ball when everybody is called back (#201), and who the player becomes near it.
+    internal fun nearestMate() = mates.minBy { dist(it.pos, ball) }
 
     // The ball was kicked and is too fast to take: who waits for a pass stands still for it.
     val flying: Boolean get() = !oursHaveBall && !rivalsHaveBall && hypot(ballVel.x, ballVel.y) > TAKE_MAX_SPEED

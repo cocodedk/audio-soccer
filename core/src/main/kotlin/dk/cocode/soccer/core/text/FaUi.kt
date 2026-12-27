@@ -24,6 +24,7 @@ internal object FaUi : UiStrings {
     override fun arrowSize(small: Boolean, fits: Boolean) =
         if (!small) "اندازهٔ دکمه‌های جهت: معمولی" else "اندازهٔ دکمه‌های جهت: کوچک" + if (fits) "" else ". برای اندازهٔ معمولی، اول آن‌ها را از هم دور کنید."
     override fun shotButton(on: Boolean) = if (on) "دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه با یک انگشت به قسمت‌های دیگر صفحه به عنوان شوت عمل نخواهد کرد." else "دکمهٔ شوت: خاموش"
+    override fun defendButton(on: Boolean) = if (on) "دکمهٔ دفاع: روشن. در مسابقهٔ کامل آن را فشار دهید تا همهٔ تیم برای دفاع برگردد. برای فرستادن بازیکنان به جای خودشان، دوباره فشارش دهید." else "دکمهٔ دفاع: خاموش"
     override val arrange = "چیدن دکمه‌ها"
     override val arrangeIntro =
         "هر دکمه را به جایی که می‌خواهید بکشید. برای ساختن یک دکمهٔ دوم، دو بار روی آن بزنید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید."
@@ -37,9 +38,10 @@ internal object FaUi : UiStrings {
             ArrowTone.WAVES -> "موج"
             ArrowTone.CHIRR -> "جیرجیرک"
             ArrowTone.NOTE -> "نت"
+            ArrowTone.PULSE -> "نت بریده‌بریده"
         }
     override fun arrowName(a: Arrow) = (if (a.isCopy) "دومین " else "") +
-        when (a.of) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست"; else -> "دکمهٔ شوت" }
+        when (a.of) { Arrow.UP -> "دکمهٔ بالا"; Arrow.DOWN -> "دکمهٔ پایین"; Arrow.LEFT -> "دکمهٔ چپ"; Arrow.RIGHT -> "دکمهٔ راست"; Arrow.DEFEND -> "دکمهٔ دفاع"; Arrow.SHOT -> "دکمهٔ شوت"; else -> error("$a") }
     override fun placed(name: String) = "$name گذاشته شد."
     override fun duplicate(a: Arrow) = if (a.isCopy) "برداشتن این دکمه" else "ساختن یک دکمهٔ دوم"
     override fun duplicated(copy: String) = "حالا $copy را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید."

@@ -3,7 +3,7 @@ package dk.cocode.soccer.core.audio
 import kotlin.random.Random
 
 private const val RAMP_SECONDS = 0.05 // at once to the ear, with no click
-private const val SHOT_RAMP_SECONDS = 0.005 // the shot button is only tapped, so its note is there from the start
+private const val TAP_RAMP_SECONDS = 0.005 // the shot and the defend button are only tapped, so their notes are there from the start
 internal const val ARROW_SIDE_PAN = 0.8 // with headphones, left's sound is mostly in the left ear, right's in the right
 
 // The level of each that makes them as loud to the ear as each other, and all quieter than the ball, a far one too.
@@ -11,13 +11,14 @@ private const val BREEZE = 0.052
 private const val HUM = 0.022
 private const val WAVES = 0.175
 private const val CHIRR = 0.0195
-private const val NOTE = 0.055 // but this one is louder than the others (the tester, #148)
+private const val NOTE = 0.055 // but this one is louder than the others (the tester, #148),
+private const val PULSE = 0.07 // and so is this
 
 // The sound of a held arrow button (the tester, #80, #90): it tells the player a finger is on a button, and which one, for as long
 // as it is held. Each is a sound of its own kind, so they are told apart on the phone's speaker: a light breeze that comes and goes, a
 // low purring hum, soft waves, a gentle chirr. Which button makes which is the player's choice (ArrowSounds.kt); the shot button
-// has a soft steady note (#135).
-internal class ArrowSound(rng: Random, private val tone: ArrowTone, pan: Double) : Bed(rng, if (tone == ArrowTone.NOTE) SHOT_RAMP_SECONDS else RAMP_SECONDS, pan) {
+// has a soft steady note (#135), and the defend button a lower one that beats fast (#201).
+internal class ArrowSound(rng: Random, private val tone: ArrowTone, pan: Double) : Bed(rng, if (tone in TAPPED.values) TAP_RAMP_SECONDS else RAMP_SECONDS, pan) {
     private val breeze = Biquad(FilterType.BANDPASS, 3300.0, 0.8)
     private val water = Biquad(FilterType.BANDPASS, 620.0, 1.2)
 
@@ -27,5 +28,6 @@ internal class ArrowSound(rng: Random, private val tone: ArrowTone, pan: Double)
         ArrowTone.WAVES -> WAVES * water.process(rng.noise()) * swell(3.5, 0.4)
         ArrowTone.CHIRR -> CHIRR * (wave(1960.0) + 0.5 * wave(2450.0)) * swell(16.0, 0.45)
         ArrowTone.NOTE -> NOTE * wave(1175.0) * swell(2.0, 0.1)
+        ArrowTone.PULSE -> PULSE * (wave(440.0) + 0.5 * wave(1320.0)) * swell(12.0, 0.45)
     }
 }

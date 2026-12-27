@@ -53,11 +53,11 @@ class RollTest {
         for (s in steady) for ((name, rms) in others) assertTrue(rolling(s).rms() >= 1.5 * rms, "$s ${rolling(s).rms()} $name $rms")
     }
 
-    // A far ball is softer, to tell its distance, but the ball matters most: it stays above a held arrow button. The shot button is
-    // only tapped, and may be louder (#148).
+    // A far ball is softer, to tell its distance, but the ball matters most: it stays above a held arrow button. The shot and the
+    // defend button are only tapped, and may be louder (#148).
     @Test
     fun evenAFarBallIsLouderThanAHeldArrow() {
-        for (s in steady) for (a in Arrow.entries.filter { it.of != Arrow.SHOT }) {
+        for (s in steady) for (a in Arrow.entries.filter { it.runs }) {
             val arrow = Mixer(1).run {
                 hold(setOf(a))
                 renderSeconds(1.2).between(0.2, 1.2).rms()

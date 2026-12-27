@@ -318,6 +318,11 @@ replaces the earlier rule that TalkBack always stays on.
   pause counts at once. At a throw-in, a corner and a goal kick both teams stand in their places,
   so the player's defenders are in front of their goal at a corner. The player is then the one at the ball, at the opponents' ball the
   one nearest to where the opponent will run, and at a goal kick the one nearest to the middle, where it goes.
+- **Calling everybody back** (the tester, 2026-12-27, #201): the defend button, in Settings, off until the player turns it on, stands with the
+  arrow buttons and has a sound of its own, a low pulsing note. Pressed in the full match without the ball, everybody of the player's side
+  runs at 4 m/s, as fast as the player, to a place between the ball and their own goal, also those who stay forward otherwise; the
+  nearest teammate runs at the ball, and there becomes the player, who still wins it. It ends when their side or their keeper has the ball,
+  or when the button is pressed again, and goes on over a throw-in, a corner or a goal kick of the opponents'.
 - **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
   with it, and nobody shouts "voy"; the thirds, the boards and the way to the goal are still said. The player's own steps are silent, and
   their own rolling ball rattles softly under the arrow buttons. An opponent who runs with the ball is heard on a hollow, slow floor to the

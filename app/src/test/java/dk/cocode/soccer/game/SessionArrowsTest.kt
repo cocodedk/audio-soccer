@@ -125,7 +125,7 @@ class SessionArrowsTest {
     fun theShotButtonKicksAlsoWithAnArrowHeldAndATapDoesNot() {
         val r = withShot()
         assertEquals(r.en.shotButton(true), r.spoken.last())
-        assertEquals(true, r.prefs.padNow().shot)
+        assertEquals(setOf(Arrow.SHOT), r.prefs.padNow().extras)
         r.session.back()
         r.start(2)
         r.frames(0.1)
@@ -146,6 +146,26 @@ class SessionArrowsTest {
         r.frames(0.1)
         assertEquals(1, kicks())
         assertEquals(setOf(Arrow.UP, Arrow.SHOT), r.sink.holds.last())
+    }
+
+    // The defend button is around (200, 744): a tap on it speaks, and one that slides onto it does nothing (#201).
+    @Test
+    fun theDefendButtonCallsTheTeamBack() {
+        val r = Rig(arrows = true)
+        r.session.resize(400f, 800f)
+        r.choose(r.en.settings)
+        r.choose(r.en.defendButton(false))
+        assertEquals(r.en.defendButton(true), r.spoken.last())
+        r.session.back()
+        r.choose(r.en.full(5))
+        r.beginRound()
+        val said = r.spoken.size
+        r.touch(Phase.DOWN, 1, 200f, 440f)
+        r.touch(Phase.MOVE, 1, 200f, 744f)
+        assertEquals(said, r.spoken.size)
+        r.touch(Phase.DOWN, 2, 200f, 744f)
+        assertEquals("Your team has the ball", r.spoken.last())
+        assertEquals(setOf(Arrow.DEFEND), r.sink.holds.last())
     }
 
     @Test

@@ -19,8 +19,10 @@ private const val CALLS_GAP = 3.0 // and from one call to the next
 private const val CONE = 0.5 // m to the side for each metre: so far off the line is still straight ahead, or back
 
 // home: the place in the team of the one who the player is now. passing: a pass of theirs is on its way, and its receiver waits for it.
+// recalled: everybody is called back to defend, until the player's side has the ball (#201).
 internal class Control(var home: Place) {
     var passing = false
+    var recalled = false
     private var since = 0.0 // seconds since the last change
     private var quiet = CALLS_AFTER // seconds before a teammate may call
     private val called = mutableSetOf<Way>() // the calls since the player got the ball: none is said again
@@ -29,11 +31,12 @@ internal class Control(var home: Place) {
         since += dt
         val speed = hypot(w.ballVel.x, w.ballVel.y)
         if (w.oursHaveBall || w.rivalsHaveBall || w.keeperHolds || speed < ROLLED_BY) passing = false
+        if (w.oursHold) recalled = false
         if (w.hasBall) return call(w, dt, events)
         quiet = CALLS_AFTER
         called.clear()
         if (w.keeperHolds) return
-        val near = w.mates.minBy { dist(it.pos, w.ball) }
+        val near = w.nearestMate()
         val d = dist(near.pos, w.ball)
         if (!w.rivalsHaveBall && d < w.reach && speed <= TAKE_MAX_SPEED) {
             become(near, w, events)

@@ -88,6 +88,10 @@ internal object FaGame : GameStrings {
 
     // the one-against-one match
     override val duelIntro = "یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید."
+    override val allBack = "همه برگردید عقب"
+    override val toPlaces = "برگردید سر جای خودتان"
+    override val haveBall = "توپ دست تیم شماست"
+    override val onlyInFull = "این دکمه برای مسابقهٔ کامل است"
     override val rivalBall = "توپ دست حریف است"
     override val rivalShoots = "شوت!"
     override val ownClears = "دروازه‌بان شما توپ را دور کرد"

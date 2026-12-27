@@ -174,8 +174,8 @@ class StringsTest {
         assertEquals(listOf("Sound: for the phone's speaker", "Sound: for headphones, louder, from left and right"), listOf(false, true).map(en::sound))
         assertEquals(listOf("صدا: برای بلندگوی گوشی", "صدا: برای هدفون، بلندتر، از چپ و راست"), listOf(false, true).map(fa::sound))
         assertEquals(listOf("Rolling ball: rattle", "Rolling ball: on wood", "Rolling ball: on tiles", "Rolling ball: on glass"), BallSound.entries.map(en::rollingBall))
-        assertEquals(listOf("breeze", "low hum", "waves", "cricket", "note").map { "The left button: $it" }, ArrowTone.entries.map { en.buttonSound(Arrow.LEFT, it) })
-        assertEquals(listOf("نسیم", "وزوز بم", "موج", "جیرجیرک", "نت").map { "دکمهٔ چپ: $it" }, ArrowTone.entries.map { fa.buttonSound(Arrow.LEFT, it) })
+        assertEquals(listOf("breeze", "low hum", "waves", "cricket", "note", "pulse").map { "The left button: $it" }, ArrowTone.entries.map { en.buttonSound(Arrow.LEFT, it) })
+        assertEquals(listOf("نسیم", "وزوز بم", "موج", "جیرجیرک", "نت", "نت بریده‌بریده").map { "دکمهٔ چپ: $it" }, ArrowTone.entries.map { fa.buttonSound(Arrow.LEFT, it) })
         assertEquals(listOf("صدای توپ غلتان: تق‌تق", "صدای توپ غلتان: روی چوب", "صدای توپ غلتان: روی کاشی", "صدای توپ غلتان: روی شیشه"), BallSound.entries.map(fa::rollingBall))
     }
 

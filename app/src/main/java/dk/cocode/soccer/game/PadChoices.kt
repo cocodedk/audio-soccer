@@ -99,8 +99,9 @@ internal class PadChoices(
         changed(null)
     }
 
-    fun toggleShot() {
-        place(if (pad.shot) pad.copy(shot = false) else pad.withShot(widthDp, heightDp))
+    // One of the buttons that run no way comes or goes: the shot (#135), or defend (#201).
+    fun toggle(extra: Arrow) {
+        place(if (extra in pad.extras) pad.copy(extras = pad.extras - extra) else pad.with(extra, widthDp, heightDp))
         changed(null)
     }
 

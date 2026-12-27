@@ -27,6 +27,7 @@ internal object EnUi : UiStrings {
     override fun arrowSize(small: Boolean, fits: Boolean) =
         if (!small) "Arrow button size: normal" else "Arrow button size: small" + if (fits) "" else ". To make them normal, first move them apart."
     override fun shotButton(on: Boolean) = if (on) "Shot button: on. Press it to kick. A tap anywhere else does not kick." else "Shot button: off"
+    override fun defendButton(on: Boolean) = if (on) "Defend button: on. In the full match, press it to call your whole team back to defend. Press it again to send them to their places." else "Defend button: off"
     override val arrange = "Arrange the buttons"
     override val arrangeIntro =
         "Drag each button to where you want it. To duplicate a button, tap it twice. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture."
@@ -40,9 +41,10 @@ internal object EnUi : UiStrings {
             ArrowTone.WAVES -> "waves"
             ArrowTone.CHIRR -> "cricket"
             ArrowTone.NOTE -> "note"
+            ArrowTone.PULSE -> "pulse"
         }
     override fun arrowName(a: Arrow) = (if (a.isCopy) "the second " else "the ") +
-        when (a.of) { Arrow.UP -> "up button"; Arrow.DOWN -> "down button"; Arrow.LEFT -> "left button"; Arrow.RIGHT -> "right button"; else -> "shot button" }
+        when (a.of) { Arrow.UP -> "up button"; Arrow.DOWN -> "down button"; Arrow.LEFT -> "left button"; Arrow.RIGHT -> "right button"; Arrow.DEFEND -> "defend button"; Arrow.SHOT -> "shot button"; else -> error("$a") }
     override fun placed(name: String) = "${name.capital()} is placed."
     override fun duplicate(a: Arrow) = if (a.isCopy) "remove this button" else "duplicate this button"
     override fun duplicated(copy: String) = "You now have ${copy.replaceFirst("the", "a")}. Drag it to where you want it. To remove it, tap it twice."
