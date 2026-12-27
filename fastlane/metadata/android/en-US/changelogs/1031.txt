@@ -1,0 +1,1 @@
+Version 0.1.31. The voice says less while you play: no more how far to move to the goal, and no more that your opponent has the ball. The three goal chimes and the ding for a lost ball tell you. Tap with two fingers to hear where you are and the way to the goal.
