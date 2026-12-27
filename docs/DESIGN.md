@@ -186,14 +186,15 @@ A review found five gaps in how the player finds their way by ear. Each one has 
 - **The player doesn't know where they are on the pitch.** While the player has the ball, the goal
   they attack sends a short beacon, every couple of seconds from far away and faster up close.
   Without the ball, the ball is the target and the beacon stays quiet, but in the matches it also sounds for a still ball and
-  one rolling from the player's own side, until an opponent has it (#206). When the player runs close to
+  one rolling from the player's own side, until an opponent has it (#206). The voice does not say the way to the goal by itself, nor
+  that an opponent has the ball: the chimes and the dings do (#211). When the player runs close to
   a side board, it brushes softly, and it knocks when they hit it. On a speaker the brush can't say
   which side, so the side call says it ("left board"). Crossing into a new third plays a short cue
   and speaks the third's name.
 - **Passing needs teammates' positions.** Open teammates call "here!", and the pass goes to
   whoever called last.
 - **Distance is ambiguous.** A quiet sound can mean far away or just soft. The player's own
-  footsteps give a sense of speed, and the goal guide speaks distances.
+  footsteps give a sense of speed, and the way to the goal, when asked for, gives the distance.
 - **Ask needs answers the player can use at once.** It answers in clock positions, the convention
   blind people already use. 12 o'clock is toward the goal you attack. For example: "Ball at
   2 o'clock, 3 metres. Goal at 1 o'clock, 22 metres."
@@ -333,7 +334,7 @@ replaces the earlier rule that TalkBack always stays on.
   nearest teammate runs at the ball, and there becomes the player, who still wins it. It ends when their side or their keeper has the ball,
   or when the button is pressed again, and goes on over a throw-in, a corner or a goal kick of the opponents'.
 - **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
-  with it, and nobody shouts "voy"; the thirds, the boards and the way to the goal are still said. The player's own steps are silent, and
+  with it, and nobody shouts "voy"; the thirds and the boards are still said. The player's own steps are silent, and
   their own rolling ball rattles softly under the arrow buttons. An opponent who runs with the ball is heard on a hollow, slow floor to the
   player's left, on a bright, quick one to the right, and in the ball sound the player chose when in line (1 m to the side, and until
   1.6 m once there). While the player has the ball, a soft tone swells as an opponent comes near and into line, from the front or from

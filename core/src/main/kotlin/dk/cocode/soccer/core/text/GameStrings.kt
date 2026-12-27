@@ -87,7 +87,6 @@ interface GameStrings {
     val toPlaces: String // and pressed again
     val haveBall: String // pressed while their side or their keeper has it
     val onlyInFull: String // and in another match
-    val rivalBall: String // the opponent took the ball
     val rivalShoots: String
     val conceded: String
     val ownClears: String // the player's keeper came out and kicked the ball away

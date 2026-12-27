@@ -65,7 +65,6 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | crossHint, in FaGame.kt, new #138 | Kick to send the ball to your teammate, in front of the goal. | شوت کنید تا توپ جلوی دروازه به هم‌تیمی برسد. |
 | duel, in FaUi.kt, new #111 | One against one: five minutes against an opponent | یک به یک: پنج دقیقه در برابر یک حریف |
 | duelIntro, in FaGame.kt, new #111 | One against one. You have five minutes. Score more goals than your opponent. | یک به یک. پنج دقیقه وقت دارید. بیشتر از حریف گل بزنید. |
-| rivalBall, in FaGame.kt, new #111 | Your opponent has the ball | توپ دست حریف است |
 | rivalShoots, in FaGame.kt, new #111 | Shot! | شوت! |
 | conceded, in FaGame.kt, new #111 | Goal for your opponent! | گل برای حریف! |
 | ownClears, in FaGame.kt, new #122 | Your keeper kicks it away | دروازه‌بان شما توپ را دور کرد |
