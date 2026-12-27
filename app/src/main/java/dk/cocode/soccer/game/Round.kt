@@ -59,6 +59,7 @@ internal class Round(
     private val arrows: () -> Map<Arrow, Box>, // where the arrow buttons are, none while they are off (#62)
     ballSound: () -> BallSound, // the player's choice for the rolling ball (#87)
     headphones: () -> Boolean, // the Sound setting
+    private val phone: () -> String, // the first line of a round's log
 ) {
     private val game = Game(rand, talk.strings, talk::say, onDone, records, sides, talk::clear) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, headphones, nowMs)
@@ -160,7 +161,7 @@ internal class Round(
         if (playing && w != null) {
             logs.last().frame(game.time, w, dir, events)
             if (!game.standsStill || game.world !== w) soundscape.update(w, dt, events)
-            else soundscape.crowd(w) // only the crowd, until play goes on (the tester, #149)
+            else soundscape.waiting(w, dt)
             lineUp.update(w, events)?.let(haptics::buzz)
             if (events.any { it is Event.Change }) cues.reset(w) // the calls start over from where the player is now (#152)
             if (game.phase == Phase.PLAY && !game.standsStill) cues.update(w)
@@ -173,7 +174,7 @@ internal class Round(
     private fun newRound() {
         val w = checkNotNull(game.world)
         world = w
-        if (logs.size < game.round) logs += RoundLog() // a goal in the match starts a new world in the same round
+        if (logs.size < game.round) logs += RoundLog(phone()) // a goal in the match starts a new world in the same round
         sinceLog = 0.0
         soundscape.reset(level)
         cues.reset(w)

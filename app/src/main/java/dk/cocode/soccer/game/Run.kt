@@ -59,7 +59,7 @@ internal class Run(
     }
 
     private fun begin(n: Int) {
-        val r = Round(n, book.records, sides, rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows, ballSound, headphones)
+        val r = Round(n, book.records, sides, rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows, ballSound, headphones) { "${reader.phone()}, buttons ${arrows().values}" }
         round = r
         r.start()
         mutablePitch.value = r.pitch

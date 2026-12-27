@@ -41,7 +41,7 @@ class TeamTest {
         assertNull(said(Event.RivalKick(1.0, 1.0, pass = true)))
         val where = whereText(world(), s)
         assertEquals(listOf(1, 2), listOf("Teammate ", "Opponent ").map { where.split(it).size - 1 })
-        val log = RoundLog().apply { frame(0.0, world(), Vec.ZERO, emptyList()) }.text
+        val log = RoundLog("the phone").apply { frame(0.0, world(), Vec.ZERO, emptyList()) }.text
         assertEquals(listOf(1, 2), listOf(" teammate ", " opponent ").map { log.split(it).size - 1 })
     }
 

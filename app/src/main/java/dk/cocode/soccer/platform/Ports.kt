@@ -40,6 +40,9 @@ interface Speech : Voice {
 // Whether the player has a screen reader on (touch exploration), kept current.
 interface Reader {
     val on: StateFlow<Boolean>
+
+    // What on the phone may hold the touches back, for a round the player sends us (#197): the services that are on, and the screen's size.
+    fun phone(): String
 }
 
 interface Haptics {
