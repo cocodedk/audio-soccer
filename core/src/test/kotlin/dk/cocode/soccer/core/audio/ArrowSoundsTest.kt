@@ -21,7 +21,7 @@ class ArrowSoundsTest {
         val swapped = own.swapped(Arrow.UP, Arrow.DOWN)
         assertEquals(listOf(HUM, BREEZE, WAVES, CHIRR), swapped.all())
         assertEquals(HUM, swapped.of(Arrow.UP_COPY))
-        assertEquals(listOf(NOTE, NOTE), listOf(Arrow.SHOT, Arrow.SHOT_COPY).map(swapped::of))
+        assertEquals(listOf(NOTE, NOTE, ArrowTone.PULSE, ArrowTone.PULSE), listOf(Arrow.SHOT, Arrow.SHOT_COPY, Arrow.DEFEND, Arrow.DEFEND_COPY).map(swapped::of))
     }
 
     @Test

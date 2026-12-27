@@ -33,13 +33,13 @@ class ArrowSoundTest {
     // The tester: each arrow a sound of its own. Each is the strongest of them all in a place of its own.
     @Test
     fun eachArrowHasItsOwnPlaceInTheRangeOfTones() {
-        val place = mapOf(Arrow.UP to 3300.0, Arrow.DOWN to 294.0, Arrow.LEFT to 700.0, Arrow.RIGHT to 1960.0, Arrow.SHOT to 1175.0)
+        val place = mapOf(Arrow.UP to 3300.0, Arrow.DOWN to 294.0, Arrow.LEFT to 700.0, Arrow.RIGHT to 1960.0, Arrow.SHOT to 1175.0, Arrow.DEFEND to 440.0)
         val out = Arrow.entries.associateWith { stereo(it, seconds = 1.0).channel(0) }
         for ((a, hz) in place) assertEquals(a, out.maxBy { it.value.bandEnergy(hz - 50, hz + 50) }.key)
         val levels = out.mapValues { it.value.rms() }
-        val runs = levels.filterKeys { it.of != Arrow.SHOT }.values
+        val runs = levels.filterKeys { it.runs }.values
         assertTrue(runs.max() < 2 * runs.min(), "balanced: $levels")
-        assertTrue(levels.getValue(Arrow.SHOT) > 2 * runs.max(), "the shot's is louder (#148): $levels")
+        for (a in listOf(Arrow.SHOT, Arrow.DEFEND)) assertTrue(levels.getValue(a) > 2 * runs.max(), "$a is louder (#148): $levels")
     }
 
     @Test

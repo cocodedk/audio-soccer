@@ -10,7 +10,8 @@ import kotlin.random.Random
 // The player's teammate in the two-against-two match (#129). While the player has the ball he runs ahead of it, where a kick with
 // Left or Right held reaches him. With the ball he runs at the goal and shoots, or passes to the player when an opponent is close.
 // He calls "Here" when a kick to his side would reach him. He goes for a free ball, or the opponents', when he is nearer to it than the player.
-// In the full match (#152) he only keeps to his place: there the player is always the one who plays the ball.
+// In the full match (#152) he only keeps to his place: there the player is always the one who plays the ball. Called back (#201) he runs to
+// defend, and the nearest one at the ball, where the player then is him.
 
 private const val MATE_SPEED = 3.4 // m/s, against PLAYER_SPEED 4
 private const val MATE_DRIBBLE = 3.2 // m/s with the ball
@@ -40,7 +41,7 @@ class Mate(var pos: Vec, private val rand: Random, internal var home: Place? = n
         if (!moving) return
         val place = home
         when {
-            place != null -> if (w.flying || w.control?.passing == true) moving = false else run(placeAt(place, w.ball), dt)
+            place != null -> keep(place, w, checkNotNull(w.control), dt)
             w.keeperHolds -> run(Vec(PITCH_L / 2, pos.y), dt)
             hasBall -> attack(w, dt, events)
             !w.hasBall && canTake(w) -> take(w, events)
@@ -53,10 +54,18 @@ class Mate(var pos: Vec, private val rand: Random, internal var home: Place? = n
         }
     }
 
-    private fun run(to: Vec, dt: Double) {
+    private fun keep(place: Place, w: World, control: Control, dt: Double) {
+        when {
+            control.recalled -> run(if (w.nearestMate() === this) w.ball else guardAt(place, w.ball), dt, PLAYER_SPEED)
+            w.flying || control.passing -> moving = false
+            else -> run(placeAt(place, w.ball), dt)
+        }
+    }
+
+    private fun run(to: Vec, dt: Double, speed: Double = MATE_SPEED) {
         val d = dist(pos, to)
         moving = d > 0.1
-        if (moving) pos = pos.along(toward(pos, to), min(d, MATE_SPEED * dt))
+        if (moving) pos = pos.along(toward(pos, to), min(d, speed * dt))
     }
 
     private fun call(w: World, events: MutableList<Event>) {

@@ -8,6 +8,7 @@ import dk.cocode.soccer.core.game.MATCH_LEVEL
 import dk.cocode.soccer.core.game.TEAM_LEVEL
 import dk.cocode.soccer.core.game.drillLevel
 import dk.cocode.soccer.core.game.isDrill
+import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.UiStrings
@@ -102,18 +103,21 @@ private fun sound(ui: UiStrings, c: Choices) = listOf(
 private fun headphoneCheck(ui: UiStrings, c: Choices) =
     if (c.voice.headphones) listOf(Option(ui.headphoneCheck) { c.open(Screen.HeadphoneCheck) }) else emptyList()
 
-// The arrow buttons (#62): on or off, and while on their size (#106), a shot button beside them (#135) and the screens to
-// arrange them and to swap their sounds (#166).
+// The arrow buttons (#62): on or off, and while on their size (#106), a shot button beside them (#135), a button to call the team
+// back (#201) and the screens to arrange them and to swap their sounds (#166).
 private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on), c.pad::toggle)) +
     if (!c.pad.on) emptyList() else listOf(
         Option(ui.arrowSize(c.pad.pad.small, c.pad.otherSizeFits), c.pad::nextSize),
-        Option(ui.shotButton(c.pad.pad.shot), c.pad::toggleShot),
+        extra(c.pad, Arrow.SHOT, ui::shotButton),
+        extra(c.pad, Arrow.DEFEND, ui::defendButton),
         Option(ui.arrange) { c.open(Screen.Arrange) },
         Option(ui.buttonSounds) {
             c.pad.unpick()
             c.open(Screen.ButtonSounds)
         },
     )
+
+private fun extra(pad: PadChoices, a: Arrow, text: (Boolean) -> String) = Option(text(a in pad.pad.extras)) { pad.toggle(a) }
 
 // How the player's team stands in the full match (#198), and who stays in a third (#200).
 private fun tactics(ui: UiStrings, c: RivalChoice) = with(c.team) {

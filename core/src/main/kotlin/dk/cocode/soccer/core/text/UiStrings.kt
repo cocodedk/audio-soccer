@@ -29,6 +29,7 @@ interface UiStrings {
     fun arrows(on: Boolean): String // the Settings item that turns the arrow buttons on and off
     fun arrowSize(small: Boolean, fits: Boolean): String // the size of the arrow buttons; fits: the other size has room
     fun shotButton(on: Boolean): String // the shot button beside the arrows (#135): on, a tap no longer kicks
+    fun defendButton(on: Boolean): String // the button that calls everybody back in the full match (#201)
     val arrange: String // the Settings item that opens the screen to place them
     val arrangeIntro: String // said on that screen
     val buttonSounds: String // the Settings item that opens the screen to swap their sounds (#166)

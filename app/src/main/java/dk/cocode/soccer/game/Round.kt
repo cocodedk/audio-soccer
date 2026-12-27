@@ -80,13 +80,18 @@ internal class Round(
 
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
     // which tap, and steer only while the buttons are off (the tester, #80). A finger that lands on the shot button kicks; one that
-    // slides onto it does not (#135). A run begun cuts off the guidance (#55).
+    // slides onto it does not (#135), and so with the defend button (#201). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
         if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t, nowMs())
         if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::tapped)
-        if (phase == TouchPhase.DOWN && Arrow.SHOT in arrows().near(t.x, t.y)) play(PlayInput.KICK)
+        if (phase == TouchPhase.DOWN) pressed(arrows().near(t.x, t.y))
         followFingers()
         if (dir != Vec.ZERO) cutGuide()
+    }
+
+    private fun pressed(on: Set<Arrow>) {
+        if (Arrow.SHOT in on) play(PlayInput.KICK)
+        if (Arrow.DEFEND in on) game.action(Action.DEFEND)
     }
 
     // The run and the buttons' sounds are those of the fingers now: after a finger's event, and when a short press is over (#197).

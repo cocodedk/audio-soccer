@@ -130,8 +130,8 @@ class MenuItemsTest {
     @Test
     fun turningTheArrowButtonsOnOffersTheArrangeScreen() {
         assertEquals("said", choose(Screen.Settings, 6))
-        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", "Shot button: off", ui.arrange, ui.buttonSounds), options(Screen.Settings).subList(6, 11).map { it.text })
-        assertEquals(listOf("open Arrange", "open ButtonSounds"), listOf(9, 10).map { choose(Screen.Settings, it) })
+        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", "Shot button: off", "Defend button: off", ui.arrange, ui.buttonSounds), options(Screen.Settings).subList(6, 12).map { it.text })
+        assertEquals(listOf("open Arrange", "open ButtonSounds"), listOf(10, 11).map { choose(Screen.Settings, it) })
         assertTrue(options(Screen.Arrange).isEmpty())
         assertEquals(listOf(true, true, false), listOf(Screen.Play(1), Screen.Arrange, Screen.Settings).map(choices.pad::hidesBar))
         choose(Screen.Settings, 6) // off

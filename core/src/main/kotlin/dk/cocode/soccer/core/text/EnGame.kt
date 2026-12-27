@@ -86,6 +86,10 @@ internal object EnGame : GameStrings {
 
     // the one-against-one match
     override val duelIntro = "One against one. You have five minutes. Score more goals than your opponent."
+    override val allBack = "Everybody back"
+    override val toPlaces = "Back to your places"
+    override val haveBall = "Your team has the ball"
+    override val onlyInFull = "This button is for the full match"
     override val rivalBall = "Your opponent has the ball"
     override val rivalShoots = "Shot!"
     override val ownClears = "Your keeper kicks it away"

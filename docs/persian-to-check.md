@@ -103,6 +103,13 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | system(lines), in FaUi.kt, new #198 | System, from defence to attack: 4 4 2 | سیستم، از دفاع به حمله: ۴ ۴ ۲ |
 | stayBack(n), in FaUi.kt, new #200 | Players who stay in the defending third: none; 2 | بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس؛ ۲ |
 | stayForward(n), in FaUi.kt, new #200 | Players who stay in the attacking third: none; 2 | بازیکنانی که در یک‌سوم حمله می‌مانند: هیچ‌کس؛ ۲ |
+| defendButton(on), in FaUi.kt, new #201 | Defend button: on. In the full match, press it to call your whole team back to defend. Press it again to send them to their places. / Defend button: off | دکمهٔ دفاع: روشن. در مسابقهٔ کامل آن را فشار دهید تا همهٔ تیم برای دفاع برگردد. برای فرستادن بازیکنان به جای خودشان، دوباره فشارش دهید. / دکمهٔ دفاع: خاموش |
+| arrowName(DEFEND), in FaUi.kt, new #201 | the defend button | دکمهٔ دفاع |
+| buttonSound(PULSE), in FaUi.kt, new #201 | pulse | نت بریده‌بریده |
+| allBack, in FaGame.kt, new #201 | Everybody back | همه برگردید عقب |
+| toPlaces, in FaGame.kt, new #201 | Back to your places | برگردید سر جای خودتان |
+| haveBall, in FaGame.kt, new #201 | Your team has the ball | توپ دست تیم شماست |
+| onlyInFull, in FaGame.kt, new #201 | This button is for the full match | این دکمه برای مسابقهٔ کامل است |
 | buttonSounds, in FaUi.kt, new #166 | Sounds of the arrow buttons | صدای دکمه‌های جهت |
 | buttonSoundsIntro, in FaUi.kt, reworded #177 | Choose a button, then choose another one. The two swap their sounds. | یک دکمه را انتخاب کنید، بعد یک دکمهٔ دیگر را. صدای این دو با هم عوض می‌شود. |
 | swapWith, in FaUi.kt, new #177 | The up button: breeze. Now choose the button to swap it with, or this one again to change nothing. | دکمهٔ بالا: نسیم. حالا دکمه‌ای را انتخاب کنید که صدایش با این عوض شود. اگر نمی‌خواهید چیزی تغییر کند، دوباره همین را انتخاب کنید. |

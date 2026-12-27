@@ -43,8 +43,7 @@ class Game(
     var world: World? = null
         private set
 
-    // Playing: a round is on, or the pause after one (or after a goal in the match) runs down.
-    val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN
+    val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN // a round is on, or the pause after one or after a goal runs down
     val time: Double get() = stats.time
     val standsStill: Boolean get() = !clock && levelSpec(level).duel // a match with an opponent waits for the player's move
 
@@ -181,6 +180,7 @@ class Game(
                 stats.where += 1
                 say(Line(whereLine(), Priority.HIGH, key = "where"))
             }
+            Action.DEFEND -> say(callBack(checkNotNull(world), strings))
             Action.GIVE_UP -> endRound(Ending.GIVE_UP, strings.gaveUp)
         }
     }

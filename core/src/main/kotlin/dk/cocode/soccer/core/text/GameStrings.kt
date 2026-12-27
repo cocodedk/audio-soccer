@@ -83,6 +83,10 @@ interface GameStrings {
 
     // the one-against-one match (#111)
     val duelIntro: String
+    val allBack: String // the defend button in the full match: everybody runs back (#201)
+    val toPlaces: String // and pressed again
+    val haveBall: String // pressed while their side or their keeper has it
+    val onlyInFull: String // and in another match
     val rivalBall: String // the opponent took the ball
     val rivalShoots: String
     val conceded: String
