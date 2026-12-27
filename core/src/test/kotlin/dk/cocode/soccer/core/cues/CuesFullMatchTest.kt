@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.cues
 import dk.cocode.soccer.core.game.duelSetup
 import dk.cocode.soccer.core.game.fullSetup
 import dk.cocode.soccer.core.game.toWorld
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.seeded
@@ -39,7 +40,7 @@ class CuesFullMatchTest {
     @Test
     fun onlyThePlaceOnThePitchIsSaid() {
         for (headphones in listOf(true, false)) {
-            assertEquals(listOf("Attacking third", "left board"), said(fullSetup(5, rivalStarts = false, seeded(1)).toWorld(), headphones))
+            assertEquals(listOf("Attacking third", "left board"), said(fullSetup(Team.of(5), rivalStarts = false, seeded(1)).toWorld(), headphones))
             assertTrue("left" in said(duelSetup(rivalStarts = false, seeded(1), team = true).toWorld(), headphones))
         }
     }

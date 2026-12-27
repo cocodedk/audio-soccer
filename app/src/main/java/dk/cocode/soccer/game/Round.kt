@@ -45,7 +45,7 @@ data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: 
 internal class Round(
     val level: Int,
     records: Records, // the player's, as the level starts
-    sides: Sides, // in the matches with an opponent
+    sides: () -> Sides, // in the matches with an opponent
     rand: Random,
     private val talk: Talk,
     private val nowMs: () -> Long,

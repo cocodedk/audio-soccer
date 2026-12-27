@@ -1,5 +1,7 @@
 package dk.cocode.soccer.platform
 
+import dk.cocode.soccer.core.after
+
 // The speech rates the player can pick, in the order the Settings item steps through them: null is the phone's own rate (the
 // one in Android's text-to-speech settings), any other a multiple of the engine's normal speed.
 val SPEECH_RATES = listOf(null, 1f, 1.5f, 2f, 2.5f, 3f, 3.5f, 4f)
@@ -24,6 +26,3 @@ class VoiceDial {
         volume = SPEECH_VOLUMES.after(volume)
     }
 }
-
-// The one after now; after the last one, the first.
-internal fun <T> List<T>.after(now: T) = this[(indexOf(now) + 1) % size]

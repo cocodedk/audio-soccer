@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.PITCH_L
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
+import dk.cocode.soccer.core.sim.arrange
 import dk.cocode.soccer.core.sim.kickRecord
 import dk.cocode.soccer.core.sim.settleKick
 import dk.cocode.soccer.core.sim.step
@@ -29,7 +30,7 @@ class Game(
     private val say: (Line) -> Unit,
     private val onLevelDone: (LevelResult) -> Unit,
     private val records: Records, // the player's, as the level starts
-    private val sides: Sides, // in the matches with an opponent
+    private val sides: () -> Sides, // in the matches with an opponent, as the player has chosen now
     private val hush: () -> Unit, // stops the voice: what it says is for the one the player was until now (#182)
     private val onWon: () -> Unit, // a round was won: the shell plays the fanfare
 ) {
@@ -65,13 +66,13 @@ class Game(
 
     private fun nextRound() {
         round += 1
-        val setup = setupRound(level, rand, size = sides.size)
+        val setup = setupRound(level, rand, ours = sides().team)
         stats = newStats(setup)
-        kickOff(setup.toWorld(), startLine(level, round, strings, sides.size))
+        kickOff(setup.toWorld(), startLine(level, round, strings, sides().team.size))
     }
 
     private fun kickOff(start: World, text: String) {
-        world = start.also { w -> w.rivals.forEach { it.strength = sides.strength } }
+        world = start.also { w -> w.rivals.forEach { it.strength = sides().strength } }
         phase = Phase.PLAY
         clock = false
         kickQueued = false
@@ -159,13 +160,12 @@ class Game(
     fun update(dt: Double, dir: Vec): List<Event> {
         val events = mutableListOf<Event>()
         val frame = dt.coerceIn(0.0, MAX_FRAME)
-        if (phase == Phase.PLAY) {
-            play(frame, dir, events)
-        } else if (phase == Phase.BETWEEN) {
+        if (phase == Phase.PLAY) play(frame, dir, events)
+        else if (phase == Phase.BETWEEN) {
             wait -= frame
             if (wait <= 0) when {
                 afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
-                afterGoal -> kickOff(setupRound(level, rand, checkNotNull(world).ball.x > PITCH_L, sides.size).toWorld(), standing(level, stats, strings))
+                afterGoal -> kickOff(setupRound(level, rand, checkNotNull(world).ball.x > PITCH_L, sides().team).toWorld(), standing(level, stats, strings))
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
             }
@@ -194,7 +194,7 @@ class Game(
     fun resume() {
         if (phase != Phase.PAUSED) return
         phase = resumeTo
-        val text = if (phase == Phase.BETWEEN && !afterGoal) strings.nextRound else whereLine()
-        say(Line(text, Priority.HIGH, key = GUIDE_KEY))
+        world?.arrange(sides().team.places()) // the player may have changed it in the pause
+        say(Line(if (phase == Phase.BETWEEN && !afterGoal) strings.nextRound else whereLine(), Priority.HIGH, key = GUIDE_KEY))
     }
 }

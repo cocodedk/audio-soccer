@@ -133,8 +133,8 @@ class Session(
         Screen.Home -> !reader.on.value
         Screen.NoEngine -> false
         is Screen.Play -> true.also { run.pause() }
-        is Screen.Paused, Screen.PausedSettings -> true.also { run.resume() }
-        Screen.Arrange, Screen.ButtonSounds -> true.also { choices.open(Screen.Settings) }
+        is Screen.Paused, Screen.PausedSettings, Screen.Tactics(paused = true) -> true.also { run.resume() }
+        Screen.Arrange, Screen.ButtonSounds, Screen.Tactics(paused = false) -> true.also { choices.open(Screen.Settings) }
         is Screen.Summary -> true.also { if (isDrill(screen.result.level)) choices.open(Screen.Drill) else home() }
         else -> true.also { home() }
     }

@@ -5,6 +5,7 @@ import dk.cocode.soccer.core.cues.dirOf
 import dk.cocode.soccer.core.cues.lineUpWord
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.TEAM_SIZES
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.dist
@@ -24,7 +25,7 @@ class FullSimTest {
     }
 
     private fun play(size: Int, seed: Int, sums: Sums) {
-        val h = GameHarness(seed, size = size)
+        val h = GameHarness(seed, team = Team.of(size))
         h.game.startLevel(FULL_LEVEL)
         val heard = ArrayDeque<SideWord>()
         var word: SideWord? = null

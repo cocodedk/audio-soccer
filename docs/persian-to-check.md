@@ -99,6 +99,10 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | learnPressing, in FaGame.kt, new #193 | In the full match: you have the ball, and an opponent comes near, straight ahead of you. | در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود. |
 | learnPressingBehind, in FaGame.kt, new #193 | The same, behind you. It sounds much duller. | همان صدا، پشت سر شما. خیلی گرفته‌تر است. |
 | callBack, in FaGame.kt, new #194 | back | عقب |
+| yourTeam, in FaUi.kt, new #198 | Your team in the full match | تیم شما در مسابقهٔ کامل |
+| system(lines), in FaUi.kt, new #198 | System, from defence to attack: 4 4 2 | سیستم، از دفاع به حمله: ۴ ۴ ۲ |
+| stayBack(n), in FaUi.kt, new #200 | Players who stay in the defending third: none; 2 | بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس؛ ۲ |
+| stayForward(n), in FaUi.kt, new #200 | Players who stay in the attacking third: none; 2 | بازیکنانی که در یک‌سوم حمله می‌مانند: هیچ‌کس؛ ۲ |
 | buttonSounds, in FaUi.kt, new #166 | Sounds of the arrow buttons | صدای دکمه‌های جهت |
 | buttonSoundsIntro, in FaUi.kt, reworded #177 | Choose a button, then choose another one. The two swap their sounds. | یک دکمه را انتخاب کنید، بعد یک دکمهٔ دیگر را. صدای این دو با هم عوض می‌شود. |
 | swapWith, in FaUi.kt, new #177 | The up button: breeze. Now choose the button to swap it with, or this one again to change nothing. | دکمهٔ بالا: نسیم. حالا دکمه‌ای را انتخاب کنید که صدایش با این عوض شود. اگر نمی‌خواهید چیزی تغییر کند، دوباره همین را انتخاب کنید. |

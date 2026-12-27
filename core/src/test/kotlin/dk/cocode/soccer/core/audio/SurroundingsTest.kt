@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.audio
 import dk.cocode.soccer.core.game.duelSetup
 import dk.cocode.soccer.core.game.fullSetup
 import dk.cocode.soccer.core.game.toWorld
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.Mate
 import dk.cocode.soccer.core.sim.PITCH_L
@@ -96,7 +97,7 @@ class SurroundingsTest {
     @Test
     fun inTheFullMatchOnlyTheOneNearestToTheBallIsHeardPassing() {
         fun dings(events: List<Event> = emptyList(), who: Int = 0): Int {
-            val w = fullSetup(5, rivalStarts = false, seeded(1)).toWorld()
+            val w = fullSetup(Team.of(5), rivalStarts = false, seeded(1)).toWorld()
             w.player = Vec(30.0, 15.0)
             w.ball = Vec(32.0, 15.0)
             w.rivals.forEachIndexed { i, it -> it.pos = Vec(50.0, 5.0 * i) }

@@ -53,6 +53,10 @@ interface UiStrings {
     fun rollingBall(sound: BallSound): String // the Settings item: what a rolling ball sounds like (#87)
     fun opponent(strength: Strength): String // the Settings item: how strong he is, one against one (#127)
     fun teamSize(size: Int): String // and the one for how many are on each side in the full match (#152)
+    val yourTeam: String // the item that opens the screen for how the player's team stands there, and its three items (#198, #200)
+    fun system(lines: List<Int>): String
+    fun stayBack(n: Int): String // how many keep to the defending third
+    fun stayForward(n: Int): String // and to the attacking third
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

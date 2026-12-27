@@ -18,6 +18,7 @@ sealed interface Screen {
     data class Play(val level: Int) : Screen
     data class Paused(val level: Int) : Screen
     data object PausedSettings : Screen // Settings, opened from the pause menu
+    data class Tactics(val paused: Boolean) : Screen // how the player's team stands in the full match, from Settings or its pause menu (#198)
     data class Summary(val result: LevelResult, val logs: List<String>) : Screen
 }
 
@@ -33,4 +34,4 @@ internal val Screen.makesSound: Boolean get() = this is Screen.Play || isTour
 
 // The menus that say the option the cursor is on as they open.
 internal val Screen.saysOption: Boolean
-    get() = this is Screen.Paused || this === Screen.Settings || this === Screen.PausedSettings || this === Screen.Drill || this === Screen.ButtonSounds
+    get() = this is Screen.Paused || this is Screen.Tactics || this in listOf(Screen.Settings, Screen.PausedSettings, Screen.Drill, Screen.ButtonSounds)

@@ -20,7 +20,7 @@ private const val BEHIND = 4.0 // m: he does not pass to a player further back t
 private const val AFTER_KICK = 1.0 // s he stands after a kick
 
 // home: his place in the team, in the full match.
-class Mate(var pos: Vec, private val rand: Random, internal var home: Vec? = null) {
+class Mate(var pos: Vec, private val rand: Random, internal var home: Place? = null) {
     var hasBall = false
     var moving = false
         private set

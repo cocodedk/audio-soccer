@@ -73,6 +73,11 @@ internal object FaUi : UiStrings {
         BallSound.GLASS -> "روی شیشه"
     }
     override fun teamSize(size: Int) = digits("تعداد بازیکنان هر تیم در مسابقهٔ کامل، با دروازه‌بان: $size")
+    override val yourTeam = "تیم شما در مسابقهٔ کامل"
+    override fun system(lines: List<Int>) = digits("سیستم، از دفاع به حمله: ${lines.joinToString(" ")}")
+    override fun stayBack(n: Int) = digits("بازیکنانی که در یک‌سوم دفاعی می‌مانند: ${count(n)}")
+    override fun stayForward(n: Int) = digits("بازیکنانی که در یک‌سوم حمله می‌مانند: ${count(n)}")
+    private fun count(n: Int) = if (n == 0) "هیچ‌کس" else "$n"
     override fun opponent(strength: Strength) = "حریف‌ها: " + when (strength) {
         Strength.EASY -> "آسان"
         Strength.MEDIUM -> "متوسط"

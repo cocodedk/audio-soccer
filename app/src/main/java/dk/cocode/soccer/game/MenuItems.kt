@@ -35,7 +35,7 @@ internal interface Choices {
     fun nextEngine()
     val voice: VoiceChoices // the speech's speed and volume
     val pad: PadChoices // the arrow buttons
-    val rival: RivalChoice // the opponents' strength, and how many there are
+    val rival: RivalChoice // the opponents' strength, how many there are, and how the player's team stands
     fun resume()
     fun giveUp()
     fun hearAgain()
@@ -68,12 +68,13 @@ internal fun optionsFor(
         )
         Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
             sound(ui, c) + headphoneCheck(ui, c) + arrows(ui, c) + Option(ui.opponent(c.rival.strength), c.rival::next) +
-            Option(ui.teamSize(c.rival.size), c.rival::nextSize) + back
+            Option(ui.teamSize(c.rival.size), c.rival::nextSize) + Option(ui.yourTeam) { c.open(Screen.Tactics(paused = false)) } + back
         // A round holds the strings of its language, so mid-round only the speech's speed and volume change.
         Screen.PausedSettings -> sound(ui, c) + resume
-        is Screen.Paused -> listOf(
+        is Screen.Paused -> listOfNotNull(
             resume,
             Option(ui.settings) { c.open(Screen.PausedSettings) },
+            Option(ui.yourTeam) { c.open(Screen.Tactics(paused = true)) }.takeIf { screen.level == FULL_LEVEL },
             Option(ui.giveUp, c::giveUp),
             back,
         )
@@ -83,6 +84,7 @@ internal fun optionsFor(
             screen.logs.indices.map { i -> Option(ui.sendRound(i + 1)) { c.send(i + 1) } }
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
         Screen.Drill -> (1..DRILL_STAGES).map { n -> Option(levelLabel(drillLevel(n), ui.stage(n))) { c.startLevel(drillLevel(n)) } } + back
+        is Screen.Tactics -> tactics(ui, c.rival) + if (screen.paused) resume else toSettings
         Screen.ButtonSounds -> swaps(ui, c.pad) + toSettings
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)
         Screen.NoEngine, is Screen.Play, Screen.Arrange -> emptyList()
@@ -112,6 +114,15 @@ private fun arrows(ui: UiStrings, c: Choices) = listOf(Option(ui.arrows(c.pad.on
             c.open(Screen.ButtonSounds)
         },
     )
+
+// How the player's team stands in the full match (#198), and who stays in a third (#200).
+private fun tactics(ui: UiStrings, c: RivalChoice) = with(c.team) {
+    listOf(
+        Option(ui.system(lines)) { c.choose(nextSystem()) },
+        Option(ui.stayBack(back)) { c.choose(nextBack()) },
+        Option(ui.stayForward(forward)) { c.choose(nextForward()) },
+    )
+}
 
 // Each arrow button with its sound; the one picked asks for the second (#177).
 private fun swaps(ui: UiStrings, pad: PadChoices) = RUNS.map { a ->

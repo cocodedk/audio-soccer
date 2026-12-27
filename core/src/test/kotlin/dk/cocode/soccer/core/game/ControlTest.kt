@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 
 // Five a side, the opponents far away and everybody of the player's side set out: the back, the left, the right, the player.
 internal fun fiveASide(player: Vec, back: Vec, l: Vec, r: Vec, ball: Vec, hasBall: Boolean = false): World {
-    val w = fullSetup(5, rivalStarts = false, Always(0.9)).toWorld()
+    val w = fullSetup(Team.of(5), rivalStarts = false, Always(0.9)).toWorld()
     w.rivals.forEachIndexed { i, it -> it.pos = Vec(57.0, 4.0 + 7 * i) }
     w.mates.zip(listOf(back, l, r)).forEach { (mate, at) -> mate.pos = at }
     w.player = player
@@ -116,7 +116,7 @@ class ControlTest {
 
     @Test
     fun theVoiceStopsBeforeTheNewPlayerIsSpokenTo() {
-        val h = GameHarness(size = 5)
+        val h = GameHarness()
         h.game.startLevel(FULL_LEVEL)
         val mate = h.world.mates.first()
         h.place(player = Vec(5.0, 5.0), ball = mate.pos)

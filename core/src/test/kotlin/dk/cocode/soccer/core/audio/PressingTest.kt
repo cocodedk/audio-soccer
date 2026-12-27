@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.game.duelSetup
 import dk.cocode.soccer.core.game.fullSetup
 import dk.cocode.soccer.core.game.toWorld
 import dk.cocode.soccer.core.input.Arrow
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.seeded
@@ -24,7 +25,7 @@ class PressingTest {
         w.rivals.forEachIndexed { i, it -> it.pos = Vec(58.0, 4.0 + i) }
     }
 
-    private fun full() = fullSetup(5, rivalStarts = false, seeded(1)).toWorld().placed()
+    private fun full() = fullSetup(Team.of(5), rivalStarts = false, seeded(1)).toWorld().placed()
 
     // What is told with one of the opponents there, or null for nothing.
     private fun World.heardWith(at: Vec): Pair<Double, Boolean>? {

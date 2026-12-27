@@ -57,7 +57,7 @@ class MenuItemsTest {
 
     @Test
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
-        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", "Arrow buttons: off", "Opponents: medium", ui.teamSize(5), ui.backToMenu)
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", "Arrow buttons: off", "Opponents: medium", ui.teamSize(5), ui.yourTeam, ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
         assertEquals(listOf("language", "engine", "said", "said", "said", "said", "open HeadphoneCheck"), (0..6).map { choose(Screen.Settings, it) }) // Sound turned on the check
         assertEquals(true, choices.voice.headphones)
@@ -144,7 +144,7 @@ class MenuItemsTest {
         assertEquals(ui.headphoneCheck, options(Screen.Settings)[6].text)
         assertEquals("open HeadphoneCheck", choose(Screen.Settings, 6))
         assertEquals(ui.backToMenu, options(Screen.Settings).last().text)
-        assertEquals("home", choose(Screen.Settings, 10))
+        assertEquals("home", choose(Screen.Settings, 11))
         assertTrue(options(Screen.PausedSettings).none { it.text == ui.headphoneCheck })
         assertEquals("home", choose(Screen.HeadphoneCheck, 0))
     }

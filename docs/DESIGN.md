@@ -310,6 +310,13 @@ replaces the earlier rule that TalkBack always stays on.
   when they are among the nearest three players, within 10 m; only the opponent nearest to the ball dings in passing; and
   "where am I" names the two nearest opponents and the nearest teammate. In simulated matches at five a side both sides score about
   the same, and the player becomes another one 11 times a minute.
+- **How the player's team stands** (the tester, 2026-12-27, #198, #200): "Your team in the full match", in Settings and on that match's
+  pause menu, has three items. The system steps through those for the size of the team, at eleven 4 4 2, 4 3 3, 4 3 2 1, 3 5 2 and
+  5 3 2; the opponents keep the first. Of the team's places, as many as the player likes from the back keep to the defending third, and as
+  many from the front to the attacking third, wherever the ball is. The choice is kept for each size until the next one, and one made in a
+  pause counts at once. At a throw-in, a corner and a goal kick both teams stand in their places,
+  so the player's defenders are in front of their goal at a corner. The player is then the one at the ball, at the opponents' ball the
+  one nearest to where the opponent will run, and at a goal kick the one nearest to the middle, where it goes.
 - **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
   with it, and nobody shouts "voy"; the thirds, the boards and the way to the goal are still said. The player's own steps are silent, and
   their own rolling ball rattles softly under the arrow buttons. An opponent who runs with the ball is heard on a hollow, slow floor to the

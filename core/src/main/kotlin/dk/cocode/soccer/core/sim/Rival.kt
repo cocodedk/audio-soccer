@@ -24,7 +24,7 @@ internal fun nearestOnRun(ball: Vec, p: Vec): Vec {
 }
 
 // home: his place in the team, in the full match. rest: the seconds he still stands. voyArmed: as the keeper's, he shouts once each time he comes close.
-class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = false, internal val home: Vec? = null) {
+class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = false, internal val home: Place? = null) {
     var moving = false
     internal var strength = Strength.MEDIUM
     private var rest = 0.0
