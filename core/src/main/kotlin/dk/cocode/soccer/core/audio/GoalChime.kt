@@ -41,7 +41,7 @@ internal class GoalChime(private val play: (Sound, World, stretch: Double) -> Un
 
     // While the player has the ball. In the matches also while it lies still or rolls from their own side, until an opponent or the keeper has it.
     private fun World.goalIsTarget(level: Int) =
-        hasBall || (levelSpec(level).match && !scored && !rivalsHold && (lastOurs || !ballRolls))
+        !scored && (hasBall || (levelSpec(level).match && !rivalsHold && (lastOurs || !ballRolls)))
 }
 
 // The goal is to the right of a player who is to the left of it.

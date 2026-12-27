@@ -58,7 +58,7 @@ class GoalChimeTest {
         assertEquals(rolling, chimes(), "their keeper has it")
         w.keeper = null
         w.scored = true
-        sink.run(scape, w, 4.0)
+        for (dribbled in listOf(true, false)) sink.run(scape, w.also { it.hasBall = dribbled }, 4.0)
         assertEquals(rolling, chimes(), "it lies in the net")
         w.scored = false
         w.hasBall = true
