@@ -1,0 +1,1 @@
+Version 0.1.34. The game no longer pauses by itself when you press two buttons quickly: a pause needs three fingers on the screen at the same moment. When you take a corner, a short press sends the ball to your teammate in front of the goal, and a longer press shoots at the goal. Hold left or right to aim at that side of the goal.
