@@ -95,6 +95,16 @@ class GoalChimeTest {
     }
 
     @Test
+    fun whereGettingTheBallEndsTheRoundItStaysQuiet() {
+        scape.reset(1)
+        val w = ballWorld(Vec(10.0, 15.0), player = Vec(9.5, 15.0))
+        sink.run(scape, w, 0.1)
+        w.hasBall = true
+        sink.run(scape, w, 0.1)
+        assertEquals(0, chimes())
+    }
+
+    @Test
     fun onTheWayToTheBallInTheLevelsItStaysQuiet() {
         scape.reset(2)
         sink.run(scape, ballWorld(Vec(20.0, 15.0)), 4.0)

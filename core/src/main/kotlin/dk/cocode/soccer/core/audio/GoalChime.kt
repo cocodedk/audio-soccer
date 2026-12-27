@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.audio
 
 import dk.cocode.soccer.core.cues.beaconEvery
+import dk.cocode.soccer.core.game.End
 import dk.cocode.soccer.core.game.levelSpec
 import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.GoalSide
@@ -40,9 +41,9 @@ internal class GoalChime(private val play: (Sound, World, stretch: Double) -> Un
         play(now, w, every / CHIME_FULL_BEAT)
     }
 
-    // While the player has the ball. In the matches also while it lies still or rolls from their own side, until an opponent or the keeper has it.
+    // While the player has the ball, unless getting it ends the round. In the matches also while it lies still or rolls from their own side, until an opponent or the keeper has it.
     private fun World.goalIsTarget(level: Int) =
-        !scored && (hasBall || (levelSpec(level).match && !rivalsHold && (lastOurs || !ballRolls)))
+        !scored && levelSpec(level).endsOn != End.TAKE && (hasBall || (levelSpec(level).match && !rivalsHold && (lastOurs || !ballRolls)))
 }
 
 // The goal is to the right of a player who is to the left of it.
