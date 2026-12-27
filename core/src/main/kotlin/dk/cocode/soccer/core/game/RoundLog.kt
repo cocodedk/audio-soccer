@@ -11,7 +11,7 @@ import dk.cocode.soccer.core.input.Phase as TouchPhase
 private const val PLACES_EVERY = 0.5 // seconds between two lines that say where everyone is
 
 // What happened in one round, a line for each thing, beginning with the round clock in seconds: fingers landing and lifting
-// (their id and place in dp), each change of the run, the world's events, and where the player, the ball and the keeper are.
+// (their id and place in dp, the phone's time of the touch in ms, and how many ms later the game got it, #197), each change of the run, the world's events, and where the player, the ball and the keeper are.
 // It is kept in memory only, for a player who chooses to send us the round (#79), and is gone with the round's summary.
 class RoundLog {
     private val lines = mutableListOf<String>()
@@ -20,8 +20,9 @@ class RoundLog {
 
     val text: String get() = lines.joinToString("\n")
 
-    fun touch(time: Double, phase: TouchPhase, t: Touch) {
-        if (phase != TouchPhase.MOVE) add(time, "finger ${t.id} $phase ${tenth(t.x.toDouble())} ${tenth(t.y.toDouble())}")
+    fun touch(time: Double, phase: TouchPhase, t: Touch, nowMs: Long) {
+        if (phase == TouchPhase.MOVE) return
+        add(time, "finger ${t.id} $phase ${tenth(t.x.toDouble())} ${tenth(t.y.toDouble())} at ${t.tMs} late ${nowMs - t.tMs}")
     }
 
     // One frame of the round: the run held in it, and the events it gave.

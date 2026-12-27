@@ -63,7 +63,8 @@ internal class Round(
     private val soundscape = Soundscape(sink, ballSound)
     private val lineUp = LineUp()
     private val gestures = PlayGestures()
-    private val pad = ArrowPad(arrows)
+    private val pad = ArrowPad(nowMs, arrows)
+    private var sounding = emptySet<Arrow>() // the buttons whose sounds are on (#80)
     private var dir = Vec.ZERO
     private var world: World? = null
     private var sinceLog = 0.0
@@ -81,11 +82,19 @@ internal class Round(
     // which tap, and steer only while the buttons are off (the tester, #80). A finger that lands on the shot button kicks; one that
     // slides onto it does not (#135). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
-        if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t)
-        if (pad.on(phase, t)) sink.hold(pad.held) else gestures.on(phase, t)?.let(::tapped) // the held buttons' sounds (#80)
+        if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t, nowMs())
+        if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::tapped)
         if (phase == TouchPhase.DOWN && Arrow.SHOT in arrows().near(t.x, t.y)) play(PlayInput.KICK)
-        dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
+        followFingers()
         if (dir != Vec.ZERO) cutGuide()
+    }
+
+    // The run and the buttons' sounds are those of the fingers now: after a finger's event, and when a short press is over (#197).
+    private fun followFingers() {
+        pad.tick()
+        dir = if (arrows().isNotEmpty()) pad.dir else gestures.dir
+        if (pad.held != sounding) sink.hold(pad.held)
+        sounding = pad.held
     }
 
     // Cuts off the round's start line or the resume line if it is being said; true if it was. A tap then does nothing else.
@@ -113,6 +122,7 @@ internal class Round(
         gestures.reset()
         pad.reset()
         sink.hold(emptySet())
+        sounding = emptySet()
         dir = Vec.ZERO
     }
 
@@ -135,6 +145,7 @@ internal class Round(
         val playing = game.phase == Phase.PLAY
         val w = game.world // the ball going out starts a new one, but its events are of this one (#138)
         val events = game.update(dt, dir)
+        if (sounding.isNotEmpty()) followFingers() // after the step, so that the game gets every press, however late the frame
         for (e in events) log("event ${e.name}")
         if (playing && w != null) {
             logs.last().frame(game.time, w, dir, events)

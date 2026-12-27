@@ -30,7 +30,7 @@ class CopyTest {
     @Test
     fun oneFingerRunsUpAndLeftBetweenUpAndTheCopy() {
         val pad = Pad.DEFAULT.withCopy(LEFT, w, h).moved(LEFT_COPY, 100f, 120f, w, h) // beside up, which begins at 152 dp
-        val fingers = ArrowPad { pad.boxes(w, h) }
+        val fingers = ArrowPad({ 0 }) { pad.boxes(w, h) }
         fingers.on(Phase.DOWN, Touch(1, 150f, 120f, 0))
         assertEquals(setOf(UP, LEFT), fingers.held)
         assertEquals(Vec(sqrt(0.5), -sqrt(0.5)), fingers.dir)

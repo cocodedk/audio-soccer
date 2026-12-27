@@ -12,7 +12,7 @@ import kotlin.math.sqrt
 // One finger that holds two buttons where they meet (#106): small ones, up beside left, with right under up.
 class TwoButtonsTest {
     private val boxes = mapOf(LEFT to Box(100f, 100f, 164f, 164f), UP to Box(170f, 100f, 234f, 164f), RIGHT to Box(170f, 170f, 234f, 234f))
-    private val pad = ArrowPad { boxes }
+    private val pad = ArrowPad({ 0 }) { boxes }
 
     private fun held(x: Float, y: Float): Set<Arrow> {
         pad.on(Phase.DOWN, Touch(1, x, y, 0))
@@ -42,7 +42,7 @@ class TwoButtonsTest {
     fun oppositesAreNeverHeldByOneFingerWhichTakesTheNextNearestInstead() {
         assertEquals(setOf(LEFT, UP), held(164f, 164f)) // right, the opposite, is within reach too
         assertEquals(setOf(UP), held(202f, 90f))
-        val stacked = ArrowPad { mapOf(UP to Box(0f, 0f, 64f, 64f), DOWN to Box(0f, 70f, 64f, 134f)) }
+        val stacked = ArrowPad({ 0 }) { mapOf(UP to Box(0f, 0f, 64f, 64f), DOWN to Box(0f, 70f, 64f, 134f)) }
         stacked.on(Phase.DOWN, Touch(1, 30f, 66f, 0))
         assertEquals(setOf(UP), stacked.held)
     }
