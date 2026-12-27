@@ -1,0 +1,1 @@
+Version 0.1.30. A quick press of an arrow button always counts. The goal has three chimes: in line with it, a low one to its left, a high one to its right. In the full match, choose your team's system, like 4 4 2, and who stays in defence or attack. Place each player with your finger, or scatter them, also in a pause. The new defend button calls your whole team back.
