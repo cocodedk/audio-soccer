@@ -24,7 +24,7 @@ class KeeperTest {
             step(w, DT, Vec(dx / d, dy / d))
         }
         if (settle) run(w, 1.0)
-        step(w, DT, arrows(*keys.toTypedArray()), true)
+        step(w, DT, arrows(*keys.toTypedArray()), Strike())
         val ev = run(w, 3.0)
         return when {
             ev.has<Event.Goal>() -> "goal"
@@ -76,7 +76,7 @@ class KeeperTest {
     private fun settled(x: Double, y: Double, vararg keys: String): String {
         val w = createWorld(Vec(x - 0.5, y), Vec(x, y), hasBall = true, keeper = true)
         run(w, 3.0)
-        step(w, DT, arrows(*keys), true)
+        step(w, DT, arrows(*keys), Strike())
         val ev = run(w, 3.0)
         return when {
             ev.has<Event.Goal>() -> "goal"
@@ -117,7 +117,7 @@ class KeeperTest {
         val w = createWorld(Vec(49.5, 15.0), Vec(50.0, 15.0), hasBall = true, keeper = true)
         val k = w.keeper!!
         k.pos = Vec(k.pos.x, 14.0) // not yet on the ball: he is still walking to it
-        step(w, DT, Vec.ZERO, true)
+        step(w, DT, Vec.ZERO, Strike())
         val y0 = k.pos.y
         assertFalse(k.moving)
         val ev = run(w, 0.4)
@@ -127,7 +127,7 @@ class KeeperTest {
         assertTrue(rest.has<Event.Goal>(), "a straight shot 1 m from where he stopped is a goal")
         // a save clears the shot flag, and he tracks the ball again
         val s = createWorld(Vec(49.5, 15.0), Vec(50.0, 15.0), hasBall = true, keeper = true)
-        step(s, DT, Vec.ZERO, true)
+        step(s, DT, Vec.ZERO, Strike())
         assertTrue(run(s, 2.0).has<Event.Save>())
         assertFalse(s.shot)
         s.ballVel = Vec.ZERO

@@ -26,7 +26,7 @@ internal object EnUi : UiStrings {
     override fun arrows(on: Boolean) = if (on) "Arrow buttons: on" else "Arrow buttons: off"
     override fun arrowSize(small: Boolean, fits: Boolean) =
         if (!small) "Arrow button size: normal" else "Arrow button size: small" + if (fits) "" else ". To make them normal, first move them apart."
-    override fun shotButton(on: Boolean) = if (on) "Shot button: on. Press it to kick. A tap anywhere else does not kick." else "Shot button: off"
+    override fun shotButton(on: Boolean) = if (on) "Shot button: on. Press it to kick, and hold it for a stronger shot. A tap anywhere else does not kick." else "Shot button: off"
     override fun defendButton(on: Boolean) = if (on) "Defend button: on. In the full match, press it to call your whole team back to defend. Press it again to send them to their places." else "Defend button: off"
     override val arrange = "Arrange the buttons"
     override val arrangeIntro =

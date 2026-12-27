@@ -68,10 +68,10 @@ class RestartsTest {
     @Test
     fun oneHasTheBallThereAndEverybodyElseStandsBack() {
         for (restart in Restart.entries) for (ours in listOf(true, false)) for (y in listOf(0.0, PITCH_W)) {
-            val byKeeper = restart == Restart.GOAL_KICK
-            val ownEnd = byKeeper == ours
+            val byKeeper = restart == Restart.GOAL_KICK && !ours
+            val ownEnd = (restart == Restart.GOAL_KICK) == ours
             val w = after(Event.Out(restart, ours, if (ownEnd) 0.0 else PITCH_L, y))
-            assertEquals(ours && !byKeeper, w.hasBall)
+            assertEquals(ours, w.hasBall)
             assertEquals(if (ours || byKeeper) 0 else 1, w.rivals.count { it.hasBall })
             assertEquals(byKeeper, w.keeperHolds)
             val others = w.rivals.filter { !it.hasBall }.map { it.pos } + w.mates.single().pos + if (w.hasBall) emptyList() else listOf(w.player)
@@ -81,18 +81,25 @@ class RestartsTest {
 
     @Test
     fun atAGoalKickTheirKeeperKicksItToTheMiddle() {
-        for (ours in listOf(true, false)) {
-            val w = after(Event.Out(Restart.GOAL_KICK, ours, if (ours) 0.0 else PITCH_L, 3.0))
-            assertEquals(ours, run(w, 1.6).ofType<Event.Clear>().single().own)
-            assertTrue(w.ballVel.x * (if (ours) 1 else -1) > 0)
-        }
+        val w = after(Event.Out(Restart.GOAL_KICK, false, PITCH_L, 3.0))
+        assertFalse(run(w, 1.6).ofType<Event.Clear>().single().own)
+        assertTrue(w.ballVel.x < 0)
+    }
+
+    // The tester's wish (#215): he tries his strongest shots there.
+    @Test
+    fun aGoalKickOfThePlayersIsTheirs() {
+        val w = after(Event.Out(Restart.GOAL_KICK, true, 0.0, 3.0))
+        assertTrue(w.hasBall && !w.keeperHolds && w.ball == Vec(6.0, PITCH_W / 2))
+        assertTrue(step(w, DT, kick = Strike(speed = 22.0, passes = false)).has<Event.Kick>())
+        assertTrue(w.ballVel.x > 21)
     }
 
     @Test
     fun aKickFromACornerGoesToTheTeammateInFrontOfTheGoal() {
         val w = after(Event.Out(Restart.CORNER, true, PITCH_L, 0.0))
         w.rivals.forEach { it.pos = Vec(5.0, 5.0) }
-        assertTrue(step(w, DT, kick = true).has<Event.Kick>())
+        assertTrue(step(w, DT, kick = Strike()).has<Event.Kick>())
         assertTrue(run(w, 2.5).has<Event.MateTake>())
     }
 

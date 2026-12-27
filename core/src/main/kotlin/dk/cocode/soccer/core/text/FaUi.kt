@@ -23,7 +23,7 @@ internal object FaUi : UiStrings {
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"
     override fun arrowSize(small: Boolean, fits: Boolean) =
         if (!small) "اندازهٔ دکمه‌های جهت: معمولی" else "اندازهٔ دکمه‌های جهت: کوچک" + if (fits) "" else ". برای اندازهٔ معمولی، اول آن‌ها را از هم دور کنید."
-    override fun shotButton(on: Boolean) = if (on) "دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه با یک انگشت به قسمت‌های دیگر صفحه به عنوان شوت عمل نخواهد کرد." else "دکمهٔ شوت: خاموش"
+    override fun shotButton(on: Boolean) = if (on) "دکمهٔ شوت: روشن. برای شوت آن را فشار دهید و برای شوت قوی‌تر آن را نگه دارید. ضربه با یک انگشت به قسمت‌های دیگر صفحه به عنوان شوت عمل نخواهد کرد." else "دکمهٔ شوت: خاموش"
     override fun defendButton(on: Boolean) = if (on) "دکمهٔ دفاع: روشن. در مسابقهٔ کامل آن را فشار دهید تا همهٔ تیم برای دفاع برگردد. برای فرستادن بازیکنان به جای خودشان، دوباره فشارش دهید." else "دکمهٔ دفاع: خاموش"
     override val arrange = "چیدن دکمه‌ها"
     override val arrangeIntro =

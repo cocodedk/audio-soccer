@@ -127,7 +127,7 @@ class WorldTest {
     fun noEventsAreEmittedOnceTheGoalIsScored() {
         val (w, _) = shoot(15.0)
         val t = w.t
-        assertEquals(emptyList<Event>(), step(w, DT, arrows("Up"), true))
+        assertEquals(emptyList<Event>(), step(w, DT, arrows("Up"), Strike()))
         assertEquals(t, w.t)
     }
 }

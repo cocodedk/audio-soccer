@@ -24,7 +24,12 @@ internal abstract class Bed(protected val rng: Random, private val rampSeconds: 
 
     protected abstract fun sample(): Double
 
-    protected fun wave(hz: Double) = sin(2 * PI * hz * n / SAMPLE_RATE)
+    protected val time: Double get() = n.toDouble() / SAMPLE_RATE // seconds since it began
+
+    protected fun wave(hz: Double) = cycle(hz * time)
+
+    // The sample of a tone that has gone through so many waves by now.
+    protected fun cycle(waves: Double) = sin(2 * PI * waves)
 
     // Swells between 1 - 2 * depth and 1, so many times a second.
     protected fun swell(hz: Double, depth: Double) = 1 - depth + depth * wave(hz)

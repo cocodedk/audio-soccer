@@ -19,7 +19,7 @@ class PassingBallTest {
         it.change()
     }
 
-    private fun kicked(w: World) = step(w, DT, kick = true).has<Event.Kick>()
+    private fun kicked(w: World) = step(w, DT, kick = Strike()).has<Event.Kick>()
 
     @Test
     fun aPlayerWhoStandsStillKicksItUpThePitch() {

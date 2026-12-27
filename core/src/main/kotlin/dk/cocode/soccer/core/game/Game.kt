@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.Strike
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.arrange
@@ -55,7 +56,7 @@ class Game(
 
     private var wait = 0.0
     private var resumeTo = Phase.PLAY
-    private var kickQueued = false
+    private var kickQueued: Strike? = null
     private val opening = Opening(sides)
     private var clock = false // the round clock starts at the first arrow press (or kick)
 
@@ -75,7 +76,7 @@ class Game(
         world = start
         phase = Phase.PLAY
         clock = false
-        kickQueued = false
+        kickQueued = null
         say(Line(text(start), Priority.HIGH, key = GUIDE_KEY))
     }
 
@@ -112,8 +113,7 @@ class Game(
         onLevelDone(result)
     }
 
-    // In the drill, the ball reaching the player's own end ends the round. A ball hitting the end wall in front of the goal
-    // (levels 2 and 3): a shot is counted and called wide; a dribbled one is called too, at a lower rate.
+    // The ball at the player's own end ends a round of the drill. At the end wall beside the goal (levels 2 and 3) a shot counts as wide, and is called.
     private fun endWall(e: Event.EndWall) {
         if (levelSpec(level).drill && e.x == 0.0) return endRound(Ending.TIMEOUT, strings.ballPast)
         if (levelSpec(level).endsOn != End.GOAL || e.x != PITCH_L) return
@@ -141,12 +141,12 @@ class Game(
 
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
         val w = checkNotNull(world)
-        clock = clock || dir != Vec.ZERO || kickQueued
+        clock = clock || dir != Vec.ZERO || kickQueued != null
         if (clock) stats.time += dt else if (levelSpec(level).waits) return
         val n = max(1, ceil(dt / SUB_STEP).toInt())
-        val kick = kickQueued.also { kickQueued = false }
+        val kick = kickQueued.also { kickQueued = null }
         steps@ for (i in 0 until n) {
-            for (e in step(w, dt / n, dir, kick && i == 0)) {
+            for (e in step(w, dt / n, dir, kick.takeIf { i == 0 })) {
                 events += e
                 onEvent(e, dir)
                 if (phase != Phase.PLAY || world !== w) break@steps
@@ -172,10 +172,10 @@ class Game(
         return events
     }
 
-    fun action(a: Action) {
+    fun action(a: Action, strike: Strike = Strike()) {
         if (phase != Phase.PLAY && !(a == Action.GIVE_UP && afterGoal)) return
         when (a) {
-            Action.KICK -> kickQueued = true
+            Action.KICK -> kickQueued = strike
             Action.WHERE -> {
                 stats.where += 1
                 say(Line(whereLine(), Priority.HIGH, key = "where"))

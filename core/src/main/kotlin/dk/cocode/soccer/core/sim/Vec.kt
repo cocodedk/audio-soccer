@@ -61,4 +61,4 @@ internal fun Vec.along(way: Vec, d: Double) = Vec(x + way.x * d, y + way.y * d)
 internal fun nearestOn(p: Vec, from: Vec, way: Vec, end: Double) = from.along(way, clamp((p.x - from.x) * way.x + (p.y - from.y) * way.y, 0.0, end))
 
 // The velocity of a ball kicked in the unit direction way.
-internal fun kicked(way: Vec) = Vec.ZERO.along(way, KICK_SPEED)
+internal fun kicked(way: Vec, speed: Double = KICK_SPEED) = Vec.ZERO.along(way, speed)

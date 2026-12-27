@@ -38,7 +38,7 @@ fun rollDistance(v0: Double, vMin: Double = 0.0): Double {
 }
 
 // How far a kick reaches the goal line with the speed of a real shot (it slows to a pass below TAKE_MAX_SPEED):
-// about 24 m. Further out the goal is too far to shoot at.
+// about 24 m. Further out only a strong shot of the shot button (#214) gets there.
 val SHOT_RANGE = rollDistance(KICK_SPEED, TAKE_MAX_SPEED)
 
 // What happens to a ball crossing the goal line at height y.

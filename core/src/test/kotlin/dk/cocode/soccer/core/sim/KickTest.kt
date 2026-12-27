@@ -13,7 +13,7 @@ class KickTest {
 
     private fun kickFrom(x: Double, y: Double, vararg keys: String): Kicked {
         val w = createWorld(Vec(x - 0.5, y), Vec(x, y), hasBall = true)
-        return Kicked(w, step(w, DT, arrows(*keys), true))
+        return Kicked(w, step(w, DT, arrows(*keys), Strike()))
     }
 
     // Where the kicked ball's line crosses the goal line, x = PITCH_L.
@@ -102,7 +102,7 @@ class KickTest {
     @Test
     fun aStraightShotFromOutsideTheMouthHitsTheEndWallAndIsCalledWide() {
         val w = createWorld(Vec(49.5, 9.0), Vec(50.0, 9.0), hasBall = true)
-        step(w, DT, Vec.ZERO, true)
+        step(w, DT, Vec.ZERO, Strike())
         val ev = run(w, 2.0)
         assertFalse(ev.has<Event.Goal>())
         assertEquals(Side.LEFT, ev.ofType<Event.EndWall>().first().wide)
@@ -111,9 +111,9 @@ class KickTest {
     @Test
     fun aStraightShotFromCentre14mOutIsAGoalYouCannotKickABallYouDoNotHave() {
         val w = createWorld(Vec(45.5, 15.0), Vec(46.0, 15.0), hasBall = true)
-        step(w, DT, Vec.ZERO, true)
+        step(w, DT, Vec.ZERO, Strike())
         assertTrue(run(w, 5.0).has<Event.Goal>())
         val none = createWorld(Vec(10.0, 10.0), Vec(30.0, 10.0))
-        assertEquals(listOf<Event>(Event.NoKick), step(none, DT, Vec.ZERO, true))
+        assertEquals(listOf<Event>(Event.NoKick), step(none, DT, Vec.ZERO, Strike()))
     }
 }

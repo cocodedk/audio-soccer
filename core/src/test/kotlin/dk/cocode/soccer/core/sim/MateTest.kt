@@ -26,7 +26,7 @@ class MateTest {
         val w = world(Vec(25.0, 20.0))
         run(w, 3.0)
         assertTrue(mate(w).pos.x > 30 && mate(w).pos.y > w.ball.y && !mate(w).moving)
-        step(w, DT, right, kick = true)
+        step(w, DT, right, kick = Strike())
         val events = run(w, 1.5)
         assertTrue(events.has<Event.MateTake>() && mate(w).hasBall)
     }

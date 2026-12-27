@@ -22,7 +22,7 @@ private const val POST_SIDE = 4.0 // m/s to either side that those get from the 
 // The draws of a match with an opponent; without one there is no chance.
 private val World.chance: Random? get() = rivals.firstOrNull()?.rand
 
-private fun Vec.turned(angle: Double, share: Double) =
+internal fun Vec.turned(angle: Double, share: Double) =
     Vec((x * cos(angle) - y * sin(angle)) * share, (x * sin(angle) + y * cos(angle)) * share)
 
 // Turns the ball a little, to either side.

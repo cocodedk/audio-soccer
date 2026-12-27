@@ -31,7 +31,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | arrows(on), in FaUi.kt, new #62 | Arrow buttons: on / Arrow buttons: off | دکمه‌های جهت: روشن / دکمه‌های جهت: خاموش |
 | arrange, in FaUi.kt, reworded #135 | Arrange the buttons | چیدن دکمه‌ها |
 | arrangeIntro, in FaUi.kt, reworded #135 | Drag each button to where you want it. With a screen reader, double-tap and hold a button, then drag it. When you are done, use the back gesture. | هر دکمه را به جایی که می‌خواهید بکشید. با صفحه‌خوان، روی دکمه دو بار بزنید و نگه دارید، بعد آن را بکشید. وقتی تمام شد، از حرکت برگشت استفاده کنید. |
-| shotButton(on), in FaUi.kt, in the tester's own words #174 | Shot button: on. Press it to kick. A tap anywhere else does not kick. / Shot button: off | دکمهٔ شوت: روشن. برای شوت آن را فشار دهید. ضربه با یک انگشت به قسمت‌های دیگر صفحه به عنوان شوت عمل نخواهد کرد. / دکمهٔ شوت: خاموش |
+| shotButton(on), in FaUi.kt, in the tester's own words #174, the hold new #214 | Shot button: on. Press it to kick, and hold it for a stronger shot. A tap anywhere else does not kick. / Shot button: off | دکمهٔ شوت: روشن. برای شوت آن را فشار دهید و برای شوت قوی‌تر آن را نگه دارید. ضربه با یک انگشت به قسمت‌های دیگر صفحه به عنوان شوت عمل نخواهد کرد. / دکمهٔ شوت: خاموش |
 | arrowName(SHOT), in FaUi.kt, new #135 | the shot button | دکمهٔ شوت |
 | arrowName(a), in FaUi.kt, new #62 | the up / down / left / right button | دکمهٔ بالا / پایین / چپ / راست |
 | placed(name), in FaUi.kt, new #62 | The up button is placed. | {name} گذاشته شد. |

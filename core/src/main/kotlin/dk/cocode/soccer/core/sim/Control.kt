@@ -58,10 +58,10 @@ internal class Control(var home: Place) {
     }
 
     // Where a kick with an arrow held goes: to the teammate that way with the most room; null when there is none, or when the kick
-    // is a shot at the goal.
-    fun receiver(w: World, dir: Vec): Vec? {
+    // is a shot at the goal. range: how far such a shot carries.
+    fun receiver(w: World, dir: Vec, range: Double = SHOT_RANGE): Vec? {
         val b = w.ball
-        val shot = PITCH_L - b.x <= SHOT_RANGE && aimedIn(crossingY(b.x, b.y, sign(dir.y) * KICK_ANGLE))
+        val shot = PITCH_L - b.x <= range && aimedIn(crossingY(b.x, b.y, sign(dir.y) * KICK_ANGLE))
         if (dir == Vec.ZERO || shot) return null
         return w.mates.map { it.pos }
             .filter { isThatWay(it, b, dir) && dist(it, b) in PASS_FROM..PASS_TO }

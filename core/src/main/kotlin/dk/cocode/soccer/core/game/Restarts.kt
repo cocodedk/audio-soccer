@@ -22,7 +22,7 @@ import dk.cocode.soccer.core.text.guideText
 import kotlin.random.Random
 
 // Play after the ball went out, in the matches with an opponent (#138): one of the side whose ball it is has it there, at a goal
-// kick their keeper (#143), everybody else is some way off, in the full match at
+// kick of the opponents' their keeper (#143), at one of the player's the player (#215), everybody else is some way off, in the full match at
 // their place in the team, and as after a goal nothing moves before the player does.
 
 internal const val STAND_BACK = 6.0 // m: nobody else is nearer to the ball
@@ -59,17 +59,16 @@ private class Stand(was: Vec, val home: Place?, private val ball: Vec) {
         }
 }
 
-// In the full match the player becomes the one of their side who is needed: at the ball, where a keeper kicks it to, or in the way of an
+// In the full match the player becomes the one of their side who is needed: at the ball, where their keeper kicks it to, or in the way of an
 // opponent who starts with it.
 private fun List<Stand>.needed(e: Event.Out, ball: Vec): Stand = minBy {
-    val to = if (e.restart == Restart.GOAL_KICK) MIDDLE else if (e.ours) ball else nearestOnRun(ball, it.at)
+    val to = if (e.ours) ball else if (e.restart == Restart.GOAL_KICK) MIDDLE else nearestOnRun(ball, it.at)
     dist(it.at, to)
 }
 
 internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val ball = spot(e)
-    val byKeeper = e.restart == Restart.GOAL_KICK
-    val hasBall = e.ours && !byKeeper
+    val byKeeper = e.restart == Restart.GOAL_KICK && !e.ours
     val theirs = w.rivals.map { Stand(it.pos, it.home, ball) }
     val taker = if (e.ours || byKeeper) null else theirs.minBy { dist(it.at, ball) }
     val rivals = theirs.map {
@@ -83,11 +82,11 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val cross = Vec(CROSS_X, PITCH_W / 2).takeIf { others.isNotEmpty() && e.ours && e.restart == Restart.CORNER }
     val crosser = cross?.let { c -> others.minBy { dist(it.at, c) } }
     val mates = others.map { Mate(cross?.takeIf { _ -> it === crosser } ?: it.clear, rand, it.home) }
-    val player = if (hasBall) Vec(ball.x - FEET, ball.y) else me.clear
-    return RoundSetup(player, ball, hasBall = hasBall, keeper = false, reach = w.reach, rivals = rivals, mates = mates, home = me.home).toWorld().also {
+    val player = if (e.ours) Vec(ball.x - FEET, ball.y) else me.clear
+    return RoundSetup(player, ball, hasBall = e.ours, keeper = false, reach = w.reach, rivals = rivals, mates = mates, home = me.home).toWorld().also {
         it.cross = cross
         it.control?.recalled = !e.ours && w.control?.recalled == true
-        if (byKeeper) checkNotNull(if (e.ours) it.ownKeeper else it.keeper).goalKick(it)
+        if (byKeeper) checkNotNull(it.keeper).goalKick(it)
     }
 }
 

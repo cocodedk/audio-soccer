@@ -53,7 +53,7 @@ class ControlTest {
         val flying = w().apply { ballVel = Vec(KICK_SPEED, 0.0); shot = true }
         assertTrue(changes(flying, 0.4).isEmpty() && flying.flying)
         assertTrue(changes(w(hasBall = true).apply { ball = Vec(10.5, 15.0) }, 2.0).isEmpty())
-        val held = restart(w(), Event.Out(Restart.GOAL_KICK, true, 0.0, 10.0), seeded(1)).apply { player = Vec(40.0, 15.0) }
+        val held = w().apply { ownKeeper = Keeper(Vec(6.0, 15.0)).also { ball = it.pos; it.goalKick(this) }; player = Vec(40.0, 15.0) }
         assertTrue(held.keeperHolds && held.mates.any { dist(it.pos, held.ball) + 2 < dist(held.player, held.ball) })
         assertTrue(changes(held, 0.1).isEmpty() && held.keeperHolds)
     }
