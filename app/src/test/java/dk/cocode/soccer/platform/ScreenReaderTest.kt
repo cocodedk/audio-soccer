@@ -1,6 +1,8 @@
 package dk.cocode.soccer.platform
 
+import android.provider.Settings.Secure
 import android.view.accessibility.AccessibilityManager
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,5 +34,12 @@ class ScreenReaderTest {
         assertTrue(reader.on.value)
         manager.setTouchExplorationEnabled(false)
         assertFalse(reader.on.value)
+    }
+
+    // What may hold the touches back, in the round a player sends (#197).
+    @Test
+    fun saysWhichServicesAreOnAndTheScreensSize() {
+        Secure.putString(app.contentResolver, Secure.ENABLED_ACCESSIBILITY_SERVICES, "a.reader/.Service")
+        assertEquals("accessibility services on: a.reader/.Service, touch exploration false, screen 320 x 470 dp", ScreenReader(app).phone())
     }
 }

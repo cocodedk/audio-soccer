@@ -114,7 +114,9 @@ small speaker:
 - **Distance**: the sound of the target speeds up as the player closes in, like a parking sensor.
   A still ball ticks faster as you near it. While you have the ball, the goal's beacon speeds up as
   you near the goal. It has three sounds (#206): the usual chime in line with the goal, a low one to the left of it
-  and a high one to the right, the new one at once as you cross. Volume and a little reverb for far sounds add to it.
+  and a high one to the right, the new one at once as you cross. It comes at once when you get the ball, is as loud from anywhere on the pitch,
+  and also sounds while play waits for your kick-off, throw-in or corner (the tester, 2026-12-27, #216). For the other
+  sounds volume and a little reverb for far ones add to it.
 - **Direction**: spoken. When the target moves to another side, one word says where it is now:
   "ahead", "left", "right" or "behind". The target is the ball, or the goal while you have the
   ball. For the ball, "ahead" means it is in front and nearly on your line; once you have heard it,

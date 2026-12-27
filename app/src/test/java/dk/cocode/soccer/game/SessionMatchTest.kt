@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.game.MATCH_LEVEL
 import dk.cocode.soccer.core.input.PlayInput
 import dk.cocode.soccer.core.sim.Vec
@@ -39,20 +40,23 @@ class SessionMatchTest {
         assertEquals("${r.en.match}. Best $goals goals.", r.items[3])
     }
 
-    // One against one stands still until the player's move: no ticking ball and no calls until then (the tester, #149).
+    // One against one stands still until the player's move: no ticking ball and no calls until then (the tester, #149),
+    // only the goal, since the ball is theirs (#216).
     @Test
     fun aMatchWithAnOpponentIsQuietUntilThePlayerMoves() {
         val r = Rig()
         r.choose(r.en.duel)
         r.beginRound()
         val said = r.spoken.size
-        val played = r.sink.plays.size
+        fun others() = r.sink.plays.count { it != Sound.CHIME }
+        val played = others()
         r.sink.crowd = 0.3 // the cheer of a goal just before
         r.frames(4.0)
         assertEquals(0.045, r.sink.crowd, 0.0)
-        assertEquals(said to played, r.spoken.size to r.sink.plays.size)
+        assertEquals(said to played, r.spoken.size to others())
+        assertTrue(Sound.CHIME in r.sink.plays)
         r.session.steer(Vec(1.0, 0.0))
         r.frames(1.0)
-        assertTrue(r.sink.plays.size > played)
+        assertTrue(others() > played)
     }
 }

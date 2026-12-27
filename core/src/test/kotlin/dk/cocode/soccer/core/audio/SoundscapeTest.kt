@@ -31,7 +31,7 @@ class SoundscapeTest {
         sink.run(scape, w, 8.0)
         assertEvery(every, sink.times(Sound.CHIME).drop(1))
         val chime = sink.of(Sound.CHIME).last()
-        close(0.4 * distanceGain(dist(w.player, GOAL)), chime.gain)
+        close(0.4, chime.gain)
         close(every / 2, chime.stretch)
         assertFalse(chime.behind)
     }

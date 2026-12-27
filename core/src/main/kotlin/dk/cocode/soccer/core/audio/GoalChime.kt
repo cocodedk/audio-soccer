@@ -12,7 +12,7 @@ import kotlin.math.min
 private const val SOON = 0.3 // s: the first chime comes this soon after the goal became the target
 
 // The chime of the goal, which also says where the player is (the tester, #206): in line with it, to the left of it or to the right. It
-// sounds while the goal is the target, soft, so the ball stays the clearest sound. The wait shrinks as the player closes in on the goal
+// sounds while the goal is the target, soft, so the ball stays the clearest sound, and at once when the player gets the ball (#216). The wait shrinks as the player closes in on the goal
 // (at once, like the still ball's tick), the chime is shortened so the quick ones do not run into each other, and on another side of the
 // goal the new one comes at once.
 internal class GoalChime(private val play: (Sound, World, stretch: Double) -> Unit) {
@@ -24,7 +24,8 @@ internal class GoalChime(private val play: (Sound, World, stretch: Double) -> Un
         last = null
     }
 
-    fun update(w: World, dt: Double, level: Int) {
+    // gets: the player got the ball just now.
+    fun update(w: World, dt: Double, level: Int, gets: Boolean = false) {
         if (!w.goalIsTarget(level)) {
             wait = min(wait, SOON)
             last = null
@@ -32,7 +33,7 @@ internal class GoalChime(private val play: (Sound, World, stretch: Double) -> Un
         }
         val now = chimeOf(goalSide(if (w.hasBall) w.ball.y else w.player.y))
         val every = beaconEvery(dist(w.player, GOAL))
-        wait = if (last != null && now != last) 0.0 else min(wait - dt, every)
+        wait = if (gets || last != null && now != last) 0.0 else min(wait - dt, every)
         last = now
         if (wait > 0) return
         wait = every

@@ -66,6 +66,7 @@ class FakeSpeech(
 
 class FakeReader(on: Boolean = false) : Reader {
     override val on = MutableStateFlow(on)
+    override fun phone() = "the phone"
 }
 
 class FakeHaptics : Haptics {

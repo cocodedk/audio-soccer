@@ -14,7 +14,7 @@ import dk.cocode.soccer.core.input.Phase as TouchPhase
 class RoundLogTest {
     @Test
     fun aRoundIsLoggedAsFingersRunsEventsAndPlacesTwiceASecond() {
-        val log = RoundLog()
+        val log = RoundLog("the phone")
         val w = createWorld(Vec(5.0, 15.0), Vec(20.04, 15.0), hasBall = false, keeper = false)
         log.frame(0.0, w, Vec.ZERO, emptyList())
         log.frame(0.0, w, Vec.ZERO, emptyList()) // the clock stands until the first move: nothing new
@@ -26,14 +26,14 @@ class RoundLogTest {
         log.frame(0.5, w, Vec.ZERO, emptyList())
         val places = "player 5.0 15.0 ball 20.0 15.0"
         assertEquals(
-            listOf("0.0 $places", "0.0 finger 1 DOWN 100.0 200.5 at 0 late 40", "0.1 run 1.0 0.0", "0.2 Take", "0.2 NoKick", "0.3 finger 1 UP 100.0 150.0 at 300 late 12", "0.5 run 0.0 0.0", "0.5 $places"),
+            listOf("the phone", "0.0 $places", "0.0 finger 1 DOWN 100.0 200.5 at 0 late 40", "0.1 run 1.0 0.0", "0.2 Take", "0.2 NoKick", "0.3 finger 1 UP 100.0 150.0 at 300 late 12", "0.5 run 0.0 0.0", "0.5 $places"),
             log.text.lines(),
         )
     }
 
     @Test
     fun aKeeperIsLoggedTooAndTheTitleNamesTheRoundOrTheStage() {
-        val log = RoundLog()
+        val log = RoundLog("the phone")
         val w = createWorld(Vec(5.0, 15.0), Vec(5.5, 15.0), hasBall = true, keeper = true)
         log.frame(0.0, w, Vec.ZERO, emptyList())
         checkNotNull(w.keeper).pos = Vec(58.0, 14.26)
@@ -43,7 +43,7 @@ class RoundLogTest {
         assertEquals("stage 4", roundTitle(drillLevel(4), 1))
         assertEquals("match", roundTitle(MATCH_LEVEL, 1))
         assertEquals("one against one", roundTitle(DUEL_LEVEL, 1))
-        val duel = RoundLog()
+        val duel = RoundLog("the phone")
         duel.frame(0.0, duelSetup(rivalStarts = true, seeded(1)).toWorld(), Vec.ZERO, emptyList())
         assertTrue(" opponent 42.0 " in duel.text, duel.text)
         val stats = RoundStats(startDist = 17.0, startBehind = true, time = 9.5, ending = Ending.SUCCESS)
