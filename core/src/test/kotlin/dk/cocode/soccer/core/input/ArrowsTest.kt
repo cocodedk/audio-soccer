@@ -54,7 +54,8 @@ class ArrowsTest {
 
     @Test
     fun aFingerOnAButtonRunsThatWayTwoMakeADiagonalOfTwoOppositesTheNewestCountsAndOtherFingersAreNotThePads() {
-        val pad = ArrowPad { Pad.DEFAULT.boxes(w, h) }
+        var now = 0L
+        val pad = ArrowPad({ now.also { now += SHORT_PRESS_MS } }) { Pad.DEFAULT.boxes(w, h) } // no press is a short one
         assertFalse(pad.on(Phase.DOWN, Touch(1, 20f, 400f, 0))) // on no button: for the gestures
         assertFalse(pad.on(Phase.MOVE, Touch(1, 100f, 600f, 10)))
         assertFalse(pad.on(Phase.UP, Touch(1, 100f, 600f, 20)))
@@ -73,10 +74,11 @@ class ArrowsTest {
         assertTrue(pad.on(Phase.CANCEL, Touch(4, 100f, 600f, 80)))
         assertEquals(Vec(0.0, 1.0), pad.dir) // right is still held
         assertTrue(pad.on(Phase.UP, Touch(3, 300f, 600f, 90)))
+        assertTrue(pad.tick())
         assertFalse(pad.on(Phase.UP, Touch(3, 300f, 600f, 99)))
         pad.reset()
         assertEquals(Vec.ZERO, pad.dir)
-        assertNull(ArrowPad { emptyMap() }.on(Phase.DOWN, Touch(1, 100f, 600f, 0)).takeIf { it })
+        assertNull(ArrowPad({ 0 }) { emptyMap() }.on(Phase.DOWN, Touch(1, 100f, 600f, 0)).takeIf { it })
     }
 
     @Test

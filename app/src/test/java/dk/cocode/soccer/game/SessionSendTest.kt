@@ -12,7 +12,7 @@ class SessionSendTest {
         return findThreeBalls { tap(1, 100f, (y++).toFloat()) }
     }
 
-    private fun taps(text: String) = text.lines().filter { "DOWN" in it }.map { it.substringAfter("DOWN ") }
+    private fun taps(text: String) = text.lines().filter { "DOWN" in it }.map { it.substringAfter("DOWN ").substringBefore(" at") }
 
     @Test
     fun onlyTheRoundChosenIsWrittenInTheEmail() {

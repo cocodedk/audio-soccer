@@ -269,7 +269,8 @@ replaces the earlier rule that TalkBack always stays on.
 - **Arrow button sizes, and one finger on two** (the tester, 2026-12-23, #106): the buttons are 96 dp, or 64 dp when the player
   chooses small. A finger within 20 dp of a second button holds that one too, unless it runs the opposite way, so where up and
   left are side by side one finger runs diagonally. When two fingers hold opposite buttons, the one pressed
-  last counts, and the other again when it is lifted (the tester, 2026-12-27, #192). While arranging, two taps on a button give it a second
+  last counts, and the other again when it is lifted (the tester, 2026-12-27, #192). A press counts for a tenth of a second at least, or until
+  the next one, since a phone may hand over a quick press and its release at once (the tester, 2026-12-27, #197). While arranging, two taps on a button give it a second
   one, so that up can have a left on one side and a right on the other; two taps on the second one remove it (the tester, 2026-12-25, #151). The buttons do not grow back to normal while they would cover each other;
   the option says so.
 - **Swapping the arrow buttons' sounds** (the tester, 2026-12-25, #166): on a screen of its own in Settings, the player chooses one
