@@ -1,0 +1,1 @@
+Version 0.1.33. Tap with three fingers anywhere on the screen to pause, also when a finger lands on a button. Such a tap only pauses: it does not shoot or call your team back. The defend button now acts when you lift your finger.
