@@ -90,7 +90,6 @@ internal object EnGame : GameStrings {
     override val toPlaces = "Back to your places"
     override val haveBall = "Your team has the ball"
     override val onlyInFull = "This button is for the full match"
-    override val rivalBall = "Your opponent has the ball"
     override val rivalShoots = "Shot!"
     override val ownClears = "Your keeper kicks it away"
     override val keeperClears = "The other keeper kicks it away"

@@ -8,6 +8,7 @@ import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.core.text.gameStrings
 import dk.cocode.soccer.core.text.guideText
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 // The lines the cues hand to say(), with the priority, key, gap and wait of the trial's call sites in cues.js.
@@ -92,7 +93,7 @@ class CuesTest {
     }
 
     @Test
-    fun withTheBallNothingIsBehindAndInTheFinalThirdTheGoalGuideIsSpoken() {
+    fun withTheBallNothingIsBehindAndNoWaysToTheGoalAreSpoken() {
         val w = ballWorld(Vec(10.5, 10.0), hasBall = true)
         cues.reset(w)
         w.player = Vec(14.0, 10.0)
@@ -101,6 +102,6 @@ class CuesTest {
         w.player = Vec(50.0, 9.0)
         w.ball = Vec(50.5, 9.0)
         cues.update(w)
-        assertEquals(Line(guideText(w.player, en, w.ball), key = "guide", gapMs = 6000), lines.single { it.key == "guide" })
+        assertFalse(guideText(w.player, en, w.ball) in texts(), "the chimes say it (#211)")
     }
 }

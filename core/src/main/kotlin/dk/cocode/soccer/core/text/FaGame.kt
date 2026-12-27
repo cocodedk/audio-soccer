@@ -92,7 +92,6 @@ internal object FaGame : GameStrings {
     override val toPlaces = "برگردید سر جای خودتان"
     override val haveBall = "توپ دست تیم شماست"
     override val onlyInFull = "این دکمه برای مسابقهٔ کامل است"
-    override val rivalBall = "توپ دست حریف است"
     override val rivalShoots = "شوت!"
     override val ownClears = "دروازه‌بان شما توپ را دور کرد"
     override val keeperClears = "دروازه‌بان حریف توپ را دور کرد"

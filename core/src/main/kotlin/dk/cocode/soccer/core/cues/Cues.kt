@@ -6,14 +6,13 @@ import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.GameStrings
-import dk.cocode.soccer.core.text.guideText
 import dk.cocode.soccer.core.text.thirdIndex
 import dk.cocode.soccer.core.text.thirdName
 
 private const val THIRD_HYSTERESIS = 0.5 // metres
 private const val WRONG_WAY_GAP_MS = 2000L // the drill's wrong-way word comes at most this often
 
-// Spoken cues that come from watching the world: thirds, the ball passing behind, the goal guide, and the side calls and board
+// Spoken cues that come from watching the world: thirds, the ball passing behind, and the side calls and board
 // calls. From prototype/js/cues.js. The words come from strings; every line goes to say, and the speech queue applies the
 // gaps and waits the lines carry. isSaying asks that queue whether a line with a key is speaking or waiting; nowMs is the
 // clock the side calls are spaced by, in milliseconds. A side call counts as heard only once the queue starts speaking it
@@ -64,7 +63,6 @@ class Cues(
             }))
         }
         if (ahead > 0) ballWasAhead = true else if (ahead < -BEHIND) ballWasAhead = false
-        if (w.hasBall && thirdIndex(p.x) == 2) say(Line(guideText(p, strings, w.ball), key = "guide", gapMs = 6000))
         boardCall(w)
         if (w.crowded) return
         if (leadsToBall(w)) lineUpCall(w) else sideCall(w)

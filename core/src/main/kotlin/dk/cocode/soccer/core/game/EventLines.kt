@@ -16,7 +16,6 @@ internal fun eventLine(e: Event, s: GameStrings, full: Boolean): Line? = when (e
     is Event.Post -> Line(s.post, key = "post", gapMs = 800)
     is Event.Voy -> if (full) null else Line(s.voy, pitch = 1.4f)
     is Event.NoKick -> Line(s.noKick, Priority.LOW, key = "nokick", gapMs = 2000)
-    is Event.RivalTake -> Line(s.rivalBall, key = "rival", gapMs = 1500)
     is Event.Clear -> Line(if (e.own) s.ownClears else s.keeperClears, key = "clear", gapMs = 1500)
     is Event.Here -> Line(s.here(if (e.side == Side.LEFT) s.dirLeft else s.dirRight), pitch = 1.2f)
     is Event.Call -> Line(callText(e.way, s), key = "call", waitMs = CALL_WAIT_MS, pitch = 1.2f)
