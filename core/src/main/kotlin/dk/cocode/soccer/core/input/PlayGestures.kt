@@ -6,6 +6,8 @@ import kotlin.math.hypot
 
 enum class PlayInput { KICK, WHERE, PAUSE }
 
+private const val PAUSE_FINGERS = 3
+
 // The play rules of prototype/phone/js/gestures.js. One finger steers by dragging: the first to move DEAD_DP becomes
 // the steering finger, dir is its drag from where it landed (screen up runs toward the goal, right runs to the player's
 // right) and lifting it stops the run. Where it landed follows the steering finger, never more than LEASH_DP behind it,
@@ -36,6 +38,9 @@ class PlayGestures {
     private val fingers = ArrayList<Finger>()
     private var steering: Finger? = null
     private var lastChord: Chord? = null
+
+    // Three or more fingers are tapping together now, or have just done so: that is a pause, and nothing else.
+    val pausing: Boolean get() = lastChord?.let { it.waiting + it.taps >= PAUSE_FINGERS } == true
 
     // The steering direction now, or Vec.ZERO: no steering finger, or it stands inside the dead zone.
     val dir: Vec
@@ -139,10 +144,10 @@ class PlayGestures {
         c.waiting -= 1
         if (tapped) c.taps += 1
         if (c.waiting > 0 || c.taps == 0) return null
-        return when (c.taps) {
-            1 -> PlayInput.KICK
-            2 -> PlayInput.WHERE
-            else -> PlayInput.PAUSE
+        return when {
+            c.taps >= PAUSE_FINGERS -> PlayInput.PAUSE
+            c.taps == 2 -> PlayInput.WHERE
+            else -> PlayInput.KICK
         }
     }
 

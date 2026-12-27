@@ -167,8 +167,9 @@ class SessionArrowsTest {
         r.touch(Phase.MOVE, 1, 200f, 744f)
         assertEquals(said, r.spoken.size)
         r.touch(Phase.DOWN, 2, 200f, 744f)
-        assertEquals("Your team has the ball", r.spoken.last())
         assertEquals(setOf(Arrow.DEFEND), r.sink.holds.last())
+        r.touch(Phase.UP, 2, 200f, 744f)
+        assertEquals("Your team has the ball", r.spoken.last())
     }
 
     @Test

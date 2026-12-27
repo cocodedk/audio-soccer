@@ -104,9 +104,7 @@ class SessionTest {
     fun threeFingerTapPauses() {
         val r = Rig()
         r.start(2)
-        for (id in 1..3) r.touch(Phase.DOWN, id, 50f + id, 300f)
-        r.now += 50
-        for (id in 1..3) r.touch(Phase.UP, id, 50f + id, 300f)
+        r.together((1..3).map { 50f + it to 300f })
         assertEquals(Screen.Paused(2), r.screen)
         assertEquals(listOf(r.en.resume, r.en.settings, r.en.giveUp, r.en.backToMenu), r.items)
         assertEquals(listOf(r.en.paused, r.en.resume), r.spoken.takeLast(2))

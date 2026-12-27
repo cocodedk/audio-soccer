@@ -114,6 +114,13 @@ class Rig(
         now += 50
     }
 
+    // The fingers land together and lift one by one, in this order.
+    fun together(places: List<Pair<Float, Float>>) {
+        places.forEachIndexed { i, (x, y) -> touch(Phase.DOWN, i, x, y) }
+        now += 50
+        places.forEachIndexed { i, (x, y) -> touch(Phase.UP, i, x, y) }
+    }
+
     // Two taps in a row: the touch-to-hear menu's double-tap.
     fun doubleTap(x: Float, y: Float) {
         tap(1, x, y)
