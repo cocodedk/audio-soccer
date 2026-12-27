@@ -54,6 +54,20 @@ class SessionArrowsTest {
         assertEquals(emptySet<Arrow>(), r.sink.holds.last())
     }
 
+    @Test
+    fun aShortPressRunsAlsoWhenTheNextFrameIsLate() {
+        val r = Rig(arrows = true)
+        r.session.resize(400f, 800f)
+        r.start(1)
+        val start = r.player
+        r.touch(Phase.DOWN, 1, 200f, 120f)
+        r.touch(Phase.UP, 1, 200f, 120f)
+        r.now += 200
+        r.session.frame(0.2)
+        assertTrue(r.player.x > start.x)
+        assertEquals(emptySet<Arrow>(), r.sink.holds.last())
+    }
+
     // Two fingers: the short press is over as the other one, on no button, lifts.
     @Test
     fun aShortPressGoesQuietAlsoWhenAnotherFingerEndsIt() {
