@@ -16,7 +16,7 @@ class SessionLearnTest {
         assertEquals(listOf("start"), r.audio.calls)
         r.frames(10.0)
         assertEquals(Screen.Learn, r.screen)
-        r.frames(20.0) // the tour is about 28 seconds
+        r.frames(26.0) // the tour is about 33 seconds
         assertEquals(Screen.Home, r.screen)
         assertEquals(listOf("start", "stop"), r.audio.calls)
         assertEquals(r.game.learnEnd, r.spoken.last())

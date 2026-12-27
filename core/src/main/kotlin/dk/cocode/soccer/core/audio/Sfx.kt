@@ -36,7 +36,9 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.END_WALL -> endWall()
             Sound.BRUSH -> burst(dur = 0.13, freq = 1900.0, q = 0.8, gain = 0.4, attack = 0.04)
             Sound.STEP, Sound.KEEPER_STEP -> burst(dur = 0.05, type = LOWPASS, freq = 420.0, gain = 0.9)
-            Sound.CHIME -> chime(stretch.coerceIn(0.35, 1.0))
+            Sound.CHIME -> chime(stretch)
+            Sound.CHIME_LEFT -> chime(stretch, CHIME_LOW, CHIME_LOW_GAIN)
+            Sound.CHIME_RIGHT -> chime(stretch, CHIME_HIGH, CHIME_HIGH_GAIN)
             Sound.POST -> clang()
             Sound.SAVE -> save()
             Sound.GOAL -> goal()
@@ -119,10 +121,11 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
         burst(dur = 0.12, freq = 330.0, q = 2.5, gain = 0.15)
     }
 
-    // Goal beacon: a soft two-note chime. k (0.35 to 1) shortens it for the quick beeps of speakers mode.
-    private fun chime(k: Double) {
-        tone(784.0, 780.0, 0.6 * k, 0.21, attack = 0.01)
-        tone(1175.0, 1170.0, 0.75 * k, 0.18, attack = 0.01, at = 0.17 * k)
+    // Goal beacon: a soft two-note chime. stretch (0.35 to 1) shortens it for the quick beeps of speakers mode.
+    private fun chime(stretch: Double, pitch: Double = 1.0, loud: Double = 1.0) {
+        val k = stretch.coerceIn(0.35, 1.0)
+        tone(784.0 * pitch, 780.0 * pitch, 0.6 * k, 0.21 * loud, attack = 0.01)
+        tone(1175.0 * pitch, 1170.0 * pitch, 0.75 * k, 0.18 * loud, attack = 0.01, at = 0.17 * k)
     }
 
     // Post: a ringing metallic clang.

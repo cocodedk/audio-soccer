@@ -21,7 +21,7 @@ class SoundscapeTest {
 
     @Test
     fun theGoalChimePlaysOnlyWhileThePlayerHasTheBall() {
-        val w = ballWorld(Vec(10.5, 10.0))
+        val w = ballWorld(Vec(10.5, 15.0))
         sink.run(scape, w, 3.0)
         assertEquals(emptyList<Double>(), sink.times(Sound.CHIME), "the ball is the target, not the goal")
         w.hasBall = true

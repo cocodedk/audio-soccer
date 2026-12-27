@@ -49,7 +49,9 @@ internal class Learn(
         Step(strings.learnTarget, 0.0, emptyList()),
         Step(strings.learnAhead, 2.0, ticks(behind = false)),
         Step(strings.learnBehind, 2.0, ticks(behind = true)),
-        Step(strings.learnChimeNear, 4.5, chimes()),
+        Step(strings.learnChimeNear, 4.5, chimes(Sound.CHIME, 30.0, 18.0, 6.0, 6.0, 6.0)),
+        Step(strings.learnChimeLeft, 2.0, chimes(Sound.CHIME_LEFT, 14.0, 14.0)),
+        Step(strings.learnChimeRight, 2.0, chimes(Sound.CHIME_RIGHT, 14.0, 14.0)),
         Step(strings.learnBoard, 0.9, listOf(Cue(0.0) { sink.play(Sound.BOARD, distanceGain(BOARD_DISTANCE)) })),
         Step(strings.learnFeet, 1.5, listOf(0.0, 0.35, 0.7, 1.05).map { Cue(it) { sink.play(Sound.STEP, STEP_GAIN) } }),
         Step(strings.learnGot, 0.6, listOf(Cue(0.0) { sink.play(Sound.GOT_BALL) })),
@@ -85,12 +87,12 @@ internal class Learn(
         return listOf(0.0, 0.6, 1.2).map { Cue(it) { sink.play(Sound.TICK, gain, behind) } }
     }
 
-    // The goal chime from 30, 18 and 6 m (6 three times): two seconds apart, then one, then half a second.
-    private fun chimes(): List<Cue> {
+    // One of the goal's chimes from these distances in metres, as far apart as in play: two seconds from 30 m, one from 14, half a one from 6.
+    private fun chimes(sound: Sound, vararg from: Double): List<Cue> {
         var at = 0.0
-        return listOf(30.0, 18.0, 6.0, 6.0, 6.0).map { d ->
+        return from.map { d ->
             val every = beaconEvery(d)
-            Cue(at) { sink.play(Sound.CHIME, CHIME_GAIN, stretch = every / CHIME_FULL_BEAT) }.also { at += every }
+            Cue(at) { sink.play(sound, CHIME_GAIN, stretch = every / CHIME_FULL_BEAT) }.also { at += every }
         }
     }
 

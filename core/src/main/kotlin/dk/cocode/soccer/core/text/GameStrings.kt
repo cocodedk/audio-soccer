@@ -125,6 +125,8 @@ interface GameStrings {
     val learnAhead: String
     val learnBehind: String
     val learnChimeNear: String
+    val learnChimeLeft: String
+    val learnChimeRight: String
     val learnBoard: String
     val learnFeet: String
     val learnVoy: String

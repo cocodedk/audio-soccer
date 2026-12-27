@@ -42,6 +42,7 @@ class World(
     internal val over: Double get() = if (goesOut) BALL_RADIUS else 0.0 // m the middle of the ball is past a line when the ball is over it
     internal val postTouch: Double get() = if (goesOut) POST_TOUCH else POST_TOLERANCE // m from the middle of a post where the ball touches it
     val rivalsHaveBall: Boolean get() = rivals.any { it.hasBall }
+    internal val rivalsHold: Boolean get() = rivalsHaveBall || keeper?.holds == true
     val mateHasBall: Boolean get() = mates.any { it.hasBall }
     val oursHaveBall: Boolean get() = hasBall || mateHasBall
     internal val oursHold: Boolean get() = oursHaveBall || ownKeeper?.holds == true // nothing to defend
