@@ -72,13 +72,14 @@ class FullMatchTest {
     // The tester's team stands as he arranged it whenever play goes on (#198).
     @Test
     fun afterTheBallWentOutEverybodyStandsInTheirPlaceAndNoTwoOnOneSpot() {
-        for (size in TEAM_SIZES) for (r in Restart.entries) for (ours in listOf(true, false)) for (y in listOf(0.0, PITCH_W)) {
-            val before = world(size)
-            val w = out(before, r, ours, if ((r == Restart.GOAL_KICK) == ours) 0.0 else PITCH_L, y)
+        for (team in TEAM_SIZES.flatMap { size -> generateSequence(Team.of(size)) { it.nextSystem() }.take(5) }) for (r in Restart.entries) for (ours in listOf(true, false)) for (y in listOf(0.0, PITCH_W)) for (x in listOf(24.0, 37.0)) {
+            val size = team.size
+            val before = fullSetup(team, false, Always(0.9)).toWorld()
+            val w = out(before, r, ours, if (r == Restart.THROW_IN) x else if ((r == Restart.GOAL_KICK) == ours) 0.0 else PITCH_L, y)
             assertEquals(before.rivals.map { it.home } to before.ourHomes(), w.rivals.map { it.home } to w.ourHomes())
             val all = w.mates.map { it.pos to it.home } + w.rivals.filter { !it.hasBall }.map { it.pos to it.home }
-            val away = all.count { (at, home) -> dist(at, placeAt(checkNotNull(home), w.ball)) > 0.01 }
-            assertTrue(away <= 4, "$size $r $ours: $away are not in their place") // too near to the ball, or in front of the goal for a corner
+            val away = all.count { (at, home) -> dist(at, placeAt(checkNotNull(home), w.ball)) > STAND_BACK }
+            assertTrue(away <= 1, "$size $r $ours: $away are not in their place") // one is in front of the goal for a corner
             val spots = all.map { it.first } + w.player
             assertTrue(spots.all { a -> spots.count { dist(it, a) < 0.5 } == 1 && a.x in 0.0..PITCH_L && a.y in 0.0..PITCH_W }, "$size $r $ours $spots")
         }
