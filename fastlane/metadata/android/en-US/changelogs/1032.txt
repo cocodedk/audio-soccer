@@ -1,0 +1,1 @@
+Version 0.1.32. Hold the shot button for a stronger shot: a short press is weak, about half a second is the strongest, and the button's sound rises as the shot gets stronger. Held too long, the ball flies off its line. You now take your own goal kicks. The goal chime comes at once when you get the ball, and is as loud from anywhere on the pitch.
