@@ -269,7 +269,8 @@ replaces the earlier rule that TalkBack always stays on.
   was stopped (the tester, #74): "Stage 2: stopped in 4.2 seconds, 12 metres from your goal."
 - **A shot button** (the tester, 2026-12-23, #135): a fifth button beside the arrow buttons, when the player turns it on. A finger that
   lands on it kicks as it lifts, also while another holds an arrow; one that slides onto it does not. A tap elsewhere then does not kick, while
-  taps with two and three fingers work as before. It first appears at the clear place nearest to the middle, and is arranged and
+  taps with two and three fingers work as before. Three fingers together pause wherever they land, also on buttons, and do nothing
+  else (the tester, 2026-12-27, #220). It first appears at the clear place nearest to the middle, and is arranged and
   sized with the others.
 - **How long the shot button is held is how strong the shot is** (the tester, 2026-12-27, #214): from 10 m/s for a short press, which from
   the middle of the pitch stops in front of the goal for a teammate, to 22 m/s after 0.6 seconds, which rolls from one goal to the other. A tap

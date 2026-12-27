@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.input.ArrowPad
+import dk.cocode.soccer.core.input.ButtonHold
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.FANFARE_GAIN
 import dk.cocode.soccer.core.audio.Sound
@@ -20,7 +21,6 @@ import dk.cocode.soccer.core.game.Sides
 import dk.cocode.soccer.core.game.RoundLog
 import dk.cocode.soccer.core.input.PlayGestures
 import dk.cocode.soccer.core.input.PlayInput
-import dk.cocode.soccer.core.input.ShotHold
 import dk.cocode.soccer.core.input.near
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.input.Phase as TouchPhase
@@ -36,9 +36,6 @@ import java.util.Locale
 import kotlin.random.Random
 
 private const val POSITION_EVERY = 1.0 // seconds between the player's position in the log
-
-// Where the pieces on the pitch are, for drawing: the world as the screen needs it.
-data class Pitch(val player: Vec, val ball: Vec, val keeper: Vec?, val hasBall: Boolean, val rivals: List<Vec> = emptyList(), val ownKeeper: Vec? = null, val mates: List<Vec> = emptyList())
 
 // One level in play: the game, and what the shell adds around it each frame. A won round plays the fanfare. The game's events
 // go to the soundscape, the line-up and the log, the cues speak what they see, and the line-up buzzes the phone. Each of them
@@ -65,9 +62,11 @@ internal class Round(
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, headphones, nowMs)
     private val soundscape = Soundscape(sink, ballSound)
     private val lineUp = LineUp()
-    private val gestures = PlayGestures()
+    private val gestures = PlayGestures() // of the fingers that are on no button
+    private val every = PlayGestures() // of every finger, for the pause: one of the three may land on a button (#220)
     private val pad = ArrowPad(nowMs, arrows)
-    private val shot = ShotHold()
+    private val shot = ButtonHold()
+    private val defend = ButtonHold()
     private var sounding = emptySet<Arrow>() // the buttons whose sounds are on (#80)
     private var dir = Vec.ZERO
     private var world: World? = null
@@ -84,11 +83,15 @@ internal class Round(
 
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
     // which tap, and steer only while the buttons are off (the tester, #80). A finger that landed on the shot button kicks
-    // as it lifts (#214); one that slides onto it does not (#135), nor onto the defend button (#201). A run begun cuts off the guidance (#55).
+    // as it lifts (#214); one that slides onto it does not (#135), nor onto the defend button (#201). A run begun cuts off
+    // the guidance (#55). Three fingers together pause and do nothing else, wherever they land (#220).
     fun touch(phase: TouchPhase, t: Touch) {
         if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t, nowMs())
+        if (every.on(phase, t) == PlayInput.PAUSE) return onPause()
         if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::tapped)
-        shot.on(phase, t)?.let { game.action(Action.KICK, strikeOf(it, rand)) }
+        val kick = shot.on(phase, t)
+        if (kick != null && !every.pausing) game.action(Action.KICK, strikeOf(kick, rand))
+        if (defend.on(phase, t) != null && !every.pausing) game.action(Action.DEFEND)
         if (phase == TouchPhase.DOWN) pressed(arrows().near(t.x, t.y), t)
         followFingers()
         if (dir != Vec.ZERO) cutGuide()
@@ -96,7 +99,7 @@ internal class Round(
 
     private fun pressed(on: Set<Arrow>, t: Touch) {
         if (Arrow.SHOT in on) shot.land(t, hushed = cutGuide())
-        if (Arrow.DEFEND in on) game.action(Action.DEFEND)
+        if (Arrow.DEFEND in on) defend.land(t)
     }
 
     // The run and the buttons' sounds are those of the fingers now: after a finger's event, and when a short press is over (#197).
@@ -112,6 +115,7 @@ internal class Round(
 
     // While there is a shot button a tap does not kick (#135); it still cuts off the guidance.
     private fun tapped(input: PlayInput) {
+        if (every.pausing) return
         if (input == PlayInput.KICK && Arrow.SHOT in arrows()) cutGuide() else play(input)
     }
 
@@ -130,8 +134,10 @@ internal class Round(
     // The screen changed, or the player was taken away: a finger still down must not act on what comes next.
     fun reset() {
         gestures.reset()
+        every.reset()
         pad.reset()
         shot.reset()
+        defend.reset()
         sink.hold(emptySet())
         sounding = emptySet()
         dir = Vec.ZERO
@@ -152,6 +158,7 @@ internal class Round(
     }
 
     fun frame(dt: Double) {
+        if (every.tick(nowMs()) == PlayInput.PAUSE) onPause()
         gestures.tick(nowMs())?.let(::tapped)
         val playing = game.phase == Phase.PLAY
         val w = game.world // the ball going out starts a new one, but its events are of this one (#138)

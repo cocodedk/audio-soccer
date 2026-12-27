@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-class ShotHoldTest {
-    private val hold = ShotHold()
+class ButtonHoldTest {
+    private val hold = ButtonHold()
 
     private fun on(phase: Phase, id: Int, ms: Long) = hold.on(phase, Touch(id, 0f, 0f, ms))
 
