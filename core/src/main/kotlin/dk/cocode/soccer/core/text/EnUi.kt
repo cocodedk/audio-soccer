@@ -77,6 +77,11 @@ internal object EnUi : UiStrings {
         BallSound.GLASS -> "on glass"
     }
     override fun teamSize(size: Int) = "Players on each side in the full match, with the goalkeeper: $size"
+    override val yourTeam = "Your team in the full match"
+    override fun system(lines: List<Int>) = "System, from defence to attack: ${lines.joinToString(" ")}"
+    override fun stayBack(n: Int) = "Players who stay in the defending third: ${count(n)}"
+    override fun stayForward(n: Int) = "Players who stay in the attacking third: ${count(n)}"
+    private fun count(n: Int) = if (n == 0) "none" else "$n"
     override fun opponent(strength: Strength) = "Opponents: " + when (strength) {
         Strength.EASY -> "easy"
         Strength.MEDIUM -> "medium"

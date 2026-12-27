@@ -11,7 +11,9 @@ import dk.cocode.soccer.core.sim.PITCH_L
 import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.PLAYER_SPEED
 import dk.cocode.soccer.core.sim.Rival
+import dk.cocode.soccer.core.sim.Place
 import dk.cocode.soccer.core.sim.TEAM_SIZE
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.closeKicks
@@ -42,7 +44,7 @@ internal class RoundSetup(
     val reach: Double = DRIBBLE_DIST,
     val rivals: List<Rival> = emptyList(),
     val mates: List<Mate> = emptyList(),
-    val home: Vec? = null, // the player's place in the team, in the full match
+    val home: Place? = null, // the player's place in the team, in the full match
 )
 
 internal fun RoundSetup.toWorld(): World = createWorld(player, ball, hasBall, keeper).also {
@@ -67,9 +69,9 @@ private const val MIN_GAP = 15.0 // with at least this much between them
 internal const val START_LOW = 6.0 // levels 2 and 3: x and y between these, in the player's own half
 internal const val START_HIGH = 24.0
 
-// rivalStarts: in a match with opponents, one of them has the ball. size: how many are on each side in the full match.
-internal fun setupRound(level: Int, rand: Random, rivalStarts: Boolean = false, size: Int = TEAM_SIZE): RoundSetup {
-    if (levelSpec(level).full) return fullSetup(size, rivalStarts, rand)
+// rivalStarts: in a match with opponents, one of them has the ball. ours: how the player's team stands in the full match.
+internal fun setupRound(level: Int, rand: Random, rivalStarts: Boolean = false, ours: Team = Team.of(TEAM_SIZE)): RoundSetup {
+    if (levelSpec(level).full) return fullSetup(ours, rivalStarts, rand)
     if (levelSpec(level).duel) return duelSetup(rivalStarts, rand, levelSpec(level).team)
     if (levelSpec(level).drill) return drillSetup(stageOf(level), rand)
     if (level == 1) {

@@ -1,10 +1,10 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.after
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.platform.Prefs
 import dk.cocode.soccer.platform.VoiceDial
-import dk.cocode.soccer.platform.after
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch

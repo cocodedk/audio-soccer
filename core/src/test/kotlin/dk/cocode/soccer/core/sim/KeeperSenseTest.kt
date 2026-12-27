@@ -31,7 +31,7 @@ class KeeperSenseTest {
     }
 
     // An opponent with the ball 10 m from the player's goal; the player and every teammate at one place.
-    private fun attack(others: Vec) = fullSetup(5, rivalStarts = false, Always(0.9)).toWorld().also { w ->
+    private fun attack(others: Vec) = fullSetup(Team.of(5), rivalStarts = false, Always(0.9)).toWorld().also { w ->
         w.hasBall = false
         w.player = others
         w.mates.forEach { it.pos = others }

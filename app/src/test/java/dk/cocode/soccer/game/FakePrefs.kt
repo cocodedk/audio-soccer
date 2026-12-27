@@ -6,6 +6,8 @@ import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.TEAM_SIZE
+import dk.cocode.soccer.core.sim.TEAM_SIZES
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.text.Lang
 import dk.cocode.soccer.platform.Prefs
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +51,16 @@ class FakePrefs(
     override suspend fun setTeamSize(size: Int) {
         if (failWrites) throw IOException("disk full")
         sizes.value = size
+    }
+
+    private val kinds = MutableStateFlow(TEAM_SIZES.associateWith(Team::of))
+    override val teams: Flow<Map<Int, Team>> = kinds
+
+    fun teamNow(size: Int) = kinds.value.getValue(size)
+
+    override suspend fun setTeam(team: Team) {
+        if (failWrites) throw IOException("disk full")
+        kinds.value += team.size to team
     }
 
     override suspend fun setStrength(strength: Strength) {

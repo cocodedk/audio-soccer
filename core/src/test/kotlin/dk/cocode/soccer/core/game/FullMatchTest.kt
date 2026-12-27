@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 
 // The teams of the full match and their places (#152).
 class FullMatchTest {
-    private fun world(size: Int, rivalStarts: Boolean = false, share: Double = 0.9) = fullSetup(size, rivalStarts, Always(share)).toWorld()
+    private fun world(size: Int, rivalStarts: Boolean = false, share: Double = 0.9) = fullSetup(Team.of(size), rivalStarts, Always(share)).toWorld()
 
     @Test
     fun everySizeHasItsPlayersEachInTheirOwnHalfAndOffTheBall() {
@@ -28,11 +28,11 @@ class FullMatchTest {
 
     @Test
     fun aTeamMovesAlongWithTheBallAndStaysOnThePitch() {
-        val (back, front) = homes(3)
-        assertEquals(back, placeAt(back, Vec(PITCH_L / 2, PITCH_W / 2)))
-        assertTrue(placeAt(back, Vec(50.0, 25.0)).let { it.x == back.x + 10 && it.y == back.y + 3 })
+        val (back, front) = Team.of(3).places()
+        assertEquals(back.at, placeAt(back, Vec(PITCH_L / 2, PITCH_W / 2)))
+        assertTrue(placeAt(back, Vec(50.0, 25.0)).let { it.x == back.at.x + 10 && it.y == back.at.y + 3 })
         assertEquals(3.0, placeAt(back, Vec(0.0, 15.0)).x)
-        assertEquals(Vec(PITCH_L - front.x, PITCH_W - front.y), front.mirrored())
+        assertEquals(Vec(PITCH_L - front.at.x, PITCH_W - front.at.y), front.mirrored().at)
     }
 
     @Test
@@ -65,10 +65,33 @@ class FullMatchTest {
         assertTrue(w.ballVel.x < 0 && w.ballVel.y > 0, "to the second, who is alone")
     }
 
+    private fun out(w: World, r: Restart, ours: Boolean, x: Double, y: Double = 0.0) = restart(w, Event.Out(r, ours, x, y), seeded(1))
+
+    private fun World.ourHomes() = mates.map { it.home }.toSet() + control?.home
+
+    // The tester's team stands as he arranged it whenever play goes on (#198).
     @Test
-    fun everybodyKeepsTheirPlaceAfterTheBallWentOut() {
-        val w = world(5)
-        val after = restart(w, Event.Out(Restart.THROW_IN, false, 30.0, 0.0), seeded(1))
-        assertEquals(w.rivals.map { it.home } to w.mates.map { it.home }, after.rivals.map { it.home } to after.mates.map { it.home })
+    fun afterTheBallWentOutEverybodyStandsInTheirPlaceAndNoTwoOnOneSpot() {
+        for (team in TEAM_SIZES.flatMap { size -> generateSequence(Team.of(size)) { it.nextSystem() }.take(5) }) for (r in Restart.entries) for (ours in listOf(true, false)) for (y in listOf(0.0, PITCH_W)) for (x in listOf(24.0, 37.0)) {
+            val size = team.size
+            val before = fullSetup(team, false, Always(0.9)).toWorld()
+            val w = out(before, r, ours, if (r == Restart.THROW_IN) x else if ((r == Restart.GOAL_KICK) == ours) 0.0 else PITCH_L, y)
+            assertEquals(before.rivals.map { it.home } to before.ourHomes(), w.rivals.map { it.home } to w.ourHomes())
+            val all = w.mates.map { it.pos to it.home } + w.rivals.filter { !it.hasBall }.map { it.pos to it.home }
+            val away = all.count { (at, home) -> dist(at, placeAt(checkNotNull(home), w.ball)) > STAND_BACK }
+            assertTrue(away <= 1, "$size $r $ours: $away are not in their place") // one is in front of the goal for a corner
+            val spots = all.map { it.first } + w.player
+            assertTrue(spots.all { a -> spots.count { dist(it, a) < 0.5 } == 1 && a.x in 0.0..PITCH_L && a.y in 0.0..PITCH_W }, "$size $r $ours $spots")
+        }
+    }
+
+    @Test
+    fun atACornerOfTheOpponentsThePlayerIsTheOneNearestToTheShot() {
+        val before = world(11)
+        before.player = Vec(50.0, 15.0) // far from their own goal
+        val w = out(before, Restart.CORNER, ours = false, x = 0.0)
+        fun off(at: Vec) = dist(at, nearestOnRun(w.ball, at))
+        assertTrue(w.player.x < 15 && w.mates.all { off(it.pos) >= off(w.player) - 0.01 }, "${w.player}")
+        assertTrue(w.mates.count { it.pos.x < 20 } >= 4, "the defenders are in front of their goal")
     }
 }

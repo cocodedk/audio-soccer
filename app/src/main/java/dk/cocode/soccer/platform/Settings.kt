@@ -19,6 +19,7 @@ import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.TEAM_SIZE
 import dk.cocode.soccer.core.sim.TEAM_SIZES
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.text.Lang
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -38,6 +39,7 @@ private val TEAM_SIZE_KEPT = intPreferencesKey("teamSize")
 private val ARROWS = booleanPreferencesKey("arrows")
 private val PAD = stringPreferencesKey("pad")
 private val ARROW_SOUNDS = stringPreferencesKey("arrowSounds")
+private fun teamKey(size: Int) = stringPreferencesKey("team$size")
 private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
 private fun allWonKey(level: Int) = booleanPreferencesKey("allWon$level")
 
@@ -89,6 +91,10 @@ class Settings internal constructor(
         .map { it[TEAM_SIZE_KEPT]?.takeIf(TEAM_SIZES::contains) ?: TEAM_SIZE }
         .distinctUntilChanged()
 
+    override val teams: Flow<Map<Int, Team>> = prefs
+        .map { p -> TEAM_SIZES.associateWith { Team.decode(p[teamKey(it)], it) } }
+        .distinctUntilChanged()
+
     override val arrows: Flow<Boolean> = prefs.map { it[ARROWS] ?: false }.distinctUntilChanged()
 
     override val pad: Flow<Pad> = prefs.map { Pad.decode(it[PAD]) }.distinctUntilChanged()
@@ -134,6 +140,10 @@ class Settings internal constructor(
 
     override suspend fun setTeamSize(size: Int) {
         store.edit { it[TEAM_SIZE_KEPT] = size }
+    }
+
+    override suspend fun setTeam(team: Team) {
+        store.edit { it[teamKey(team.size)] = team.encode() }
     }
 
     override suspend fun setArrows(on: Boolean) {

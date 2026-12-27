@@ -19,7 +19,7 @@ private const val CALLS_GAP = 3.0 // and from one call to the next
 private const val CONE = 0.5 // m to the side for each metre: so far off the line is still straight ahead, or back
 
 // home: the place in the team of the one who the player is now. passing: a pass of theirs is on its way, and its receiver waits for it.
-internal class Control(var home: Vec) {
+internal class Control(var home: Place) {
     var passing = false
     private var since = 0.0 // seconds since the last change
     private var quiet = CALLS_AFTER // seconds before a teammate may call

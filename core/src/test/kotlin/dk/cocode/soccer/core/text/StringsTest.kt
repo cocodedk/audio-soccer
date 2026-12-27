@@ -31,6 +31,7 @@ class StringsTest {
                     BallSound::class.java -> BallSound.WOOD
                     Strength::class.java -> Strength.HARD
                     Body::class.java -> Body.MATE
+                    List::class.java -> listOf(4, 3, 3)
                     else -> 2
                 }
             }
@@ -182,6 +183,10 @@ class StringsTest {
     fun theOpponentItemSaysHowStrongHeIs() {
         val (en, fa) = listOf(Lang.EN, Lang.FA).map(::uiStrings)
         assertEquals(listOf("easy", "medium", "hard").map { "Opponents: $it" }, Strength.entries.map(en::opponent))
+        assertEquals("سیستم، از دفاع به حمله: ۴ ۳ ۳", fa.system(listOf(4, 3, 3)))
+        assertEquals("بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس", fa.stayBack(0))
+        assertEquals("بازیکنانی که در یک‌سوم حمله می‌مانند: ۲", fa.stayForward(2))
+        assertEquals(listOf("none", "3").map { "Players who stay in the attacking third: $it" }, listOf(0, 3).map(en::stayForward))
         assertEquals(listOf("آسان", "متوسط", "سخت").map { "حریف‌ها: $it" }, Strength.entries.map(fa::opponent))
     }
 }

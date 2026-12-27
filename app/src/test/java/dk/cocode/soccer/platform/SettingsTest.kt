@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.TEAM_SIZES
+import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.text.Lang
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -85,6 +87,10 @@ class SettingsTest {
         assertEquals(11, settings.teamSize.first())
         settings.setTeamSize(4)
         assertEquals("no such size", 5, settings.teamSize.first())
+        assertEquals(TEAM_SIZES.associateWith(Team::of), settings.teams.first())
+        val team = Team(listOf(3, 5, 2), back = 1)
+        settings.setTeam(team)
+        assertEquals(listOf(team, Team.of(5)), listOf(11, 5).map(settings.teams.first()::get))
         assertEquals(false, settings.arrows.first())
         settings.setArrows(true)
         assertEquals(true, settings.arrows.first())
