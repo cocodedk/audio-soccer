@@ -31,6 +31,25 @@ class StrikeTest {
         assertTrue(out.has<Event.EndWall>() && !out.has<Event.Goal>())
     }
 
+    // At a corner (the tester, #224): a short press to the teammate, a long one at the goal, with an arrow at that side of it.
+    @Test
+    fun aLongPressAtACornerIsAShotAtTheGoalAndAShortOneAPass() {
+        val inside = GOAL_WIDTH / 2 - AIM_INSIDE_POST
+        val teammate = Vec(53.0, 15.0)
+        fun reaches(ms: Long, side: Double, dir: Vec, x: Double): Double {
+            val w = ballWorld(Vec(51.0, side), hasBall = true, player = Vec(50.5, side)).also { it.cross = teammate }
+            step(w, DT, dir, held(ms))
+            assertTrue(w.shot)
+            return w.ball.y + w.ballVel.y / w.ballVel.x * (x - w.ball.x)
+        }
+        for (side in listOf(2.0, PITCH_W - 2.0)) {
+            for (aside in listOf(-1.0, 0.0, 1.0)) {
+                assertEquals(GOAL.y + aside * inside, reaches(600, side, Vec(0.0, aside), PITCH_L), 0.05, "$side $aside")
+                assertEquals(teammate.y, reaches(200, side, Vec(0.0, aside), teammate.x), 0.05, "$side $aside")
+            }
+        }
+    }
+
     @Test
     fun aWeakShotFromTheMiddleStopsInFrontOfTheGoalAndAStrongOneReachesIt() {
         fun end(ms: Long): World = ballWorld(Vec(30.0, 15.0), hasBall = true, player = Vec(29.5, 15.0)).also { w ->

@@ -15,7 +15,7 @@ private const val PAUSE_FINGERS = 3
 // (TURN_COS or more away from the run) moves where it landed to where the finger turned, so the new way runs once the
 // finger has gone DEAD_DP that way (#76: a turn to the side took 80 dp, a turn back 72 dp with a stop on the way). Other
 // fingers can tap meanwhile: a finger joins the tap of the fingers that landed within CHORD_MS before it, and the tap is reported once all of them are up, so two fingers together are one
-// WHERE, never two KICKs. The steering finger never counts as a tap.
+// WHERE, never two KICKs. Three that were down at the same moment are a PAUSE. The steering finger never counts as a tap.
 //
 // Each call returns at most one input. A tap whose last finger timed out is returned by the next on() or tick() (call
 // tick every frame), and if two taps complete at once the second is returned by the call after, so none is lost.
@@ -23,7 +23,14 @@ private const val PAUSE_FINGERS = 3
 class PlayGestures {
     private class Chord(val t0: Long) {
         var waiting = 0
+            set(n) {
+                field = n
+                most = maxOf(most, n)
+            }
         var taps = 0
+        private var most = 0 // fingers down at the same moment: quick presses of two thumbs are three taps, and no pause (#223)
+
+        val isPause get() = waiting + taps >= PAUSE_FINGERS && most >= PAUSE_FINGERS
     }
 
     private class Finger(val id: Int, var x0: Float, var y0: Float, val t0: Long, var chord: Chord?) {
@@ -40,7 +47,7 @@ class PlayGestures {
     private var lastChord: Chord? = null
 
     // Three or more fingers are tapping together now, or have just done so: that is a pause, and nothing else.
-    val pausing: Boolean get() = lastChord?.let { it.waiting + it.taps >= PAUSE_FINGERS } == true
+    val pausing: Boolean get() = lastChord?.isPause == true
 
     // The steering direction now, or Vec.ZERO: no steering finger, or it stands inside the dead zone.
     val dir: Vec
@@ -145,8 +152,8 @@ class PlayGestures {
         if (tapped) c.taps += 1
         if (c.waiting > 0 || c.taps == 0) return null
         return when {
-            c.taps >= PAUSE_FINGERS -> PlayInput.PAUSE
-            c.taps == 2 -> PlayInput.WHERE
+            c.isPause -> PlayInput.PAUSE
+            c.taps >= 2 -> PlayInput.WHERE
             else -> PlayInput.KICK
         }
     }

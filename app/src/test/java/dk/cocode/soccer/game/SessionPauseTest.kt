@@ -47,6 +47,26 @@ class SessionPauseTest {
         assertEquals(Screen.Paused(FULL_LEVEL), r.screen)
     }
 
+    // Two thumbs on the buttons, as in the tester's round (#223).
+    @Test
+    fun quickPressesOfTwoButtonsDoNotPause() {
+        val r = rig()
+        val kicks = r.kicks()
+        r.touch(Phase.DOWN, 1, 200f, 120f)
+        r.now += 17
+        r.touch(Phase.DOWN, 2, 200f, 440f)
+        r.now += 33
+        r.touch(Phase.UP, 2, 200f, 440f)
+        r.now += 100
+        r.touch(Phase.DOWN, 3, 200f, 440f)
+        r.now += 33
+        r.touch(Phase.UP, 1, 200f, 120f)
+        r.touch(Phase.UP, 3, 200f, 440f)
+        r.frames(0.4)
+        assertEquals(Screen.Play(FULL_LEVEL), r.screen)
+        assertEquals(kicks + 1, r.kicks()) // the ball was gone for the second
+    }
+
     // A fourth finger that stays down: the three are a pause once it is no tap any more.
     @Test
     fun aFourthFingerHeldOnAButtonDoesNotStopThePause() {

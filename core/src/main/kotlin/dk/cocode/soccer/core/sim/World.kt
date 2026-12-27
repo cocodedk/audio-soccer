@@ -31,7 +31,7 @@ class World(
     internal var control: Control? = null // who the player is, in the full match (#152)
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
-    var cross: Vec? = null // a corner of the player's: where their kick goes, until they run with the ball or lose it
+    var cross: Vec? = null // a corner of the player's: where their pass goes, until they run with the ball or lose it
     var offPost = false // the ball came back off a post, and is still fast
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     internal var lastKick = Double.NEGATIVE_INFINITY // when the player last kicked, on the clock t
@@ -139,6 +139,9 @@ fun kickDir(b: Vec, dir: Vec): Vec {
     return Vec(dx / len, dy / len)
 }
 
+// From the player's corner a shot goes at the middle of the goal, with Left or Right held at that side of it (the tester, #224).
+private fun cornerShot(b: Vec, dir: Vec): Vec = toward(b, Vec(PITCH_L, GOAL.y + sign(dir.y) * (GOAL_WIDTH / 2 - AIM_INSIDE_POST)))
+
 // In the matches with an opponent a ball too fast to take can be kicked as it passes within reach (the tester, #185), but not the
 // one the player just kicked.
 private fun World.passesBy() = goesOut && flying && rest == 0.0 && dist(player, ball) < reach && t - lastKick > KICK_GAP
@@ -148,8 +151,9 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
         events.add(Event.NoKick)
         return false
     }
-    val to = w.cross ?: w.control?.takeIf { strike.passes }?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED))
-    w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir), strike.speed).turned(strike.aside, 1.0)
+    val to = if (strike.passes) w.cross ?: w.control?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED)) else null
+    val way = if (w.cross == null) kickDir(w.ball, dir) else cornerShot(w.ball, dir).turned(w.cornerMiss(), 1.0)
+    w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(way, strike.speed).turned(strike.aside, 1.0)
     w.shot = to == null || w.cross != null
     w.lastOurs = true
     w.lastKick = w.t

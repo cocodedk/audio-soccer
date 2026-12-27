@@ -115,6 +115,18 @@ class PlayGesturesTest {
         assertEquals(listOf(PAUSE, PAUSE), r.got)
     }
 
+    // From the tester's round (#223): two thumbs, three quick presses, never more than two of them down.
+    @Test
+    fun threeQuickPressesThatAreNeverDownAtOnceAreNoPause() {
+        r.down(651, 173, 664, 0)
+        r.down(652, 198, 574, 17)
+        r.up(652, 198, 574, 50)
+        r.down(653, 205, 570, 150)
+        r.up(651, 173, 664, 183)
+        r.up(653, 205, 570, 299)
+        assertEquals(listOf(WHERE), r.got)
+    }
+
     @Test
     fun aTwoFingerTapWhileAThirdFingerSteersIsWhereAndTheSteeringGoesOn() {
         r.down(1, 200, 500, 0)
