@@ -26,7 +26,7 @@ internal object FaGame : GameStrings {
     override fun whereKeeper(pos: String) = digits("دروازه‌بان $pos.")
     override fun whereRound(round: Int, total: Int, text: String) = digits("دور $round از $total. $text")
     override fun guideHead(m: String) = digits("دروازه، $m")
-    override fun guideFar(head: String) = digits("$head، برای شوت زدن خیلی دور است")
+    override fun guideFar(head: String) = digits("$head، برای شوت زدن دور است")
     override fun guideAhead(head: String) = digits("$head، درست جلو")
     override fun guideSlightly(head: String, side: String) = digits("$head، کمی به $side")
     override fun guideMove(head: String, m: String, side: String) = digits("$head، $m به $side بروید")

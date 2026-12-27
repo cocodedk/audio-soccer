@@ -76,7 +76,7 @@ class DribbleTest {
             val w = createWorld(Vec(5.0, 10.0), Vec(5.5, 10.0), hasBall = true)
             run(w, secs, arrows("Up"))
             run(w, 1.0)
-            assertTrue(step(w, DT, Vec.ZERO, true).has<Event.Kick>() && w.ballVel.x > 13, "after $secs s")
+            assertTrue(step(w, DT, Vec.ZERO, Strike()).has<Event.Kick>() && w.ballVel.x > 13, "after $secs s")
         }
     }
 

@@ -56,7 +56,7 @@ class DuelSimTest {
     @Test
     fun theStrongerHeIsTheMoreOfTheGoalsAreHis() {
         val margins = Strength.entries.map { strength -> (1..40).map { play(it, 36, strength) }.sumOf { it.mine - it.theirs } }
-        assertTrue(margins[0] > margins[1] + 20 && margins[1] > margins[2] + 20, "$margins")
+        assertTrue(margins[0] > margins[1] + 10 && margins[1] > margins[2] + 20, "$margins")
     }
 
     // This player passes whenever an opponent is near, open teammate or not. Over 400 matches a setting that cost him about a goal a

@@ -17,6 +17,7 @@ import dk.cocode.soccer.core.sim.crossingY
 import dk.cocode.soccer.core.sim.has
 import dk.cocode.soccer.core.sim.rollDistance
 import dk.cocode.soccer.core.sim.run
+import dk.cocode.soccer.core.sim.Strike
 import dk.cocode.soccer.core.sim.step
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -29,7 +30,7 @@ class DescribeTest {
 
     private fun kickFrom(x: Double, y: Double): Boolean {
         val w = createWorld(Vec(x - 0.5, y), Vec(x, y), hasBall = true)
-        step(w, DT, kick = true)
+        step(w, DT, kick = Strike())
         return run(w, 6.0).has<Event.Goal>()
     }
 
@@ -44,8 +45,8 @@ class DescribeTest {
 
     @Test
     fun guideTooFarToShootBeyondTheShotRange() {
-        assertEquals("Goal, 50 metres, too far to shoot", guideText(Vec(10.0, 15.0), en))
-        assertTrue(guideText(Vec(PITCH_L - SHOT_RANGE - 0.1, GOAL.y), en).endsWith("too far to shoot"))
+        assertEquals("Goal, 50 metres, far out for a shot", guideText(Vec(10.0, 15.0), en))
+        assertTrue(guideText(Vec(PITCH_L - SHOT_RANGE - 0.1, GOAL.y), en).endsWith("far out for a shot"))
         assertTrue(guideText(Vec(PITCH_L - SHOT_RANGE + 0.1, GOAL.y), en).endsWith("straight ahead"))
     }
 
@@ -97,7 +98,7 @@ class DescribeTest {
         val said = Regex("Goal, [^.]*").find(whereText(w, en))!!.value
         fun kickWith(vararg keys: String): Boolean {
             val k = dribbled(y0, key, secs)
-            step(k, DT, arrows(*keys), true)
+            step(k, DT, arrows(*keys), Strike())
             return run(k, 4.0).has<Event.Goal>()
         }
         val msg = "$key ${secs}s, ball y ${w.ball.y}: $said"
@@ -127,6 +128,6 @@ class DescribeTest {
         )
         val mine = createWorld(Vec(54.0, 15.0), Vec(54.5, 15.0), hasBall = true)
         assertEquals("Attacking third, centre. Ball at your feet. Goal, 6 metres, straight ahead.", whereText(mine, en))
-        assertEquals("Defending third, by the right board. Ball 9 o'clock, 5 metres. Goal, 61 metres, too far to shoot.", whereText(createWorld(Vec(0.5, 29.0), Vec(0.5, 24.0)), en))
+        assertEquals("Defending third, by the right board. Ball 9 o'clock, 5 metres. Goal, 61 metres, far out for a shot.", whereText(createWorld(Vec(0.5, 29.0), Vec(0.5, 24.0)), en))
     }
 }

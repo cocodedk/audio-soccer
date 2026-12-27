@@ -121,7 +121,7 @@ small speaker:
   it holds within a band of up to 1.5 m, narrowing to 0.5 m close by, so the word does not flap while
   you run. For the goal, judged from the ball where a kick leaves, "ahead" means a straight kick
   lines up with the goal, at any distance, so it is always the word that stops a sideways run
-  (whether a kick reaches is Ask's answer, "too far to shoot"). The words are recorded clips that
+  (whether a kick reaches is Ask's answer, "far out for a shot"). The words are recorded clips that
   play at once and cut each other off, so a call is never late. A word never repeats back to back,
   and only "ahead" skips the 1.5 s gap between calls.
   In the app, while Sound is set to the phone's speaker, the words toward the ball lead more closely (#100, asked for by the
@@ -266,9 +266,14 @@ replaces the earlier rule that TalkBack always stays on.
   A stage of the speed drill keeps its best time the same way, and its result says how far from the player's goal the ball
   was stopped (the tester, #74): "Stage 2: stopped in 4.2 seconds, 12 metres from your goal."
 - **A shot button** (the tester, 2026-12-23, #135): a fifth button beside the arrow buttons, when the player turns it on. A finger that
-  lands on it kicks, also while another holds an arrow; one that slides onto it does not. A tap elsewhere then does not kick, while
+  lands on it kicks as it lifts, also while another holds an arrow; one that slides onto it does not. A tap elsewhere then does not kick, while
   taps with two and three fingers work as before. It first appears at the clear place nearest to the middle, and is arranged and
   sized with the others.
+- **How long the shot button is held is how strong the shot is** (the tester, 2026-12-27, #214): from 10 m/s for a short press, which from
+  the middle of the pitch stops in front of the goal for a teammate, to 22 m/s after 0.6 seconds, which rolls from one goal to the other. A tap
+  without the button stays at 14 m/s. The button's note rises an octave on the way. Held longer the note trembles and the shot goes off its line, up to 15° to
+  either side after 0.6 seconds more, so it often goes out. In the full match a press of up to a quarter of a second with an arrow is a
+  pass, as hard as it needs to be; held longer it is a shot. A corner stays a cross.
 - **Arrow button sizes, and one finger on two** (the tester, 2026-12-23, #106): the buttons are 96 dp, or 64 dp when the player
   chooses small. A finger within 20 dp of a second button holds that one too, unless it runs the opposite way, so where up and
   left are side by side one finger runs diagonally. When two fingers hold opposite buttons, the one pressed
@@ -320,7 +325,7 @@ replaces the earlier rule that TalkBack always stays on.
   many from the front to the attacking third, wherever the ball is. The choice is kept for each size until the next one, and one made in a
   pause counts at once. At a throw-in, a corner and a goal kick both teams stand in their places,
   so the player's defenders are in front of their goal at a corner. The player is then the one at the ball, at the opponents' ball the
-  one nearest to where the opponent will run, and at a goal kick the one nearest to the middle, where it goes.
+  one nearest to where the opponent will run, and at a goal kick of theirs the one nearest to the middle, where it goes.
 - **Placing the players with a finger** (the tester, 2026-12-27, #199): "Place your players with your finger", on the screen of the team, opens
   the pitch as large as the screen, the player's goal at the bottom. A finger names the player nearest to it, and says how many metres from
   the goal line and from the nearer side they stand; a drag takes that player along, and lifting the finger says where they stand now. One let
@@ -354,13 +359,13 @@ replaces the earlier rule that TalkBack always stays on.
   4 m to the side passed each other, whoever passed; in simulated matches that is about 15 times in five minutes.
 - **Throw-ins, corners and goal kicks** (the tester, 2026-12-22, #138), in the two matches with an opponent; everywhere else the boards
   bounce the ball back. The side that did not touch it last has the ball next. The game says what it is, whose and on which side,
-  one of that side has the ball there (at a goal kick their keeper), nobody else is within 6 m, and nothing moves before the player does. Until then, as at a
+  one of that side has the ball there (at a goal kick of the opponents' their keeper), nobody else is within 6 m, and nothing moves before the player does. Until then, as at a
   kick-off, no call and no ticking ball is heard, and the game says the score and the time left (the tester, 2026-12-25, #149). For
   a corner the player shoots from it then also says the way to the goal, so they are ready for that side (the tester, 2026-12-25, #165). For
   a corner of the opponent's it says how to get into the way of the shot: how far back or forward, and left or right, to
   the opponent's run from the ball to where he shoots (#173). About one save in
-  three goes behind the goal: without that there would be no corners. A goal kick is the keeper's: he has the ball for 1.5 seconds and
-  kicks it to the middle. So he does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
+  three goes behind the goal: without that there would be no corners. A goal kick of the opponents' is their keeper's: he has the ball for 1.5 seconds and
+  kicks it to the middle. The player takes their own, 6 m from the goal line, and can try a strong shot there (the tester, 2026-12-27, #215). So he does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
   16 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in
   front of the goal, unless the player runs with the ball first. Simulated matches have three to seven stops.
 - **A bit of chance** (the tester, 2026-12-25, #150), in the matches with an opponent and the same for both sides. A shot that passes

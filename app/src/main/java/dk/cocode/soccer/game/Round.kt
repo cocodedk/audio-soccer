@@ -20,6 +20,7 @@ import dk.cocode.soccer.core.game.Sides
 import dk.cocode.soccer.core.game.RoundLog
 import dk.cocode.soccer.core.input.PlayGestures
 import dk.cocode.soccer.core.input.PlayInput
+import dk.cocode.soccer.core.input.ShotHold
 import dk.cocode.soccer.core.input.near
 import dk.cocode.soccer.core.input.Touch
 import dk.cocode.soccer.core.input.Phase as TouchPhase
@@ -29,6 +30,7 @@ import dk.cocode.soccer.core.sim.Mate
 import dk.cocode.soccer.core.sim.Rival
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.name
+import dk.cocode.soccer.core.sim.strikeOf
 import dk.cocode.soccer.platform.Haptics
 import java.util.Locale
 import kotlin.random.Random
@@ -46,7 +48,7 @@ internal class Round(
     val level: Int,
     records: Records, // the player's, as the level starts
     sides: () -> Sides, // in the matches with an opponent
-    rand: Random,
+    private val rand: Random,
     private val talk: Talk,
     private val nowMs: () -> Long,
     private val sink: SoundSink,
@@ -64,6 +66,7 @@ internal class Round(
     private val lineUp = LineUp()
     private val gestures = PlayGestures()
     private val pad = ArrowPad(nowMs, arrows)
+    private val shot = ShotHold()
     private var sounding = emptySet<Arrow>() // the buttons whose sounds are on (#80)
     private var dir = Vec.ZERO
     private var world: World? = null
@@ -79,18 +82,19 @@ internal class Round(
     }
 
     // A finger's event, in dp, on the clock of nowMs. A finger on an arrow button steers with it, any other is the gestures',
-    // which tap, and steer only while the buttons are off (the tester, #80). A finger that lands on the shot button kicks; one that
-    // slides onto it does not (#135), and so with the defend button (#201). A run begun cuts off the guidance (#55).
+    // which tap, and steer only while the buttons are off (the tester, #80). A finger that landed on the shot button kicks
+    // as it lifts (#214); one that slides onto it does not (#135), nor onto the defend button (#201). A run begun cuts off the guidance (#55).
     fun touch(phase: TouchPhase, t: Touch) {
         if (game.phase == Phase.PLAY) logs.last().touch(game.time, phase, t, nowMs())
         if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::tapped)
-        if (phase == TouchPhase.DOWN) pressed(arrows().near(t.x, t.y))
+        shot.on(phase, t)?.let { game.action(Action.KICK, strikeOf(it, rand)) }
+        if (phase == TouchPhase.DOWN) pressed(arrows().near(t.x, t.y), t)
         followFingers()
         if (dir != Vec.ZERO) cutGuide()
     }
 
-    private fun pressed(on: Set<Arrow>) {
-        if (Arrow.SHOT in on) play(PlayInput.KICK)
+    private fun pressed(on: Set<Arrow>, t: Touch) {
+        if (Arrow.SHOT in on && !cutGuide()) shot.land(t)
         if (Arrow.DEFEND in on) game.action(Action.DEFEND)
     }
 
@@ -126,6 +130,7 @@ internal class Round(
     fun reset() {
         gestures.reset()
         pad.reset()
+        shot.reset()
         sink.hold(emptySet())
         sounding = emptySet()
         dir = Vec.ZERO

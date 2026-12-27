@@ -79,9 +79,9 @@ private fun List<Vec>.nearest(p: Vec, n: Int) = if (size <= n) this else sortedB
 
 // What the goal part of W says, judged by the kick itself: "straight ahead" only when a straight kick would score
 // (with aim help), "slightly left/right" only when the 15 degree kick toward the goal would, otherwise the side and
-// how many metres to move. Beyond SHOT_RANGE: too far to shoot.
+// how many metres to move. Beyond SHOT_RANGE: far out, only a strong shot (#214) reaches.
 //   "Goal, 9 metres, straight ahead" / "Goal, 23 metres, slightly right" /
-//   "Goal, 10 metres, move 6 metres right" / "Goal, 30 metres, too far to shoot"
+//   "Goal, 10 metres, move 6 metres right" / "Goal, 30 metres, far out for a shot"
 // p is where the player stands (the distance they hear); from is where a kick would leave (the ball).
 fun guideText(p: Vec, s: GameStrings, from: Vec = p): String {
     val head = s.guideHead(metresText(dist(p, GOAL), s))

@@ -24,7 +24,7 @@ internal object EnGame : GameStrings {
     override fun whereKeeper(pos: String) = "Keeper $pos."
     override fun whereRound(round: Int, total: Int, text: String) = "Round $round of $total. $text"
     override fun guideHead(m: String) = "Goal, $m"
-    override fun guideFar(head: String) = "$head, too far to shoot"
+    override fun guideFar(head: String) = "$head, far out for a shot"
     override fun guideAhead(head: String) = "$head, straight ahead"
     override fun guideSlightly(head: String, side: String) = "$head, slightly $side"
     override fun guideMove(head: String, m: String, side: String) = "$head, move $m $side"

@@ -36,13 +36,13 @@ class DescribeFaTest {
 
     @Test
     fun persianGuideFarStraightAheadSlightlyAndMetresToMove() {
-        assertEquals("دروازه، ۵۰ متر، برای شوت زدن خیلی دور است", guideText(Vec(10.0, 15.0), fa))
+        assertEquals("دروازه، ۵۰ متر، برای شوت زدن دور است", guideText(Vec(10.0, 15.0), fa))
         assertEquals("دروازه، ۹ متر، درست جلو", guideText(Vec(51.0, 15.0), fa))
         assertEquals("دروازه، ۱۱ متر، کمی به راست", guideText(Vec(50.0, 9.5), fa))
         assertEquals("دروازه، ۱۱ متر، کمی به چپ", guideText(Vec(50.0, 20.5), fa))
         assertEquals("دروازه، ۱۰ متر، ۵ متر به راست بروید", guideText(Vec(54.0, 7.0), fa))
         assertEquals("دروازه، ۱۰ متر، ۵ متر به چپ بروید", guideText(Vec(54.0, 23.0), fa))
-        assertTrue(guideText(Vec(60 - SHOT_RANGE - 0.1, 15.0), fa).endsWith("خیلی دور است"))
+        assertTrue(guideText(Vec(60 - SHOT_RANGE - 0.1, 15.0), fa).endsWith("دور است"))
     }
 
     @Test

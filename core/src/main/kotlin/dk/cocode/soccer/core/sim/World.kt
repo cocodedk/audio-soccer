@@ -143,13 +143,13 @@ fun kickDir(b: Vec, dir: Vec): Vec {
 // one the player just kicked.
 private fun World.passesBy() = goesOut && flying && rest == 0.0 && dist(player, ball) < reach && t - lastKick > KICK_GAP
 
-fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
+fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike()): Boolean {
     if (!w.hasBall && !w.passesBy()) {
         events.add(Event.NoKick)
         return false
     }
-    val to = w.cross ?: w.control?.receiver(w, dir)
-    w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir))
+    val to = w.cross ?: w.control?.takeIf { strike.passes }?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED))
+    w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(kickDir(w.ball, dir), strike.speed).turned(strike.aside, 1.0)
     w.shot = to == null || w.cross != null
     w.lastOurs = true
     w.lastKick = w.t
@@ -160,8 +160,8 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>): Boolean {
 }
 
 // One simulation step: `dir` is the unit direction the player runs in (none when standing), `kick`
-// whether Space is pressed. Returns the events that happened, in order.
-fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List<Event> {
+// how they kick, null when they do not. Returns the events that happened, in order.
+fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Strike? = null): List<Event> {
     val events = mutableListOf<Event>()
     if (w.scored) return events
     w.t += dt
@@ -170,7 +170,7 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Boolean = false): List
     if (!w.hasBall) w.cross = null
     if (w.oursHaveBall) w.lastOurs = true else if (w.rivalsHaveBall) w.lastOurs = false
     movePlayer(w, dir, dt, events)
-    if (kick) kick(w, dir, events)
+    if (kick != null) kick(w, dir, events, kick)
     updatePossession(w, dir, events)
     w.control?.update(w, dt, events)
     w.mates.forEach { it.move(w, dt, events) }

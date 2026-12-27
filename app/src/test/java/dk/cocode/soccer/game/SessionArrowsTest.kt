@@ -144,8 +144,11 @@ class SessionArrowsTest {
         r.touch(Phase.MOVE, 2, 200f, 120f)
         r.touch(Phase.DOWN, 3, 200f, 440f)
         r.frames(0.1)
-        assertEquals(1, kicks())
+        assertEquals(0, kicks()) // it gets stronger until the finger lifts (#214)
         assertEquals(setOf(Arrow.UP, Arrow.SHOT), r.sink.holds.last())
+        r.touch(Phase.UP, 3, 200f, 440f)
+        r.frames(0.1)
+        assertEquals(1, kicks())
     }
 
     // The defend button is around (200, 744): a tap on it speaks, and one that slides onto it does nothing (#201).

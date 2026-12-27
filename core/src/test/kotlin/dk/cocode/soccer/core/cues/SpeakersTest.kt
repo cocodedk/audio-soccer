@@ -94,7 +94,7 @@ class SpeakersTest {
                 val text = guideText(player, en, ball)
                 val word = sideWord(player, ball, true)
                 if (PITCH_L - x <= SHOT_RANGE) assertEquals("straight ahead" in text, word == SideWord.AHEAD, "$x,$y $text")
-                else assertTrue("too far to shoot" in text, "beyond range W says so, whatever the word")
+                else assertTrue("far out for a shot" in text, "beyond range W says so, whatever the word")
                 assertTrue(word != SideWord.BEHIND, "the goal is never behind, and always has a word")
                 if (word == SideWord.LEFT) assertTrue(y > GOAL.y)
                 if (word == SideWord.RIGHT) assertTrue(y < GOAL.y)
