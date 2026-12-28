@@ -380,8 +380,8 @@ replaces the earlier rule that TalkBack always stays on.
   16 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in
   front of the goal. A throw-in is thrown by hand, with a soft sound instead of a kick's (the tester, 2026-12-27, #230): with a
   teammate, a short press throws to the nearest one and a longer press to the furthest within 30 m, on the side of the arrow held, one with
-  room first. At both, the arrows only aim until the ball has left, so it does not matter whether the arrow or the shot button is
-  pressed first. The opponents throw to one of theirs too, as soon as play goes on. When the player's own keeper pushed a ball behind the goal, the corner line begins with that (#229). Simulated matches have three to seven stops.
+  room first. At both, the arrows only aim and only the kick starts play again, so it does not matter whether the arrow or the shot
+  button is pressed first. The opponents throw to one of theirs too, as soon as play goes on. When the player's own keeper pushed a ball behind the goal, the corner line begins with that (#229). Simulated matches have three to seven stops.
 - **A bit of chance** (the tester, 2026-12-25, #150), in the matches with an opponent and the same for both sides. A shot that passes
   within 0.8 m of a player of the other side hits him three times in ten: half of those come back, the others are turned a little
   and fly on. One shot in twenty that a keeper could save slips off his hands, into the goal or onto a post. A shot on the post goes in once in ten,

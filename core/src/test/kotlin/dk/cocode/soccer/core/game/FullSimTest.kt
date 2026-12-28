@@ -49,6 +49,7 @@ class FullSimTest {
         fun kick(side: SideWord) = dirOf.getValue(side).also { h.game.action(Action.KICK) }
         val free = listOf(SideWord.LEFT, SideWord.RIGHT).firstOrNull { w.control?.receiver(w, dirOf.getValue(it)) != null }
         return when {
+            w.setPiece -> kick(SideWord.AHEAD)
             w.ball.x > 50 -> kick(SideWord.RIGHT) // across the keeper
             free != null && w.rivals.any { dist(it.pos, w.player) < 4 } -> kick(free)
             w.player.y < 12.2 -> dirOf.getValue(SideWord.RIGHT)
