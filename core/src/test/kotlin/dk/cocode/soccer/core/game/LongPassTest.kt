@@ -38,10 +38,10 @@ class LongPassTest {
     }
 
     @Test
-    fun withNobodyFarAheadItIsAShotAndAtACornerItGoesInFrontOfTheGoal() {
+    fun withNobodyFarAheadItIsAnOrdinaryKickAndAtACornerItGoesInFrontOfTheGoal() {
         val w = world(Vec(25.0, 15.0))
         step(w, DT, kick = LONG_PASS)
-        assertTrue(w.shot && w.ballVel.x > 21)
+        assertTrue(w.shot && dist(Vec.ZERO, w.ballVel) < KICK_SPEED)
         val corner = restart(world(), Event.Out(Restart.CORNER, true, PITCH_L, 0.0), seeded(2))
         val to = checkNotNull(corner.cross)
         step(corner, DT, kick = LONG_PASS)

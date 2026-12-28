@@ -52,6 +52,6 @@ internal fun passed(from: Vec, to: Vec): Vec =
 // Whom a long pass goes to: with Left or Right held somebody on that side, else anybody, of those far ahead the one with the most room; null
 // when nobody is far ahead.
 internal fun World.longTo(dir: Vec): Vec? {
-    val ahead = mates.map { it.pos }.filter { it.x > ball.x + LONG_FROM }
+    val ahead = mates.map { it.pos }.filter { it.x >= ball.x + LONG_FROM }
     return ahead.filter { isThere(it, Vec(0.0, dir.y)) }.ifEmpty { ahead }.maxByOrNull { room(it) }
 }

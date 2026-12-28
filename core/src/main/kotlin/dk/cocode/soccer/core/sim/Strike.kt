@@ -14,8 +14,8 @@ private const val WILD_ANGLE = PI * 15 / 180
 // long: it goes to one far up the pitch (#54).
 data class Strike(val speed: Double = KICK_SPEED, val aside: Double = 0.0, val passes: Boolean = true, val long: Boolean = false)
 
-// The long pass. With nobody far ahead it is the strongest shot.
-internal val LONG_PASS = Strike(speed = STRONGEST, passes = false, long = true)
+// The long pass. With nobody far ahead it is an ordinary kick: the strong shots are the shot button's.
+internal val LONG_PASS = Strike(passes = false, long = true)
 
 // The kick of the shot button, held for that long (the tester, #214): the longer the stronger, and too long, off its line.
 fun strikeOf(heldMs: Long, rand: Random): Strike {
