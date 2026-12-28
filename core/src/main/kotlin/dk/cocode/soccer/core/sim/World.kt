@@ -31,8 +31,8 @@ class World(
     internal var control: Control? = null // who the player is, in the full match (#152)
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
-    var cross: Vec? = null // a corner of the player's: where their pass goes, until they run with the ball or lose it
-    var throwIn = false // a throw-in of the player's, to a teammate: their kick is a throw, until they run with the ball or lose it (#230)
+    var cross: Vec? = null // a corner of the player's: where their pass goes, until they kick or lose it
+    var throwIn = false // a throw-in of the player's, to a teammate: their kick is a throw, until they throw or lose it (#230)
     var offPost = false // the ball came back off a post, and is still fast
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     internal var lastKick = Double.NEGATIVE_INFINITY // when the player last kicked, on the clock t
@@ -84,7 +84,6 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
     w.ball = b
     w.ballVel = Vec(dir.x * TAP_SPEED, dir.y * TAP_SPEED)
     w.lastTap = w.t
-    w.endSetPiece()
     w.lastTapDir = dir
     events.add(Event.Tap(b.x, b.y))
 }
@@ -180,9 +179,10 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Strike? = null): List<
     val ballAhead = w.ball.x >= w.player.x
     if (!w.hasBall) w.endSetPiece()
     if (w.oursHaveBall) w.lastOurs = true else if (w.rivalsHaveBall) w.lastOurs = false
-    movePlayer(w, dir, dt, events)
+    val run = if (w.throwIn || w.cross != null) Vec.ZERO else dir // there the arrows only aim: he throws or kicks it from the spot (#230)
+    movePlayer(w, run, dt, events)
     if (kick != null) kick(w, dir, events, kick)
-    updatePossession(w, dir, events)
+    updatePossession(w, run, events)
     w.control?.update(w, dt, events)
     w.mates.forEach { it.move(w, dt, events) }
     w.rivals.forEach { it.move(w, dt, events) }

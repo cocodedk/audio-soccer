@@ -7,7 +7,7 @@ import kotlin.math.sign
 private const val FURTHEST = 30.0 // m
 private const val ITS_WAY = 2.0 // m further up or back than the ball is that way
 
-// The player ran with the ball, or lost it: their corner or throw-in is over.
+// The player kicked the ball, or lost it: their corner or throw-in is over.
 internal fun World.endSetPiece() {
     cross = null
     throwIn = false
