@@ -117,6 +117,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | scattered, in FaUi.kt, new #199 | They stand in new places now | حالا در جاهای تازه‌ای ایستاده‌اند |
 | stayBack(n), in FaUi.kt, new #200 | Players who stay in the defending third: none; 2 | بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس؛ ۲ |
 | stayForward(n), in FaUi.kt, new #200 | Players who stay in the attacking third: none; 2 | بازیکنانی که در یک‌سوم حمله می‌مانند: هیچ‌کس؛ ۲ |
+| tackles(how), in FaUi.kt, new #239 | Tackles, yours and your opponents': gentle; medium; very strong | تکل‌های شما و حریف‌ها: ملایم؛ متوسط؛ خیلی محکم |
 | defendButton(on), in FaUi.kt, new #201 | Defend button: on. In the full match, press it to call your whole team back to defend. Press it again to send them to their places. Hold it to start tackling by yourself, and press it again to stop. While you have the ball, press it for a long pass. / Defend button: off | دکمهٔ دفاع: روشن. در مسابقهٔ کامل آن را فشار دهید تا همهٔ تیم برای دفاع برگردد. برای فرستادن بازیکنان به جای خودشان، دوباره فشارش دهید. آن را نگه دارید تا خودکار تکل بزنید، و برای پایان دوباره فشارش دهید. وقتی توپ در اختیار شماست، فشارش دهید تا پاس بلند بدهید. / دکمهٔ دفاع: خاموش |
 | arrowName(DEFEND), in FaUi.kt, new #201 | the defend button | دکمهٔ دفاع |
 | buttonSound(PULSE), in FaUi.kt, new #201 | pulse | نت بریده‌بریده |

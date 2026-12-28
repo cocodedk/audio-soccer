@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.text
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.input.Arrow
 import kotlin.math.roundToInt
 
@@ -64,6 +65,7 @@ interface UiStrings {
     val scattered: String
     fun stayBack(n: Int): String // how many keep to the defending third
     fun stayForward(n: Int): String // and to the attacking third
+    fun tackles(how: Tackles): String
     val resume: String
     val paused: String // said when the pause menu opens
     val giveUp: String

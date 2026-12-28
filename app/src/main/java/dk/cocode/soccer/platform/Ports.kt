@@ -3,6 +3,7 @@ package dk.cocode.soccer.platform
 import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.cues.Buzz
@@ -73,6 +74,7 @@ interface Prefs {
     val speechVolume: Flow<Float> // a share of full volume, full if none was chosen
     val headphones: Flow<Boolean> // the Sound setting: false (the phone's speaker) if none was chosen
     val strength: Flow<Strength> // the opponents', in the matches: medium if none was chosen
+    val tackles: Flow<Tackles> // the full match's: medium if none was chosen
     val teamSize: Flow<Int> // how many are on each side in the full match: TEAM_SIZE if none was chosen
     val teams: Flow<Map<Int, Team>> // how the player's team stands there, for each size: the first system if none was chosen
     val ballSound: Flow<BallSound> // a rolling ball's: the rattle if none was chosen
@@ -86,6 +88,7 @@ interface Prefs {
     suspend fun setSpeechVolume(volume: Float)
     suspend fun setHeadphones(on: Boolean)
     suspend fun setStrength(strength: Strength)
+    suspend fun setTackles(tackles: Tackles)
     suspend fun setTeamSize(size: Int)
     suspend fun setTeam(team: Team)
     suspend fun setBallSound(sound: BallSound)

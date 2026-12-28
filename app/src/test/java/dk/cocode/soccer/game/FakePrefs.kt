@@ -5,6 +5,7 @@ import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.TEAM_SIZE
 import dk.cocode.soccer.core.sim.TEAM_SIZES
 import dk.cocode.soccer.core.sim.Team
@@ -42,6 +43,16 @@ class FakePrefs(
     override val strength: Flow<Strength> = strengths
 
     fun strengthNow() = strengths.value
+
+    private val howStrong = MutableStateFlow(Tackles.MEDIUM)
+    override val tackles: Flow<Tackles> = howStrong
+
+    fun tacklesNow() = howStrong.value
+
+    override suspend fun setTackles(tackles: Tackles) {
+        if (failWrites) throw IOException("disk full")
+        howStrong.value = tackles
+    }
 
     private val sizes = MutableStateFlow(teamSize)
     override val teamSize: Flow<Int> = sizes

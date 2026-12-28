@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.after
 import dk.cocode.soccer.core.game.Sides
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.TEAM_SIZE
 import dk.cocode.soccer.core.sim.TEAM_SIZES
 import dk.cocode.soccer.core.sim.Team
@@ -12,7 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 // How strong the player wants the opponents of the matches (#127), how many on each side in the full match (#152), and how their own team
-// stands there, kept for each size (#198). As VoiceChoices, from prefs and to them.
+// stands there, kept for each size (#198), and how strong the tackles are (#239). As VoiceChoices, from prefs and to them.
 internal class RivalChoice(
     private val prefs: Prefs,
     private val scope: CoroutineScope,
@@ -21,15 +22,18 @@ internal class RivalChoice(
 ) {
     var strength = Strength.MEDIUM
         private set
+    var tackles = Tackles.MEDIUM
+        private set
     var size = TEAM_SIZE
         private set
     private var teams = TEAM_SIZES.associateWith(Team::of)
     val team get() = teams.getValue(size)
-    val sides get() = Sides(strength, team)
+    val sides get() = Sides(strength, team, tackles)
 
     fun load() {
         scope.launch {
             strength = prefs.strength.first()
+            tackles = prefs.tackles.first()
             size = prefs.teamSize.first()
             teams = prefs.teams.first()
         }
@@ -39,6 +43,13 @@ internal class RivalChoice(
         val now = TEAM_SIZES.after(size)
         size = now
         scope.launch { save { prefs.setTeamSize(now) } }
+        changed(null)
+    }
+
+    fun nextTackles() {
+        val now = Tackles.entries.after(tackles)
+        tackles = now
+        scope.launch { save { prefs.setTackles(now) } }
         changed(null)
     }
 

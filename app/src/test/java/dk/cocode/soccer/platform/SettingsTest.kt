@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.TEAM_SIZES
 import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.text.Lang
@@ -82,6 +83,9 @@ class SettingsTest {
         assertEquals(Strength.MEDIUM, settings.strength.first())
         settings.setStrength(Strength.HARD)
         assertEquals(Strength.HARD, settings.strength.first())
+        assertEquals(Tackles.MEDIUM, settings.tackles.first())
+        settings.setTackles(Tackles.VERY_STRONG)
+        assertEquals(Tackles.VERY_STRONG, settings.tackles.first())
         assertEquals(5, settings.teamSize.first())
         settings.setTeamSize(11)
         assertEquals(11, settings.teamSize.first())

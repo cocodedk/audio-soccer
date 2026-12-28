@@ -5,6 +5,7 @@ import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.sim.Body
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -30,6 +31,7 @@ class StringsTest {
                     ArrowTone::class.java -> ArrowTone.HUM
                     BallSound::class.java -> BallSound.WOOD
                     Strength::class.java -> Strength.HARD
+                    Tackles::class.java -> Tackles.GENTLE
                     Body::class.java -> Body.MATE
                     List::class.java -> listOf(4, 3, 3)
                     else -> 2
@@ -191,5 +193,7 @@ class StringsTest {
         assertEquals("بازیکنانی که در یک‌سوم حمله می‌مانند: ۲", fa.stayForward(2))
         assertEquals(listOf("none", "3").map { "Players who stay in the attacking third: $it" }, listOf(0, 3).map(en::stayForward))
         assertEquals(listOf("آسان", "متوسط", "سخت").map { "حریف‌ها: $it" }, Strength.entries.map(fa::opponent))
+        assertEquals(listOf("gentle", "medium", "very strong").map { "Tackles, yours and your opponents': $it" }, Tackles.entries.map(en::tackles))
+        assertEquals(listOf("ملایم", "متوسط", "خیلی محکم").map { "تکل‌های شما و حریف‌ها: $it" }, Tackles.entries.map(fa::tackles))
     }
 }
