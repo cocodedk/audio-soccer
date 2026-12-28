@@ -66,11 +66,29 @@ class ThrowInTest {
     }
 
     @Test
-    fun whoRunsWithTheBallKicksItAfterwards() {
+    fun anArrowHeldBeforeTheThrowOnlyAims() {
         val w = throwIn()
-        run(w, 0.3, Vec(1.0, 0.0))
+        val from = w.player to w.ball
+        run(w, 0.3, Vec(-1.0, 0.0))
+        assertEquals(from, w.player to w.ball)
+        assertThrown(w.mates[2].pos, w, Vec(-1.0, 0.0), long)
+        run(w, 0.3, Vec(-1.0, 0.0))
+        assertTrue(w.player.x < from.first.x, "after the throw they run again")
+    }
+
+    @Test
+    fun theOnlyOneOnTheSideOfTheArrowGetsItHoweverFar() {
+        val w = throwIn().also { it.mates[1].pos = Vec(61.0, 20.0) }.also { it.mates[0].pos = Vec(31.0, 8.0) }
+        assertThrown(Vec(61.0, 20.0), w, Vec(1.0, 0.0), short)
+    }
+
+    @Test
+    fun whoLostTheBallThrowsNoMore() {
+        val w = throwIn()
+        w.hasBall = false
+        w.rest = 1.0
+        step(w, DT)
         assertFalse(w.throwIn)
-        assertFalse(step(w, DT, kick = short).ofType<Event.Kick>().single().thrown)
     }
 
     @Test
