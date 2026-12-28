@@ -27,15 +27,17 @@ internal fun HideNavigationBar(hide: Boolean) {
     DisposableEffect(view, hide) {
         val window = (view.context as Activity).window
         val bars = WindowCompat.getInsetsController(window, view)
+        var on = hide // a hide still waiting its turn when this ends must not take the bar from the next screen
         if (hide) {
             bars.systemBarsBehavior = if (buttonsCanGo(ViewCompat.getRootWindowInsets(view))) BEHAVIOR_DEFAULT else BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             bars.hide(navigationBars())
             ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
-                if (insets.isVisible(navigationBars())) decor.post { bars.hideAtOnce() } // after Android has begun to show it
+                if (insets.isVisible(navigationBars())) decor.post { if (on) bars.hideAtOnce() } // after Android has begun to show it
                 ViewCompat.onApplyWindowInsets(decor, insets)
             }
         }
         onDispose {
+            on = false
             ViewCompat.setOnApplyWindowInsetsListener(window.decorView, null)
             bars.show(navigationBars())
         }
