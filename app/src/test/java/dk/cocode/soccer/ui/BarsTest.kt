@@ -1,0 +1,70 @@
+package dk.cocode.soccer.ui
+
+import android.view.View
+import android.view.WindowInsetsAnimationController
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsAnimationControllerCompat
+import androidx.core.view.WindowInsetsCompat.Type.navigationBars
+import java.lang.reflect.Proxy
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+// HideNavigationBar hides the bar while asked, and brings it back after (#80); when, is PadChoices.hidesBar.
+@RunWith(RobolectricTestRunner::class)
+class BarsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private lateinit var view: View
+    private var hide by mutableStateOf(true)
+
+    private fun shown(): Boolean? {
+        compose.waitForIdle()
+        return ViewCompat.getRootWindowInsets(view)?.isVisible(navigationBars())
+    }
+
+    private fun open() = compose.setContent {
+        view = LocalView.current
+        HideNavigationBar(hide)
+    }
+
+    @Test
+    fun theNavigationBarIsHiddenWhileAskedAndBackAfter() {
+        open()
+        assertEquals(false, shown())
+        hide = false
+        assertEquals(true, shown())
+    }
+
+    // As a slide in from the edge does on a phone with navigation buttons (#249).
+    @Test
+    fun aBarThatComesBackWhileHiddenIsHiddenAgain() {
+        open()
+        assertEquals(false, shown())
+        compose.runOnUiThread { ViewCompat.getWindowInsetsController(view)?.show(navigationBars()) }
+        assertEquals(false, shown())
+    }
+
+    // Robolectric gives no window the control of its bars, so what is done with it is asked for here.
+    @Test
+    fun givenTheBarTheGameHidesItWithNoAnimation() {
+        val finished = mutableListOf<Boolean>()
+        val type = WindowInsetsAnimationController::class.java
+        val phones = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, args ->
+            if (method.name == "finish") finished += args[0] as Boolean
+            null
+        }
+        val given = WindowInsetsAnimationControllerCompat::class.java.getDeclaredConstructor(type).apply { isAccessible = true }.newInstance(phones)
+        HiddenAtOnce.onReady(given, navigationBars())
+        HiddenAtOnce.onFinished(given)
+        assertEquals(listOf(false), finished) // shown: no
+    }
+}

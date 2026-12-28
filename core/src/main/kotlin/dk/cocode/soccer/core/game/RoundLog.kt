@@ -13,7 +13,7 @@ private const val LOG_MOST = 100_000 // of a longer round the start is dropped
 private const val PLACES_EVERY = 0.5 // seconds between two lines that say where everyone is
 
 // What happened in one round, a line for each thing, beginning with the round clock in seconds: fingers landing and lifting
-// (their id and place in dp, the phone's time of the touch in ms, and how many ms later the game got it, #197), each change of the run, the world's events, and where the player, the ball and the keeper are.
+// (their id and place in dp, the phone's time of the touch in ms, and how many ms later the game got it, #197), each change of the run, the world's events, each pause, and where the player, the ball and the keeper are.
 // Its first line is what the phone has on as the round begins, which may hold the touches back (#197).
 // It is kept in memory only, for a player who chooses to send us the round (#79), and is gone with the round's summary.
 class RoundLog(private val phone: String) {
@@ -40,6 +40,9 @@ class RoundLog(private val phone: String) {
             w.mates.joinToString("") { " teammate ${place(it.pos)}" } +
             w.rivals.joinToString("") { " opponent ${place(it.pos)}" })
     }
+
+    // The round was paused, and by what: a player who never meant to can send us that (#249).
+    fun paused(time: Double, by: String) = add(time, "paused by $by")
 
     private fun add(time: Double, what: String) {
         lines += "${tenth(time)} $what"

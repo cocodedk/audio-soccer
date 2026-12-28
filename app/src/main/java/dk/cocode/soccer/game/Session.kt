@@ -131,7 +131,7 @@ class Session(
     fun back(): Boolean = when (val screen = stage.current) {
         Screen.Home -> !reader.on.value
         Screen.NoEngine -> false
-        is Screen.Play -> true.also { run.pause() }
+        is Screen.Play -> true.also { run.pause(PausedBy.BACK) }
         is Screen.Paused, Screen.PausedSettings, Screen.Tactics(paused = true) -> true.also { run.resume() }
         Screen.Arrange, Screen.ButtonSounds, Screen.Tactics(paused = false) -> true.also { choices.open(Screen.Settings) }
         is Screen.Place -> true.also { choices.open(Screen.Tactics(screen.paused)) }
@@ -155,7 +155,7 @@ class Session(
     private fun interrupt() {
         talk.clear()
         fingers.reset()
-        run.pause()
+        run.pause(PausedBy.AWAY)
         sounds.stopPreview()
         if (stage.current.isTour) stage.show(Screen.Home)
     }

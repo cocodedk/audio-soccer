@@ -58,6 +58,19 @@ class SessionSendTest {
         assertEquals(listOf(r.en.noMail, r.en.noMail), r.mail.refused)
     }
 
+    // So that a player whose game paused by itself can send us why (#249).
+    @Test
+    fun theLogSaysWhatPausedTheRound() {
+        val r = Rig()
+        val pauses = listOf<() -> Unit>({ r.pause() }, { r.session.back() }, { r.session.foreground(false) }).iterator() // one in each round
+        val logs = r.findThreeBalls {
+            pauses.next()()
+            r.session.foreground(true)
+            r.choose(r.en.resume)
+        }.logs
+        assertEquals(listOf("FINGERS", "BACK", "AWAY"), logs.flatMap(String::lines).filter { "paused by" in it }.map { it.substringAfter("paused by ") })
+    }
+
     @Test
     fun aLevelStartedAgainStartsNewLogs() {
         val r = Rig()

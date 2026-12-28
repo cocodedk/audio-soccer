@@ -23,6 +23,9 @@ import kotlin.random.Random
 private const val INTRO_KEY = "intro"
 private const val INTRO_WAIT_MS = 60000L // how long an intro line may wait behind the one before it
 
+// What paused a round, for its log: three fingers, Back, or something that took the player away (the background, a screen reader).
+internal enum class PausedBy { FINGERS, BACK, AWAY }
+
 // The level being played, from its start to its summary, and the screens that go with it: Play, Paused, HandOver (a level
 // or a pause that waits for the screen reader to go off) and Summary. The records a level leaves go to the book. The first
 // level a run starts is led in by the drag intro, spoken on the Play screen before the round exists: the level begins once
@@ -59,7 +62,7 @@ internal class Run(
     }
 
     private fun begin(n: Int) {
-        val r = Round(n, book.records, sides, rand, talk, nowMs, sink, haptics, log, ::pause, ::done, arrows, ballSound, headphones) { "${reader.phone()}, buttons ${arrows().values}" }
+        val r = Round(n, book.records, sides, rand, talk, nowMs, sink, haptics, log, { pause(PausedBy.FINGERS) }, ::done, arrows, ballSound, headphones) { "${reader.phone()}, buttons ${arrows().values}" }
         round = r
         r.start()
         mutablePitch.value = r.pitch
@@ -94,11 +97,11 @@ internal class Run(
         roundTitle(it.result.level, n) to roundReport(it.result.rounds[n - 1], it.logs[n - 1])
     }
 
-    fun pause() {
+    fun pause(by: PausedBy) {
         if (introLevel != null) return leaveIntro()
         val r = round ?: return
         if (stage.current !is Screen.Play) return
-        r.pause()
+        r.pause(by)
         talk.clear()
         stage.show(Screen.Paused(r.level))
         stage.announce()
