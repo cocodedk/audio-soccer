@@ -7,6 +7,7 @@ import dk.cocode.soccer.core.game.End
 import dk.cocode.soccer.core.game.levelSpec
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.GOAL
+import dk.cocode.soccer.core.sim.Restart
 import dk.cocode.soccer.core.sim.Side
 import dk.cocode.soccer.core.sim.THIRD
 import dk.cocode.soccer.core.sim.Vec
@@ -144,12 +145,14 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
             is Event.Post -> spatial(Sound.POST, w, Vec(e.x, e.y), 1.0)
             is Event.Save -> spatial(Sound.SAVE, w, Vec(e.x, e.y), 1.0)
             is Event.Dive -> spatial(Sound.BRUSH, w, Vec(e.x, e.y), 1.0) // he slides over the grass
+            is Event.Tackle -> spatial(Sound.BRUSH, w, Vec(e.x, e.y), 1.0)
+            is Event.Out -> if (e.restart == Restart.FREE_KICK) sink.play(Sound.WHISTLE)
             is Event.Past -> spatial(Sound.PAST, w, Vec(e.x, e.y), 1.0)
             is Event.Goal -> {
                 sink.play(Sound.GOAL) // the cheer and the whistle must not dim with distance
                 sink.crowd(0.3)
             }
-            is Event.Voy, is Event.Here, is Event.Call, is Event.MateTake, is Event.Out, Event.NoKick -> Unit // spoken (Game), not played
+            is Event.Voy, is Event.Here, is Event.Call, is Event.MateTake, Event.NoKick -> Unit // spoken (Game), not played
         }
     }
 

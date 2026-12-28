@@ -62,6 +62,8 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | throwIn(ours, side), in FaGame.kt, new #138 | Throw-in for you / for your opponent, on the {side}. | اوت برای شما / برای حریف، سمت {side}. |
 | corner(ours, side), in FaGame.kt, new #138 | Corner for you / for your opponent, on the {side}. | کرنر برای شما / برای حریف، سمت {side}. |
 | goalKick(ours), in FaGame.kt, new #138 | Goal kick for you / for your opponent. | ضربهٔ دروازه برای شما / برای حریف. |
+| freeKick(ours), in FaGame.kt, new #225 | Foul. Free kick for you. / Foul. Free kick for your opponent. | خطا. ضربهٔ آزاد برای شما. / خطا. ضربهٔ آزاد برای حریف. |
+| tacklesOn, tacklesOff, in FaGame.kt, new #225 | Tackles on / Tackles off | تکل روشن / تکل خاموش |
 | ownKeeperOut, in FaGame.kt, new #229 | Your keeper pushed it behind the goal. | دروازه‌بان شما توپ را پشت دروازه فرستاد. |
 | crossHint, in FaGame.kt, new #138 | Kick to send the ball to your teammate, in front of the goal. | شوت کنید تا توپ جلوی دروازه به هم‌تیمی برسد. |
 | duel, in FaUi.kt, new #111 | One against one: five minutes against an opponent | یک به یک: پنج دقیقه در برابر یک حریف |
@@ -110,7 +112,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | scattered, in FaUi.kt, new #199 | They stand in new places now | حالا در جاهای تازه‌ای ایستاده‌اند |
 | stayBack(n), in FaUi.kt, new #200 | Players who stay in the defending third: none; 2 | بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس؛ ۲ |
 | stayForward(n), in FaUi.kt, new #200 | Players who stay in the attacking third: none; 2 | بازیکنانی که در یک‌سوم حمله می‌مانند: هیچ‌کس؛ ۲ |
-| defendButton(on), in FaUi.kt, new #201 | Defend button: on. In the full match, press it to call your whole team back to defend. Press it again to send them to their places. / Defend button: off | دکمهٔ دفاع: روشن. در مسابقهٔ کامل آن را فشار دهید تا همهٔ تیم برای دفاع برگردد. برای فرستادن بازیکنان به جای خودشان، دوباره فشارش دهید. / دکمهٔ دفاع: خاموش |
+| defendButton(on), in FaUi.kt, new #201 | Defend button: on. In the full match, press it to call your whole team back to defend. Press it again to send them to their places. Hold it to start tackling by yourself, and press it again to stop. / Defend button: off | دکمهٔ دفاع: روشن. در مسابقهٔ کامل آن را فشار دهید تا همهٔ تیم برای دفاع برگردد. برای فرستادن بازیکنان به جای خودشان، دوباره فشارش دهید. آن را نگه دارید تا خودکار تکل بزنید، و برای پایان دوباره فشارش دهید. / دکمهٔ دفاع: خاموش |
 | arrowName(DEFEND), in FaUi.kt, new #201 | the defend button | دکمهٔ دفاع |
 | buttonSound(PULSE), in FaUi.kt, new #201 | pulse | نت بریده‌بریده |
 | allBack, in FaGame.kt, new #201 | Everybody back | همه برگردید عقب |

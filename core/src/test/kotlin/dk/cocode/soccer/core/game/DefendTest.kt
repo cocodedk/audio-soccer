@@ -41,7 +41,7 @@ class DefendTest {
     fun everybodyComesBackBehindTheBallSoonerThanOnTheirOwn() {
         for (size in TEAM_SIZES.filter { it > 3 }) {
             val called = passed(size)
-            assertEquals(en.allBack, callBack(called, en).text)
+            assertEquals(en.allBack, defend(called, held = false, en).text)
             val alone = passed(size)
             called.run(4.0)
             alone.run(4.0)
@@ -69,17 +69,17 @@ class DefendTest {
     fun itEndsWhenThePlayersSideHasTheBallOrItIsPressedAgain() {
         val w = passed(5)
         val control = w.control!!
-        callBack(w, en)
+        defend(w, held = false, en)
         assertTrue(control.recalled)
-        assertEquals(en.toPlaces, callBack(w, en).text)
+        assertEquals(en.toPlaces, defend(w, held = false, en).text)
         assertFalse(control.recalled)
-        callBack(w, en)
+        defend(w, held = false, en)
         w.rivals.forEach { it.hasBall = false }
         w.hasBall = true
         w.ball = w.player
         step(w, 1.0 / 120)
         assertFalse(control.recalled)
-        assertEquals(en.haveBall, callBack(w, en).text)
+        assertEquals(en.haveBall, defend(w, held = false, en).text)
         assertFalse(control.recalled)
         w.hasBall = false
         w.ball = Vec(1.0, 15.0)
@@ -93,7 +93,7 @@ class DefendTest {
     fun itGoesOnOverARestartOfTheOpponents() {
         for (ours in listOf(true, false)) {
             val w = passed(5)
-            callBack(w, en)
+            defend(w, held = false, en)
             val after = restart(w, Event.Out(Restart.THROW_IN, ours, 30.0, 0.0), seeded(1))
             assertEquals(!ours, after.control!!.recalled)
             assertFalse(restart(passed(5), Event.Out(Restart.THROW_IN, ours, 30.0, 0.0), seeded(1)).control!!.recalled)

@@ -31,6 +31,7 @@ private const val THROW_IN_END = 10.0 // m: a throw-in is taken no nearer to an 
 private const val CORNER_X = 9.0 // m from the end line and from the side line: near enough for a cross, far enough to run
 private const val CORNER_Y = 2.0
 private const val GOAL_KICK_X = 6.0 // m from the end line
+private const val FREE_KICK_X = 11.0 // m: a free kick is taken no nearer to an end line than a penalty
 private const val CROSS_X = PITCH_L - 7 // where the teammate waits for a corner, in front of the goal
 
 private fun spot(e: Event.Out): Vec {
@@ -41,6 +42,7 @@ private fun spot(e: Event.Out): Vec {
         Restart.THROW_IN -> Vec(clamp(e.x, THROW_IN_END, PITCH_L - THROW_IN_END), fromSide(THROW_IN_EDGE))
         Restart.CORNER -> Vec(fromEnd(CORNER_X), fromSide(CORNER_Y))
         Restart.GOAL_KICK -> Vec(fromEnd(GOAL_KICK_X), PITCH_W / 2)
+        Restart.FREE_KICK -> Vec(clamp(e.x, FREE_KICK_X, PITCH_L - FREE_KICK_X), clamp(e.y, THROW_IN_EDGE, PITCH_W - THROW_IN_EDGE))
     }
 }
 
@@ -110,5 +112,6 @@ internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {
         Restart.THROW_IN -> s.throwIn(e.ours, side)
         Restart.CORNER -> (if (e.ownKeeper) "${s.ownKeeperOut} " else "") + s.corner(e.ours, side) + if (crosses) " ${s.crossHint}" else ""
         Restart.GOAL_KICK -> s.goalKick(e.ours)
+        Restart.FREE_KICK -> s.freeKick(e.ours)
     }
 }

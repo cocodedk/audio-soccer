@@ -10,7 +10,7 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 // Draws from a list, in turn, and then 0.99.
-private class Draws(vararg shares: Double) : Random() {
+internal class Draws(vararg shares: Double) : Random() {
     private val left = ArrayDeque(shares.toList())
     override fun nextBits(bitCount: Int) = if (nextDouble() < 0.5) 0 else (1 shl bitCount) - 1
     override fun nextDouble() = left.removeFirstOrNull() ?: 0.99

@@ -23,6 +23,7 @@ private const val CONE = 0.5 // m to the side for each metre: so far off the lin
 internal class Control(var home: Place) {
     var passing = false
     var recalled = false
+    var tackling = false // the player tackles, until they want no more of it (#225)
     private var since = 0.0 // seconds since the last change
     private var quiet = CALLS_AFTER // seconds before a teammate may call
     private val called = mutableSetOf<Way>() // the calls since the player got the ball: none is said again

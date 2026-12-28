@@ -89,7 +89,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         if (w.oursHaveBall) {
             if (rand.nextDouble() >= strength.tackles) {
                 rest = STAND_OFF
-                return
+                return mayFoul(w, rand, events)
             }
             if (w.hasBall) w.rest = STAND_OFF else w.mates.forEach { it.robbed() }
         }

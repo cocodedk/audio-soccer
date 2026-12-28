@@ -18,6 +18,7 @@ import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.Phase
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.game.Sides
+import dk.cocode.soccer.core.game.defendAction
 import dk.cocode.soccer.core.game.RoundLog
 import dk.cocode.soccer.core.input.PlayGestures
 import dk.cocode.soccer.core.input.PlayInput
@@ -91,7 +92,7 @@ internal class Round(
         if (!pad.on(phase, t)) gestures.on(phase, t)?.let(::tapped)
         val kick = shot.on(phase, t)
         if (kick != null && !every.pausing) game.action(Action.KICK, strikeOf(kick, rand))
-        if (defend.on(phase, t) != null && !every.pausing) game.action(Action.DEFEND)
+        defend.on(phase, t)?.takeIf { !every.pausing }?.let { game.action(defendAction(it)) }
         if (phase == TouchPhase.DOWN) pressed(arrows().near(t.x, t.y), t)
         followFingers()
         if (dir != Vec.ZERO) cutGuide()

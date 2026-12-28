@@ -26,6 +26,7 @@ import dk.cocode.soccer.core.audio.Sound.SAVE
 import dk.cocode.soccer.core.audio.Sound.STEP
 import dk.cocode.soccer.core.audio.Sound.TAP
 import dk.cocode.soccer.core.audio.Sound.TICK
+import dk.cocode.soccer.core.audio.Sound.WHISTLE
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -36,7 +37,7 @@ class SfxTest {
     private val lengths = mapOf(
         TICK to 0.06, TAP to 0.07, KICK to 0.13, BOARD to 0.1, END_WALL to 0.18, BRUSH to 0.13, STEP to 0.05,
         KEEPER_STEP to 0.05, CHIME to 0.92, CHIME_LEFT to 0.92, CHIME_RIGHT to 0.92, POST to 1.0, SAVE to 0.12, GOAL to 2.8, FANFARE to 1.24, PAST to 0.08,
-        RIVAL_STEP to 0.085, CONCEDED to 1.0, GOT_BALL to 0.14, LOST_BALL to 0.14, FREE_BALL to 0.16, BODY to 0.16, PASSED to 0.14, EDGE to 0.08, CHANGE to 0.14,
+        RIVAL_STEP to 0.085, CONCEDED to 1.0, GOT_BALL to 0.14, LOST_BALL to 0.14, FREE_BALL to 0.16, BODY to 0.16, PASSED to 0.14, EDGE to 0.08, CHANGE to 0.14, WHISTLE to 0.36,
     )
 
     @Test

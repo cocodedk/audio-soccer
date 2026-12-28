@@ -111,6 +111,9 @@ interface GameStrings {
     fun corner(ours: Boolean, side: String): String
     val ownKeeperOut: String // before a corner of the opponent's, when the player's own keeper put the ball behind (#229)
     fun goalKick(ours: Boolean): String
+    fun freeKick(ours: Boolean): String // after a foul (#225)
+    val tacklesOn: String // the defend button, held
+    val tacklesOff: String
     val crossHint: String // after a corner of the player's, when there is a teammate
     val dirForward: String
     val dirBack: String
