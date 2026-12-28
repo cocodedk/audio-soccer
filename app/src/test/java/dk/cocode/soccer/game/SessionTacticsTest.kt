@@ -1,6 +1,7 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.game.FULL_LEVEL
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Vec
 import org.junit.Assert.assertEquals
@@ -23,6 +24,8 @@ class SessionTacticsTest {
         r.choose(r.en.stayForward(0))
         assertEquals("Players who stay in the attacking third: 1", r.spoken.last())
         assertEquals(Team(listOf(2, 2), back = 1, forward = 1), r.prefs.teamNow(5))
+        r.choose(r.en.tackles(Tackles.MEDIUM))
+        assertEquals("Tackles, yours and your opponents': very strong" to Tackles.VERY_STRONG, r.spoken.last() to r.prefs.tacklesNow())
         assertTrue(r.session.back())
         assertEquals(Screen.Settings, r.screen)
         r.choose(r.en.teamSize(5))

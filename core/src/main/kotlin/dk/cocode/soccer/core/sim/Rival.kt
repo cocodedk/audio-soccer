@@ -87,7 +87,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
 
     private fun challenge(w: World, events: MutableList<Event>) {
         if (w.oursHaveBall) {
-            if (rand.nextDouble() >= strength.tackles) {
+            if (rand.nextDouble() >= strength.tackles * (w.control?.tackles ?: Tackles.MEDIUM).theirs) {
                 rest = STAND_OFF
                 return mayFoul(w, rand, events)
             }

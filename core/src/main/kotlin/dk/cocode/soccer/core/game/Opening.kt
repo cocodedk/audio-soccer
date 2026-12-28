@@ -23,7 +23,7 @@ internal class Opening(private val sides: () -> Sides) {
         sides().team == team -> w
         still -> opened()
         else -> w.arrange(sides().team.also { team = it })
-    }
+    }.also { it.control?.tackles = sides().tackles }
 
     private fun opened(first: World? = null): World {
         val now = sides()
@@ -31,6 +31,7 @@ internal class Opening(private val sides: () -> Sides) {
         return (first ?: build(now.team)).also { w ->
             w.rivals.forEach { it.strength = now.strength }
             w.control?.tackling = first == null && control?.tackling == true
+            w.control?.tackles = now.tackles
             control = w.control
         }
     }

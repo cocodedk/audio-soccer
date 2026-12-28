@@ -17,6 +17,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import dk.cocode.soccer.core.game.LEVEL_COUNT
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.TEAM_SIZE
 import dk.cocode.soccer.core.sim.TEAM_SIZES
 import dk.cocode.soccer.core.sim.Team
@@ -35,6 +36,7 @@ private val HEADPHONES = booleanPreferencesKey("headphones")
 private val MOST_GOALS = intPreferencesKey("mostGoals")
 private val BALL_SOUND = stringPreferencesKey("ballSound")
 private val STRENGTH = stringPreferencesKey("strength")
+private val TACKLES = stringPreferencesKey("tackles")
 private val TEAM_SIZE_KEPT = intPreferencesKey("teamSize")
 private val ARROWS = booleanPreferencesKey("arrows")
 private val PAD = stringPreferencesKey("pad")
@@ -79,13 +81,11 @@ class Settings internal constructor(
 
     override val headphones: Flow<Boolean> = prefs.map { it[HEADPHONES] ?: false }.distinctUntilChanged()
 
-    override val ballSound: Flow<BallSound> = prefs
-        .map { p -> BallSound.entries.firstOrNull { it.name == p[BALL_SOUND] } ?: BallSound.RATTLE }
-        .distinctUntilChanged()
+    override val ballSound: Flow<BallSound> = chosen(BALL_SOUND, BallSound.RATTLE)
 
-    override val strength: Flow<Strength> = prefs
-        .map { p -> Strength.entries.firstOrNull { it.name == p[STRENGTH] } ?: Strength.MEDIUM }
-        .distinctUntilChanged()
+    override val strength: Flow<Strength> = chosen(STRENGTH, Strength.MEDIUM)
+
+    override val tackles: Flow<Tackles> = chosen(TACKLES, Tackles.MEDIUM)
 
     override val teamSize: Flow<Int> = prefs
         .map { it[TEAM_SIZE_KEPT]?.takeIf(TEAM_SIZES::contains) ?: TEAM_SIZE }
@@ -138,6 +138,10 @@ class Settings internal constructor(
         store.edit { it[STRENGTH] = strength.name }
     }
 
+    override suspend fun setTackles(tackles: Tackles) {
+        store.edit { it[TACKLES] = tackles.name }
+    }
+
     override suspend fun setTeamSize(size: Int) {
         store.edit { it[TEAM_SIZE_KEPT] = size }
     }
@@ -165,4 +169,9 @@ class Settings internal constructor(
             p[MOST_GOALS] = records.mostGoals
         }
     }
+
+    // The value of an enum kept by its name, or the default when none or no such one is kept.
+    private inline fun <reified E : Enum<E>> chosen(key: Preferences.Key<String>, default: E): Flow<E> = prefs
+        .map { p -> enumValues<E>().firstOrNull { it.name == p[key] } ?: default }
+        .distinctUntilChanged()
 }

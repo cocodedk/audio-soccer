@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.text
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.input.Arrow
 
 // فارسی: the same lines as EnUi. Formal "شما", plain everyday Persian, and a ZWNJ (U+200C) where Persian needs it. Lines
@@ -88,6 +89,11 @@ internal object FaUi : UiStrings {
     override fun stayBack(n: Int) = digits("بازیکنانی که در یک‌سوم دفاعی می‌مانند: ${count(n)}")
     override fun stayForward(n: Int) = digits("بازیکنانی که در یک‌سوم حمله می‌مانند: ${count(n)}")
     private fun count(n: Int) = if (n == 0) "هیچ‌کس" else "$n"
+    override fun tackles(how: Tackles) = "تکل‌های شما و حریف‌ها: " + when (how) {
+        Tackles.GENTLE -> "ملایم"
+        Tackles.MEDIUM -> "متوسط"
+        Tackles.VERY_STRONG -> "خیلی محکم"
+    }
     override fun opponent(strength: Strength) = "حریف‌ها: " + when (strength) {
         Strength.EASY -> "آسان"
         Strength.MEDIUM -> "متوسط"

@@ -353,6 +353,11 @@ replaces the earlier rule that TalkBack always stays on.
   that is worth about one goal fewer against the player, for two fouls. One in ten of the opponents'
   tries at the player's ball that fail is a foul too. After a foul a whistle is heard, and the other side has a free kick there, no
   nearer to an end line than 11 m.
+- **How strong the tackles are** (the tester, 2026-12-28, #239): an item of "Your team in the full match", in Settings and on that match's
+  pause menu, where it counts from the moment play goes on. Medium is the tackles above. A gentle one reaches 1.8 m, wins half the balls and is seldom a foul. A very strong one reaches
+  2.4 m, wins 72 of a hundred and is a foul in 20, from behind as often a foul as a ball won. The opponents go along: with gentle tackles
+  they take the ball from the player's side 15% less often than their strength says, with very strong ones 30% more often, and more of their tries are
+  fouls. In simulated matches against the hard opponents very strong tackles leave the score about as even, with about twice the fouls.
 - **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
   with it, and nobody shouts "voy"; the thirds and the boards are still said. The player's own steps are silent, and
   their own rolling ball rattles softly under the arrow buttons. An opponent who runs with the ball is heard on a hollow, slow floor to the

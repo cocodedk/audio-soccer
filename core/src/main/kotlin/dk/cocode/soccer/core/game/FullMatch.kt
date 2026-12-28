@@ -5,6 +5,7 @@ import dk.cocode.soccer.core.sim.MIDDLE
 import dk.cocode.soccer.core.sim.Place
 import dk.cocode.soccer.core.sim.Rival
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.mirrored
@@ -15,8 +16,8 @@ import kotlin.random.Random
 // in their own half and off the ball, and the one in front of the side that has the ball takes it.
 
 // What the player chose for the matches with an opponent: how strong the opponents are (#127), and how their own team stands in the full
-// match, which also says how many are on each side (#198).
-class Sides(val strength: Strength, val team: Team)
+// match, which also says how many are on each side (#198), and how strong the tackles are there (#239).
+class Sides(val strength: Strength, val team: Team, val tackles: Tackles)
 
 // The opponents stand in the first system of that size.
 internal fun fullSetup(ours: Team, rivalStarts: Boolean, rand: Random): RoundSetup {

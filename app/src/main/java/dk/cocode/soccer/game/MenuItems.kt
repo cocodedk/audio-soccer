@@ -131,6 +131,7 @@ private fun tactics(ui: UiStrings, c: Choices, paused: Boolean) = with(c.rival.t
         Option(ui.scatter) { c.rival.choose(scattered(Random), ui.scattered) },
         Option(ui.stayBack(back)) { c.rival.choose(nextBack()) },
         Option(ui.stayForward(forward)) { c.rival.choose(nextForward()) },
+        Option(ui.tackles(c.rival.tackles), c.rival::nextTackles),
     )
 }
 

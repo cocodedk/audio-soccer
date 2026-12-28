@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.text
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.sim.Strength
+import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.input.Arrow
 
 // English: the lines of the menus, settings, hand-over and pause screens, and how to play. From prototype/js/i18n/
@@ -91,6 +92,11 @@ internal object EnUi : UiStrings {
     override fun stayBack(n: Int) = "Players who stay in the defending third: ${count(n)}"
     override fun stayForward(n: Int) = "Players who stay in the attacking third: ${count(n)}"
     private fun count(n: Int) = if (n == 0) "none" else "$n"
+    override fun tackles(how: Tackles) = "Tackles, yours and your opponents': " + when (how) {
+        Tackles.GENTLE -> "gentle"
+        Tackles.MEDIUM -> "medium"
+        Tackles.VERY_STRONG -> "very strong"
+    }
     override fun opponent(strength: Strength) = "Opponents: " + when (strength) {
         Strength.EASY -> "easy"
         Strength.MEDIUM -> "medium"

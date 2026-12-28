@@ -47,6 +47,32 @@ class TackleTest {
         assertTrue(events(world(0.4, ahead = 2.0)).has<Event.Take>())
     }
 
+    // The tester, #239: the same draw, and from the same place.
+    @Test
+    fun aStrongerTackleReachesFurtherAndWinsMoreButIsMoreOftenAFoul() {
+        fun how(tackles: Tackles, draw: Double, ahead: Double = -1.5) =
+            events(world(draw, ahead).also { checkNotNull(it.control).tackles = tackles }).lastOrNull()?.name
+        assertEquals(listOf("Tackle", "Take", "Take"), Tackles.entries.map { how(it, 0.6) })
+        assertEquals(listOf("Tackle", "Tackle", "Out"), Tackles.entries.map { how(it, 0.9) })
+        assertEquals(listOf(null, null, "Take"), Tackles.entries.map { how(it, 0.1, ahead = -2.3) })
+    }
+
+    @Test
+    fun theOpponentsGoAlongAndAChoiceInThePauseCountsAtOnce() {
+        fun takes(tackles: Tackles, draw: Double): Boolean {
+            val w = fullSetup(Team.of(5), false, seeded(1)).toWorld().also { checkNotNull(it.control).tackles = tackles }
+            w.rivals = listOf(Rival(w.ball, Draws(draw, 0.9), home = w.rivals.first().home))
+            return step(w, DT).has<Event.RivalTake>()
+        }
+        assertEquals(listOf(false, true, true), Tackles.entries.map { takes(it, 0.38) })
+        assertEquals(listOf(false, false, true), Tackles.entries.map { takes(it, 0.43) })
+        val h = GameHarness(team = Team.of(5)).apply { game.startLevel(FULL_LEVEL) }
+        h.game.pause()
+        h.tackles = Tackles.GENTLE
+        h.game.resume()
+        assertEquals(Tackles.GENTLE, checkNotNull(h.world.control).tackles)
+    }
+
     @Test
     fun nobodyTacklesUnaskedOrFromFurtherAwayOrWithoutAnOpponentOnTheBall() {
         assertTrue(events(world(0.1, tackling = false)).isEmpty())
