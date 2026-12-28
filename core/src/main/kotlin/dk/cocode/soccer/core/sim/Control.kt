@@ -65,7 +65,7 @@ internal class Control(var home: Place) {
         if (dir == Vec.ZERO || shot) return null
         return w.mates.map { it.pos }
             .filter { isThatWay(it, b, dir) && dist(it, b) in PASS_FROM..PASS_TO }
-            .maxByOrNull { room(w, it) }
+            .maxByOrNull { w.room(it) }
     }
 
     private fun isThatWay(at: Vec, ball: Vec, dir: Vec): Boolean {
@@ -73,14 +73,12 @@ internal class Control(var home: Place) {
         return abs(at.y - ball.y) < CONE * (at.x - ball.x) * dir.x
     }
 
-    private fun room(w: World, at: Vec) = roomAt(at, w.rivals.map { it.pos })
-
     // One word from the one a pass would go to, when nobody is close to them; back only when nobody else is free.
     private fun call(w: World, dt: Double, events: MutableList<Event>) {
         quiet -= dt
         if (quiet > 0) return
         quiet = CALLS_LOOK
-        val free = Way.entries.associateWith { way -> receiver(w, way.dir)?.let { room(w, it) } ?: 0.0 }.filterValues { it >= CROWDED }
+        val free = Way.entries.associateWith { way -> receiver(w, way.dir)?.let { w.room(it) } ?: 0.0 }.filterValues { it >= CROWDED }
         val way = (free - Way.BACK).maxByOrNull { it.value }?.key ?: free.keys.firstOrNull() ?: return
         if (!called.add(way)) return
         quiet = CALLS_GAP

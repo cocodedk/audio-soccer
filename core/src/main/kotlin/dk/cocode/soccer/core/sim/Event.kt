@@ -19,14 +19,14 @@ sealed interface Event {
     data class Tap(val x: Double, val y: Double) : Event
     data class Take(val x: Double, val y: Double) : Event
     data object NoKick : Event
-    data class Kick(val x: Double, val y: Double) : Event
+    data class Kick(val x: Double, val y: Double, val thrown: Boolean = false) : Event // thrown: by hand, at a throw-in (#230)
     data class Voy(val x: Double, val y: Double) : Event
     data class Board(val side: Side, val x: Double, val y: Double, val speed: Double) : Event
     data class Post(val x: Double, val y: Double, val speed: Double) : Event
     data class Save(val x: Double, val y: Double, val speed: Double, val own: Boolean = false) : Event // own: by the player's keeper
     data class Goal(val x: Double, val y: Double, val speed: Double) : Event
     data class RivalTake(val x: Double, val y: Double) : Event // the opponent has the ball
-    data class RivalKick(val x: Double, val y: Double, val pass: Boolean = false) : Event // he shoots, or passes to his teammate
+    data class RivalKick(val x: Double, val y: Double, val pass: Boolean = false, val thrown: Boolean = false) : Event // he shoots, or passes to his teammate
     data class Dive(val x: Double, val y: Double) : Event // a keeper away from his line throws himself at a shot
     data class Here(val side: Side) : Event // the teammate calls for the ball: a kick to that side reaches him
     data class Call(val way: Way) : Event // so does one in the full match
@@ -34,7 +34,8 @@ sealed interface Event {
     data class MateTake(val x: Double, val y: Double) : Event // the teammate has the ball
     data class MateKick(val x: Double, val y: Double, val pass: Boolean) : Event // he passes to the player, or shoots
     data class Clear(val x: Double, val y: Double, val own: Boolean) : Event // a keeper kicks the ball away; own: the player's
-    data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double) : Event // ours: the player's side has the ball next
+    // ours: the player's side has the ball next. ownKeeper: the player's own keeper put it behind his goal (#229)
+    data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double, val ownKeeper: Boolean = false) : Event
     data class Hit(val x: Double, val y: Double, val on: Body) : Event // a shot hit a player (#150)
     data object Conceded : Event // a goal in the player's own
     data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)

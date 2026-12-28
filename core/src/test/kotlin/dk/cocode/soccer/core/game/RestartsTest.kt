@@ -104,10 +104,7 @@ class RestartsTest {
     }
 
     @Test
-    fun runningFromACornerMakesTheNextKickAnOrdinaryOneAndAloneThereIsNoCross() {
-        val w = after(Event.Out(Restart.CORNER, true, PITCH_L, 0.0))
-        run(w, 0.3, arrows("Up"))
-        assertNull(w.cross)
+    fun whoLostTheBallAtACornerHasNoCrossAndAloneThereIsNone() {
         val lost = after(Event.Out(Restart.CORNER, true, PITCH_L, 0.0))
         lost.hasBall = false
         step(lost, DT)

@@ -132,9 +132,9 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
             is Event.Tap -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.RivalTake -> ballSound(Sound.TAP, w, Vec(e.x, e.y), 0.7)
             is Event.MateKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
-            is Event.Kick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
+            is Event.Kick -> ballSound(sent(e.thrown), w, Vec(e.x, e.y), 1.0)
             is Event.Clear -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
-            is Event.RivalKick -> ballSound(Sound.KICK, w, Vec(e.x, e.y), 1.0)
+            is Event.RivalKick -> ballSound(sent(e.thrown), w, Vec(e.x, e.y), 1.0)
             is Event.Hit -> spatial(Sound.BODY, w, Vec(e.x, e.y), 1.0)
             is Event.Conceded -> sink.play(Sound.CONCEDED)
             is Event.Change -> sink.play(Sound.CHANGE)
@@ -152,6 +152,9 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSo
             is Event.Voy, is Event.Here, is Event.Call, is Event.MateTake, is Event.Out, Event.NoKick -> Unit // spoken (Game), not played
         }
     }
+
+    // A ball kicked, or thrown by hand.
+    private fun sent(thrown: Boolean) = if (thrown) Sound.BRUSH else Sound.KICK
 
     private fun force(speed: Double) = clamp(speed / 8, 0.25, 1.0)
 }

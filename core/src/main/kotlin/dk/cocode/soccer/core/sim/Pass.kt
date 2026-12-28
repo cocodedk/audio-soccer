@@ -21,6 +21,9 @@ private const val PASS_ARRIVES = 4.0 // m/s a pass still has where it is meant t
 // How far the nearest of the other side is from there.
 internal fun roomAt(at: Vec, foes: List<Vec>): Double = foes.minOf { dist(it, at) }
 
+// And of the opponents.
+internal fun World.room(at: Vec): Double = roomAt(at, rivals.map { it.pos })
+
 // One at that place runs with the ball: it rolls, so it is heard.
 internal fun World.carry(at: Vec, way: Vec, speed: Double) {
     ball = at.along(way, CARRY)
