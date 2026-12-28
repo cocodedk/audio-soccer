@@ -1,0 +1,1 @@
+Version 0.1.39. In the full match, a short press of the defend button no longer turns your tackles off. Hold the button to turn them on, and hold it again to turn them off. A short press always calls your team back, or sends your players to their places. While you have the ball, it is still a long pass.
