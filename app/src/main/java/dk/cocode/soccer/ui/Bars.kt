@@ -22,16 +22,17 @@ import androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_B
 // that tells the app, which hides it again at once (#249). Where it takes gestures, that way would let any slide up from the
 // edge leave the game, so there it comes back for a moment only, as it does before Android 11, which cannot hide it at once.
 @Composable
-internal fun HideNavigationBar(hide: Boolean) {
+internal fun HideNavigationBar(hide: Boolean, holdsButtons: (WindowInsetsCompat?) -> Boolean = ::buttonsCanGo) {
     val view = LocalView.current
     DisposableEffect(view, hide) {
         val window = (view.context as Activity).window
         val bars = WindowCompat.getInsetsController(window, view)
         var on = hide // a hide still waiting its turn when this ends must not take the bar from the next screen
         if (hide) {
-            bars.systemBarsBehavior = if (buttonsCanGo(ViewCompat.getRootWindowInsets(view))) BEHAVIOR_DEFAULT else BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            val buttons = holdsButtons(ViewCompat.getRootWindowInsets(view))
+            bars.systemBarsBehavior = if (buttons) BEHAVIOR_DEFAULT else BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             bars.hide(navigationBars())
-            ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
+            if (buttons) ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
                 if (insets.isVisible(navigationBars())) decor.post { if (on) bars.hideAtOnce() } // after Android has begun to show it
                 ViewCompat.onApplyWindowInsets(decor, insets)
             }

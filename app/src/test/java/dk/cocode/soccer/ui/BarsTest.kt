@@ -31,26 +31,37 @@ class BarsTest {
         return ViewCompat.getRootWindowInsets(view)?.isVisible(navigationBars())
     }
 
-    private fun open() = compose.setContent {
+    private fun open(buttons: Boolean) = compose.setContent {
         view = LocalView.current
-        HideNavigationBar(hide)
+        HideNavigationBar(hide) { buttons } // Robolectric's own bar holds none
     }
 
     @Test
     fun theNavigationBarIsHiddenWhileAskedAndBackAfter() {
-        open()
+        compose.setContent {
+            view = LocalView.current
+            HideNavigationBar(hide)
+        }
         assertEquals(false, shown())
         hide = false
         assertEquals(true, shown())
     }
 
-    // As a slide in from the edge does on a phone with navigation buttons (#249).
+    // As a slide in from the edge does on a phone with navigation buttons (#249). One that takes gestures is left to Android.
     @Test
     fun aBarThatComesBackWhileHiddenIsHiddenAgain() {
-        open()
+        open(buttons = true)
         assertEquals(false, shown())
         compose.runOnUiThread { ViewCompat.getWindowInsetsController(view)?.show(navigationBars()) }
         assertEquals(false, shown())
+    }
+
+    @Test
+    fun aGestureBarThatComesBackIsLeftAlone() {
+        open(buttons = false)
+        assertEquals(false, shown())
+        compose.runOnUiThread { ViewCompat.getWindowInsetsController(view)?.show(navigationBars()) }
+        assertEquals(true, shown())
     }
 
     // Robolectric gives no window the control of its bars, so what is done with it is asked for here.
