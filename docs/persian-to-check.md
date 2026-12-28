@@ -84,6 +84,9 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | stageStopped(stage, time, metres), in FaGame.kt, reworded #74 | Stage {stage}: stopped in {time} seconds, {metres} from your goal. | سطح {stage}: در {time} ثانیه متوقف شد، در فاصلهٔ {metres} از دروازهٔ شما. |
 | sendRound(round), in FaUi.kt, new #79 | Send round {round} to the developer. This opens your email app, so if you use a screen reader, turn it on first. | فرستادن دور {round} برای سازندهٔ بازی. برنامهٔ ایمیل شما باز می‌شود، پس اگر صفحه‌خوان دارید، اول آن را روشن کنید. |
 | noMail, in FaUi.kt, new #79 | This phone has no email app, so the round was not sent. | این گوشی برنامهٔ ایمیل ندارد، برای همین دور فرستاده نشد. |
+| copyRound(round), in FaUi.kt, new #237 | Copy round {round}, to paste it into an email yourself. | کپی کردن دور {round}، تا خودتان آن را در ایمیل بچسبانید. |
+| copied, in FaUi.kt, new #237 | Copied. You can now paste it into an email. | کپی شد. حالا می‌توانید آن را در ایمیل بچسبانید. |
+| goodTackle, in FaGame.kt, new #238 | Good tackle! | تکل خوب! |
 | stageMissed(stage), in FaGame.kt, new #66 | Stage {stage}: not stopped. | سطح {stage}: متوقف نشد. |
 | ballPast, in FaGame.kt, new #66 | The ball reached your goal. | توپ به دروازهٔ شما رسید. |
 | rollingBall (FaUi), four choices | Rolling ball: rattle / on wood / on tiles / on glass | صدای توپ غلتان: تق‌تق / روی چوب / روی کاشی / روی شیشه |

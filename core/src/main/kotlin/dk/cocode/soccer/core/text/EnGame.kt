@@ -42,6 +42,7 @@ internal object EnGame : GameStrings {
     // game events
     override fun gotIt(time: String) = "Got it. $time seconds."
     override val gotBall = "Got the ball"
+    override val goodTackle = "Good tackle!"
     override val goal = "Goal!"
     override val saved = "Saved!"
     override val post = "Post!"

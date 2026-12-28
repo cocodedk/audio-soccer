@@ -126,7 +126,7 @@ class Game(
         when (e) {
             is Event.Take ->
                 if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
-                else say(gotLine(levelSpec(level).duel, strings))
+                else say(gotLine(e, levelSpec(level).duel, strings))
             is Event.Kick -> stats.kicked(kickRecord(e, dir))
             is Event.Bump -> stats.bumps += 1
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)

@@ -99,6 +99,8 @@ internal object FaUi : UiStrings {
     override val backToMenu = "برگشت به منو"
     override val hearAgain = "شنیدن دوباره"
     override fun sendRound(round: Int) = digits("فرستادن دور $round برای سازندهٔ بازی. برنامهٔ ایمیل شما باز می‌شود، پس اگر صفحه‌خوان دارید، اول آن را روشن کنید.")
+    override fun copyRound(round: Int) = digits("کپی کردن دور $round، تا خودتان آن را در ایمیل بچسبانید.")
+    override val copied = "کپی شد. حالا می‌توانید آن را در ایمیل بچسبانید."
     override val noMail = "این گوشی برنامهٔ ایمیل ندارد، برای همین دور فرستاده نشد."
     override val handOver = "حالا صفحه‌خوان را خاموش کنید."
     override val dragIntro = listOf(

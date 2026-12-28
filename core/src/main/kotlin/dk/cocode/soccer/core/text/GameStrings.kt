@@ -42,6 +42,7 @@ interface GameStrings {
     // game events
     fun gotIt(time: String): String
     val gotBall: String
+    val goodTackle: String // in its place after a tackle (#238)
     val goal: String
     val saved: String
     val post: String

@@ -62,7 +62,7 @@ class Session(
         override fun giveUp() = run.giveUp()
         override fun hearAgain() = run.hearAgain()
         override fun send(round: Int) = run.send(round)
-
+        override fun copy(round: Int) = run.copy(round)
         override fun nextLanguage() {
             talk.nextLanguage()
             stage.saySetting()

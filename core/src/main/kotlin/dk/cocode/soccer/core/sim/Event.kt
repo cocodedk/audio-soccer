@@ -17,7 +17,7 @@ enum class Restart { THROW_IN, CORNER, GOAL_KICK, FREE_KICK }
 sealed interface Event {
     data class Bump(val side: Side, val x: Double, val y: Double) : Event
     data class Tap(val x: Double, val y: Double) : Event
-    data class Take(val x: Double, val y: Double) : Event
+    data class Take(val x: Double, val y: Double, val tackled: Boolean = false) : Event
     data object NoKick : Event
     data class Kick(val x: Double, val y: Double, val thrown: Boolean = false) : Event // thrown: by hand, at a throw-in (#230)
     data class Voy(val x: Double, val y: Double) : Event

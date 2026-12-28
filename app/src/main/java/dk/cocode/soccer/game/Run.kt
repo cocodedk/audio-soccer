@@ -79,9 +79,19 @@ internal class Run(
     // Writes an email to us with a round of the level just finished.
     // Nothing is sent before they send it themselves in their email app (#79).
     fun send(n: Int) {
-        val s = stage.current as? Screen.Summary ?: return
-        val text = roundReport(s.result.rounds[n - 1], s.logs[n - 1])
-        if (!mail.compose(roundTitle(s.result.level, n), text, talk.ui.noMail)) talk.say(optionLine(talk.ui.noMail))
+        val (title, text) = report(n) ?: return
+        if (!mail.compose(title, text, talk.ui.noMail)) talk.say(optionLine(talk.ui.noMail))
+    }
+
+    // Puts it on the clipboard instead, for an email they write themselves (#237).
+    fun copy(n: Int) {
+        val (title, text) = report(n) ?: return
+        mail.copy(title, text, talk.ui.copied)
+        talk.say(optionLine(talk.ui.copied))
+    }
+
+    private fun report(n: Int): Pair<String, String>? = (stage.current as? Screen.Summary)?.let {
+        roundTitle(it.result.level, n) to roundReport(it.result.rounds[n - 1], it.logs[n - 1])
     }
 
     fun pause() {

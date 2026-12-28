@@ -34,7 +34,7 @@ class SessionMatchTest {
         val goals = summary.result.rounds.single().goals
         assertEquals(MATCH_LEVEL, summary.result.level)
         assertTrue("$goals goals", goals > 1)
-        assertEquals(goals, summary.logs.single().lines().count { it.endsWith("Goal") })
+        assertTrue(summary.logs.single().lines().count { it.endsWith("Goal") } in 1..goals) // a long log keeps its end (#236)
         assertEquals("Match over: $goals goals. New record: $goals goals.", summary.result.summary)
         r.choose(r.en.backToMenu)
         assertEquals("${r.en.match}. Best $goals goals.", r.items[3])

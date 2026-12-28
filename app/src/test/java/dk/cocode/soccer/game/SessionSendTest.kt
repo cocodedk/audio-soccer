@@ -31,6 +31,17 @@ class SessionSendTest {
         assertEquals(listOf("100.0 202.0"), taps(r.mail.sent.last().second))
     }
 
+    @Test
+    fun aRoundCanBeCopiedInsteadAndIsTheSameText() {
+        val r = Rig()
+        r.playTapping(200)
+        r.choose(r.en.sendRound(2))
+        r.choose(r.en.copyRound(2))
+        r.frames(0.1)
+        assertEquals(r.mail.sent, r.mail.copied)
+        assertEquals(r.en.copied, r.spoken.last())
+    }
+
     // With a screen reader on the game says nothing itself, so the email side shows the words, for the reader to say.
     @Test
     fun withNoEmailAppThePlayerIsToldWithAScreenReaderOrWithout() {

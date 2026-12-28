@@ -90,11 +90,11 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
 }
 
 // The ball is the player's now.
-internal fun World.gets(events: MutableList<Event>) {
+internal fun World.gets(events: MutableList<Event>, tackled: Boolean = false) {
     hasBall = true
     rivals.forEach { it.robbed() }
     shot = false
-    events.add(Event.Take(ball.x, ball.y))
+    events.add(Event.Take(ball.x, ball.y, tackled))
 }
 
 // Take a still or slow ball within DRIBBLE_DIST. In possession and within CONTROL_DIST, tap it on

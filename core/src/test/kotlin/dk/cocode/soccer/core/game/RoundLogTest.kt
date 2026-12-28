@@ -51,4 +51,15 @@ class RoundLogTest {
         assertEquals(listOf("", "", "the log"), report - report[2])
         assertTrue("time=9.5" in report[2] && "ending=SUCCESS" in report[2], report[2])
     }
+
+    // A long match: Android does not hand over all of it (#236).
+    @Test
+    fun aLongLogKeepsThePhoneAndTheEnd() {
+        val log = RoundLog("the phone")
+        val w = createWorld(Vec(5.0, 15.0), Vec(5.5, 15.0), hasBall = true, keeper = false)
+        repeat(20_000) { log.frame(it / 10.0, w, Vec.ZERO, listOf(Event.NoKick)) }
+        assertTrue(log.text.length in 99_900..100_010, "${log.text.length}")
+        assertEquals("the phone", log.text.lines().first())
+        assertEquals("1999.9 NoKick", log.text.lines().last())
+    }
 }

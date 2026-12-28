@@ -44,6 +44,7 @@ internal object FaGame : GameStrings {
     // game events
     override fun gotIt(time: String) = digits("پیدایش کردید. $time ثانیه.")
     override val gotBall = "توپ را گرفتید"
+    override val goodTackle = "تکل خوب!"
     override val goal = "گل!"
     override val saved = "دروازه‌بان گرفت!"
     override val post = "تیرک!"
