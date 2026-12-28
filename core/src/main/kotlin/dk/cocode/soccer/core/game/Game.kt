@@ -141,7 +141,7 @@ class Game(
 
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
         val w = checkNotNull(world)
-        clock = clock || dir != Vec.ZERO || kickQueued != null
+        clock = clock || kickQueued != null || dir != Vec.ZERO && !w.setPiece // there the arrows only aim, and the kick starts play (#230)
         if (clock) stats.time += dt else if (levelSpec(level).waits) return
         val n = max(1, ceil(dt / SUB_STEP).toInt())
         val kick = kickQueued.also { kickQueued = null }

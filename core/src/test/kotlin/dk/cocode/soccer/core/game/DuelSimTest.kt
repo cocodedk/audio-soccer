@@ -32,6 +32,7 @@ class DuelSimTest {
                     h.game.action(Action.KICK)
                     dirOf.getValue(if (w.mates.single().pos.y < w.ball.y) SideWord.LEFT else SideWord.RIGHT)
                 }
+                w.setPiece -> dirOf.getValue(SideWord.AHEAD).also { h.game.action(Action.KICK) }
                 w.ball.x > 50 -> { h.game.action(Action.KICK); dirOf.getValue(SideWord.RIGHT) } // across the keeper
                 w.ball.y < 12.2 -> dirOf.getValue(SideWord.RIGHT)
                 w.ball.y > 13.8 -> dirOf.getValue(SideWord.LEFT)

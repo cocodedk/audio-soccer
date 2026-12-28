@@ -66,14 +66,23 @@ class ThrowInTest {
     }
 
     @Test
-    fun anArrowHeldBeforeTheThrowOnlyAims() {
-        val w = throwIn()
-        val from = w.player to w.ball
-        run(w, 0.3, Vec(-1.0, 0.0))
-        assertEquals(from, w.player to w.ball)
-        assertThrown(w.mates[2].pos, w, Vec(-1.0, 0.0), long)
-        run(w, 0.3, Vec(-1.0, 0.0))
-        assertTrue(w.player.x < from.first.x, "after the throw they run again")
+    fun anArrowOnlyAimsAThrowInOrACornerAndTheKickStartsPlay() {
+        for ((ball, vel) in listOf(Vec(30.0, 0.1) to Vec(0.0, -10.0), Vec(59.9, 3.0) to Vec(10.0, 0.0))) {
+            val h = GameHarness(team = Team.of(5)).apply { game.startLevel(FULL_LEVEL) }
+            h.tick(0.1, UP)
+            h.world.also { it.hasBall = false }.also { it.lastOurs = false }.also { it.ball = ball }.ballVel = vel
+            h.tick(0.1, UP)
+            val w = h.world
+            fun places() = listOf(w.player, w.ball) + w.mates.map { it.pos } + w.rivals.map { it.pos }
+            val before = places()
+            assertTrue(w.setPiece)
+            h.tick(0.5, UP)
+            assertEquals(true to before, h.game.standsStill to places())
+            h.game.action(Action.KICK, short)
+            assertTrue(h.game.update(0.05, UP).has<Event.Kick>() && !h.game.standsStill)
+            h.tick(0.1, UP)
+            assertFalse(w.setPiece)
+        }
     }
 
     @Test

@@ -6,7 +6,6 @@ import dk.cocode.soccer.core.text.GameStrings
 import dk.cocode.soccer.core.text.gameStrings
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -105,13 +104,7 @@ class RestartsTest {
     }
 
     @Test
-    fun anArrowHeldAtACornerOnlyAimsAndAloneThereIsNoCross() {
-        val w = after(Event.Out(Restart.CORNER, true, PITCH_L, 0.0))
-        val from = w.player to w.ball
-        w.rivals.forEach { it.pos = Vec(5.0, 5.0) }
-        run(w, 0.3, arrows("Right"))
-        assertNotNull(w.cross)
-        assertEquals(from, w.player to w.ball)
+    fun whoLostTheBallAtACornerHasNoCrossAndAloneThereIsNone() {
         val lost = after(Event.Out(Restart.CORNER, true, PITCH_L, 0.0))
         lost.hasBall = false
         step(lost, DT)
