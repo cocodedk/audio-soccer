@@ -60,7 +60,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         events.add(Event.Save(at.x, at.y, speed, own))
         take(w, pos)
         when {
-            how < TIPS -> out(w, Restart.CORNER, goal.x, at.y, events)
+            how < TIPS -> out(w, Restart.CORNER, goal.x, at.y, events, ownKeeper = own)
             how < TIPS + FOOT_SAVES -> {
                 val far = draws.nextDouble(FOOT_NEAR, FOOT_FAR)
                 clear(w, passed(pos, Vec(if (own) far else PITCH_L - far, draws.nextDouble(FOOT_SIDE, PITCH_W - FOOT_SIDE))), events)

@@ -73,7 +73,7 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val taker = if (e.ours || byKeeper) null else theirs.minBy { dist(it.at, ball) }
     val rivals = theirs.map {
         val takes = it === taker
-        Rival(if (takes) Vec(ball.x + FEET, ball.y) else it.clear, rand, hasBall = takes, home = it.home)
+        Rival(if (takes) Vec(ball.x + FEET, ball.y) else it.clear, rand, hasBall = takes, home = it.home, throws = takes && e.restart == Restart.THROW_IN && theirs.size > 1)
     }
     val was = Stand(w.player, w.control?.home, ball)
     val ours = w.mates.map { Stand(it.pos, it.home, ball) } + was
@@ -85,6 +85,7 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val player = if (e.ours) Vec(ball.x - FEET, ball.y) else me.clear
     return RoundSetup(player, ball, hasBall = e.ours, keeper = false, reach = w.reach, rivals = rivals, mates = mates, home = me.home).toWorld().also {
         it.cross = cross
+        it.throwIn = e.ours && e.restart == Restart.THROW_IN && mates.isNotEmpty()
         it.control?.recalled = !e.ours && w.control?.recalled == true
         if (byKeeper) checkNotNull(it.keeper).goalKick(it)
     }
@@ -107,7 +108,7 @@ internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {
     val side = if (e.y < PITCH_W / 2) s.dirLeft else s.dirRight
     return when (e.restart) {
         Restart.THROW_IN -> s.throwIn(e.ours, side)
-        Restart.CORNER -> s.corner(e.ours, side) + if (crosses) " ${s.crossHint}" else ""
+        Restart.CORNER -> (if (e.ownKeeper) "${s.ownKeeperOut} " else "") + s.corner(e.ours, side) + if (crosses) " ${s.crossHint}" else ""
         Restart.GOAL_KICK -> s.goalKick(e.ours)
     }
 }

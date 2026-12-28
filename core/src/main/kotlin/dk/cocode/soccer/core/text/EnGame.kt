@@ -117,6 +117,7 @@ internal object EnGame : GameStrings {
     private fun whose(ours: Boolean) = if (ours) "for you" else "for your opponent"
     override fun throwIn(ours: Boolean, side: String) = "Throw-in ${whose(ours)}, on the $side."
     override fun corner(ours: Boolean, side: String) = "Corner ${whose(ours)}, on the $side."
+    override val ownKeeperOut = "Your keeper pushed it behind the goal."
     override fun goalKick(ours: Boolean) = "Goal kick ${whose(ours)}."
     override val crossHint = "Kick to send the ball to your teammate, in front of the goal."
     override val dirForward = "forward"

@@ -32,6 +32,7 @@ class World(
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
     var cross: Vec? = null // a corner of the player's: where their pass goes, until they run with the ball or lose it
+    var throwIn = false // a throw-in of the player's, to a teammate: their kick is a throw, until they run with the ball or lose it (#230)
     var offPost = false // the ball came back off a post, and is still fast
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     internal var lastKick = Double.NEGATIVE_INFINITY // when the player last kicked, on the clock t
@@ -84,6 +85,7 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
     w.ballVel = Vec(dir.x * TAP_SPEED, dir.y * TAP_SPEED)
     w.lastTap = w.t
     w.cross = null
+    w.throwIn = false
     w.lastTapDir = dir
     events.add(Event.Tap(b.x, b.y))
 }
@@ -151,7 +153,12 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
         events.add(Event.NoKick)
         return false
     }
-    val to = if (strike.passes) w.cross ?: w.control?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED)) else null
+    val thrown = w.throwIn
+    val to = when {
+        thrown -> w.thrownTo(dir, far = !strike.passes)
+        strike.passes -> w.cross ?: w.control?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED))
+        else -> null
+    }
     val way = if (w.cross == null) kickDir(w.ball, dir) else cornerShot(w.ball, dir).turned(w.cornerMiss(), 1.0)
     w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(way, strike.speed).turned(strike.aside, 1.0)
     w.shot = to == null || w.cross != null
@@ -159,7 +166,8 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
     w.lastKick = w.t
     w.control?.passing = to != null
     w.hasBall = false
-    events.add(Event.Kick(w.ball.x, w.ball.y))
+    w.throwIn = false
+    events.add(Event.Kick(w.ball.x, w.ball.y, thrown))
     return true
 }
 

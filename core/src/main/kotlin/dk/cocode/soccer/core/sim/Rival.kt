@@ -24,7 +24,8 @@ internal fun nearestOnRun(ball: Vec, p: Vec): Vec {
 }
 
 // home: his place in the team, in the full match. rest: the seconds he still stands. voyArmed: as the keeper's, he shouts once each time he comes close.
-class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = false, internal val home: Place? = null) {
+// throws: he takes a throw-in, and throws it to one of his side.
+class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = false, internal val home: Place? = null, private var throws: Boolean = false) {
     var moving = false
     internal var strength = Strength.MEDIUM
     private var rest = 0.0
@@ -102,6 +103,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     private fun attack(w: World, dt: Double, events: MutableList<Event>) {
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
         val foes = w.mates.map { it.pos } + w.player
+        if (throws) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
         val pressed = w.rivals.size > 1 && foes.any { dist(it, pos) < CROWDED }
         if (pressed && pos.x < pressedShotX) return shoot(w, events)
         if (pressed && (passes ?: (rand.nextDouble() < passOften).also { passes = it })) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
@@ -111,7 +113,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     }
 
     private fun receiver(w: World, foes: List<Vec>): Vec {
-        val others = w.rivals.filter { it !== this }.map { it.pos }
+        val others = w.rivals.filter { it !== this }.map { it.pos }.let { if (throws) it.inThrow(w.ball) else it }
         return others.filter { it.x < pos.x + BACK_PASS }.ifEmpty { others }.maxBy { roomAt(it, foes) }
     }
 
@@ -124,6 +126,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         w.shot = shot
         hasBall = false
         rest = AFTER_SHOT
-        events.add(Event.RivalKick(w.ball.x, w.ball.y, pass = !shot))
+        events.add(Event.RivalKick(w.ball.x, w.ball.y, pass = !shot, thrown = throws))
+        throws = false
     }
 }

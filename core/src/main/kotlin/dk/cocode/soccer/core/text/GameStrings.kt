@@ -109,6 +109,7 @@ interface GameStrings {
     // the ball went out, in both (#138). ours: the player's side has it next
     fun throwIn(ours: Boolean, side: String): String
     fun corner(ours: Boolean, side: String): String
+    val ownKeeperOut: String // before a corner of the opponent's, when the player's own keeper put the ball behind (#229)
     fun goalKick(ours: Boolean): String
     val crossHint: String // after a corner of the player's, when there is a teammate
     val dirForward: String

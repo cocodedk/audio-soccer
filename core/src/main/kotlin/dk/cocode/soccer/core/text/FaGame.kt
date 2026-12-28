@@ -119,6 +119,7 @@ internal object FaGame : GameStrings {
     private fun whose(ours: Boolean) = if (ours) "برای شما" else "برای حریف"
     override fun throwIn(ours: Boolean, side: String) = digits("اوت ${whose(ours)}، سمت $side.")
     override fun corner(ours: Boolean, side: String) = digits("کرنر ${whose(ours)}، سمت $side.")
+    override val ownKeeperOut = "دروازه‌بان شما توپ را پشت دروازه فرستاد."
     override fun goalKick(ours: Boolean) = "ضربهٔ دروازه ${whose(ours)}."
     override val crossHint = "شوت کنید تا توپ جلوی دروازه به هم‌تیمی برسد."
     override val dirForward = "جلو"
