@@ -23,7 +23,7 @@ internal fun World.thrownTo(dir: Vec, far: Boolean): Vec {
     return if (far) free.maxBy { dist(it, ball) } else free.minBy { dist(it, ball) }
 }
 
-private fun World.isThere(at: Vec, dir: Vec): Boolean =
+internal fun World.isThere(at: Vec, dir: Vec): Boolean =
     (dir.x == 0.0 || (at.x - ball.x) * sign(dir.x) > ITS_WAY) && (dir.y == 0.0 || (at.y - ball.y) * dir.y > 0)
 
 // Of those an opponent may throw to, the ones within reach of a throw.

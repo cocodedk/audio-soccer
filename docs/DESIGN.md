@@ -342,8 +342,12 @@ replaces the earlier rule that TalkBack always stays on.
   runs at 4 m/s, as fast as the player, to a place between the ball and their own goal, also those who stay forward otherwise; the
   nearest teammate runs at the ball, and there becomes the player, who still wins it. It ends when their side or their keeper has the ball,
   or when the button is pressed again, and goes on over a throw-in, a corner or a goal kick of the opponents'.
+- **A long pass** (the tester, 2026-12-18 and 2026-12-27, #54), in the full match: a short press of the defend button while the player has
+  the ball. It goes to the teammate with the most room of those 12 m or more further up the pitch, on the side of the Left or Right arrow
+  held if there is one. With nobody that far ahead it is the strongest shot. In simulated matches nearly all of them arrive, and
+  the score against the hard opponents stays about the same.
 - **Tackles, fouls and free kicks** (the tester, 2026-12-27, #225), in the full match. The defend button held for more than 0.4 seconds starts
-  the tackles, and the next press ends them; they go on over goals and restarts, until the match is over. Meanwhile the player throws themselves at
+  the tackles, and the next press without the ball ends them; they go on over goals and restarts, until the match is over. Meanwhile the player throws themselves at
   the ball of an opponent within 2.2 m, where they otherwise take it from 1.2 m. Of a hundred, 65 win it, 12 are fouls and the others miss,
   after which the player cannot take the ball for 1.2 seconds. From behind it is 45 and 35. In simulated matches against the hard opponents
   that is worth about one goal fewer against the player, for two fouls. One in ten of the opponents'
