@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.game
 
+import dk.cocode.soccer.core.sim.Control
 import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.arrange
@@ -9,8 +10,9 @@ import dk.cocode.soccer.core.sim.arrange
 internal class Opening(private val sides: () -> Sides) {
     private var team: Team? = null
     private lateinit var build: (Team) -> World
+    private var control: Control? = null // of the world play goes on in
 
-    // first: the world to start in, when there is one already.
+    // first: the world to start in, when there is one already: that of a new match, where nobody tackles yet (#225).
     fun start(first: World? = null, build: (Team) -> World): World {
         this.build = build
         return opened(first)
@@ -26,6 +28,10 @@ internal class Opening(private val sides: () -> Sides) {
     private fun opened(first: World? = null): World {
         val now = sides()
         team = now.team
-        return (first ?: build(now.team)).also { w -> w.rivals.forEach { it.strength = now.strength } }
+        return (first ?: build(now.team)).also { w ->
+            w.rivals.forEach { it.strength = now.strength }
+            w.control?.tackling = first == null && control?.tackling == true
+            control = w.control
+        }
     }
 }

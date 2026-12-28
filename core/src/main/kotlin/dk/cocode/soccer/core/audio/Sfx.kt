@@ -49,6 +49,7 @@ internal class Sfx(private val rng: Random, private val voices: MutableList<Voic
             Sound.LOST_BALL -> tone(LOST_HZ, LOST_HZ, DING_DUR, DING_GAIN)
             Sound.FREE_BALL -> repeat(2) { tone(FREE_HZ, FREE_HZ, DING_DUR / 2, DING_GAIN, at = it * FREE_GAP) }
             Sound.BODY -> body()
+            Sound.WHISTLE -> whistle()
             Sound.PASSED -> tone(PASSED_HZ, PASSED_HIGH_HZ, DING_DUR, DING_GAIN)
             Sound.CHANGE -> CHANGE_HZ.forEachIndexed { i, hz -> tone(hz, hz, CHANGE_DUR, CHANGE_GAIN, TRIANGLE, at = i * CHANGE_DUR) }
             Sound.EDGE -> tone(EDGE_HZ, EDGE_LOW_HZ, EDGE_DUR, EDGE_GAIN, attack = 0.02)

@@ -184,6 +184,7 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Strike? = null): List<
     movePlayer(w, dir, dt, events)
     if (kick != null) kick(w, dir, events, kick)
     updatePossession(w, dir, events)
+    tackle(w, events)
     w.control?.update(w, dt, events)
     w.mates.forEach { it.move(w, dt, events) }
     w.rivals.forEach { it.move(w, dt, events) }

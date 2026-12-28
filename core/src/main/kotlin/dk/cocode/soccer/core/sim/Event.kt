@@ -10,8 +10,8 @@ enum class Way(internal val dir: Vec) { AHEAD(Vec(1.0, 0.0)), LEFT(Vec(0.0, -1.0
 // Whom a shot can hit: an opponent, the player, their teammate.
 enum class Body { RIVAL, PLAYER, MATE, KEEPER }
 
-// How play goes on when the ball is out, in the matches with an opponent (#138).
-enum class Restart { THROW_IN, CORNER, GOAL_KICK }
+// How play goes on when the ball is out, in the matches with an opponent (#138), and after a foul in the full match (#225).
+enum class Restart { THROW_IN, CORNER, GOAL_KICK, FREE_KICK }
 
 // What happened in a simulation step, one subtype per event name world.js and ball.js emit.
 sealed interface Event {
@@ -37,6 +37,7 @@ sealed interface Event {
     // ours: the player's side has the ball next. ownKeeper: the player's own keeper put it behind his goal (#229)
     data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double, val ownKeeper: Boolean = false) : Event
     data class Hit(val x: Double, val y: Double, val on: Body) : Event // a shot hit a player (#150)
+    data class Tackle(val x: Double, val y: Double) : Event // the player throws themselves at an opponent's ball (#225)
     data object Conceded : Event // a goal in the player's own
     data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)
 

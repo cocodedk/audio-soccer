@@ -121,6 +121,9 @@ internal object FaGame : GameStrings {
     override fun corner(ours: Boolean, side: String) = digits("کرنر ${whose(ours)}، سمت $side.")
     override val ownKeeperOut = "دروازه‌بان شما توپ را پشت دروازه فرستاد."
     override fun goalKick(ours: Boolean) = "ضربهٔ دروازه ${whose(ours)}."
+    override fun freeKick(ours: Boolean) = "خطا. ضربهٔ آزاد ${whose(ours)}."
+    override val tacklesOn = "تکل روشن"
+    override val tacklesOff = "تکل خاموش"
     override val crossHint = "شوت کنید تا توپ جلوی دروازه به هم‌تیمی برسد."
     override val dirForward = "جلو"
     override val dirBack = "عقب"

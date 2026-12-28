@@ -180,7 +180,7 @@ class Game(
                 stats.where += 1
                 say(Line(whereLine(), Priority.HIGH, key = "where"))
             }
-            Action.DEFEND -> say(callBack(checkNotNull(world), strings))
+            Action.DEFEND, Action.TACKLE -> say(defend(checkNotNull(world), a == Action.TACKLE, strings))
             Action.GIVE_UP -> endRound(Ending.GIVE_UP, strings.gaveUp)
         }
     }

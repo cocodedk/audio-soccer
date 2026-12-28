@@ -342,6 +342,13 @@ replaces the earlier rule that TalkBack always stays on.
   runs at 4 m/s, as fast as the player, to a place between the ball and their own goal, also those who stay forward otherwise; the
   nearest teammate runs at the ball, and there becomes the player, who still wins it. It ends when their side or their keeper has the ball,
   or when the button is pressed again, and goes on over a throw-in, a corner or a goal kick of the opponents'.
+- **Tackles, fouls and free kicks** (the tester, 2026-12-27, #225), in the full match. The defend button held for more than 0.4 seconds starts
+  the tackles, and the next press ends them; they go on over goals and restarts, until the match is over. Meanwhile the player throws themselves at
+  the ball of an opponent within 2.2 m, where they otherwise take it from 1.2 m. Of a hundred, 65 win it, 12 are fouls and the others miss,
+  after which the player cannot take the ball for 1.2 seconds. From behind it is 45 and 35. In simulated matches against the hard opponents
+  that is worth about one goal fewer against the player, for two fouls. One in ten of the opponents'
+  tries at the player's ball that fail is a foul too. After a foul a whistle is heard, and the other side has a free kick there, no
+  nearer to an end line than 11 m.
 - **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
   with it, and nobody shouts "voy"; the thirds and the boards are still said. The player's own steps are silent, and
   their own rolling ball rattles softly under the arrow buttons. An opponent who runs with the ball is heard on a hollow, slow floor to the
