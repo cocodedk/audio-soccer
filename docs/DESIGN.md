@@ -347,7 +347,7 @@ replaces the earlier rule that TalkBack always stays on.
   held if there is one. With nobody that far ahead it is an ordinary kick: the strong shots stay with the shot button. In simulated matches nearly all of them arrive, and
   the score against the hard opponents stays about the same.
 - **Tackles, fouls and free kicks** (the tester, 2026-12-27, #225), in the full match. The defend button held for more than 0.4 seconds starts
-  the tackles, and the next press without the ball ends them; they go on over goals and restarts, until the match is over. Meanwhile the player throws themselves at
+  the tackles, and held as long again it ends them (#245), while a short press does what it always does; they go on over goals and restarts, until the match is over. Meanwhile the player throws themselves at
   the ball of an opponent within 2.2 m, where they otherwise take it from 1.2 m. Of a hundred, 65 win it, 12 are fouls and the others miss,
   after which the player cannot take the ball for 1.2 seconds. A ball won this way is told with "Good tackle!" (#238). From behind it is 45 and 35. In simulated matches against the hard opponents
   that is worth about one goal fewer against the player, for two fouls. One in ten of the opponents'
