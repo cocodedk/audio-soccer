@@ -16,6 +16,7 @@ private const val CARRY = 0.6 // m: the ball is this far ahead of the one who ru
 private const val SHOT_WIDE = 0.8 // m: a shot may miss the goal by this much
 private const val AHEAD = 12.0 // m: how far in front of the ball a teammate waits for a pass
 private const val PASS_ROOM = 5.0 // m: nearer than this the line of the kick is within his reach of a straight shot
+private const val LONG_FROM = 12.0 // m further up the pitch than the ball: nearer than this is no long pass
 private const val PASS_ARRIVES = 4.0 // m/s a pass still has where it is meant to be: under TAKE_MAX_SPEED, so it can be taken
 
 // How far the nearest of the other side is from there.
@@ -47,3 +48,10 @@ internal fun waitingAt(ball: Vec, last: Double): Vec {
 // The velocity of a pass from one point to another.
 internal fun passed(from: Vec, to: Vec): Vec =
     Vec.ZERO.along(toward(from, to), sqrt(PASS_ARRIVES * PASS_ARRIVES + 2 * FRICTION * dist(from, to)))
+
+// Whom a long pass goes to: with Left or Right held somebody on that side, else anybody, of those far ahead the one with the most room; null
+// when nobody is far ahead.
+internal fun World.longTo(dir: Vec): Vec? {
+    val ahead = mates.map { it.pos }.filter { it.x >= ball.x + LONG_FROM }
+    return ahead.filter { isThere(it, Vec(0.0, dir.y)) }.ifEmpty { ahead }.maxByOrNull { room(it) }
+}

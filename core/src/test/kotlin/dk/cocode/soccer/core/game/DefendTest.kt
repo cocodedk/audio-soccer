@@ -107,8 +107,9 @@ class DefendTest {
     fun theActionSaysItAndInAnotherMatchThatItIsForTheFullMatch() {
         val h = GameHarness()
         h.game.startLevel(FULL_LEVEL)
+        h.world.hasBall = false
         h.game.action(Action.DEFEND)
-        assertEquals(en.haveBall, h.texts().last())
+        assertEquals(en.allBack, h.texts().last())
         h.game.startLevel(TEAM_LEVEL)
         h.game.action(Action.DEFEND)
         assertEquals(en.onlyInFull, h.texts().last())

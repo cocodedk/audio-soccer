@@ -180,7 +180,7 @@ class Game(
                 stats.where += 1
                 say(Line(whereLine(), Priority.HIGH, key = "where"))
             }
-            Action.DEFEND, Action.TACKLE -> say(defend(checkNotNull(world), a == Action.TACKLE, strings))
+            Action.DEFEND, Action.TACKLE -> checkNotNull(world).let { w -> a.longPass(w)?.let { kickQueued = it } ?: say(defend(w, a == Action.TACKLE, strings)) }
             Action.GIVE_UP -> endRound(Ending.GIVE_UP, strings.gaveUp)
         }
     }

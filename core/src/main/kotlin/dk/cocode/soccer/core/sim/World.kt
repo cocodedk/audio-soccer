@@ -155,6 +155,7 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
     val thrown = w.throwIn
     val to = when {
         thrown -> w.thrownTo(dir, far = !strike.passes)
+        strike.long -> w.cross ?: w.longTo(dir)
         strike.passes -> w.cross ?: w.control?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED))
         else -> null
     }

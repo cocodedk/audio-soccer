@@ -81,6 +81,7 @@ class TackleTest {
         val h = GameHarness(team = Team.of(5)).apply { game.startLevel(FULL_LEVEL) }
         fun tackling() = checkNotNull(h.world.control).tackling
         assertFalse(tackling())
+        h.world.hasBall = false // with the ball a short press is a long pass (#54)
         for (end in listOf(Action.TACKLE, Action.DEFEND)) {
             h.game.action(Action.TACKLE)
             assertEquals("Tackles on" to true, h.texts().last() to tackling())
