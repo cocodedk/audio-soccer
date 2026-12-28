@@ -1,0 +1,1 @@
+Version 0.1.38. New for the full match: you choose how strong the tackles are, gentle, medium or very strong. A stronger tackle wins the ball more often, but it is also more often a foul. Your opponents' tackles change with yours. You find it in Settings, under "Your team in the full match", and also when you pause a full match.
