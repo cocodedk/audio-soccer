@@ -74,6 +74,21 @@ class ThrowInTest {
     }
 
     @Test
+    fun theOnlyOneOnTheSideOfTheArrowGetsItHoweverFar() {
+        val w = throwIn().also { it.mates[1].pos = Vec(61.0, 20.0) }.also { it.mates[0].pos = Vec(31.0, 8.0) }
+        assertThrown(Vec(61.0, 20.0), w, Vec(1.0, 0.0), short)
+    }
+
+    @Test
+    fun whoLostTheBallThrowsNoMore() {
+        val w = throwIn()
+        w.hasBall = false
+        w.rest = 1.0
+        step(w, DT)
+        assertFalse(w.throwIn)
+    }
+
+    @Test
     fun anOpponentThrowsToOneOfTheirsAtOnceAndAloneHeRuns() {
         val before = fullSetup(Team.of(5), false, seeded(1)).toWorld()
         val w = restart(before, Event.Out(Restart.THROW_IN, false, 30.0, 0.0), seeded(2))

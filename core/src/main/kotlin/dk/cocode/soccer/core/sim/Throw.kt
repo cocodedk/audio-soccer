@@ -7,11 +7,18 @@ import kotlin.math.sign
 private const val FURTHEST = 30.0 // m
 private const val ITS_WAY = 2.0 // m further up or back than the ball is that way
 
+// The player ran with the ball, or lost it: their corner or throw-in is over.
+internal fun World.endSetPiece() {
+    cross = null
+    throwIn = false
+}
+
 // Whom the player throws to: with an arrow held somebody that way, else anybody, the nearest of them or, far, the furthest. Who has
 // room goes before who has an opponent close by.
 internal fun World.thrownTo(dir: Vec, far: Boolean): Vec {
     val all = mates.map { it.pos }
-    val near = all.filter { isThere(it, dir) }.ifEmpty { all }.filter { dist(it, ball) <= FURTHEST }.ifEmpty { listOf(all.minBy { dist(it, ball) }) }
+    val side = all.filter { isThere(it, dir) }.ifEmpty { all }
+    val near = side.filter { dist(it, ball) <= FURTHEST }.ifEmpty { listOf(side.minBy { dist(it, ball) }) }
     val free = near.filter { at -> room(at) >= CROWDED }.ifEmpty { near }
     return if (far) free.maxBy { dist(it, ball) } else free.minBy { dist(it, ball) }
 }

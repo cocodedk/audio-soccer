@@ -84,8 +84,7 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
     w.ball = b
     w.ballVel = Vec(dir.x * TAP_SPEED, dir.y * TAP_SPEED)
     w.lastTap = w.t
-    w.cross = null
-    w.throwIn = false
+    w.endSetPiece()
     w.lastTapDir = dir
     events.add(Event.Tap(b.x, b.y))
 }
@@ -179,7 +178,7 @@ fun step(w: World, dt: Double, dir: Vec = Vec.ZERO, kick: Strike? = null): List<
     w.t += dt
     w.rest = max(0.0, w.rest - dt)
     val ballAhead = w.ball.x >= w.player.x
-    if (!w.hasBall) w.cross = null
+    if (!w.hasBall) w.endSetPiece()
     if (w.oursHaveBall) w.lastOurs = true else if (w.rivalsHaveBall) w.lastOurs = false
     movePlayer(w, dir, dt, events)
     if (kick != null) kick(w, dir, events, kick)
