@@ -1,0 +1,1 @@
+Version 0.1.36. New in the full match: the long pass. While you have the ball, press the defend button once, and the ball goes to a teammate far ahead. Hold the left or right arrow to choose the side. When nobody is far ahead, it is an ordinary kick. Without the ball the button still calls your team back, or stops your tackles.
