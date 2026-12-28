@@ -1,0 +1,1 @@
+Version 0.1.37. Sending a round to the developer works again after a long match. You can also copy a round and paste it into an email yourself: the option comes after a level, below the ones for sending. The game asks less of your phone while you play. When a tackle wins you the ball, you hear "Good tackle!".
