@@ -15,7 +15,7 @@ class SessionTackleTest {
     }
 
     @Test
-    fun heldItStartsTheTacklesAndAPressEndsThem() {
+    fun heldItStartsTheTacklesAndHeldAgainItEndsThem() {
         val r = Rig(arrows = true)
         r.session.resize(400f, 800f)
         r.choose(r.en.settings)
@@ -28,7 +28,7 @@ class SessionTackleTest {
         assertFalse("Tackles on" in r.spoken) // a long pass: the match begins with the ball (#54)
         r.press(401)
         assertEquals("Tackles on", r.spoken.last())
-        r.press(100)
+        r.press(401)
         assertEquals("Tackles off", r.spoken.last())
     }
 

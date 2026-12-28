@@ -16,13 +16,13 @@ fun defendAction(heldMs: Long) = if (heldMs > TACKLE_HOLD_MS) Action.TACKLE else
 internal fun Action.longPass(w: World): Strike? = LONG_PASS.takeIf { this == Action.DEFEND && w.crowded && w.hasBall }
 
 // The defend button (#201): everybody of the player's side runs back to defend, or, called back already, to their places again. Returns what
-// is said: with the ball there is nothing to defend, and the smaller matches have nobody to call. Held, it starts the tackles, which the next
-// press without the ball ends (#225).
+// is said: with the ball there is nothing to defend, and the smaller matches have nobody to call. Held, it starts the tackles (#225),
+// and held again it ends them (#245).
 internal fun defend(w: World, held: Boolean, s: GameStrings): Line {
     val control = w.control
     val text = when {
         control == null -> s.onlyInFull
-        held || control.tackling -> {
+        held -> {
             control.tackling = !control.tackling
             if (control.tackling) s.tacklesOn else s.tacklesOff
         }
