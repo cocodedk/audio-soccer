@@ -102,6 +102,8 @@ internal object EnUi : UiStrings {
     override val backToMenu = "Back to menu"
     override val hearAgain = "Hear again"
     override fun sendRound(round: Int) = "Send round $round to the developer. This opens your email app, so if you use a screen reader, turn it on first."
+    override fun copyRound(round: Int) = "Copy round $round, to paste it into an email yourself."
+    override val copied = "Copied. You can now paste it into an email."
     override val noMail = "This phone has no email app, so the round was not sent."
     override val handOver = "Turn your screen reader off now."
     override val dragIntro = listOf(

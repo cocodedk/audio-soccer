@@ -26,7 +26,7 @@ internal fun tackle(w: World, events: MutableList<Event>) {
         draw < won -> {
             w.player = w.ball.along(toward(w.ball, w.player), LANDS)
             w.ballVel = Vec.ZERO
-            w.gets(events)
+            w.gets(events, tackled = true)
         }
         draw < won + (if (behind) FOUL_BEHIND else FOUL) -> foul(w, byOurs = true, events)
         else -> w.rest = MISSED

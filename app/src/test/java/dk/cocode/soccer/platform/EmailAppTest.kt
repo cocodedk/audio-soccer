@@ -1,6 +1,7 @@
 package dk.cocode.soccer.platform
 
 import android.app.Activity
+import android.content.ClipboardManager
 import android.content.Intent
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -28,6 +29,14 @@ class EmailAppTest {
         val subject = checkNotNull(email.getStringExtra(Intent.EXTRA_SUBJECT))
         assertTrue(subject, subject.startsWith("Audio Soccer ") && subject.endsWith(": stage 4"))
         assertEquals("the log", email.getStringExtra(Intent.EXTRA_TEXT))
+    }
+
+    @Test
+    fun copiesTheSameForAnEmailOfThePlayersOwn() {
+        EmailApp(activity).copy("stage 4", "\n\nthe log", "copied")
+        val clip = checkNotNull(activity.getSystemService(ClipboardManager::class.java).primaryClip).getItemAt(0).text.toString()
+        assertTrue(clip, clip.startsWith("Audio Soccer ") && clip.endsWith(": stage 4\n\nthe log"))
+        assertEquals("copied", ShadowToast.getTextOfLatestToast())
     }
 
     @Test

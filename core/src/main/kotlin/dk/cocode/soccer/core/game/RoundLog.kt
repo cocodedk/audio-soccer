@@ -8,18 +8,21 @@ import dk.cocode.soccer.core.sim.name
 import dk.cocode.soccer.core.sim.tenths
 import dk.cocode.soccer.core.input.Phase as TouchPhase
 
+// Android hands no more than about 250,000 characters from one app to another: with more the email app does not open, or the game closes (#236).
+private const val LOG_MOST = 100_000 // of a longer round the start is dropped
 private const val PLACES_EVERY = 0.5 // seconds between two lines that say where everyone is
 
 // What happened in one round, a line for each thing, beginning with the round clock in seconds: fingers landing and lifting
 // (their id and place in dp, the phone's time of the touch in ms, and how many ms later the game got it, #197), each change of the run, the world's events, and where the player, the ball and the keeper are.
 // Its first line is what the phone has on as the round begins, which may hold the touches back (#197).
 // It is kept in memory only, for a player who chooses to send us the round (#79), and is gone with the round's summary.
-class RoundLog(phone: String) {
-    private val lines = mutableListOf(phone)
+class RoundLog(private val phone: String) {
+    private val lines = ArrayDeque<String>()
+    private var size = 0
     private var dir = Vec.ZERO
     private var nextPlaces = 0.0
 
-    val text: String get() = lines.joinToString("\n")
+    val text: String get() = (listOf(phone) + lines).joinToString("\n")
 
     fun touch(time: Double, phase: TouchPhase, t: Touch, nowMs: Long) {
         if (phase == TouchPhase.MOVE) return
@@ -40,6 +43,8 @@ class RoundLog(phone: String) {
 
     private fun add(time: Double, what: String) {
         lines += "${tenth(time)} $what"
+        size += lines.last().length + 1
+        while (size > LOG_MOST) size -= lines.removeFirst().length + 1
     }
 
     private fun place(v: Vec) = "${tenth(v.x)} ${tenth(v.y)}"

@@ -27,6 +27,7 @@ class MenuItemsTest {
         override fun giveUp() { calls += "giveUp" }
         override fun hearAgain() { calls += "hearAgain" }
         override fun send(round: Int) { calls += "send $round" }
+        override fun copy(round: Int) { calls += "copy $round" }
     }
     private val result = LevelResult(2, emptyList(), "Level 2 done.", Records())
     private val summary = Screen.Summary(result, emptyList())
@@ -83,8 +84,8 @@ class MenuItemsTest {
         assertEquals(listOf(ui.hearAgain, ui.speedDrill), options(stage).map { it.text })
         assertEquals("open Drill", choose(stage, 1))
         val logged = summary.copy(logs = listOf("a", "b", "c")) // every round can be sent, each by itself
-        assertEquals(listOf(ui.hearAgain, ui.backToMenu) + (1..3).map(ui::sendRound), options(logged).map { it.text })
-        assertEquals(listOf("send 1", "send 3"), listOf(2, 4).map { choose(logged, it) })
+        assertEquals(listOf(ui.hearAgain, ui.backToMenu) + (1..3).map(ui::sendRound) + (1..3).map(ui::copyRound), options(logged).map { it.text })
+        assertEquals(listOf("send 1", "send 3", "copy 2"), listOf(2, 4, 6).map { choose(logged, it) })
     }
 
     @Test

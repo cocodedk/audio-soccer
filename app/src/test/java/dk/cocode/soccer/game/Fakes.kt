@@ -85,6 +85,12 @@ class FakeMail(private val installed: Boolean) : Mail {
         if (installed) sent += title to text else refused += noApp
         return installed
     }
+
+    val copied = mutableListOf<Pair<String, String>>()
+
+    override fun copy(title: String, text: String, done: String) {
+        copied += title to text
+    }
 }
 
 class FakeAudio : Audio {

@@ -29,8 +29,11 @@ class TackleTest {
     fun aTackleWinsTheBallFromFurtherAway() {
         val w = world(0.6)
         val out = events(w)
-        assertTrue(out.has<Event.Tackle>() && out.has<Event.Take>() && w.hasBall && !w.rivalsHaveBall)
+        assertTrue(out.has<Event.Tackle>() && w.hasBall && !w.rivalsHaveBall)
         assertTrue(dist(w.player, w.ball) < 0.6)
+        val take = out.filterIsInstance<Event.Take>().single()
+        assertEquals("Good tackle!", gotLine(take, duel = true, s).text) // the tester, #238
+        assertEquals("Got the ball", gotLine(Event.Take(1.0, 2.0), duel = true, s).text)
     }
 
     @Test

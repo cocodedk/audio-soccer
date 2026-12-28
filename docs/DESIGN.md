@@ -349,7 +349,7 @@ replaces the earlier rule that TalkBack always stays on.
 - **Tackles, fouls and free kicks** (the tester, 2026-12-27, #225), in the full match. The defend button held for more than 0.4 seconds starts
   the tackles, and the next press without the ball ends them; they go on over goals and restarts, until the match is over. Meanwhile the player throws themselves at
   the ball of an opponent within 2.2 m, where they otherwise take it from 1.2 m. Of a hundred, 65 win it, 12 are fouls and the others miss,
-  after which the player cannot take the ball for 1.2 seconds. From behind it is 45 and 35. In simulated matches against the hard opponents
+  after which the player cannot take the ball for 1.2 seconds. A ball won this way is told with "Good tackle!" (#238). From behind it is 45 and 35. In simulated matches against the hard opponents
   that is worth about one goal fewer against the player, for two fouls. One in ten of the opponents'
   tries at the player's ball that fail is a foul too. After a foul a whistle is heard, and the other side has a free kick there, no
   nearer to an end line than 11 m.
@@ -397,6 +397,8 @@ replaces the earlier rule that TalkBack always stays on.
 - **Sending a round** (the tester, 2026-12-20, #79): a level's summary has an item for each of its rounds, which opens the
   player's own email app with that round's log in an email to the developer. The player picks the rounds worth sending and
   sends the email themselves; the game has no internet permission, and a log lives in memory only until its summary is left.
+  Another item for each round copies the same text, to paste into an email (2026-12-28, #237). A log keeps
+  its last 100,000 characters: Android does not hand much more than twice that from one app to another (#236).
 
 ## Controls: plain touch, screen reader off
 
