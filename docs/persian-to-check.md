@@ -87,6 +87,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | copyRound(round), in FaUi.kt, new #237 | Copy round {round}, to paste it into an email yourself. | کپی کردن دور {round}، تا خودتان آن را در ایمیل بچسبانید. |
 | copied, in FaUi.kt, new #237 | Copied. You can now paste it into an email. | کپی شد. حالا می‌توانید آن را در ایمیل بچسبانید. |
 | goodTackle, in FaGame.kt, new #238 | Good tackle! | تکل خوب! |
+| site/fa/privacy/index.html, added #237 | You can also copy the round instead, and paste it into an email yourself. | به جای فرستادن می‌توانید دور را کپی کنید و خودتان در یک ایمیل بچسبانید. |
 | stageMissed(stage), in FaGame.kt, new #66 | Stage {stage}: not stopped. | سطح {stage}: متوقف نشد. |
 | ballPast, in FaGame.kt, new #66 | The ball reached your goal. | توپ به دروازهٔ شما رسید. |
 | rollingBall (FaUi), four choices | Rolling ball: rattle / on wood / on tiles / on glass | صدای توپ غلتان: تق‌تق / روی چوب / روی کاشی / روی شیشه |
