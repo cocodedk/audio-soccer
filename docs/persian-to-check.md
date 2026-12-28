@@ -89,6 +89,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | goodTackle, in FaGame.kt, new #238 | Good tackle! | تکل خوب! |
 | site/fa/privacy/index.html, added #237 | You can also copy the round instead, and paste it into an email yourself. | به جای فرستادن می‌توانید دور را کپی کنید و خودتان در یک ایمیل بچسبانید. |
 | site/fa/privacy/index.html, added #237 | A copied round stays on the phone's clipboard until you copy something else or the phone clears it. | دور کپی‌شده در حافظه‌ی موقت (کلیپ‌بورد) گوشی می‌ماند تا وقتی چیز دیگری کپی کنید یا گوشی آن را پاک کند. |
+| site/fa/privacy/index.html, added #249 | when and how the game was paused | بازی کی و چطور مکث شد |
 | stageMissed(stage), in FaGame.kt, new #66 | Stage {stage}: not stopped. | سطح {stage}: متوقف نشد. |
 | ballPast, in FaGame.kt, new #66 | The ball reached your goal. | توپ به دروازهٔ شما رسید. |
 | rollingBall (FaUi), four choices | Rolling ball: rattle / on wood / on tiles / on glass | صدای توپ غلتان: تق‌تق / روی چوب / روی کاشی / روی شیشه |

@@ -144,7 +144,7 @@ internal class Round(
         dir = Vec.ZERO
     }
 
-    fun pause() = game.pause()
+    fun pause(by: PausedBy) = game.pause().also { logs.last().paused(game.time, "$by") }
 
     // Goes on from a pause; says where the player is. The mixer was silenced, so the soundscape starts over.
     fun resume() {
