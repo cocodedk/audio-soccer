@@ -1,0 +1,33 @@
+package dk.cocode.soccer.core.game
+
+import dk.cocode.soccer.core.sim.Strike
+import dk.cocode.soccer.core.sim.Vec
+
+internal const val FOUL_STOPS = 1.5 // seconds after a foul in which nothing starts play
+
+// The clock of a round. It starts at the player's first move: an arrow, or the kick, which alone starts it where the arrows only aim (#230).
+// After a foul it stands for a moment whatever the player does, so that one who still runs does not lose the free kick (the tester, #252).
+internal class Clock {
+    var runs = false
+        private set
+    private var stopped = 0.0 // seconds it still stands
+    private var kick: Strike? = null
+
+    fun stop(seconds: Double) {
+        runs = false
+        stopped = seconds
+        kick = null
+    }
+
+    fun kick(strike: Strike) {
+        if (stopped <= 0) kick = strike
+    }
+
+    // A frame of dt seconds, with the direction dir held. aims: the arrows only aim now.
+    fun update(dt: Double, dir: Vec, aims: Boolean) {
+        if (stopped > 0) stopped -= dt else runs = runs || kick != null || dir != Vec.ZERO && !aims
+    }
+
+    // The kick that waits, once.
+    fun takeKick(): Strike? = kick.also { kick = null }
+}

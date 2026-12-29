@@ -7,13 +7,17 @@ import kotlin.math.sign
 private const val FURTHEST = 30.0 // m
 private const val ITS_WAY = 2.0 // m further up or back than the ball is that way
 
-// The player kicked the ball, or lost it: their corner or throw-in is over.
+// The player kicked the ball, or lost it: their corner, throw-in or free kick is over.
 internal fun World.endSetPiece() {
     cross = null
-    throwIn = false
+    taking = null
 }
 
-// Whom the player throws to: with an arrow held somebody that way, else anybody, the nearest of them or, far, the furthest. Who has
+// A shot from a corner or a free kick: at the middle of the goal, or at that side of it, but it can miss (the tester, #224, #252).
+internal fun World.setShot(goal: Vec, side: Double): Vec =
+    toward(ball, Vec(goal.x, goal.y + sign(side) * (GOAL_WIDTH / 2 - AIM_INSIDE_POST))).turned(setMiss(), 1.0)
+
+// Whom the player throws to, or passes to at a free kick: with an arrow held somebody that way, else anybody, the nearest of them or, far, the furthest. Who has
 // room goes before who has an opponent close by.
 internal fun World.thrownTo(dir: Vec, far: Boolean): Vec {
     val all = mates.map { it.pos }

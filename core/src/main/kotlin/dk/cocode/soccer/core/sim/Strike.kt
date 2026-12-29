@@ -5,7 +5,7 @@ import kotlin.random.Random
 
 const val FULL_HOLD = 0.6 // s the shot button is held for the strongest shot: nobody keeps the ball for long
 private const val WEAKEST = 10.0 // m/s: from the middle of the pitch it stops in front of the goal, for a teammate
-private const val STRONGEST = 22.0 // it rolls from one goal to the other
+internal const val STRONGEST = 22.0 // it rolls from one goal to the other
 private const val PASS_HOLD = 0.25 // s: held no longer than this, with an arrow, it is a pass where one can be
 private const val WILD_AFTER = 0.6 // s past FULL_HOLD after which the shot goes as far off its line as it can
 private const val WILD_ANGLE = PI * 15 / 180
