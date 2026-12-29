@@ -74,8 +74,13 @@ class BarsTest {
             null
         }
         val given = WindowInsetsAnimationControllerCompat::class.java.getDeclaredConstructor(type).apply { isAccessible = true }.newInstance(phones)
-        HiddenAtOnce.onReady(given, navigationBars())
-        HiddenAtOnce.onFinished(given)
+        var slides = 0
+        val hidden = HiddenAtOnce { slides++ }
+        hidden.onReady(given, navigationBars())
+        hidden.onFinished(given)
         assertEquals(listOf(false), finished) // shown: no
+        assertEquals(0, slides)
+        hidden.onCancelled(null)
+        assertEquals("not given it, the game lets it slide away", 1, slides)
     }
 }
