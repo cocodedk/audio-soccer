@@ -66,3 +66,6 @@ fun assertAimed(to: Vec, w: World) {
     val aim = toward(w.ball, to)
     assertEquals(1.0, (aim.x * w.ballVel.x + aim.y * w.ballVel.y) / dist(Vec.ZERO, w.ballVel), 1e-3, "$to")
 }
+
+// How far to the side the ball is when it reaches x.
+fun World.crosses(x: Double) = ball.y + ballVel.y * (x - ball.x) / ballVel.x

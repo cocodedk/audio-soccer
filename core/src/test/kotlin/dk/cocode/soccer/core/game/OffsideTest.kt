@@ -59,9 +59,9 @@ class OffsideTest {
         val to = Vec(50.0, 25.0)
         w.mates.first().pos = to
         w.rivals.forEach { it.pos = Vec(5.0, 5.0) }
-        val events = step(w, DT, arrows("Right"), Strike(passes = true)).toMutableList()
+        val events = step(w, DT, RIGHT, Strike(passes = true)).toMutableList()
         assertEquals(setOf<Any>(w.mates.first()), w.offside)
-        while (events.none { it is Event.Out } && w.t < 5) events += step(w, DT, Vec.ZERO)
+        while (!events.has<Event.Out>() && w.t < 5) events += step(w, DT, Vec.ZERO)
         val out = events.ofType<Event.Out>().single()
         assertTrue(out.restart == Restart.FREE_KICK && !out.ours && out.offside)
         assertTrue(!w.hasBall && dist(Vec(out.x, out.y), to) < 3)
@@ -125,7 +125,7 @@ class OffsideTest {
         val front = Team.of(5).places().single { it.front }
         val at = placeAt(front, w.ball)
         fun defendersAt(x: Double) = w.rivals.forEach { it.pos = Vec(x, 5.0) }
-        fun runs(ours: Boolean = true) = (0..700).map { w.t = it / 100.0; w.runTo(front, ours).x }
+        fun runs() = (0..700).map { w.t = it / 100.0; w.runTo(front, ours = true).x }
         w.lastOurs = true
         defendersAt(at.x + 4)
         assertEquals(at.x + 1, runs().min(), 0.01)

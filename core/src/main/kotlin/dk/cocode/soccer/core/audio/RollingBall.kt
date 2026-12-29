@@ -39,7 +39,12 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
     // pan: how far the ball is to the side. kicked: it was kicked, and nobody has had it since.
     fun update(w: World, speed: Double, dt: Double, kicked: Boolean, pan: Double) {
         if (w.hasBall) inLine = false
-        val floor = if (w.hasBall) null else if (w.crowded) crowdedFloor(w) else if (kicked) choice().kicked() else choice().floor
+        val floor = when {
+            w.hasBall -> null
+            w.crowded -> crowdedFloor(w)
+            kicked -> choice().kicked()
+            else -> choice().floor
+        }
         if (floor != null) {
             steady = true
             // A kicked ball fades as it goes away from the player, more than other sounds do, so it is heard to leave (the tester, #121).
@@ -54,10 +59,12 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
     private fun crowdedFloor(w: World): Floor? {
         val aside = w.ball.y - w.player.y
         inLine = abs(aside) < if (inLine) STAYS_IN_LINE else IN_LINE
-        val left = aside < 0
-        return if (w.rivalsHaveBall) {
-            if (inLine) choice().rivals() else if (left) Floor.BARREL else Floor.METAL
-        } else if (inLine) Floor.TILE else if (left) Floor.TILE_LEFT else Floor.TILE_RIGHT
+        val theirs = w.rivalsHaveBall
+        return when {
+            inLine -> if (theirs) choice().rivals() else Floor.TILE
+            aside < 0 -> if (theirs) Floor.BARREL else Floor.TILE_LEFT
+            else -> if (theirs) Floor.METAL else Floor.TILE_RIGHT
+        }
     }
 
     private fun knock(w: World, speed: Double, dt: Double, gain: Double) {

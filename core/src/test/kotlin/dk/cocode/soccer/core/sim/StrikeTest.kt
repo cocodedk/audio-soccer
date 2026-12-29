@@ -40,7 +40,7 @@ class StrikeTest {
             val w = ballWorld(Vec(51.0, side), hasBall = true, player = Vec(50.5, side)).also { it.cross = teammate }
             step(w, DT, dir, held(ms))
             assertTrue(w.shot)
-            return w.ball.y + w.ballVel.y / w.ballVel.x * (x - w.ball.x)
+            return w.crosses(x)
         }
         for (side in listOf(2.0, PITCH_W - 2.0)) {
             for (aside in listOf(-1.0, 0.0, 1.0)) {

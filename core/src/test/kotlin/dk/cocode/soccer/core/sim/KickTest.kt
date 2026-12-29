@@ -17,7 +17,7 @@ class KickTest {
     }
 
     // Where the kicked ball's line crosses the goal line, x = PITCH_L.
-    private fun crossing(k: Kicked): Double = k.w.ball.y + (k.w.ballVel.y / k.w.ballVel.x) * (PITCH_L - k.w.ball.x)
+    private fun crossing(k: Kicked): Double = k.w.crosses(PITCH_L)
 
     private fun slope(vararg keys: String): Double = kickFrom(10.0, 10.0, *keys).w.ballVel.let { it.y / it.x }
 

@@ -58,13 +58,13 @@ class RollTest {
     // defend button are only tapped, and may be louder (#148).
     @Test
     fun evenAFarBallIsLouderThanAHeldArrow() {
-        for (s in steady) for (a in Arrow.entries.filter { it.runs }) {
-            val arrow = Mixer(1).run {
+        val loudest = Arrow.entries.filter { it.runs }.maxOf { a ->
+            Mixer(1).run {
                 hold(setOf(a))
                 renderSeconds(1.2).between(0.2, 1.2).rms()
             }
-            assertTrue(rolling(s, gain = distanceGain(50.0)).rms() > arrow, "$s $a")
         }
+        for (s in steady) assertTrue(rolling(s, gain = distanceGain(50.0)).rms() > loudest, "$s")
     }
 
     // Measured plainly, so not quite 1: the ear hears a low tone less, and wood is given a little more.
@@ -93,10 +93,11 @@ class RollTest {
     @Test
     fun eachFloorRingsInItsOwnToneAndABallBehindIsDull() {
         val tone = mapOf(Floor.WOOD to 410.0, Floor.TILE to 2150.0, Floor.GLASS to 2900.0, Floor.BARREL to 290.0, Floor.METAL to 3600.0, Floor.TILE_LEFT to 1600.0, Floor.TILE_RIGHT to 3225.0)
+        val ahead = steady.associateWith { rolling(it) }
         for ((s, hz) in tone) {
-            fun at(floor: Floor) = rolling(floor).bandEnergy(hz - 100, hz + 100)
+            fun at(floor: Floor) = ahead.getValue(floor).bandEnergy(hz - 100, hz + 100)
             assertEquals(s, steady.maxBy(::at))
-            fun left(from: Double, deep: Boolean) = rolling(s, behind = true, deep).bandEnergy(from, from + 500) / rolling(s).bandEnergy(from, from + 500)
+            fun left(from: Double, deep: Boolean) = rolling(s, behind = true, deep).bandEnergy(from, from + 500) / ahead.getValue(s).bandEnergy(from, from + 500)
             if (s in chosen + tiles) assertTrue(left(5000.0, deep = false) < 0.1, "$s")
             assertTrue(left(5000.0, deep = true) < 0.1, "$s deep")
         }

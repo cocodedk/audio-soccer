@@ -14,7 +14,7 @@ enum class BallSound(internal val floor: Floor?) { RATTLE(null), WOOD(Floor.WOOD
 enum class Floor { WOOD, TILE, GLASS, BARREL, METAL, TILE_LEFT, TILE_RIGHT }
 
 // A kicked ball that nobody has rolls on glass, so it is not taken for one that somebody runs with; for a player whose ball always
-// rolls on glass, on wood (the tester, #142).
+// rolls on glass, on wood (the tester, #142). Not in the full match, where it rolls on tiles (#257).
 internal fun BallSound.kicked() = if (this == BallSound.GLASS) Floor.WOOD else Floor.GLASS
 
 // An opponent's ball in line with the player, in the full match: the player's choice, but on wood for one who chose tiles, which are

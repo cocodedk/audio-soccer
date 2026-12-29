@@ -19,6 +19,9 @@ private const val PASS_ROOM = 5.0 // m: nearer than this the line of the kick is
 private const val LONG_FROM = 12.0 // m further up the pitch than the ball: nearer than this is no long pass
 private const val PASS_ARRIVES = 4.0 // m/s a pass still has where it is meant to be: under TAKE_MAX_SPEED, so it can be taken
 
+// Where the player's side stands, their keeper not counted.
+internal val World.ourSpots: List<Vec> get() = mates.map { it.pos } + player
+
 // How far the nearest of the other side is from there.
 internal fun roomAt(at: Vec, foes: List<Vec>): Double = foes.minOf { dist(it, at) }
 

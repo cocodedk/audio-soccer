@@ -7,6 +7,7 @@ import dk.cocode.soccer.core.sim.POST_LEFT
 import dk.cocode.soccer.core.sim.POST_RIGHT
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.close
+import dk.cocode.soccer.core.sim.crosses
 import dk.cocode.soccer.core.sim.seeded
 import dk.cocode.soccer.core.sim.step
 import dk.cocode.soccer.core.sim.tenthsOf
@@ -28,7 +29,7 @@ class DrillTest {
             val speed = hypot(w.ballVel.x, w.ballVel.y)
             close(speed, 3.0 * 1.1.pow(stage - 1), 1e-9)
             close(w.speed, speed * 2, 1e-9)
-            val y = w.ball.y + w.ballVel.y / -w.ballVel.x * w.ball.x // where it crosses the player's goal line
+            val y = w.crosses(0.0) // where it crosses the player's goal line
             assertTrue(y in POST_LEFT..POST_RIGHT, "stage $stage crosses at $y")
         }
         assertEquals(PLAYER_SPEED, setupRound(2, rand).toWorld().speed) // the levels keep their speed
