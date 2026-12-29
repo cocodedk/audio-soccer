@@ -63,5 +63,7 @@ private fun WindowInsetsControllerCompat.hideAtOnce(otherwise: () -> Unit) =
 internal class HiddenAtOnce(private val otherwise: () -> Unit) : WindowInsetsAnimationControlListenerCompat {
     override fun onReady(controller: WindowInsetsAnimationControllerCompat, types: Int) = controller.finish(false)
     override fun onFinished(controller: WindowInsetsAnimationControllerCompat) = Unit
-    override fun onCancelled(controller: WindowInsetsAnimationControllerCompat?) = otherwise()
+    override fun onCancelled(controller: WindowInsetsAnimationControllerCompat?) {
+        if (controller == null) otherwise() // null: it was never handed over
+    }
 }

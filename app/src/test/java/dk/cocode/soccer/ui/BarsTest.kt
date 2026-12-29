@@ -79,7 +79,8 @@ class BarsTest {
         hidden.onReady(given, navigationBars())
         hidden.onFinished(given)
         assertEquals(listOf(false), finished) // shown: no
-        assertEquals(0, slides)
+        hidden.onCancelled(given)
+        assertEquals("it had the bar", 0, slides)
         hidden.onCancelled(null)
         assertEquals("not given it, the game lets it slide away", 1, slides)
     }
