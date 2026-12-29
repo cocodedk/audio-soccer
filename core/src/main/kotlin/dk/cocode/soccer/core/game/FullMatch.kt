@@ -16,8 +16,11 @@ import kotlin.random.Random
 // in their own half and off the ball, and the one in front of the side that has the ball takes it.
 
 // What the player chose for the matches with an opponent: how strong the opponents are (#127), and how their own team stands in the full
-// match, which also says how many are on each side (#198), and how strong the tackles are there (#239).
-class Sides(val strength: Strength, val team: Team, val tackles: Tackles)
+// match, which also says how many are on each side (#198), how strong the tackles are there (#239), and how many minutes it lasts (#273).
+class Sides(val strength: Strength, val team: Team, val tackles: Tackles, val minutes: Int)
+
+val MATCH_LENGTHS: List<Int> = listOf(5, 10, 20, 30, 60, 90) // minutes, both halves together
+val MATCH_LENGTH: Int = MATCH_LENGTHS.first() // if none was chosen
 
 // The opponents stand in the first system of that size.
 internal fun fullSetup(ours: Team, rivalStarts: Boolean, rand: Random): RoundSetup {

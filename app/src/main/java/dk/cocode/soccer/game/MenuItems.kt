@@ -63,7 +63,7 @@ internal fun optionsFor(
             Option(levelLabel(MATCH_LEVEL, ui.match)) { c.startLevel(MATCH_LEVEL) }, // open from the start (#40)
             Option(ui.duel) { c.startLevel(DUEL_LEVEL) }, // and so is this (#111)
             Option(ui.team) { c.startLevel(TEAM_LEVEL) }, // and this (#129)
-            Option(ui.full(c.rival.size)) { c.startLevel(FULL_LEVEL) }, // and this (#152)
+            Option(ui.full(c.rival.size, c.rival.minutes)) { c.startLevel(FULL_LEVEL) }, // and this (#152)
             Option(ui.speedDrill) { c.open(Screen.Drill) },
             Option(ui.learnSounds) { c.open(Screen.Learn) },
             Option(ui.howToPlay) { c.open(Screen.Help) },
@@ -71,7 +71,8 @@ internal fun optionsFor(
         )
         Screen.Settings -> listOf(Option(ui.language, c::nextLanguage), Option(ui.voiceEngine(engineLabel()), c::nextEngine)) +
             sound(ui, c) + headphoneCheck(ui, c) + arrows(ui, c) + Option(ui.opponent(c.rival.strength), c.rival::next) +
-            Option(ui.teamSize(c.rival.size), c.rival::nextSize) + Option(ui.yourTeam) { c.open(Screen.Tactics(paused = false)) } + back
+            Option(ui.teamSize(c.rival.size), c.rival::nextSize) + Option(ui.matchLength(c.rival.minutes), c.rival::nextLength) +
+            Option(ui.yourTeam) { c.open(Screen.Tactics(paused = false)) } + back
         // A round holds the strings of its language, so mid-round only the speech's speed and volume change.
         Screen.PausedSettings -> sound(ui, c) + resume
         is Screen.Paused -> listOfNotNull(

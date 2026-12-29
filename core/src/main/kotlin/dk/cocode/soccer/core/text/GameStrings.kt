@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Part
 import dk.cocode.soccer.core.sim.Body
 
 // What the game says, from prototype/js/i18n/en.js. (UiStrings has what the app takes of the page text in en-ui.js and the
@@ -77,7 +78,8 @@ interface GameStrings {
     val matchIntro: String
     fun goals(n: Int): String // "no goals", "1 goal", "3 goals"
     fun soFar(goals: String): String // after a goal, and in the where line
-    fun timeLeft(minutes: Int, seconds: Int): String
+    fun timeLeft(minutes: Int, seconds: Int, part: Part): String
+    fun halfTime(score: String): String // (#272)
     fun matchOver(goals: String): String // the summary
     fun mostGoals(goals: String): String // on the match's menu option
     fun newGoalRecord(goals: String): String
@@ -100,7 +102,7 @@ interface GameStrings {
 
     // the two-against-two match (#129)
     val teamIntro: String
-    fun fullIntro(size: Int): String // the full match (#152)
+    fun fullIntro(size: Int, minutes: Int): String // the full match (#152)
     fun here(side: String): String // the teammate calls: a kick to that side reaches him
     val mateBall: String // he has the ball
     val matePasses: String // to the player

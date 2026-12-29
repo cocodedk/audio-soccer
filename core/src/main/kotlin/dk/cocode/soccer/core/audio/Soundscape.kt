@@ -147,6 +147,7 @@ class Soundscape(private val sink: SoundSink, choice: () -> BallSounds = { BallS
             is Event.Dive -> spatial(Sound.BRUSH, w, Vec(e.x, e.y), 1.0) // he slides over the grass
             is Event.Tackle -> spatial(Sound.BRUSH, w, Vec(e.x, e.y), 1.0)
             is Event.Out -> if (e.restart == Restart.FREE_KICK) sink.play(Sound.WHISTLE)
+            Event.Whistle -> sink.play(Sound.WHISTLE)
             is Event.Past -> spatial(Sound.PAST, w, Vec(e.x, e.y), 1.0)
             is Event.Goal -> {
                 sink.play(Sound.GOAL) // the cheer and the whistle must not dim with distance

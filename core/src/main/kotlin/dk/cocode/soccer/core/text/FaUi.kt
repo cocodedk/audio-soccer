@@ -19,7 +19,7 @@ internal object FaUi : UiStrings {
     override val match = "مسابقه: پنج دقیقه برای زدن هرچه بیشتر گل"
     override val duel = "یک به یک: پنج دقیقه در برابر یک حریف"
     override val team = "دو به دو: پنج دقیقه با یک هم‌تیمی"
-    override fun full(size: Int) = digits("مسابقهٔ کامل: $size به $size، پنج دقیقه")
+    override fun full(size: Int, minutes: Int) = digits("مسابقهٔ کامل: $size به $size، $minutes دقیقه")
     override val speedDrill = "تمرین سرعت: توپ غلتان را متوقف کنید"
     override fun stage(n: Int) = digits("سطح $n")
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"
@@ -80,6 +80,7 @@ internal object FaUi : UiStrings {
         LooseBall.TILES -> "روی کاشی"
         LooseBall.GLASS -> "روی شیشه"
     }
+    override fun matchLength(minutes: Int) = digits("مدت مسابقهٔ کامل، هر دو نیمه با هم: $minutes دقیقه")
     override fun teamSize(size: Int) = digits("تعداد بازیکنان هر تیم در مسابقهٔ کامل، با دروازه‌بان: $size")
     override val yourTeam = "تیم شما در مسابقهٔ کامل"
     override fun system(lines: List<Int>, own: Boolean) =

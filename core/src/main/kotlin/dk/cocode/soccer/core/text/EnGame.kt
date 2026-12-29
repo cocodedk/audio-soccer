@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Part
 import dk.cocode.soccer.core.sim.Body
 
 // English: what the game says. From prototype/js/i18n/en.js, word for word, but for the records lines, which are new.
@@ -76,11 +77,13 @@ internal object EnGame : GameStrings {
     override val matchIntro = "Match. You have five minutes. Score as many goals as you can."
     override fun goals(n: Int) = if (n == 0) "no goals" else plural(n, "goal")
     override fun soFar(goals: String) = "So far $goals."
-    override fun timeLeft(minutes: Int, seconds: Int): String {
+    override fun timeLeft(minutes: Int, seconds: Int, part: Part): String {
         val m = plural(minutes, "minute").takeIf { minutes > 0 }
         val s = plural(seconds, "second").takeIf { seconds > 0 || minutes == 0 }
-        return listOfNotNull(m, s).joinToString(" ") + " left."
+        val left = listOfNotNull(m, s).joinToString(" ") + " left"
+        return when (part) { Part.WHOLE -> "$left."; Part.FIRST -> "$left in the first half."; Part.SECOND -> "$left in the second half."; Part.ADDED -> "Added time: $left." }
     }
+    override fun halfTime(score: String) = "Half-time. $score Your opponent starts the second half."
     override fun matchOver(goals: String) = "Match over: $goals."
     override fun mostGoals(goals: String) = "Best $goals."
     override fun newGoalRecord(goals: String) = "New record: $goals."
@@ -107,8 +110,8 @@ internal object EnGame : GameStrings {
 
     // the two-against-two match
     override val teamIntro = "Two against two. You have five minutes. Hold left or right and kick to pass to your teammate."
-    override fun fullIntro(size: Int) =
-        "$size against $size. You have five minutes. You are always the player nearest to the ball, and a short sound tells you when you become another one. Teammates call with one word where they are. To pass, hold that direction and kick."
+    override fun fullIntro(size: Int, minutes: Int) =
+        "$size against $size. You have $minutes minutes, in two halves. You are always the player nearest to the ball, and a short sound tells you when you become another one. Teammates call with one word where they are. To pass, hold that direction and kick."
     override fun here(side: String) = "Here, $side!"
     override val mateBall = "Your teammate has the ball"
     override val matePasses = "Pass to you!"

@@ -39,6 +39,7 @@ sealed interface Event {
     data class Hit(val x: Double, val y: Double, val on: Body) : Event // a shot hit a player (#150)
     data class Tackle(val x: Double, val y: Double) : Event // the player throws themselves at an opponent's ball (#225)
     data object Conceded : Event // a goal in the player's own
+    data object Whistle : Event // a half of the full match is over (#272)
     data class Past(val x: Double, val y: Double) : Event // the drill's ball rolled past the player (#66)
 
     // wide: which side of the goal a kicked ball went past (LEFT or RIGHT), null for any other end-wall hit.

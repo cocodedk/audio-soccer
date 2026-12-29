@@ -15,7 +15,7 @@ import kotlin.random.Random
 // The one-against-one match (#111) is the same five minutes with an opponent, who starts with the ball after the player's goals.
 
 internal const val MATCH_SECONDS = 300.0 // of play: the clock stands still from a goal to the first move after it
-private const val MINUTE = 60
+internal const val MINUTE = 60
 internal const val DUEL_REACH = 1.2 // m: how near the player must come to take the ball, as in the speed drill (#66)
 private const val RIVAL_X = 45.0 // where the opponent waits while the player starts with the ball
 private const val RIVAL_BALL_X = 42.0 // and where he starts with it himself
@@ -35,14 +35,14 @@ internal fun duelSetup(rivalStarts: Boolean, rand: Random, team: Boolean = false
 }
 
 // How the match stands, said as play goes on after a goal or a ball that went out: the count and the time left (#184).
-internal fun standing(level: Int, stats: RoundStats, s: GameStrings) = "${countLine(level, stats, s)} ${timeLeft(stats.time, s)}"
+internal fun standing(level: Int, stats: RoundStats, halves: Halves, s: GameStrings) = "${countLine(level, stats, s)} ${timeLeft(stats.time, halves, s)}"
 
 internal fun countLine(level: Int, stats: RoundStats, s: GameStrings) =
     if (levelSpec(level).duel) s.score(stats.goals, stats.conceded) else s.soFar(s.goals(stats.goals))
 
-internal fun timeLeft(time: Double, s: GameStrings): String {
-    val left = (MATCH_SECONDS - time).roundToInt().coerceAtLeast(0)
-    return s.timeLeft(left / MINUTE, left % MINUTE)
+internal fun timeLeft(time: Double, halves: Halves, s: GameStrings): String {
+    val left = halves.left(time).roundToInt().coerceAtLeast(0)
+    return s.timeLeft(left / MINUTE, left % MINUTE, halves.part)
 }
 
 // A finished match: its goals, with "New record: 3 goals." when there were never as many, and the records it leaves.

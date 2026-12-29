@@ -137,7 +137,7 @@ class RestartsTest {
     @Test
     fun aCornerOfThePlayersEndsWithTheWayToTheGoal() {
         val e = Event.Out(Restart.CORNER, true, PITCH_L, 0.0)
-        fun text(e: Event.Out, team: Boolean) = after(e, world(team)).let { outText(DUEL_LEVEL, RoundStats(0.0, false), e, it, s) }
+        fun text(e: Event.Out, team: Boolean) = after(e, world(team)).let { outText("You 0, opponent 0. 5 minutes left.", e, it, s) }
         assertEquals("Corner for you, on the left. You 0, opponent 0. 5 minutes left. Goal, 16 metres, move 10 metres right.", text(e, team = false))
         assertTrue(text(e, team = true).endsWith("left."))
         assertTrue(text(e.copy(restart = Restart.THROW_IN, x = 50.0), team = false).endsWith("left."))
@@ -148,7 +148,7 @@ class RestartsTest {
     fun aCornerOfTheOpponentsEndsWithTheWayIntoTheShot() {
         fun text(player: Vec, strings: GameStrings = s): String {
             val e = Event.Out(Restart.CORNER, false, 0.0, 0.0)
-            return outText(DUEL_LEVEL, RoundStats(0.0, false), e, after(e).also { it.player = player }, strings)
+            return outText("You 0, opponent 0. 5 minutes left.", e, after(e).also { it.player = player }, strings)
         }
         val shot = "To be in the way of the shot, move"
         assertTrue(text(Vec(12.0, 15.0)).endsWith("5 minutes left. $shot 6 metres back and 9 metres left."), text(Vec(12.0, 15.0)))

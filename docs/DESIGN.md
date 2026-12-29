@@ -330,6 +330,13 @@ replaces the earlier rule that TalkBack always stays on.
   when they are among the nearest three players, within 10 m; only the opponent nearest to the ball dings in passing; and
   "where am I" names the two nearest opponents and the nearest teammate. In simulated matches at five a side both sides score about
   the same, and the player becomes another one 11 times a minute.
+- **Two halves** (the tester, 2026-12-29, #272), in the full match. The player's side kicks off the first half, the opponents the second; nobody
+  changes ends, so ahead stays ahead. When a half's own time is over the game says how much is added, drawn at random between 2 and 16
+  percent of the half: 3 to 24 seconds in a match of five minutes, 1 to 7 minutes in a half of 45. When that is over too there is a whistle, and
+  at half-time the game says the score and who starts. The second half begins with the player's first move, so the break is as long as they like.
+  The time left is always that of the half, or of its added time.
+- **How long the full match is** (the tester, 2026-12-29, #273): in Settings, 5, 10, 20, 30, 60 or 90 minutes, both halves together. It starts at five. The other
+  matches keep their five minutes: the most goals on record belong to them.
 - **How the player's team stands** (the tester, 2026-12-27, #198, #200): "Your team in the full match", in Settings and on that match's
   pause menu, has three items. The system steps through those for the size of the team, at eleven 4 4 2, 4 3 3, 4 3 2 1, 3 5 2 and
   5 3 2; the opponents keep the first. Of the team's places, as many as the player likes from the back keep to the defending third, and as

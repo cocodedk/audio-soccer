@@ -4,7 +4,7 @@ Audio Soccer is a football game you play by ear, for blind and low-vision player
 you find the ball, score a goal and beat the keeper, and a speed drill of ten stages has you stop a ball rolling at your goal.
 In the match you have five minutes to score as many goals as you can, and one against one you play five minutes against an
 opponent who takes the ball and shoots at your goal. Two against two, you have a teammate to pass to.
-In the full match there are 3, 5, 7, 9 or 11 players on each side, as many as you choose.
+In the full match there are 3, 5, 7, 9 or 11 players on each side, as many as you choose, and two halves with added time; you choose how long the match is.
 
 It is an Android app that speaks for itself, in English or Persian. A free trial of the same three
 levels plays in a web browser on a computer.

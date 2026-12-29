@@ -78,7 +78,7 @@ class PlacerTest {
     fun scatteredInThePauseOfAMatchTheyStandThereAsPlayGoesOn() {
         val r = Rig()
         r.session.resize(300f, 600f)
-        r.choose(r.en.full(5))
+        r.choose(r.en.full(5, 5))
         r.beginRound()
         r.pause()
         r.choose(r.en.yourTeam)

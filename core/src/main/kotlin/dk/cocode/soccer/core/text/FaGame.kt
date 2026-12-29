@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Part
 import dk.cocode.soccer.core.sim.Body
 
 // فارسی: what the game says, word for word from prototype/js/i18n/fa.js but for the new records lines. Formal "شما" throughout and
@@ -78,11 +79,13 @@ internal object FaGame : GameStrings {
     override val matchIntro = "مسابقه. پنج دقیقه وقت دارید. هرچه می‌توانید گل بزنید."
     override fun goals(n: Int) = if (n == 0) "بدون گل" else digits("$n گل")
     override fun soFar(goals: String) = digits("تا اینجا $goals.")
-    override fun timeLeft(minutes: Int, seconds: Int): String {
+    override fun timeLeft(minutes: Int, seconds: Int, part: Part): String {
         val m = "$minutes دقیقه".takeIf { minutes > 0 }
         val s = "$seconds ثانیه".takeIf { seconds > 0 || minutes == 0 }
-        return digits(listOfNotNull(m, s).joinToString(" و ") + " مانده.")
+        val left = listOfNotNull(m, s).joinToString(" و ")
+        return digits(when (part) { Part.WHOLE -> "$left مانده."; Part.FIRST -> "$left از نیمهٔ اول مانده."; Part.SECOND -> "$left از نیمهٔ دوم مانده."; Part.ADDED -> "وقت اضافه: $left مانده." })
     }
+    override fun halfTime(score: String) = digits("پایان نیمهٔ اول. $score نیمهٔ دوم را حریف شروع می‌کند.")
     override fun matchOver(goals: String) = digits("مسابقه تمام شد: $goals.")
     override fun mostGoals(goals: String) = digits("بهترین نتیجه $goals.")
     override fun newGoalRecord(goals: String) = digits("رکورد جدید: $goals.")
@@ -109,8 +112,8 @@ internal object FaGame : GameStrings {
 
     // the two-against-two match
     override val teamIntro = "دو به دو. پنج دقیقه وقت دارید. برای پاس به هم‌تیمی، چپ یا راست را نگه دارید و شوت کنید."
-    override fun fullIntro(size: Int) =
-        digits("$size به $size. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. هم‌تیمی‌ها با یک کلمه می‌گویند کجا هستند. برای پاس، همان جهت را نگه دارید و شوت کنید.")
+    override fun fullIntro(size: Int, minutes: Int) =
+        digits("$size به $size. $minutes دقیقه وقت دارید، در دو نیمه. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. هم‌تیمی‌ها با یک کلمه می‌گویند کجا هستند. برای پاس، همان جهت را نگه دارید و شوت کنید.")
     override fun here(side: String) = digits("اینجا، $side!")
     override val mateBall = "توپ دست هم‌تیمی شماست"
     override val matePasses = "پاس به شما!"

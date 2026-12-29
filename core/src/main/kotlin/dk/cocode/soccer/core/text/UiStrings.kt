@@ -24,7 +24,7 @@ interface UiStrings {
     val match: String // the Home item that starts the match
     val duel: String // the Home item that starts the one-against-one match
     val team: String // and the two-against-two (#129)
-    fun full(size: Int): String // and the full match, with so many on each side (#152)
+    fun full(size: Int, minutes: Int): String // and the full match, with so many on each side (#152)
     val speedDrill: String // the Home item that opens the drill's stages
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String
@@ -56,6 +56,7 @@ interface UiStrings {
     fun rollingBall(sound: BallSound): String // the Settings item: what a rolling ball sounds like (#87)
     fun looseBall(sound: LooseBall): String // and one no opponent has, in the full match (#268)
     fun opponent(strength: Strength): String // the Settings item: how strong he is, one against one (#127)
+    fun matchLength(minutes: Int): String // how long the full match is (#273)
     fun teamSize(size: Int): String // and the one for how many are on each side in the full match (#152)
     val yourTeam: String // the item that opens the screen for how the player's team stands there, and its three items (#198, #200)
     fun system(lines: List<Int>, own: Boolean): String // own: the player's own places are used in its place

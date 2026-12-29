@@ -5,9 +5,8 @@ import dk.cocode.soccer.core.sim.ROUND_CAP
 // What ends a round of a level: the player getting the ball, or a goal.
 internal enum class End { TAKE, GOAL }
 
-// drill: a stage of the speed drill, one round. match: the match, one round that goals do not end. cap: the seconds of play
-// after which a round ends. duel: a match with an opponent. team: one with a teammate on each side. full: one with
-// as many on each side as the player chose (#152).
+// drill: a stage of the speed drill, one round. match: the match, one round that goals do not end. duel: a match with an
+// opponent. team: one with a teammate on each side. full: one with as many on each side as the player chose (#152), in two halves (#272).
 internal class LevelSpec(
     val keeper: Boolean,
     val endsOn: End,
@@ -19,7 +18,13 @@ internal class LevelSpec(
 ) {
     val waits: Boolean get() = drill || duel // nothing moves before the player's first move
     val rounds: Int get() = if (drill || match) 1 else ROUNDS
-    val cap: Double get() = if (match) MATCH_SECONDS else ROUND_CAP
+
+    // How long a round lasts. minutes: what the player chose for the full match (#273).
+    fun halves(minutes: Int) = when {
+        full -> Halves(minutes * MINUTE.toDouble(), two = true)
+        match -> Halves(MATCH_SECONDS, two = false)
+        else -> Halves(ROUND_CAP, two = false)
+    }
 }
 
 private val TRIAL = listOf(
