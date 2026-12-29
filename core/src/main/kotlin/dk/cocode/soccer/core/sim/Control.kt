@@ -51,6 +51,7 @@ internal class Control(var home: Place) {
     // The player and that teammate change places.
     private fun become(mate: Mate, w: World, events: MutableList<Event>) {
         w.player = mate.pos.also { mate.pos = w.player }
+        w.swapOffside(mate)
         home = checkNotNull(mate.home).also { mate.home = home }
         w.rest = 0.0
         w.playerTouching = null

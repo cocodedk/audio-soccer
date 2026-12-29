@@ -121,6 +121,7 @@ internal object EnGame : GameStrings {
     override val ownKeeperOut = "Your keeper pushed it behind the goal."
     override fun goalKick(ours: Boolean) = "Goal kick ${whose(ours)}."
     override fun freeKick(ours: Boolean) = "Foul. Free kick ${whose(ours)}."
+    override fun offside(ours: Boolean) = "Offside. Free kick ${whose(ours)}."
     override val tacklesOn = "Tackles on"
     override val tacklesOff = "Tackles off"
     override val crossHint = "Kick to send the ball to your teammate, in front of the goal."

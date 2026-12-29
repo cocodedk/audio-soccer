@@ -63,6 +63,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | corner(ours, side), in FaGame.kt, new #138 | Corner for you / for your opponent, on the {side}. | کرنر برای شما / برای حریف، سمت {side}. |
 | goalKick(ours), in FaGame.kt, new #138 | Goal kick for you / for your opponent. | ضربهٔ دروازه برای شما / برای حریف. |
 | freeKick(ours), in FaGame.kt, new #225 | Foul. Free kick for you. / Foul. Free kick for your opponent. | خطا. ضربهٔ آزاد برای شما. / خطا. ضربهٔ آزاد برای حریف. |
+| offside(ours), in FaGame.kt, new #226 | Offside. Free kick for you. / Offside. Free kick for your opponent. | آفساید. ضربهٔ آزاد برای شما. / آفساید. ضربهٔ آزاد برای حریف. |
 | tacklesOn, tacklesOff, in FaGame.kt, new #225 | Tackles on / Tackles off | تکل روشن / تکل خاموش |
 | ownKeeperOut, in FaGame.kt, new #229 | Your keeper pushed it behind the goal. | دروازه‌بان شما توپ را پشت دروازه فرستاد. |
 | crossHint, in FaGame.kt, new #138 | Kick to send the ball to your teammate, in front of the goal. | شوت کنید تا توپ جلوی دروازه به هم‌تیمی برسد. |

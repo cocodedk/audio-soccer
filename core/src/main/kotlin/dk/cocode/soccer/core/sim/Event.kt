@@ -34,8 +34,8 @@ sealed interface Event {
     data class MateTake(val x: Double, val y: Double) : Event // the teammate has the ball
     data class MateKick(val x: Double, val y: Double, val pass: Boolean) : Event // he passes to the player, or shoots
     data class Clear(val x: Double, val y: Double, val own: Boolean) : Event // a keeper kicks the ball away; own: the player's
-    // ours: the player's side has the ball next. ownKeeper: the player's own keeper put it behind his goal (#229)
-    data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double, val ownKeeper: Boolean = false) : Event
+    // ours: the player's side has the ball next. ownKeeper: the player's own keeper put it behind his goal (#229). offside: after an offside, not a foul (#226)
+    data class Out(val restart: Restart, val ours: Boolean, val x: Double, val y: Double, val ownKeeper: Boolean = false, val offside: Boolean = false) : Event
     data class Hit(val x: Double, val y: Double, val on: Body) : Event // a shot hit a player (#150)
     data class Tackle(val x: Double, val y: Double) : Event // the player throws themselves at an opponent's ball (#225)
     data object Conceded : Event // a goal in the player's own

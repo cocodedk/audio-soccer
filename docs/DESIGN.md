@@ -363,6 +363,12 @@ replaces the earlier rule that TalkBack always stays on.
   a longer one is a shot at the middle of the goal, or with Left or Right held at that side of it. The opponent who takes theirs within 32 m of the goal
   shoots at once six times in ten, as hard as the shot button can, at one side of the goal; otherwise he runs on with the ball and shoots from the front. Both sides' shots go up to 3 degrees
   off their aim. In simulated matches a shot at a side of the goal scores about 45 times in a hundred from 11 m, 35 from 18 m and 20 from 28 m.
+- **Offside** (the tester, 2026-12-27 and 2026-12-28, #226), in the full match, for both sides. As somebody kicks, those of their side who are in the other half and nearer
+  to the end line than the ball and the last opponent but one, the goalkeeper counted, are offside. If one of them is the first to touch the ball, a whistle is
+  heard, the game says "Offside" and whose free kick it is, and the free kick is taken there as after a foul. From a throw-in, a corner and a goal kick nobody
+  is offside. The players do not keep themselves onside, and nothing tells the player beforehand: it happens by itself as the game goes. For that the front line of the side
+  that had the ball last runs up to 8 m further than its place, to the last defender, and sways 3 m to either side of that line. In simulated matches
+  against the hard opponents that gives about two offsides a match with 5 a side and about one with 7 or 11, and the goals come out more even.
 - **How strong the tackles are** (the tester, 2026-12-28, #239): an item of "Your team in the full match", in Settings and on that match's
   pause menu, where it counts from the moment play goes on. Medium is the tackles above. A gentle one reaches 1.8 m, wins half the balls and is seldom a foul. A very strong one reaches
   2.4 m, wins 72 of a hundred and is a foul in 20, from behind as often a foul as a ball won. The opponents go along: with gentle tackles
