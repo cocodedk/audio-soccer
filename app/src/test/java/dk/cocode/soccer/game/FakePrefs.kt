@@ -43,6 +43,7 @@ class FakePrefs(
     override val looseBall = MutableStateFlow(LooseBall.TILES)
 
     override suspend fun setLooseBall(sound: LooseBall) {
+        if (failWrites) throw IOException("disk full")
         looseBall.value = sound
     }
 
