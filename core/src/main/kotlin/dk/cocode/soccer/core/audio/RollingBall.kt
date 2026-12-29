@@ -12,8 +12,8 @@ private const val OWN_GAIN = 0.5 // the player's own ball, so that the arrow but
 private const val IN_LINE = 1.0 // m to the side: a ball that is not the player's own is in line with them from here
 private const val STAYS_IN_LINE = 1.6 // and until here, so that it does not flutter
 
-// The sound of a ball that rolls: the player's choice (#87), another when it was kicked (#142), and in the full match one for each side
-// that a ball not the player's own is on (#193, #252). A rattle is one knock after another, played by rattle: a gain, and whether it is deep behind. The player's own ball is silent, so that
+// The sound of a ball that rolls: the player's choice (#87), another when it was kicked (#142, not in the full match), and in the full match one for each side
+// that a ball not the player's own is on (#193), an opponent's or any other (#257). A rattle is one knock after another, played by rattle: a gain, and whether it is deep behind. The player's own ball is silent, so that
 // the arrow buttons are heard (the tester, #114), but in the full match, where their steps are, it rattles softly (#193).
 internal class RollingBall(private val sink: SoundSink, private val choice: () -> BallSound, private val rattle: (World, Double, Boolean) -> Unit) {
     private var grain = 0.0
@@ -39,7 +39,7 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
     // pan: how far the ball is to the side. kicked: it was kicked, and nobody has had it since.
     fun update(w: World, speed: Double, dt: Double, kicked: Boolean, pan: Double) {
         if (w.hasBall) inLine = false
-        val floor = if (w.hasBall) null else floorOf(w, if (kicked) choice().kicked() else choice().floor)
+        val floor = if (w.hasBall) null else if (w.crowded) crowdedFloor(w) else if (kicked) choice().kicked() else choice().floor
         if (floor != null) {
             steady = true
             // A kicked ball fades as it goes away from the player, more than other sounds do, so it is heard to leave (the tester, #121).
@@ -51,10 +51,13 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
         if (!w.hasBall) knock(w, speed, dt, 1.0) else if (w.crowded) knock(w, speed, dt, OWN_GAIN)
     }
 
-    private fun floorOf(w: World, ahead: Floor?): Floor? {
+    private fun crowdedFloor(w: World): Floor? {
         val aside = w.ball.y - w.player.y
         inLine = abs(aside) < if (inLine) STAYS_IN_LINE else IN_LINE
-        return if (!w.crowded || inLine) ahead else if (aside < 0) Floor.BARREL else Floor.METAL
+        val left = aside < 0
+        return if (w.rivalsHaveBall) {
+            if (inLine) choice().rivals() else if (left) Floor.BARREL else Floor.METAL
+        } else if (inLine) Floor.TILE else if (left) Floor.TILE_LEFT else Floor.TILE_RIGHT
     }
 
     private fun knock(w: World, speed: Double, dt: Double, gain: Double) {

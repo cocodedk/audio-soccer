@@ -45,9 +45,9 @@ class LearnTest {
             listOf("say ${s.learnChimeNear}") + List(5) { "play CHIME" } +
                 listOf("say ${s.learnChimeLeft}", "play CHIME_LEFT", "play CHIME_LEFT", "say ${s.learnChimeRight}", "play CHIME_RIGHT", "play CHIME_RIGHT") + listOf("say ${s.learnBoard}", "play BOARD") +
             listOf("say ${s.learnFeet}") + List(4) { "play STEP" } +
-                listOf("say ${s.learnGot}", "play GOT_BALL", "say ${s.learnLost}", "play LOST_BALL", "say ${s.learnFree}", "play FREE_BALL", "say ${s.learnPassed}", "play PASSED", "say ${s.learnChange}", "play CHANGE", "say ${s.learnRival("left")}", "say ${s.learnRival("right")}", "say ${s.learnPressing}", "say ${s.learnPressingBehind}", "say ${s.learnEdge}", "play EDGE", "play EDGE", "play EDGE", "say ${s.learnVoy}", "say ${s.voy}", "say ${s.learnEnd}")
+                listOf("say ${s.learnGot}", "play GOT_BALL", "say ${s.learnLost}", "play LOST_BALL", "say ${s.learnFree}", "play FREE_BALL", "say ${s.learnPassed}", "play PASSED", "say ${s.learnChange}", "play CHANGE", "say ${s.learnRival("left")}", "say ${s.learnRival("right")}", "say ${s.learnLoose("left")}", "say ${s.learnLoose("right")}", "say ${s.learnPressing}", "say ${s.learnPressingBehind}", "say ${s.learnEdge}", "play EDGE", "play EDGE", "play EDGE", "say ${s.learnVoy}", "say ${s.voy}", "say ${s.learnEnd}")
         assertEquals(expected, events)
-        assertEquals(listOf(Floor.BARREL, Floor.METAL), sink.rolls)
+        assertEquals(listOf(Floor.BARREL, Floor.METAL, Floor.TILE_LEFT, Floor.TILE_RIGHT), sink.rolls)
         assertFalse(sink.rolling)
         assertEquals(listOf(false, true).flatMap { b -> listOf(0.2, 0.4, 0.6, 0.8, 1.0).map { it to b } + (0.0 to false) }, sink.pressings)
     }

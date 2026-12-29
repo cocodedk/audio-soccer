@@ -42,6 +42,14 @@ private val METAL = Ground(
     listOf(FloorTone(3600.0, 0.014, 0.8), FloorTone(6300.0, 0.012, 0.5)), rollHz = 3000.0, rollLevel = 0.07, level = 0.3, deep = 8.5, turn = 0.29,
 )
 
+// The tiles of a ball no opponent has, in the full match (#257): TILE's tones lower and slower on the left, higher and quicker on the right.
+private val TILE_LEFT = Ground(
+    listOf(FloorTone(600.0, 0.018, 0.6), FloorTone(1600.0, 0.015, 0.9), FloorTone(3200.0, 0.007, 0.4)), rollHz = 850.0, rollLevel = 0.1, level = 0.265, makeup = 0.92, deep = 0.65, turn = 0.52,
+)
+private val TILE_RIGHT = Ground(
+    listOf(FloorTone(1140.0, 0.013, 0.8), FloorTone(3225.0, 0.01, 0.8), FloorTone(6450.0, 0.005, 0.4)), rollHz = 1650.0, rollLevel = 0.1, level = 0.265, makeup = 1.1, deep = 1.6, turn = 0.31,
+)
+
 // A ball rolling on a hard floor without a gap (#87, #90), chosen by the player in place of the rattle: knocks over a trace of noise.
 internal class Roll(rng: Random, val floor: Floor, val deep: Boolean) : Bed(rng, ROLL_RAMP_SECONDS, 0.0) {
     private val ground = when (floor) {
@@ -50,6 +58,8 @@ internal class Roll(rng: Random, val floor: Floor, val deep: Boolean) : Bed(rng,
         Floor.GLASS -> GLASS
         Floor.BARREL -> BARREL
         Floor.METAL -> METAL
+        Floor.TILE_LEFT -> TILE_LEFT
+        Floor.TILE_RIGHT -> TILE_RIGHT
     }
     private val rings = ground.tones.map { Ring(it.hz, it.seconds) }
     private val under = Biquad(FilterType.BANDPASS, ground.rollHz, 0.7)
