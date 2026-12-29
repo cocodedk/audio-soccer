@@ -32,9 +32,12 @@ internal fun HideNavigationBar(hide: Boolean, holdsButtons: (WindowInsetsCompat?
             val buttons = holdsButtons(ViewCompat.getRootWindowInsets(view))
             bars.systemBarsBehavior = if (buttons) BEHAVIOR_DEFAULT else BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             bars.hide(navigationBars())
-            if (buttons) ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
-                if (insets.isVisible(navigationBars())) decor.post { if (on) bars.hideAtOnce() } // after Android has begun to show it
-                ViewCompat.onApplyWindowInsets(decor, insets)
+            if (buttons) {
+                bars.hideAtOnce() // the hide above slides it away, and meanwhile Home still takes presses under the arrow buttons (#259)
+                ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
+                    if (insets.isVisible(navigationBars())) decor.post { if (on) bars.hideAtOnce() } // after Android has begun to show it
+                    ViewCompat.onApplyWindowInsets(decor, insets)
+                }
             }
         }
         onDispose {

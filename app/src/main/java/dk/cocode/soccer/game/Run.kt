@@ -23,8 +23,8 @@ import kotlin.random.Random
 private const val INTRO_KEY = "intro"
 private const val INTRO_WAIT_MS = 60000L // how long an intro line may wait behind the one before it
 
-// What paused a round, for its log: three fingers, Back, or something that took the player away (the background, a screen reader).
-internal enum class PausedBy { FINGERS, BACK, AWAY }
+// What paused a round, for its log: three fingers, Back, the game gone from the front, or a screen reader that came on (#259).
+internal enum class PausedBy { FINGERS, BACK, AWAY, READER }
 
 // The level being played, from its start to its summary, and the screens that go with it: Play, Paused, HandOver (a level
 // or a pause that waits for the screen reader to go off) and Summary. The records a level leaves go to the book. The first

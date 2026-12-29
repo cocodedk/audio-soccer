@@ -288,8 +288,9 @@ replaces the earlier rule that TalkBack always stays on.
 - **The phone's own buttons at the bottom edge** (the tester, 2026-12-28, #249): while the arrow buttons are on, the navigation bar is
   hidden on the screens that show them. A slide up of 24 dp from the lowest 24 dp of the screen brings it back, and the next press
   used to hit Back, which paused the game, or Home, which left it without a word. On a phone whose bar holds buttons the game now hides
-  it again at once, so leaving goes through the pause menu, where the bar is there. On a phone with gestures, or older than Android 11, nothing changed. A round's report says when
-  it was paused and by what: three fingers, Back, or the player being taken away (another app, a screen reader).
+  it again at once, so leaving goes through the pause menu, where the bar is there. Whenever the game hides the bar it goes at once, as when a match starts: while it slid out of sight, its buttons took presses for more than 1.5 s,
+  under the arrow buttons, and a press there left the game (the tester, 2026-12-29, #259). On a phone with gestures, or older than Android 11, nothing changed. A round's report says when
+  it was paused and by what: three fingers, Back, the game gone from the front, or a screen reader that came on.
 - **Swapping the arrow buttons' sounds** (the tester, 2026-12-25, #166): on a screen of its own in Settings, the player chooses one
   button and then another, and the two swap sounds; the others keep theirs (#177: stepping one button through the sounds changed another
   one each time, and mixed them up for him). The game says both, and the sound of the button chosen is heard for a moment. With headphones it comes from the button's side, not the sound's. The shot button keeps its note.
