@@ -144,7 +144,7 @@ class Session(
     fun foreground(on: Boolean) {
         visible = on
         when {
-            !on -> interrupt()
+            !on -> interrupt(PausedBy.AWAY)
             stage.current == Screen.NoEngine -> stage.connect()
             else -> stage.welcomeBack()
         }
@@ -152,10 +152,10 @@ class Session(
 
     // Something takes the player away from the game (the background, a screen reader coming on): it is silenced, a round
     // pauses and the sound tour ends. A finger down now may never be reported lifting, so the recognizers drop theirs.
-    private fun interrupt() {
+    private fun interrupt(by: PausedBy) {
         talk.clear()
         fingers.reset()
-        run.pause(PausedBy.AWAY)
+        run.pause(by)
         sounds.stopPreview()
         if (stage.current.isTour) stage.show(Screen.Home)
     }
@@ -187,7 +187,7 @@ class Session(
     private fun readerChanged(on: Boolean) {
         val s = stage.current
         when {
-            on -> interrupt()
+            on -> interrupt(PausedBy.READER)
             s is Screen.HandOver -> run.handOver(s.level)
             else -> stage.announce()
         }

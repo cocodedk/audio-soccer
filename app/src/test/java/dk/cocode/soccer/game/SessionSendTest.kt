@@ -72,6 +72,17 @@ class SessionSendTest {
     }
 
     @Test
+    fun aScreenReaderThatComesOnIsNotTakenForAnotherApp() { // in the log (#259)
+        val r = Rig()
+        val logs = r.findThreeBalls {
+            r.reader.on.value = true
+            r.reader.on.value = false
+            r.choose(r.en.resume)
+        }.logs
+        assertEquals(List(3) { "READER" }, logs.flatMap(String::lines).filter { "paused by" in it }.map { it.substringAfter("paused by ") })
+    }
+
+    @Test
     fun aLevelStartedAgainStartsNewLogs() {
         val r = Rig()
         r.playTapping(200)
