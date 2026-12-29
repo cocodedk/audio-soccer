@@ -134,7 +134,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     }
 
     private fun kick(w: World, vel: Vec, shot: Boolean, events: MutableList<Event>) {
-        w.markOffside(byOurs = false)
+        w.markOffside(by = this)
         w.ballVel = vel
         w.shot = shot
         hasBall = false

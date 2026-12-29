@@ -165,7 +165,7 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
     w.lastOurs = true
     w.lastKick = w.t
     w.control?.passing = to != null
-    w.markOffside(byOurs = true)
+    w.markOffside(by = w)
     w.hasBall = false
     w.taking = null
     events.add(Event.Kick(w.ball.x, w.ball.y, thrown))

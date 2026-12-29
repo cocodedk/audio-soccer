@@ -87,7 +87,7 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val player = if (e.ours) Vec(ball.x - FEET, ball.y) else me.clear
     return RoundSetup(player, ball, hasBall = e.ours, keeper = false, reach = w.reach, rivals = rivals, mates = mates, home = me.home).toWorld().also {
         it.cross = cross
-        it.offsideExempt = e.restart != Restart.FREE_KICK
+        it.offsideExempt = e.restart != Restart.FREE_KICK && !byKeeper // a keeper's kick marks nobody anyway
         it.taking = e.restart.takeIf { r -> e.ours && (r == Restart.THROW_IN || r == Restart.FREE_KICK) && mates.isNotEmpty() }
         it.control?.recalled = !e.ours && w.control?.recalled == true
         if (byKeeper) checkNotNull(it.keeper).goalKick(it)

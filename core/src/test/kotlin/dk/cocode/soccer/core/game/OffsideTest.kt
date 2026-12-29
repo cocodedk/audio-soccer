@@ -20,7 +20,7 @@ class OffsideTest {
 
     private fun World.marksMateAt(x: Double): Boolean {
         mates.first().pos = Vec(x, 25.0)
-        markOffside(byOurs = true)
+        markOffside(by = this)
         return offside == setOf<Any>(mates.first())
     }
 
@@ -45,9 +45,12 @@ class OffsideTest {
         w.player = Vec(15.0, 15.0)
         for ((x, off) in listOf(14.9 to true, 15.1 to false)) {
             w.rivals.first().pos = Vec(x, 25.0)
-            w.markOffside(byOurs = false)
+            w.markOffside(by = w.rivals.last())
             assertEquals(off, w.rivals.first() in w.offside, "$x")
         }
+        w.rivals.first().pos = Vec(14.0, 25.0)
+        w.markOffside(by = w.rivals.first())
+        assertTrue(w.offside.isEmpty(), "but nobody by their own kick")
     }
 
     @Test
@@ -109,7 +112,8 @@ class OffsideTest {
             assertEquals(restart == Restart.FREE_KICK, w.marksMateAt(50.0), "$restart")
             assertTrue(w.marksMateAt(50.0), "but from the next kick")
         }
-        val w = restart(match(), Event.Out(Restart.GOAL_KICK, ours = false, 0.0, 10.0), Always(0.5))
+        assertFalse(restart(match(), Event.Out(Restart.GOAL_KICK, ours = false, PITCH_L, 10.0), Always(0.5)).offsideExempt, "the keeper kicks")
+        val w = restart(match(), Event.Out(Restart.THROW_IN, ours = true, 40.0, 0.0), Always(0.5))
         assertTrue(w.offsideExempt)
         w.isOffside(w, mutableListOf())
         assertFalse(w.offsideExempt, "until somebody has the ball")
@@ -122,7 +126,6 @@ class OffsideTest {
         val at = placeAt(front, w.ball)
         fun defendersAt(x: Double) = w.rivals.forEach { it.pos = Vec(x, 5.0) }
         fun runs(ours: Boolean = true) = (0..700).map { w.t = it / 100.0; w.runTo(front, ours).x }
-        w.keeper = Keeper(Vec(PITCH_L - KEEPER_X, GOAL.y))
         w.lastOurs = true
         defendersAt(at.x + 4)
         assertEquals(at.x + 1, runs().min(), 0.01)

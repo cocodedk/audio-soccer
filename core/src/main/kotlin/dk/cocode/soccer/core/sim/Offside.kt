@@ -13,14 +13,15 @@ internal fun World.lastLine(ours: Boolean): Double {
     return foes.map { up(it, ours) }.sortedDescending()[1]
 }
 
-// byOurs: the player's side kicks. From a throw-in, a corner and a goal kick nobody is offside.
-internal fun World.markOffside(byOurs: Boolean) {
+// by: the one who kicks, the world for the player. From a throw-in, a corner and a goal kick nobody is offside.
+internal fun World.markOffside(by: Any) {
     offside = emptySet()
     val exempt = offsideExempt
     offsideExempt = false
     if (!crowded || exempt) return
-    val line = maxOf(lastLine(byOurs), up(ball, byOurs), PITCH_L / 2)
-    offside = if (byOurs) mates.filter { up(it.pos, byOurs) > line }.toSet() else rivals.filter { up(it.pos, byOurs) > line }.toSet()
+    val ours = by !is Rival
+    val line = maxOf(lastLine(ours), up(ball, ours), PITCH_L / 2)
+    offside = if (ours) mates.filter { up(it.pos, ours) > line }.toSet() else rivals.filter { it !== by && up(it.pos, ours) > line }.toSet()
 }
 
 // The player and that teammate change places, and each takes the other's mark. The world stands for the player, as in Hits.kt.
