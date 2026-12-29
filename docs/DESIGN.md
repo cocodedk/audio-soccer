@@ -289,7 +289,8 @@ replaces the earlier rule that TalkBack always stays on.
   hidden on the screens that show them. A slide up of 24 dp from the lowest 24 dp of the screen brings it back, and the next press
   used to hit Back, which paused the game, or Home, which left it without a word. On a phone whose bar holds buttons the game now hides
   it again at once, so leaving goes through the pause menu, where the bar is there. Whenever the game hides the bar it goes at once, as when a match starts: while it slid out of sight, its buttons took presses for more than 1.5 s,
-  under the arrow buttons, and a press there left the game (the tester, 2026-12-29, #259). On a phone with gestures, or older than Android 11, nothing changed. A round's report says when
+  under the arrow buttons, and a press there left the game (the tester, 2026-12-29, #259). The game's area then reaches
+  the bottom of the screen, so the buttons are where the bar was. In 0.1.43 it stopped above the bar on Android 13, and all the buttons moved up (the tester, 2026-12-29, #267). On a phone with gestures, or older than Android 11, nothing changed. A round's report says when
   it was paused and by what: three fingers, Back, the game gone from the front, or a screen reader that came on.
 - **Swapping the arrow buttons' sounds** (the tester, 2026-12-25, #166): on a screen of its own in Settings, the player chooses one
   button and then another, and the two swap sounds; the others keep theirs (#177: stepping one button through the sounds changed another

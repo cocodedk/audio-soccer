@@ -31,9 +31,11 @@ internal fun HideNavigationBar(hide: Boolean, holdsButtons: (WindowInsetsCompat?
         if (hide) {
             val buttons = holdsButtons(ViewCompat.getRootWindowInsets(view))
             bars.systemBarsBehavior = if (buttons) BEHAVIOR_DEFAULT else BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            bars.hide(navigationBars())
-            if (buttons) {
-                bars.hideAtOnce() // the hide above slides it away, and meanwhile Home still takes presses under the arrow buttons (#259)
+            if (!buttons) {
+                bars.hide(navigationBars())
+            } else {
+                // Not after a hide() of the other kind: on Android 13 the game's area then stays above the place of the bar (#267).
+                bars.hideAtOnce()
                 ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
                     if (insets.isVisible(navigationBars())) decor.post { if (on) bars.hideAtOnce() } // after Android has begun to show it
                     ViewCompat.onApplyWindowInsets(decor, insets)
@@ -52,11 +54,13 @@ internal fun HideNavigationBar(hide: Boolean, holdsButtons: (WindowInsetsCompat?
 private fun buttonsCanGo(insets: WindowInsetsCompat?) =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && insets != null && insets.getInsetsIgnoringVisibility(tappableElement()).bottom > 0
 
-// With no animation: while the bar slides out of sight, for a second or more, its buttons still take the presses.
+// With no animation: while the bar slides out of sight, for a second or more, its buttons still take the presses (#259).
 private fun WindowInsetsControllerCompat.hideAtOnce() = controlWindowInsetsAnimation(navigationBars(), 0, null, null, HiddenAtOnce)
 
 internal object HiddenAtOnce : WindowInsetsAnimationControlListenerCompat {
     override fun onReady(controller: WindowInsetsAnimationControllerCompat, types: Int) = controller.finish(false)
     override fun onFinished(controller: WindowInsetsAnimationControllerCompat) = Unit
+
+    // Android began to show the bar meanwhile: the listener above hides it again. To hide it in here crashes the game (#267).
     override fun onCancelled(controller: WindowInsetsAnimationControllerCompat?) = Unit
 }
