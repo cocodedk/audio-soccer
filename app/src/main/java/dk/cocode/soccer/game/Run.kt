@@ -2,7 +2,7 @@ package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
-import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.BallSounds
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.game.Sides
 import dk.cocode.soccer.core.game.LevelResult
@@ -42,7 +42,7 @@ internal class Run(
     private val book: RecordBook,
     private val mail: Mail,
     private val arrows: () -> Map<Arrow, Box>, // the arrow buttons, as Round takes them
-    private val ballSound: () -> BallSound, // as Round takes it
+    private val ballSounds: () -> BallSounds, // as Round takes it
     private val headphones: () -> Boolean, // as Round takes it
     private val sides: () -> Sides, // in the matches with an opponent
 ) {
@@ -62,7 +62,7 @@ internal class Run(
     }
 
     private fun begin(n: Int) {
-        val r = Round(n, book.records, sides, rand, talk, nowMs, sink, haptics, log, { pause(PausedBy.FINGERS) }, ::done, arrows, ballSound, headphones) { "${reader.phone()}, buttons ${arrows().values}" }
+        val r = Round(n, book.records, sides, rand, talk, nowMs, sink, haptics, log, { pause(PausedBy.FINGERS) }, ::done, arrows, ballSounds, headphones) { "${reader.phone()}, buttons ${arrows().values}" }
         round = r
         r.start()
         mutablePitch.value = r.pitch

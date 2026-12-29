@@ -10,16 +10,26 @@ enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME,
 enum class BallSound(internal val floor: Floor?) { RATTLE(null), WOOD(Floor.WOOD), TILE(Floor.TILE), GLASS(Floor.GLASS) }
 
 // What a ball rolls on in a steady sound. BARREL and METAL are no choice of the player's: in the full match an opponent runs with the ball
-// on them, to the player's left and to their right (the tester, #193), and a ball no opponent has rolls on the two other tiles there (#257).
-enum class Floor { WOOD, TILE, GLASS, BARREL, METAL, TILE_LEFT, TILE_RIGHT }
+// on them, to the player's left and to their right (the tester, #193). The last four are for a ball no opponent has there (LooseBall).
+enum class Floor { WOOD, TILE, GLASS, BARREL, METAL, TILE_LEFT, TILE_RIGHT, GLASS_LEFT, GLASS_RIGHT }
+
+// What a ball no opponent has rolls on in the full match, to the player's left, in line with them and to their right: tiles (#257) or glass,
+// the player's choice (the tester, #268).
+enum class LooseBall(val left: Floor, val inLine: Floor, val right: Floor) {
+    TILES(Floor.TILE_LEFT, Floor.TILE, Floor.TILE_RIGHT),
+    GLASS(Floor.GLASS_LEFT, Floor.GLASS, Floor.GLASS_RIGHT),
+}
+
+// The player's two choices for a rolling ball.
+data class BallSounds(val rolling: BallSound = BallSound.RATTLE, val loose: LooseBall = LooseBall.TILES)
 
 // A kicked ball that nobody has rolls on glass, so it is not taken for one that somebody runs with; for a player whose ball always
-// rolls on glass, on wood (the tester, #142). Not in the full match, where it rolls on tiles (#257).
+// rolls on glass, on wood (the tester, #142). Not in the full match (LooseBall).
 internal fun BallSound.kicked() = if (this == BallSound.GLASS) Floor.WOOD else Floor.GLASS
 
-// An opponent's ball in line with the player, in the full match: the player's choice, but on wood for one who chose tiles, which are
-// for a ball no opponent has there (#257).
-internal fun BallSound.rivals() = if (this == BallSound.TILE) Floor.WOOD else floor
+// An opponent's ball in line with the player, in the full match: the player's choice, but on wood where that is what a ball no opponent has
+// rolls on, or is close to it as tiles are to glass (#257, #268).
+internal fun BallSounds.rivals() = if (rolling == BallSound.TILE || rolling.floor == loose.inLine) Floor.WOOD else rolling.floor
 
 // What the soundscape plays into. behind runs the sound through a lowpass, deep through a lower one that also takes from its level; stretch (0.35 to 1) shortens the chime;
 // pan places it from -1 (left ear) to 1 (right ear), heard only with headphones.

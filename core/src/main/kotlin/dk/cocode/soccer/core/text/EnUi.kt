@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.input.Arrow
@@ -78,6 +79,10 @@ internal object EnUi : UiStrings {
         BallSound.WOOD -> "on wood"
         BallSound.TILE -> "on tiles"
         BallSound.GLASS -> "on glass"
+    }
+    override fun looseBall(sound: LooseBall) = "Rolling ball in the full match, when no opponent has it: " + when (sound) {
+        LooseBall.TILES -> "on tiles"
+        LooseBall.GLASS -> "on glass"
     }
     override fun teamSize(size: Int) = "Players on each side in the full match, with the goalkeeper: $size"
     override val yourTeam = "Your team in the full match"

@@ -2,6 +2,7 @@ package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.sim.Strength
@@ -37,6 +38,13 @@ class FakePrefs(
     override suspend fun setBallSound(sound: BallSound) {
         if (failWrites) throw IOException("disk full")
         balls.value = sound
+    }
+
+    override val looseBall = MutableStateFlow(LooseBall.TILES)
+
+    override suspend fun setLooseBall(sound: LooseBall) {
+        if (failWrites) throw IOException("disk full")
+        looseBall.value = sound
     }
 
     private val strengths = MutableStateFlow(strength)

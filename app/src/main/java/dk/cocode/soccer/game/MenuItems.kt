@@ -99,7 +99,8 @@ private fun sound(ui: UiStrings, c: Choices) = listOf(
     Option(ui.speechSpeed(c.voice.dial.rate), c.voice::nextRate),
     Option(ui.speechVolume(c.voice.dial.volume), c.voice::nextVolume),
     Option(ui.sound(c.voice.headphones), c.voice::nextSound),
-    Option(ui.rollingBall(c.voice.ball), c.voice::nextBall),
+    Option(ui.rollingBall(c.voice.ball.rolling), c.voice::nextBall),
+    Option(ui.looseBall(c.voice.ball.loose), c.voice::nextLoose),
 )
 
 // The left and right test, offered only while Sound is for headphones: on the speaker both ears hear the same.

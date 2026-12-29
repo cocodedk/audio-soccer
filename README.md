@@ -99,7 +99,7 @@ During play:
 - Or turn on Arrow buttons in Settings: hold a button to run that way (just beside it works too), and arrange the buttons where you want them. They come in two sizes, and one finger holds two buttons where they are side by side, to run diagonally.
 - With the arrow buttons on, you can add a shot button in Settings: press it to kick, and a tap anywhere else no longer kicks.
 - Choose easy, medium or hard opponents for one against one, two against two and the full match in Settings, and how many players each side has in the full match.
-- Choose what a rolling ball sounds like in Settings: a rattle, or a ball rolling on wood, tiles or glass. A kicked ball has a sound of its own.
+- Choose what a rolling ball sounds like in Settings: a rattle, or a ball rolling on wood, tiles or glass. A kicked ball has a sound of its own. For the full match, choose tiles or glass for a ball that no opponent has.
 - Tap to kick.
 - Tap with two fingers to hear where you are.
 - Tap with three fingers to pause.

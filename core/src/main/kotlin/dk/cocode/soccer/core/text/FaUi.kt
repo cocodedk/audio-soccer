@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.input.Arrow
@@ -74,6 +75,10 @@ internal object FaUi : UiStrings {
         BallSound.WOOD -> "روی چوب"
         BallSound.TILE -> "روی کاشی"
         BallSound.GLASS -> "روی شیشه"
+    }
+    override fun looseBall(sound: LooseBall) = "صدای توپ غلتان در مسابقهٔ کامل، وقتی دست حریف نیست: " + when (sound) {
+        LooseBall.TILES -> "روی کاشی"
+        LooseBall.GLASS -> "روی شیشه"
     }
     override fun teamSize(size: Int) = digits("تعداد بازیکنان هر تیم در مسابقهٔ کامل، با دروازه‌بان: $size")
     override val yourTeam = "تیم شما در مسابقهٔ کامل"

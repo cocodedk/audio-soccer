@@ -1,5 +1,6 @@
 package dk.cocode.soccer.game
 
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.speech.Priority
@@ -20,7 +21,7 @@ class MenuItemsTest {
         override fun home() { calls += "home" }
         override fun nextLanguage() { calls += "language" }
         override fun nextEngine() { calls += "engine" }
-        override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink(), {}) { calls += "said" }
+        override val voice = VoiceChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink(), {}, {}) { calls += "said" }
         override val pad = PadChoices(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }, FakeSink(), {}) { calls += "said" }
         override val rival = RivalChoice(FakePrefs(), CoroutineScope(Dispatchers.Unconfined), { it() }) { calls += "said" }
         override fun resume() { calls += "resume" }
@@ -58,9 +59,9 @@ class MenuItemsTest {
 
     @Test
     fun settingsStepsTheLanguageTheEngineAndTheSpeedAndGoesBack() {
-        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", "Arrow buttons: off", "Opponents: medium", ui.teamSize(5), ui.yourTeam, ui.backToMenu)
+        val texts = listOf(ui.language, "Voice: eSpeak NG", "Speech speed: as set on the phone", "Speech volume: full", "Sound: for the phone's speaker", "Rolling ball: rattle", ui.looseBall(LooseBall.TILES), "Arrow buttons: off", "Opponents: medium", ui.teamSize(5), ui.yourTeam, ui.backToMenu)
         assertEquals(texts, options(Screen.Settings).map { it.text })
-        assertEquals(listOf("language", "engine", "said", "said", "said", "said", "open HeadphoneCheck"), (0..6).map { choose(Screen.Settings, it) }) // Sound turned on the check
+        assertEquals(listOf("language", "engine", "said", "said", "said", "said", "said", "open HeadphoneCheck"), (0..7).map { choose(Screen.Settings, it) }) // Sound turned on the check
         assertEquals(true, choices.voice.headphones)
         assertEquals(1f, choices.voice.dial.rate)
         assertEquals(0.8f, choices.voice.dial.volume)
@@ -72,8 +73,8 @@ class MenuItemsTest {
         val chosen = listOf("resume", "open PausedSettings", "giveUp", "home")
         assertEquals(chosen, (0..3).map { choose(Screen.Paused(1), it) })
         val settings = options(Screen.PausedSettings)
-        assertEquals(options(Screen.Settings).subList(2, 6).map { it.text } + ui.resume, settings.map { it.text })
-        assertEquals(listOf("said", "said", "said", "said", "resume"), (0..4).map { choose(Screen.PausedSettings, it) })
+        assertEquals(options(Screen.Settings).subList(2, 7).map { it.text } + ui.resume, settings.map { it.text })
+        assertEquals(listOf("said", "said", "said", "said", "said", "resume"), (0..5).map { choose(Screen.PausedSettings, it) })
     }
 
     @Test
@@ -130,22 +131,22 @@ class MenuItemsTest {
     // The arrow buttons (#62): turned on, Settings offers the screen to arrange them.
     @Test
     fun turningTheArrowButtonsOnOffersTheArrangeScreen() {
-        assertEquals("said", choose(Screen.Settings, 6))
-        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", "Shot button: off", "Defend button: off", ui.arrange, ui.buttonSounds), options(Screen.Settings).subList(6, 12).map { it.text })
-        assertEquals(listOf("open Arrange", "open ButtonSounds"), listOf(10, 11).map { choose(Screen.Settings, it) })
+        assertEquals("said", choose(Screen.Settings, 7))
+        assertEquals(listOf("Arrow buttons: on", "Arrow button size: normal", "Shot button: off", "Defend button: off", ui.arrange, ui.buttonSounds), options(Screen.Settings).subList(7, 13).map { it.text })
+        assertEquals(listOf("open Arrange", "open ButtonSounds"), listOf(11, 12).map { choose(Screen.Settings, it) })
         assertTrue(options(Screen.Arrange).isEmpty())
         assertEquals(listOf(true, true, false), listOf(Screen.Play(1), Screen.Arrange, Screen.Settings).map(choices.pad::hidesBar))
-        choose(Screen.Settings, 6) // off
+        choose(Screen.Settings, 7) // off
         assertEquals(false, choices.pad.hidesBar(Screen.Play(1)))
     }
 
     @Test
     fun withHeadphonesSettingsOffersTheHeadphoneCheckButNotWhilePaused() {
         options(Screen.Settings)[4].choose() // Sound: for headphones
-        assertEquals(ui.headphoneCheck, options(Screen.Settings)[6].text)
-        assertEquals("open HeadphoneCheck", choose(Screen.Settings, 6))
+        assertEquals(ui.headphoneCheck, options(Screen.Settings)[7].text)
+        assertEquals("open HeadphoneCheck", choose(Screen.Settings, 7))
         assertEquals(ui.backToMenu, options(Screen.Settings).last().text)
-        assertEquals("home", choose(Screen.Settings, 11))
+        assertEquals("home", choose(Screen.Settings, 12))
         assertTrue(options(Screen.PausedSettings).none { it.text == ui.headphoneCheck })
         assertEquals("home", choose(Screen.HeadphoneCheck, 0))
     }
