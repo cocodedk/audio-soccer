@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test
 class FullMatchSoundTest {
     private val sink = RecordingSink()
     private var choice = BallSound.WOOD
-    private val scape = Soundscape(sink) { choice }.also { it.reset(1) }
+    private var loose = LooseBall.TILES
+    private val scape = Soundscape(sink) { BallSounds(choice, loose) }.also { it.reset(1) }
     private val w = fullSetup(Team.of(5), rivalStarts = false, seeded(1)).toWorld().also {
         it.player = Vec(30.0, 15.0)
         it.ballVel = Vec(4.0, 0.0)
@@ -60,12 +61,17 @@ class FullMatchSoundTest {
     }
 
     @Test
-    fun forAPlayerWhoChoseTilesAnOpponentInLineRunsOnWood() { // tiles are for a ball no opponent has (#257)
-        choice = BallSound.TILE
-        assertEquals(Floor.WOOD, floorAt(Vec(40.0, 15.0)))
+    fun anOpponentInLineDoesNotSoundAsABallNoOpponentHas() { // #257, #268
+        fun inLine(own: BallSound, free: LooseBall): Floor {
+            choice = own
+            loose = free
+            return floorAt(Vec(40.0, 15.0))
+        }
+        assertEquals(listOf(Floor.WOOD, Floor.WOOD), LooseBall.entries.map { inLine(BallSound.TILE, it) })
+        assertEquals(listOf(Floor.GLASS, Floor.WOOD), LooseBall.entries.map { inLine(BallSound.GLASS, it) })
     }
 
-    // The tester, #252, #257: a ball no opponent has, kicked or not, is on tiles whatever the player chose.
+    // The tester, #252, #257: a ball no opponent has, kicked or not, is on tiles, or on glass for who chose that (#268).
     @Test
     fun aBallThatNobodyHasHasTheThreeSoundsTooButIsNotDeep() {
         fun free(at: Vec, events: List<Event> = emptyList()): Floor {
@@ -79,6 +85,8 @@ class FullMatchSoundTest {
         assertEquals(Floor.TILE, free(Vec(20.0, 15.0)))
         w.mates[0].hasBall = true
         assertEquals(Floor.TILE_LEFT, free(Vec(20.0, 10.0)), "a teammate has it")
+        loose = LooseBall.GLASS
+        assertEquals(listOf(Floor.GLASS_LEFT, Floor.GLASS, Floor.GLASS_RIGHT), listOf(10.0, 15.0, 20.0).map { free(Vec(20.0, it)) })
     }
 
     @Test

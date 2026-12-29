@@ -101,7 +101,7 @@ class SoundscapeBallTest {
     @Test
     fun aSteadyBallIsFollowedEveryFrameWithoutTheRattleUntilItIsStill() {
         var choice = BallSound.WOOD
-        val steady = Soundscape(sink) { choice }.also { it.reset(2) }
+        val steady = Soundscape(sink) { BallSounds(choice) }.also { it.reset(2) }
         val w = ballWorld(Vec(14.0, 15.0))
         w.ballVel = Vec(5.0, 0.0)
         sink.run(steady, w, 0.1)

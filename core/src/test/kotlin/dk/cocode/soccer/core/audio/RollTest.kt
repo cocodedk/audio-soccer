@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 class RollTest {
     private val steady = Floor.entries
     private val chosen = BallSound.entries.mapNotNull { it.floor }
-    private val tiles = listOf(Floor.TILE_LEFT, Floor.TILE_RIGHT) // these too are heard behind without being deep (#257)
+    private val loose = LooseBall.entries.flatMap { listOf(it.left, it.right) } // these too are heard behind without being deep (#257, #268)
 
     private fun rolling(sound: Floor, behind: Boolean = false, deep: Boolean = false, gain: Double = 1.0) = Mixer(1).run {
         roll(sound, gain, behind, deep = deep)
@@ -75,7 +75,7 @@ class RollTest {
             assertEquals(1.0, rolling(s).rms() / wood, 0.2, "$s")
             assertEquals(0.5, rolling(s, behind = true, deep = true).rms() / rolling(s).rms(), 0.1, "$s deep")
         }
-        for (s in chosen + tiles) assertEquals(1.0, rolling(s, behind = true).rms() / rolling(s).rms(), 0.2, "$s behind")
+        for (s in chosen + loose) assertEquals(1.0, rolling(s, behind = true).rms() / rolling(s).rms(), 0.2, "$s behind")
     }
 
     // What makes it a ball and not a wind: knocks that stand out of the roll, as many a second as in the tester's own sounds (18
@@ -92,13 +92,14 @@ class RollTest {
 
     @Test
     fun eachFloorRingsInItsOwnToneAndABallBehindIsDull() {
-        val tone = mapOf(Floor.WOOD to 410.0, Floor.TILE to 2150.0, Floor.GLASS to 2900.0, Floor.BARREL to 290.0, Floor.METAL to 3600.0, Floor.TILE_LEFT to 1600.0, Floor.TILE_RIGHT to 3225.0)
+        val tone = mapOf(Floor.WOOD to 410.0, Floor.TILE to 2150.0, Floor.GLASS to 2900.0, Floor.BARREL to 290.0, Floor.METAL to 3600.0, Floor.TILE_LEFT to 1600.0, Floor.TILE_RIGHT to 3225.0,
+            Floor.GLASS_LEFT to 1870.0, Floor.GLASS_RIGHT to 5000.0)
         val ahead = steady.associateWith { rolling(it) }
         for ((s, hz) in tone) {
             fun at(floor: Floor) = ahead.getValue(floor).bandEnergy(hz - 100, hz + 100)
             assertEquals(s, steady.maxBy(::at))
             fun left(from: Double, deep: Boolean) = rolling(s, behind = true, deep).bandEnergy(from, from + 500) / ahead.getValue(s).bandEnergy(from, from + 500)
-            if (s in chosen + tiles) assertTrue(left(5000.0, deep = false) < 0.1, "$s")
+            if (s in chosen + loose) assertTrue(left(5000.0, deep = false) < 0.1, "$s")
             assertTrue(left(5000.0, deep = true) < 0.1, "$s deep")
         }
     }

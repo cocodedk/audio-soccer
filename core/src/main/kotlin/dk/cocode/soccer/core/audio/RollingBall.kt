@@ -15,7 +15,7 @@ private const val STAYS_IN_LINE = 1.6 // and until here, so that it does not flu
 // The sound of a ball that rolls: the player's choice (#87), another when it was kicked (#142, not in the full match), and in the full match one for each side
 // that a ball not the player's own is on (#193), an opponent's or any other (#257). A rattle is one knock after another, played by rattle: a gain, and whether it is deep behind. The player's own ball is silent, so that
 // the arrow buttons are heard (the tester, #114), but in the full match, where their steps are, it rattles softly (#193).
-internal class RollingBall(private val sink: SoundSink, private val choice: () -> BallSound, private val rattle: (World, Double, Boolean) -> Unit) {
+internal class RollingBall(private val sink: SoundSink, private val choice: () -> BallSounds, private val rattle: (World, Double, Boolean) -> Unit) {
     private var grain = 0.0
     private var steady = false // a steady ball sounds now
     private var inLine = false
@@ -42,8 +42,8 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
         val floor = when {
             w.hasBall -> null
             w.crowded -> crowdedFloor(w)
-            kicked -> choice().kicked()
-            else -> choice().floor
+            kicked -> choice().rolling.kicked()
+            else -> choice().rolling.floor
         }
         if (floor != null) {
             steady = true
@@ -60,10 +60,11 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
         val aside = w.ball.y - w.player.y
         inLine = abs(aside) < if (inLine) STAYS_IN_LINE else IN_LINE
         val theirs = w.rivalsHaveBall
+        val chosen = choice()
         return when {
-            inLine -> if (theirs) choice().rivals() else Floor.TILE
-            aside < 0 -> if (theirs) Floor.BARREL else Floor.TILE_LEFT
-            else -> if (theirs) Floor.METAL else Floor.TILE_RIGHT
+            inLine -> if (theirs) chosen.rivals() else chosen.loose.inLine
+            aside < 0 -> if (theirs) Floor.BARREL else chosen.loose.left
+            else -> if (theirs) Floor.METAL else chosen.loose.right
         }
     }
 

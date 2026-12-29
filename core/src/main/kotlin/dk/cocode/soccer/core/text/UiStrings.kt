@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.input.Arrow
@@ -53,6 +54,7 @@ interface UiStrings {
     fun speechVolume(volume: Float): String // the Settings item, with the share of full volume chosen
     fun sound(headphones: Boolean): String // the Settings item: the game's sounds made for the speaker or for headphones
     fun rollingBall(sound: BallSound): String // the Settings item: what a rolling ball sounds like (#87)
+    fun looseBall(sound: LooseBall): String // and one no opponent has, in the full match (#268)
     fun opponent(strength: Strength): String // the Settings item: how strong he is, one against one (#127)
     fun teamSize(size: Int): String // and the one for how many are on each side in the full match (#152)
     val yourTeam: String // the item that opens the screen for how the player's team stands there, and its three items (#198, #200)

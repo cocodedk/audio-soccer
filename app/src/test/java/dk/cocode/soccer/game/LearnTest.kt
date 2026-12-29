@@ -1,6 +1,7 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.Floor
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.Lang
@@ -17,7 +18,7 @@ class LearnTest {
     private var speaking = false
     private var readerOn = false
     private val sink = FakeSink { events += "play $it" }
-    private val learn = Learn(s, { events += "say ${it.text}"; lines += it }, { speaking }, sink, { readerOn })
+    private val learn = Learn(s, { events += "say ${it.text}"; lines += it }, { speaking }, sink, { readerOn }, LooseBall.GLASS)
 
     private fun runToEnd(dt: Double = 0.05): Int {
         var frames = 0
@@ -27,7 +28,7 @@ class LearnTest {
 
     @Test
     fun theHeadphoneCheckKicksInTheLeftEarThenTheRightAndEndsQuietly() {
-        val check = Learn(s, { events += "say ${it.text}" }, { false }, sink, { false }, check = true)
+        val check = Learn(s, { events += "say ${it.text}" }, { false }, sink, { false }, LooseBall.TILES, check = true)
         check.start()
         while (!check.update(0.05)) Unit
         val kicks = List(3) { "play KICK" }
@@ -47,7 +48,7 @@ class LearnTest {
             listOf("say ${s.learnFeet}") + List(4) { "play STEP" } +
                 listOf("say ${s.learnGot}", "play GOT_BALL", "say ${s.learnLost}", "play LOST_BALL", "say ${s.learnFree}", "play FREE_BALL", "say ${s.learnPassed}", "play PASSED", "say ${s.learnChange}", "play CHANGE", "say ${s.learnRival("left")}", "say ${s.learnRival("right")}", "say ${s.learnLoose("left")}", "say ${s.learnLoose("right")}", "say ${s.learnPressing}", "say ${s.learnPressingBehind}", "say ${s.learnEdge}", "play EDGE", "play EDGE", "play EDGE", "say ${s.learnVoy}", "say ${s.voy}", "say ${s.learnEnd}")
         assertEquals(expected, events)
-        assertEquals(listOf(Floor.BARREL, Floor.METAL, Floor.TILE_LEFT, Floor.TILE_RIGHT), sink.rolls)
+        assertEquals(listOf(Floor.BARREL, Floor.METAL, Floor.GLASS_LEFT, Floor.GLASS_RIGHT), sink.rolls)
         assertFalse(sink.rolling)
         assertEquals(listOf(false, true).flatMap { b -> listOf(0.2, 0.4, 0.6, 0.8, 1.0).map { it to b } + (0.0 to false) }, sink.pressings)
     }

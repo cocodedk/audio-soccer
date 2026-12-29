@@ -2,6 +2,7 @@ package dk.cocode.soccer.platform
 
 import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.Team
@@ -78,6 +79,7 @@ interface Prefs {
     val teamSize: Flow<Int> // how many are on each side in the full match: TEAM_SIZE if none was chosen
     val teams: Flow<Map<Int, Team>> // how the player's team stands there, for each size: the first system if none was chosen
     val ballSound: Flow<BallSound> // a rolling ball's: the rattle if none was chosen
+    val looseBall: Flow<LooseBall> // one no opponent has, in the full match: on tiles if none was chosen
     val arrows: Flow<Boolean> // the arrow buttons: off if none was chosen
     val pad: Flow<Pad> // where the arrow buttons are: Pad.DEFAULT if none was kept
     val arrowSounds: Flow<ArrowSounds> // which sound each arrow button makes
@@ -92,6 +94,7 @@ interface Prefs {
     suspend fun setTeamSize(size: Int)
     suspend fun setTeam(team: Team)
     suspend fun setBallSound(sound: BallSound)
+    suspend fun setLooseBall(sound: LooseBall)
     suspend fun setArrows(on: Boolean)
     suspend fun setPad(pad: Pad)
     suspend fun setArrowSounds(sounds: ArrowSounds)

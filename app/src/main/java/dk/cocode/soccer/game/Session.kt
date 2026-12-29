@@ -45,7 +45,7 @@ class Session(
     log: (String) -> Unit = { Log.d("SoccerEvent", it) },
 ) {
     private var visible = true // false while the app is in the background
-    private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewBall() }) { stage.saySetting() }
+    private val voice: VoiceChoices = VoiceChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewBall() }, { sounds.previewLoose() }) { stage.saySetting() }
     internal val pad: PadChoices = PadChoices(prefs, scope, { talk.save(it) }, sink, { sounds.previewArrow(it) }) { a -> stage.saySetting(a?.let { ui.buttonSound(it, pad.soundOf(it)) }) }
     private val rival = RivalChoice(prefs, scope, { talk.save(it) }) { stage.saySetting(it) }
     private val talk: Talk = Talk({ speech(it, voice.dial) }, prefs, scope, nowMs, log) { !visible || reader.on.value }

@@ -4,7 +4,7 @@ import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.input.ArrowPad
 import dk.cocode.soccer.core.input.ButtonHold
-import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.BallSounds
 import dk.cocode.soccer.core.audio.FANFARE_GAIN
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
@@ -55,13 +55,13 @@ internal class Round(
     private val onPause: () -> Unit,
     onDone: (LevelResult) -> Unit,
     private val arrows: () -> Map<Arrow, Box>, // where the arrow buttons are, none while they are off (#62)
-    ballSound: () -> BallSound, // the player's choice for the rolling ball (#87)
+    ballSounds: () -> BallSounds, // the player's choices for the rolling ball (#87)
     headphones: () -> Boolean, // the Sound setting
     private val phone: () -> String, // the first line of a round's log
 ) {
     private val game = Game(rand, talk.strings, talk::say, onDone, records, sides, talk::clear) { sink.play(Sound.FANFARE, FANFARE_GAIN) }
     private val cues = Cues(talk.strings, talk::say, talk.queue::isSaying, headphones, nowMs)
-    private val soundscape = Soundscape(sink, ballSound)
+    private val soundscape = Soundscape(sink, ballSounds)
     private val lineUp = LineUp()
     private val gestures = PlayGestures() // of the fingers that are on no button
     private val every = PlayGestures() // of every finger, for the pause: one of the three may land on a button (#220)

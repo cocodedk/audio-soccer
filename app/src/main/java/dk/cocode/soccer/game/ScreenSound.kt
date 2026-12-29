@@ -1,8 +1,9 @@
 package dk.cocode.soccer.game
 
-import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.BallSounds
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.audio.Soundscape
+import dk.cocode.soccer.core.cues.distanceGain
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
@@ -18,7 +19,7 @@ internal class ScreenSound(
     private val sink: SoundSink,
     private val talk: Talk,
     private val readerOn: () -> Boolean,
-    private val ballSound: () -> BallSound,
+    private val ballSounds: () -> BallSounds,
     private val option: () -> String, // the text of the option the cursor is on
 ) {
     private var learn: Learn? = null
@@ -35,7 +36,7 @@ internal class ScreenSound(
 
     private fun startTour(check: Boolean): Learn {
         talk.clear()
-        return Learn(talk.strings, talk::say, talk.queue::isSaying, sink, readerOn, check).also { it.start() }
+        return Learn(talk.strings, talk::say, talk.queue::isSaying, sink, readerOn, ballSounds().loose, check).also { it.start() }
     }
 
     // Advances the tour on the screen by dt seconds. True once it is over.
@@ -43,10 +44,13 @@ internal class ScreenSound(
 
     // The rolling ball (#87): one a few metres ahead rolls, played by the game's own soundscape.
     fun previewBall() {
-        val scape = Soundscape(sink, ballSound)
+        val scape = Soundscape(sink, ballSounds)
         val world = World(LISTENER, Vec(LISTENER.x + SPOT, LISTENER.y), ballVel = Vec(ROLL_SPEED, 0.0))
         listen({ scape.update(world, it, emptyList()) }, scape::hush)
     }
+
+    // The ball no opponent has (#268), in line with the player; Learn the sounds has the ones to the sides.
+    fun previewLoose() = listen({ sink.roll(ballSounds().loose.inLine, distanceGain(SPOT)) }, sink::endRoll)
 
     // An arrow button (#166), as if a finger held it.
     fun previewArrow(a: Arrow) = listen({ sink.hold(setOf(a)) }, { sink.hold(emptySet()) })

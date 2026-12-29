@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.audio.CHIME_FULL_BEAT
 import dk.cocode.soccer.core.audio.CHIME_GAIN
 import dk.cocode.soccer.core.audio.STEP_GAIN
 import dk.cocode.soccer.core.audio.Floor
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.audio.TICK_BEHIND_MAKEUP
@@ -30,13 +31,14 @@ internal fun nameHeard(name: String, clock: Double, readerOn: Boolean, isSaying:
 // headphone check (headphoneCheck there: "Left" and kicks in the left ear, then the right). Each step is named,
 // the name is given time to be heard, then its sound plays. Driven by update(dt) once a frame. A sound is a time in
 // seconds after the name and what to do then. isSaying asks the speech queue; readerOn says the player's own screen
-// reader speaks the lines, so the queue is silent and the wait is a guess as long as the trial's.
+// reader speaks the lines, so the queue is silent and the wait is a guess as long as the trial's. loose: the player's choice for the ball no opponent has.
 internal class Learn(
     private val strings: GameStrings,
     private val say: (Line) -> Unit,
     private val isSaying: (String) -> Boolean,
     private val sink: SoundSink,
     private val readerOn: () -> Boolean,
+    loose: LooseBall,
     private val check: Boolean = false,
 ) {
     private class Cue(val at: Double, val go: () -> Unit)
@@ -61,8 +63,8 @@ internal class Learn(
         Step(strings.learnChange, 0.6, listOf(Cue(0.0) { sink.play(Sound.CHANGE) })),
         rolling(strings.learnRival(strings.dirLeft), Floor.BARREL),
         rolling(strings.learnRival(strings.dirRight), Floor.METAL),
-        rolling(strings.learnLoose(strings.dirLeft), Floor.TILE_LEFT),
-        rolling(strings.learnLoose(strings.dirRight), Floor.TILE_RIGHT),
+        rolling(strings.learnLoose(strings.dirLeft), loose.left),
+        rolling(strings.learnLoose(strings.dirRight), loose.right),
         pressing(strings.learnPressing, behind = false),
         pressing(strings.learnPressingBehind, behind = true),
         Step(strings.learnEdge, 1.2, listOf(0.0, 0.35, 0.7).map { Cue(it) { sink.play(Sound.EDGE) } }),

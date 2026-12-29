@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.text
 
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.sim.Body
 import dk.cocode.soccer.core.sim.Strength
@@ -34,7 +35,7 @@ class StringsTest {
                     Tackles::class.java -> Tackles.GENTLE
                     Body::class.java -> Body.MATE
                     List::class.java -> listOf(4, 3, 3)
-                    else -> 2
+                    else -> it.enumConstants?.last() ?: 2
                 }
             }
             val result = m.invoke(target, *args.toTypedArray())
@@ -179,6 +180,7 @@ class StringsTest {
         assertEquals(listOf("breeze", "low hum", "waves", "cricket", "note", "pulse").map { "The left button: $it" }, ArrowTone.entries.map { en.buttonSound(Arrow.LEFT, it) })
         assertEquals(listOf("نسیم", "وزوز بم", "موج", "جیرجیرک", "نت", "نت بریده‌بریده").map { "دکمهٔ چپ: $it" }, ArrowTone.entries.map { fa.buttonSound(Arrow.LEFT, it) })
         assertEquals(listOf("صدای توپ غلتان: تق‌تق", "صدای توپ غلتان: روی چوب", "صدای توپ غلتان: روی کاشی", "صدای توپ غلتان: روی شیشه"), BallSound.entries.map(fa::rollingBall))
+        assertEquals(listOf("Rolling ball in the full match, when no opponent has it: on tiles", "Rolling ball in the full match, when no opponent has it: on glass", "صدای توپ غلتان در مسابقهٔ کامل، وقتی دست حریف نیست: روی کاشی", "صدای توپ غلتان در مسابقهٔ کامل، وقتی دست حریف نیست: روی شیشه"), listOf(en, fa).flatMap { LooseBall.entries.map(it::looseBall) })
     }
 
     @Test
@@ -189,8 +191,7 @@ class StringsTest {
         assertEquals("سیستم: چیدمان خودتان. برای برگشتن به ۴ ۳ ۳ این را انتخاب کنید.", fa.system(listOf(4, 3, 3), own = true))
         assertEquals("Player 3, 14 metres from your goal line, 6 metres from the right", en.playerAt(3, 14, 6, left = false))
         assertEquals("بازیکن ۳، ۱۴ متر از خط دروازهٔ شما، ۶ متر از چپ", fa.playerAt(3, 14, 6, left = true))
-        assertEquals("بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس", fa.stayBack(0))
-        assertEquals("بازیکنانی که در یک‌سوم حمله می‌مانند: ۲", fa.stayForward(2))
+        assertEquals(listOf("بازیکنانی که در یک‌سوم دفاعی می‌مانند: هیچ‌کس", "بازیکنانی که در یک‌سوم حمله می‌مانند: ۲"), listOf(fa.stayBack(0), fa.stayForward(2)))
         assertEquals(listOf("none", "3").map { "Players who stay in the attacking third: $it" }, listOf(0, 3).map(en::stayForward))
         assertEquals(listOf("آسان", "متوسط", "سخت").map { "حریف‌ها: $it" }, Strength.entries.map(fa::opponent))
         assertEquals(listOf("gentle", "medium", "very strong").map { "Tackles, yours and your opponents': $it" }, Tackles.entries.map(en::tackles))

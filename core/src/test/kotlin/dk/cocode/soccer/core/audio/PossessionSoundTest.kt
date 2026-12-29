@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test
 class PossessionSoundTest {
     private val sink = RecordingSink()
     private var choice = BallSound.RATTLE
-    private val scape = Soundscape(sink) { choice }.also { it.reset(2) }
+    private val scape = Soundscape(sink) { BallSounds(choice) }.also { it.reset(2) }
     private val w = rollingBall()
 
     private fun rollingBall() = ballWorld(Vec(11.0, 10.0)).also { it.ballVel = Vec(5.0, 0.0) }

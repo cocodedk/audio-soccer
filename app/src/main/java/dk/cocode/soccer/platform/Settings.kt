@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.preferences.preferencesDataStore
 import dk.cocode.soccer.core.game.LEVEL_COUNT
@@ -35,6 +36,7 @@ private val SPEECH_VOLUME = floatPreferencesKey("speechVolume")
 private val HEADPHONES = booleanPreferencesKey("headphones")
 private val MOST_GOALS = intPreferencesKey("mostGoals")
 private val BALL_SOUND = stringPreferencesKey("ballSound")
+private val LOOSE_BALL = stringPreferencesKey("looseBall")
 private val STRENGTH = stringPreferencesKey("strength")
 private val TACKLES = stringPreferencesKey("tackles")
 private val TEAM_SIZE_KEPT = intPreferencesKey("teamSize")
@@ -82,6 +84,8 @@ class Settings internal constructor(
     override val headphones: Flow<Boolean> = prefs.map { it[HEADPHONES] ?: false }.distinctUntilChanged()
 
     override val ballSound: Flow<BallSound> = chosen(BALL_SOUND, BallSound.RATTLE)
+
+    override val looseBall: Flow<LooseBall> = chosen(LOOSE_BALL, LooseBall.TILES)
 
     override val strength: Flow<Strength> = chosen(STRENGTH, Strength.MEDIUM)
 
@@ -132,6 +136,10 @@ class Settings internal constructor(
 
     override suspend fun setBallSound(sound: BallSound) {
         store.edit { it[BALL_SOUND] = sound.name }
+    }
+
+    override suspend fun setLooseBall(sound: LooseBall) {
+        store.edit { it[LOOSE_BALL] = sound.name }
     }
 
     override suspend fun setStrength(strength: Strength) {

@@ -41,7 +41,7 @@ internal fun isBehind(w: World, at: Vec) = at.x - w.player.x < -BEHIND
 // than BEHIND m behind the player plays dull (behind), with a makeup gain for what the lowpass takes from the rattle and the
 // tick; an opponent's in the full match is much duller (deep). Everything goes to the sink; the sink does the rendering, and ramps the crowd by itself.
 // ballSound: the player's choice for a rolling ball (#87), asked for as it rolls, since they may change it in a pause.
-class Soundscape(private val sink: SoundSink, choice: () -> BallSound = { BallSound.RATTLE }) {
+class Soundscape(private val sink: SoundSink, choice: () -> BallSounds = { BallSounds() }) {
     private var level = 1
     private var tick = 0.0
     private val steps = Footsteps(sink) { sound, w, at, gain, behind -> spatial(sound, w, at, gain, behind, deep = w.crowded && sound == Sound.RIVAL_STEP) }

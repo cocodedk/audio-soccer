@@ -2,6 +2,7 @@ package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.Floor
+import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.audio.Sound
 import dk.cocode.soccer.core.input.MenuInput
 import dk.cocode.soccer.core.input.PlayInput
@@ -25,6 +26,21 @@ class SessionBallSoundTest {
             assertEquals(to, r.prefs.ballSoundNow())
             assertEquals(r.en.rollingBall(to), r.spoken.last())
         }
+    }
+
+    @Test
+    fun theBallNoOpponentHasIsOnTilesOrOnGlassAndIsHeardToo() { // #268
+        val r = Rig().settings()
+        r.choose(r.en.looseBall(LooseBall.TILES))
+        assertEquals(LooseBall.GLASS, r.prefs.looseBall.value)
+        assertEquals(r.en.looseBall(LooseBall.GLASS), r.spoken.last())
+        r.frames(1.0)
+        assertEquals(setOf(Floor.GLASS), r.sink.rolls.toSet())
+        r.frames(2.0)
+        assertFalse(r.sink.rolling)
+        r.choose(r.en.looseBall(LooseBall.GLASS))
+        assertEquals(LooseBall.TILES, r.prefs.looseBall.value)
+        assertEquals(BallSound.RATTLE, r.prefs.ballSoundNow())
     }
 
     @Test
