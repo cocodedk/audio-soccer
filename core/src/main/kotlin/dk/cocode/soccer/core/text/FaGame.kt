@@ -123,6 +123,7 @@ internal object FaGame : GameStrings {
     override val ownKeeperOut = "دروازه‌بان شما توپ را پشت دروازه فرستاد."
     override fun goalKick(ours: Boolean) = "ضربهٔ دروازه ${whose(ours)}."
     override fun freeKick(ours: Boolean) = "خطا. ضربهٔ آزاد ${whose(ours)}."
+    override fun offside(ours: Boolean) = "آفساید. ضربهٔ آزاد ${whose(ours)}."
     override val tacklesOn = "تکل روشن"
     override val tacklesOff = "تکل خاموش"
     override val crossHint = "شوت کنید تا توپ جلوی دروازه به هم‌تیمی برسد."

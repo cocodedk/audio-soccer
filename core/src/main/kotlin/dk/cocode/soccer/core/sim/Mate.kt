@@ -58,7 +58,7 @@ class Mate(var pos: Vec, private val rand: Random, internal var home: Place? = n
         when {
             control.recalled -> run(if (w.nearestMate() === this) w.ball else guardAt(place, w.ball), dt, PLAYER_SPEED)
             w.flying || control.passing -> moving = false
-            else -> run(placeAt(place, w.ball), dt)
+            else -> run(w.runTo(place, ours = true), dt)
         }
     }
 

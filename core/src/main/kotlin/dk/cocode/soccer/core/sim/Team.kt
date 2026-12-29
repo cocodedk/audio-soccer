@@ -69,11 +69,13 @@ data class Team(val lines: List<Int>, val back: Int = 0, val forward: Int = 0, v
             val lines = stay.map { spots[it].x }.distinct()
             return STAGGER * lines.count(beyond) / lines.size
         }
+        val foremost = spots.maxOf { it.x } - APART
         return spots.mapIndexed { i, at ->
+            val leads = at.x > foremost
             when {
                 i in rear -> Place(i, at, to = THIRD - apart(rear) { it > at.x })
-                i in front -> Place(i, at, from = 2 * THIRD + apart(front) { it < at.x })
-                else -> Place(i, at)
+                i in front -> Place(i, at, from = 2 * THIRD + apart(front) { it < at.x }, front = leads)
+                else -> Place(i, at, front = leads)
             }
         }
     }

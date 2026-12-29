@@ -68,7 +68,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         pos = pos.along(way, speed * dt)
     }
 
-    private fun place(w: World, otherwise: Vec) = home?.let { placeAt(it, w.ball) } ?: otherwise
+    private fun place(w: World, otherwise: Vec) = home?.let { w.runTo(it, ours = false) } ?: otherwise
 
     private fun wait(w: World, dt: Double) {
         if (w.flying) moving = false else goTo(place(w, waitingAt(w.ball, RIVAL_SHOT_X)), dt)
@@ -96,6 +96,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
             }
             if (w.hasBall) w.rest = STAND_OFF else w.mates.forEach { it.robbed() }
         }
+        if (w.isOffside(this, events)) return
         w.hasBall = false
         w.shot = false
         hasBall = true
@@ -133,6 +134,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     }
 
     private fun kick(w: World, vel: Vec, shot: Boolean, events: MutableList<Event>) {
+        w.markOffside(byOurs = false)
         w.ballVel = vel
         w.shot = shot
         hasBall = false

@@ -95,6 +95,7 @@ class Keeper(var pos: Vec, var moving: Boolean = false, var voyArmed: Boolean = 
         w.ball = at
         w.ballVel = Vec.ZERO
         w.shot = false
+        w.offside = emptySet()
         w.lastOurs = own
         w.hasBall = false
         w.mates.forEach { it.robbed() }

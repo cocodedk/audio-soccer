@@ -87,6 +87,7 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
     val player = if (e.ours) Vec(ball.x - FEET, ball.y) else me.clear
     return RoundSetup(player, ball, hasBall = e.ours, keeper = false, reach = w.reach, rivals = rivals, mates = mates, home = me.home).toWorld().also {
         it.cross = cross
+        it.offsideExempt = e.restart != Restart.FREE_KICK
         it.taking = e.restart.takeIf { r -> e.ours && (r == Restart.THROW_IN || r == Restart.FREE_KICK) && mates.isNotEmpty() }
         it.control?.recalled = !e.ours && w.control?.recalled == true
         if (byKeeper) checkNotNull(it.keeper).goalKick(it)
@@ -112,6 +113,6 @@ internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {
         Restart.THROW_IN -> s.throwIn(e.ours, side)
         Restart.CORNER -> (if (e.ownKeeper) "${s.ownKeeperOut} " else "") + s.corner(e.ours, side) + if (crosses) " ${s.crossHint}" else ""
         Restart.GOAL_KICK -> s.goalKick(e.ours)
-        Restart.FREE_KICK -> s.freeKick(e.ours)
+        Restart.FREE_KICK -> if (e.offside) s.offside(e.ours) else s.freeKick(e.ours)
     }
 }

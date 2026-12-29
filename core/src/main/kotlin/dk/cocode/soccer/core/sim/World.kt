@@ -34,6 +34,8 @@ class World(
     var cross: Vec? = null // a corner of the player's: where their pass goes, until they kick or lose it
     var taking: Restart? = null // a throw-in (#230) or a free kick (#252) of the player's, with teammates, until they kick or lose it
     val setPiece: Boolean get() = taking != null || cross != null
+    internal var offside = emptySet<Any>() // who may not be the first to touch the ball kicked last (Offside.kt)
+    internal var offsideExempt = false // nobody is offside from the next kick
     var offPost = false // the ball came back off a post, and is still fast
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     internal var lastKick = Double.NEGATIVE_INFINITY // when the player last kicked, on the clock t
@@ -91,6 +93,7 @@ private fun tap(w: World, dir: Vec, events: MutableList<Event>) {
 
 // The ball is the player's now.
 internal fun World.gets(events: MutableList<Event>, tackled: Boolean = false) {
+    if (isOffside(this, events)) return
     hasBall = true
     rivals.forEach { it.robbed() }
     shot = false
@@ -162,6 +165,7 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
     w.lastOurs = true
     w.lastKick = w.t
     w.control?.passing = to != null
+    w.markOffside(byOurs = true)
     w.hasBall = false
     w.taking = null
     events.add(Event.Kick(w.ball.x, w.ball.y, thrown))
