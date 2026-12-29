@@ -31,14 +31,13 @@ internal fun HideNavigationBar(hide: Boolean, holdsButtons: (WindowInsetsCompat?
         if (hide) {
             val buttons = holdsButtons(ViewCompat.getRootWindowInsets(view))
             bars.systemBarsBehavior = if (buttons) BEHAVIOR_DEFAULT else BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            val slideAway = { if (on) bars.hide(navigationBars()) }
             if (!buttons) {
-                slideAway()
+                bars.hide(navigationBars())
             } else {
                 // Not after a hide() of the other kind: on Android 13 the game's area then stays above the place of the bar (#267).
-                bars.hideAtOnce(slideAway)
+                bars.hideAtOnce()
                 ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
-                    if (insets.isVisible(navigationBars())) decor.post { if (on) bars.hideAtOnce(slideAway) } // after Android has begun to show it
+                    if (insets.isVisible(navigationBars())) decor.post { if (on) bars.hideAtOnce() } // after Android has begun to show it
                     ViewCompat.onApplyWindowInsets(decor, insets)
                 }
             }
@@ -55,15 +54,13 @@ internal fun HideNavigationBar(hide: Boolean, holdsButtons: (WindowInsetsCompat?
 private fun buttonsCanGo(insets: WindowInsetsCompat?) =
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && insets != null && insets.getInsetsIgnoringVisibility(tappableElement()).bottom > 0
 
-// With no animation: while the bar slides out of sight, for a second or more, its buttons still take the presses (#259). otherwise: what to do
-// when Android does not hand the bar over for that.
-private fun WindowInsetsControllerCompat.hideAtOnce(otherwise: () -> Unit) =
-    controlWindowInsetsAnimation(navigationBars(), 0, null, null, HiddenAtOnce(otherwise))
+// With no animation: while the bar slides out of sight, for a second or more, its buttons still take the presses (#259).
+private fun WindowInsetsControllerCompat.hideAtOnce() = controlWindowInsetsAnimation(navigationBars(), 0, null, null, HiddenAtOnce)
 
-internal class HiddenAtOnce(private val otherwise: () -> Unit) : WindowInsetsAnimationControlListenerCompat {
+internal object HiddenAtOnce : WindowInsetsAnimationControlListenerCompat {
     override fun onReady(controller: WindowInsetsAnimationControllerCompat, types: Int) = controller.finish(false)
     override fun onFinished(controller: WindowInsetsAnimationControllerCompat) = Unit
-    override fun onCancelled(controller: WindowInsetsAnimationControllerCompat?) {
-        if (controller == null) otherwise() // null: it was never handed over
-    }
+
+    // Android began to show the bar meanwhile: the listener above hides it again. To hide it in here crashes the game (#267).
+    override fun onCancelled(controller: WindowInsetsAnimationControllerCompat?) = Unit
 }
