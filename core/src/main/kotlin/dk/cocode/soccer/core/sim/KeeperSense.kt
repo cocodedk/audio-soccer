@@ -18,7 +18,7 @@ internal fun bestPlace(ball: Vec, line: Double): Double {
 // own: he is the player's keeper. attacked: an attacker has the ball.
 internal fun shouldComeOut(w: World, own: Boolean, goal: Vec, keeper: Vec, attacked: Boolean): Boolean {
     if (!w.crowded) return true
-    val ours = w.mates.map { it.pos } + w.player
+    val ours = w.ourSpots
     val theirs = w.rivals.map { it.pos }
     if (!attacked) return (if (own) theirs else ours).none { dist(it, w.ball) < dist(keeper, w.ball) }
     val way = toward(w.ball, goal)

@@ -3,10 +3,10 @@ package dk.cocode.soccer.core.game
 import dk.cocode.soccer.core.sim.Strike
 import dk.cocode.soccer.core.sim.Vec
 
-internal const val FOUL_STOPS = 1.5 // seconds after a foul in which nothing starts play
+internal const val FOUL_STOPS = 1.5 // seconds after a foul or an offside in which nothing starts play
 
 // The clock of a round. It starts at the player's first move: an arrow, or the kick, which alone starts it where the arrows only aim (#230).
-// After a foul it stands for a moment whatever the player does, so that one who still runs does not lose the free kick (the tester, #252).
+// Before a free kick it stands for a moment whatever the player does, so that one who still runs does not lose it (the tester, #252).
 internal class Clock {
     var runs = false
         private set

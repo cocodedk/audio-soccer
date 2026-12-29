@@ -58,6 +58,8 @@ class SessionSendTest {
         assertEquals(listOf(r.en.noMail, r.en.noMail), r.mail.refused)
     }
 
+    private fun pausedBy(logs: List<String>) = logs.flatMap(String::lines).filter { "paused by" in it }.map { it.substringAfter("paused by ") }
+
     // So that a player whose game paused by itself can send us why (#249).
     @Test
     fun theLogSaysWhatPausedTheRound() {
@@ -68,7 +70,7 @@ class SessionSendTest {
             r.session.foreground(true)
             r.choose(r.en.resume)
         }.logs
-        assertEquals(listOf("FINGERS", "BACK", "AWAY"), logs.flatMap(String::lines).filter { "paused by" in it }.map { it.substringAfter("paused by ") })
+        assertEquals(listOf("FINGERS", "BACK", "AWAY"), pausedBy(logs))
     }
 
     @Test
@@ -79,7 +81,7 @@ class SessionSendTest {
             r.reader.on.value = false
             r.choose(r.en.resume)
         }.logs
-        assertEquals(List(3) { "READER" }, logs.flatMap(String::lines).filter { "paused by" in it }.map { it.substringAfter("paused by ") })
+        assertEquals(List(3) { "READER" }, pausedBy(logs))
     }
 
     @Test

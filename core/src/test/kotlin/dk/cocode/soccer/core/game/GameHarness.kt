@@ -16,6 +16,7 @@ import kotlin.math.hypot
 val UP = arrows("Up") // toward the goal
 val DOWN = arrows("Down")
 val LEFT = arrows("Left")
+val RIGHT = arrows("Right")
 
 private const val FRAME = 0.05
 

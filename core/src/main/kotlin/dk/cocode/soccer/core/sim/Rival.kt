@@ -106,7 +106,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
 
     private fun attack(w: World, dt: Double, events: MutableList<Event>) {
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
-        val foes = w.mates.map { it.pos } + w.player
+        val foes = w.ourSpots
         if (throws) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
         if (shootsAtOnce(w.ball)) return kick(w, kicked(w.setShot(OWN_GOAL, if (rand.nextBoolean()) 1.0 else -1.0), STRONGEST), shot = true, events)
         val pressed = w.rivals.size > 1 && foes.any { dist(it, pos) < CROWDED }

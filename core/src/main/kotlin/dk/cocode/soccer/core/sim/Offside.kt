@@ -9,7 +9,7 @@ internal fun up(at: Vec, ours: Boolean) = if (ours) at.x else PITCH_L - at.x
 
 // And how far up the last but one of those is that side plays against, the keeper counted.
 internal fun World.lastLine(ours: Boolean): Double {
-    val foes = if (ours) rivals.map { it.pos } + listOfNotNull(keeper?.pos) else mates.map { it.pos } + player + listOfNotNull(ownKeeper?.pos)
+    val foes = if (ours) rivals.map { it.pos } + listOfNotNull(keeper?.pos) else ourSpots + listOfNotNull(ownKeeper?.pos)
     return foes.map { up(it, ours) }.sortedDescending()[1]
 }
 

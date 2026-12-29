@@ -13,8 +13,6 @@ private const val HITS = 0.3 // how often it does
 private const val COMES_BACK = 0.5 // how many of the hits send the ball back; the others only turn it, and it is still a shot
 private const val TURN_LEAST = PI / 12
 private const val TURN_MOST = PI / 4
-private const val CORNER_MISS = PI / 15 // 12 degrees; from there the goal is 9 degrees wide
-private const val FREE_MISS = PI / 60 // 3 degrees; from 20 m the goal is 13 degrees wide
 private const val KEPT = 0.7 // of its speed, when it is turned
 private const val KEPT_BACK = 0.5 // and when it comes back
 private const val POST_IN = 0.1 // how many balls on the post go in
@@ -22,13 +20,10 @@ private const val POST_OUT = 0.3 // and how many go out; the others come back in
 private const val POST_SIDE = 4.0 // m/s to either side that those get from the post
 
 // The draws of a match with an opponent; without one there is no chance.
-private val World.chance: Random? get() = rivals.firstOrNull()?.rand
+internal val World.chance: Random? get() = rivals.firstOrNull()?.rand
 
 internal fun Vec.turned(angle: Double, share: Double) =
     Vec((x * cos(angle) - y * sin(angle)) * share, (x * sin(angle) + y * cos(angle)) * share)
-
-// Radians that a shot from a corner or a free kick goes off its aim, to either side: from a corner most of them miss (#224).
-internal fun World.setMiss(): Double = (if (cross == null) FREE_MISS else CORNER_MISS).let { chance?.nextDouble(-it, it) } ?: 0.0
 
 // Turns the ball a little, to either side.
 internal fun World.turnBall(draws: Random) {
