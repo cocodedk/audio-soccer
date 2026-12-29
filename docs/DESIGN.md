@@ -164,7 +164,7 @@ upper ones:
    silently, so that the arrow buttons are heard; small dings say who has it now: the player, the
    opponent (lower) or nobody (two quick ones). A kicked ball fades as it goes away from the player (the tester, #114, #121), and
    until somebody has it, it rolls on glass, or on wood for a player who chose glass, so a shot is not taken for an opponent who
-   runs with the ball (#142). In Settings the player can choose a steady sound without gaps in place of the
+   runs with the ball (#142); the full match has its own sounds for this (#257, below). In Settings the player can choose a steady sound without gaps in place of the
    rattle: a ball with small bumps rolling on wood, on tiles or on glass (#75, #87, #90, asked for by a tester). They are
    made in code to resemble two sounds the tester sent (about 20 knocks a second over a trace of noise, #93), are as loud at any
    speed, and are at least 50% louder than the sounds around them. Each is heard for a moment when chosen. The arrow
@@ -376,9 +376,11 @@ replaces the earlier rule that TalkBack always stays on.
   fouls. In simulated matches against the hard opponents very strong tackles leave the score about as even, with about twice the fouls.
 - **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
   with it, and nobody shouts "voy"; the thirds and the boards are still said. The player's own steps are silent, and
-  their own rolling ball rattles softly under the arrow buttons. A ball that rolls and is not the player's own is heard on a hollow, slow floor to the
+  their own rolling ball rattles softly under the arrow buttons. An opponent's ball is heard on a hollow, slow floor to the
   player's left, on a bright, quick one to the right, and in the ball sound the player chose when in line (1 m to the side, and until
-  1.6 m once there). At first that was an opponent's ball only; since #252 it is also one that nobody has and one that was kicked, as a test the tester asked for (2026-12-28). While the player has the ball, a soft tone swells as an opponent comes near and into line, from the front or from
+  1.6 m once there). A ball that rolls and that neither the player nor an opponent has is heard on tiles: lower and slower ones to the left,
+  higher and quicker ones to the right, and the tiles of the Settings when in line (the tester, 2026-12-29, #257; with #252 it had the
+  opponent's sounds, and could not be told from their ball). A kicked ball and a teammate's are on these tiles too. For a player who chose tiles, an opponent's ball in line is on wood. While the player has the ball, a soft tone swells as an opponent comes near and into line, from the front or from
   behind (nothing at 8 m, full at 1.5 m), and fades as the player gets out of the way; at its loudest it is softer than every arrow button.
   What is behind the player is much duller here than in the other matches: an opponent's steps and ball, and this tone. It replaces the
   four soft sounds of #161.

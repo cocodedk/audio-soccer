@@ -61,6 +61,8 @@ internal class Learn(
         Step(strings.learnChange, 0.6, listOf(Cue(0.0) { sink.play(Sound.CHANGE) })),
         rolling(strings.learnRival(strings.dirLeft), Floor.BARREL),
         rolling(strings.learnRival(strings.dirRight), Floor.METAL),
+        rolling(strings.learnLoose(strings.dirLeft), Floor.TILE_LEFT),
+        rolling(strings.learnLoose(strings.dirRight), Floor.TILE_RIGHT),
         pressing(strings.learnPressing, behind = false),
         pressing(strings.learnPressingBehind, behind = true),
         Step(strings.learnEdge, 1.2, listOf(0.0, 0.35, 0.7).map { Cue(it) { sink.play(Sound.EDGE) } }),

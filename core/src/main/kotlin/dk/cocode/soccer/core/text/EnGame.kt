@@ -149,6 +149,7 @@ internal object EnGame : GameStrings {
     override val learnPassed = "You pass an opponent, or an opponent passes you."
     override val learnChange = "In the full match: you are now another player of your team."
     override fun learnRival(side: String) = "In the full match: an opponent runs with the ball on your $side."
+    override fun learnLoose(side: String) = "In the full match: the ball rolls on your $side, and no opponent has it."
     override val learnPressing = "In the full match: you have the ball, and an opponent comes near, straight ahead of you."
     override val learnPressingBehind = "The same, behind you. It sounds much duller."
     override val learnEdge = "The ball is near the edge of the pitch."

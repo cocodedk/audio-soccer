@@ -59,7 +59,13 @@ class FullMatchSoundTest {
         assertTrue(sink.of(Sound.RATTLE).last().let { it.behind && it.deep })
     }
 
-    // The tester, #252: also a ball that nobody has, and one that was kicked.
+    @Test
+    fun forAPlayerWhoChoseTilesAnOpponentInLineRunsOnWood() { // tiles are for a ball no opponent has (#257)
+        choice = BallSound.TILE
+        assertEquals(Floor.WOOD, floorAt(Vec(40.0, 15.0)))
+    }
+
+    // The tester, #252, #257: a ball no opponent has, kicked or not, is on tiles whatever the player chose.
     @Test
     fun aBallThatNobodyHasHasTheThreeSoundsTooButIsNotDeep() {
         fun free(at: Vec, events: List<Event> = emptyList()): Floor {
@@ -68,9 +74,11 @@ class FullMatchSoundTest {
             scape.update(w, 0.1, events)
             return sink.rolls.last().also { assertTrue(it.behind && !it.deep) }.floor
         }
-        assertEquals(listOf(Floor.BARREL, Floor.WOOD, Floor.METAL), listOf(10.0, 15.0, 20.0).map { free(Vec(20.0, it)) })
-        assertEquals(Floor.METAL, free(Vec(20.0, 20.0), listOf(Event.Kick(20.0, 20.0))))
-        assertEquals(BallSound.WOOD.kicked(), free(Vec(20.0, 15.0)))
+        assertEquals(listOf(Floor.TILE_LEFT, Floor.TILE, Floor.TILE_RIGHT), listOf(10.0, 15.0, 20.0).map { free(Vec(20.0, it)) })
+        assertEquals(Floor.TILE_RIGHT, free(Vec(20.0, 20.0), listOf(Event.Kick(20.0, 20.0))))
+        assertEquals(Floor.TILE, free(Vec(20.0, 15.0)))
+        w.mates[0].hasBall = true
+        assertEquals(Floor.TILE_LEFT, free(Vec(20.0, 10.0)), "a teammate has it")
     }
 
     @Test

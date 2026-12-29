@@ -10,12 +10,16 @@ enum class Sound { RATTLE, TICK, TAP, KICK, BOARD, END_WALL, BRUSH, STEP, CHIME,
 enum class BallSound(internal val floor: Floor?) { RATTLE(null), WOOD(Floor.WOOD), TILE(Floor.TILE), GLASS(Floor.GLASS) }
 
 // What a ball rolls on in a steady sound. BARREL and METAL are no choice of the player's: in the full match an opponent runs with the ball
-// on them, to the player's left and to their right (the tester, #193).
-enum class Floor { WOOD, TILE, GLASS, BARREL, METAL }
+// on them, to the player's left and to their right (the tester, #193), and a ball no opponent has rolls on the two other tiles there (#257).
+enum class Floor { WOOD, TILE, GLASS, BARREL, METAL, TILE_LEFT, TILE_RIGHT }
 
 // A kicked ball that nobody has rolls on glass, so it is not taken for one that somebody runs with; for a player whose ball always
 // rolls on glass, on wood (the tester, #142).
 internal fun BallSound.kicked() = if (this == BallSound.GLASS) Floor.WOOD else Floor.GLASS
+
+// An opponent's ball in line with the player, in the full match: the player's choice, but on wood for one who chose tiles, which are
+// for a ball no opponent has there (#257).
+internal fun BallSound.rivals() = if (this == BallSound.TILE) Floor.WOOD else floor
 
 // What the soundscape plays into. behind runs the sound through a lowpass, deep through a lower one that also takes from its level; stretch (0.35 to 1) shortens the chime;
 // pan places it from -1 (left ear) to 1 (right ear), heard only with headphones.

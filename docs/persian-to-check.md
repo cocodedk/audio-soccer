@@ -105,6 +105,7 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | fullIntro(size), in FaGame.kt, new #152, reworded #194 | 5 against 5. You have five minutes. You are always the player nearest to the ball, and a short sound tells you when you become another one. Teammates call with one word where they are. To pass, hold that direction and kick. | ۵ به ۵. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. هم‌تیمی‌ها با یک کلمه می‌گویند کجا هستند. برای پاس، همان جهت را نگه دارید و شوت کنید. |
 | learnChange, in FaGame.kt, new #152 | In the full match: you are now another player of your team. | در مسابقهٔ کامل: حالا بازیکن دیگری از تیم خود هستید. |
 | learnRival(side), in FaGame.kt, reworded #193 | In the full match: an opponent runs with the ball on your left. | در مسابقهٔ کامل: حریف در سمت چپ شما با توپ می‌دود. |
+| learnLoose(side), in FaGame.kt, new #257 | In the full match: the ball rolls on your left, and no opponent has it. | در مسابقهٔ کامل: توپ در سمت چپ شما می‌غلتد و دست حریف نیست. |
 | learnPressing, in FaGame.kt, new #193 | In the full match: you have the ball, and an opponent comes near, straight ahead of you. | در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود. |
 | learnPressingBehind, in FaGame.kt, new #193 | The same, behind you. It sounds much duller. | همان صدا، پشت سر شما. خیلی گرفته‌تر است. |
 | callBack, in FaGame.kt, new #194 | back | عقب |

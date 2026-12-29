@@ -140,7 +140,8 @@ interface GameStrings {
     val learnFree: String
     val learnPassed: String
     val learnChange: String
-    fun learnRival(side: String): String // three sounds of the full match (#193)
+    fun learnRival(side: String): String // sounds of the full match (#193, #257)
+    fun learnLoose(side: String): String
     val learnPressing: String
     val learnPressingBehind: String
     val learnEdge: String
