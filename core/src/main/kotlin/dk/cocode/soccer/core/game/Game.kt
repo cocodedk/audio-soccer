@@ -7,19 +7,13 @@ import dk.cocode.soccer.core.sim.Strike
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.arrange
-import dk.cocode.soccer.core.sim.kickRecord
-import dk.cocode.soccer.core.sim.settleKick
-import dk.cocode.soccer.core.sim.step
 import dk.cocode.soccer.core.sim.tenths
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.GameStrings
 import dk.cocode.soccer.core.text.whereText
-import kotlin.math.ceil
-import kotlin.math.max
 import kotlin.random.Random
 
-private const val SUB_STEP = 1.0 / 120 // physics sub-step, seconds
 private const val BETWEEN_ROUNDS = 3.0 // pause between rounds, seconds
 private const val MAX_FRAME = 0.05 // a longer frame (a stall) is stepped as this long, so the physics never skips
 private const val LONG_WAIT_MS = 20000L // the level summary may wait this long behind other lines
@@ -45,7 +39,7 @@ class Game(
     var world: World? = null
         private set
 
-    val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN // a round is on, or the pause after one or after a goal runs down
+    val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN // a round is on, or the pause after one, after a goal or at half-time runs down
     val time: Double get() = stats.time
     val standsStill: Boolean get() = !clock.runs && levelSpec(level).duel // a match with an opponent waits for the player's move
 
@@ -59,17 +53,20 @@ class Game(
     private var resumeTo = Phase.PLAY
     private val opening = Opening(sides)
     private val clock = Clock()
+    private lateinit var halves: Halves // of the round
+    private var rivalNext = false // who kicks off after the pause in the match: whoever conceded, or the opponents at half-time
 
-    private fun whereLine() =
-        if (afterGoal) standing(level, stats, strings) else whereLine(level, round, stats, whereText(checkNotNull(world), strings), strings)
+    private fun standing() = standing(level, stats, halves, strings)
+    private fun whereLine() = if (goesOn) standing() else whereLine(level, round, standing(), whereText(checkNotNull(world), strings), strings)
 
-    private val afterGoal: Boolean get() = phase == Phase.BETWEEN && closed.size < round // in the match, whose round goes on
+    private val goesOn: Boolean get() = phase == Phase.BETWEEN && closed.size < round // after a goal in the match, or at half-time
 
     private fun nextRound() {
         round += 1
         val setup = setupRound(level, rand, ours = sides().team)
         stats = newStats(setup)
-        kickOff(opening.start(setup.toWorld()) { setupRound(level, rand, ours = it).toWorld() }) { startLine(level, round, strings, sides().team.size) }
+        halves = levelSpec(level).halves(sides().minutes)
+        kickOff(opening.start(setup.toWorld()) { setupRound(level, rand, ours = it).toWorld() }) { startLine(level, round, strings, sides().team.size, sides().minutes) }
     }
 
     private fun kickOff(start: World, still: Double = 0.0, text: (World) -> String) {
@@ -102,7 +99,18 @@ class Game(
     private fun goal(mine: Boolean) {
         if (!levelSpec(level).match) return endRound(Ending.SUCCESS, strings.goal)
         if (mine) stats.goals += 1 else stats.conceded += 1
+        rivalNext = mine
         breather(if (mine) strings.goal else strings.conceded, won = mine)
+    }
+
+    // Whether play stops because a half or the round is over. (Added time that begins after a goal is said by the kick-off.)
+    private fun timeIsUp(events: MutableList<Event>): Boolean {
+        val mark = halves.reached(stats.time, rand) ?: return false
+        if (mark == Mark.ADDED) return false.also { if (phase == Phase.PLAY) say(Line(timeLeft(stats.time, halves, strings), Priority.HIGH)) }
+        if (halves.two) events += Event.Whistle
+        rivalNext = true
+        if (mark == Mark.OVER) endRound(Ending.TIMEOUT, strings.timeUp) else breather(strings.halfTime(countLine(level, stats, strings)), won = false)
+        return true
     }
 
     private fun finishLevel() {
@@ -120,19 +128,16 @@ class Game(
         say(wideLine(e, strings))
     }
 
-    private fun onEvent(e: Event, dir: Vec) { // dir: the direction held this step (a kick records whether it angled left or right)
-        settleKick(stats.shots, e)
+    private fun onEvent(e: Event, dir: Vec) { // dir: the direction held this step
+        stats.count(e, dir)
         when (e) {
             is Event.Take ->
                 if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
                 else say(gotLine(e, levelSpec(level).duel, strings))
-            is Event.Kick -> stats.kicked(kickRecord(e, dir))
-            is Event.Bump -> stats.bumps += 1
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
-            is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
             is Event.Change -> hush()
-            is Event.Out -> checkNotNull(world).let { w -> kickOff(opening.start { restart(w.arrange(it), e, rand) }, still = if (e.restart == Restart.FREE_KICK) FOUL_STOPS else 0.0) { outText(level, stats, e, it, strings) } }
+            is Event.Out -> checkNotNull(world).let { w -> kickOff(opening.start { restart(w.arrange(it), e, rand) }, still = if (e.restart == Restart.FREE_KICK) FOUL_STOPS else 0.0) { outText(standing(), e, it, strings) } }
             else -> Unit
         }
         eventLine(e, strings, levelSpec(level).full)?.let(say)
@@ -142,16 +147,12 @@ class Game(
         val w = checkNotNull(world)
         clock.update(dt, dir, aims = w.setPiece)
         if (clock.runs) stats.time += dt else if (levelSpec(level).waits) return
-        val n = max(1, ceil(dt / SUB_STEP).toInt())
-        val kick = clock.takeKick()
-        steps@ for (i in 0 until n) {
-            for (e in step(w, dt / n, dir, kick.takeIf { i == 0 })) {
-                events += e
-                onEvent(e, dir)
-                if (phase != Phase.PLAY || world !== w) break@steps
-            }
+        w.frame(dt, dir, clock.takeKick()) { e ->
+            events += e
+            onEvent(e, dir)
+            phase == Phase.PLAY && world === w
         }
-        if (phase == Phase.PLAY && stats.time >= levelSpec(level).cap) endRound(Ending.TIMEOUT, strings.timeUp)
+        if (phase == Phase.PLAY) timeIsUp(events)
     }
 
     // Advances the game by one frame of dt seconds with the direction dir held; returns the world events of the frame.
@@ -162,8 +163,7 @@ class Game(
         else if (phase == Phase.BETWEEN) {
             wait -= frame
             if (wait <= 0) when {
-                afterGoal && stats.time >= levelSpec(level).cap -> endRound(Ending.TIMEOUT, strings.timeUp) // scored as time ran out
-                afterGoal -> checkNotNull(world).let { w -> kickOff(opening.start { setupRound(level, rand, w.ball.x > PITCH_L, it).toWorld() }) { standing(level, stats, strings) } }
+                goesOn -> if (!timeIsUp(events)) kickOff(opening.start { setupRound(level, rand, rivalNext, it).toWorld() }) { standing() }
                 moreRounds(level, closed) -> nextRound()
                 else -> finishLevel()
             }
@@ -172,7 +172,7 @@ class Game(
     }
 
     fun action(a: Action, strike: Strike = Strike()) {
-        if (phase != Phase.PLAY && !(a == Action.GIVE_UP && afterGoal)) return
+        if (phase != Phase.PLAY && !(a == Action.GIVE_UP && goesOn)) return
         when (a) {
             Action.KICK -> clock.kick(strike)
             Action.WHERE -> {
@@ -194,6 +194,6 @@ class Game(
         if (phase != Phase.PAUSED) return
         phase = resumeTo
         world = world?.let { opening.goOn(it, standsStill) }
-        say(Line(if (phase == Phase.BETWEEN && !afterGoal) strings.nextRound else whereLine(), Priority.HIGH, key = GUIDE_KEY))
+        say(Line(if (phase == Phase.BETWEEN && !goesOn) strings.nextRound else whereLine(), Priority.HIGH, key = GUIDE_KEY))
     }
 }

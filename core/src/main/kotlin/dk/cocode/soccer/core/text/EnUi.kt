@@ -22,7 +22,7 @@ internal object EnUi : UiStrings {
     override val match = "Match: five minutes to score as many goals as you can"
     override val duel = "One against one: five minutes against an opponent"
     override val team = "Two against two: five minutes with a teammate"
-    override fun full(size: Int) = "Full match: $size against $size, five minutes"
+    override fun full(size: Int, minutes: Int) = "Full match: $size against $size, $minutes minutes"
     override val speedDrill = "Speed drill: stop the rolling ball"
     override fun stage(n: Int) = "Stage $n"
     override fun arrows(on: Boolean) = if (on) "Arrow buttons: on" else "Arrow buttons: off"
@@ -84,6 +84,7 @@ internal object EnUi : UiStrings {
         LooseBall.TILES -> "on tiles"
         LooseBall.GLASS -> "on glass"
     }
+    override fun matchLength(minutes: Int) = "Length of the full match, both halves together: $minutes minutes"
     override fun teamSize(size: Int) = "Players on each side in the full match, with the goalkeeper: $size"
     override val yourTeam = "Your team in the full match"
     override fun system(lines: List<Int>, own: Boolean) = lines.joinToString(" ").let { if (own) "System: your own places. Choose this to go back to $it." else "System, from defence to attack: $it" }

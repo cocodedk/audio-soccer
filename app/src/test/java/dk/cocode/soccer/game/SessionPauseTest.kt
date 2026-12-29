@@ -17,7 +17,7 @@ class SessionPauseTest {
         choose(en.shotButton(false))
         choose(en.defendButton(false))
         session.back()
-        choose(en.full(5))
+        choose(en.full(5, 5))
         beginRound()
         repeat(2) { tap(9, 30f, 300f) } // cuts off the start line
         frames(0.1)

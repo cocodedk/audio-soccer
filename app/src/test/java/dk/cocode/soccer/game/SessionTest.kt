@@ -18,7 +18,7 @@ class SessionTest {
         val r = Rig()
         assertEquals(Screen.Home, r.screen)
         assertEquals(listOf(r.en.greeting), r.spoken)
-        assertEquals(r.en.levelNames + listOf(r.en.match, r.en.duel, r.en.team, r.en.full(5), r.en.speedDrill, r.en.learnSounds, r.en.howToPlay, r.en.settings), r.items)
+        assertEquals(r.en.levelNames + listOf(r.en.match, r.en.duel, r.en.team, r.en.full(5, 5), r.en.speedDrill, r.en.learnSounds, r.en.howToPlay, r.en.settings), r.items)
     }
 
     @Test
@@ -116,7 +116,7 @@ class SessionTest {
     fun engineItemCyclesInstalledEngines() {
         val r = Rig()
         r.choose(r.en.settings)
-        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.speechSpeed(null), r.en.speechVolume(1f), r.en.sound(false), r.en.rollingBall(BallSound.RATTLE), r.en.looseBall(LooseBall.TILES), r.en.arrows(false), r.en.opponent(Strength.MEDIUM), r.en.teamSize(5), r.en.yourTeam, r.en.backToMenu), r.items)
+        assertEquals(listOf(r.en.language, r.en.voiceEngine(ESPEAK.label), r.en.speechSpeed(null), r.en.speechVolume(1f), r.en.sound(false), r.en.rollingBall(BallSound.RATTLE), r.en.looseBall(LooseBall.TILES), r.en.arrows(false), r.en.opponent(Strength.MEDIUM), r.en.teamSize(5), r.en.matchLength(5), r.en.yourTeam, r.en.backToMenu), r.items)
         val first = r.speech
         r.choose(r.en.voiceEngine(ESPEAK.label))
         assertEquals(GOOGLE.pkg, r.speech.pkg)

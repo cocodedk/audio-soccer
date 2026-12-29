@@ -16,6 +16,8 @@ import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.preferences.preferencesDataStore
 import dk.cocode.soccer.core.game.LEVEL_COUNT
+import dk.cocode.soccer.core.game.MATCH_LENGTH
+import dk.cocode.soccer.core.game.MATCH_LENGTHS
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Tackles
@@ -40,6 +42,7 @@ private val LOOSE_BALL = stringPreferencesKey("looseBall")
 private val STRENGTH = stringPreferencesKey("strength")
 private val TACKLES = stringPreferencesKey("tackles")
 private val TEAM_SIZE_KEPT = intPreferencesKey("teamSize")
+private val MATCH_MINUTES = intPreferencesKey("matchMinutes")
 private val ARROWS = booleanPreferencesKey("arrows")
 private val PAD = stringPreferencesKey("pad")
 private val ARROW_SOUNDS = stringPreferencesKey("arrowSounds")
@@ -91,9 +94,9 @@ class Settings internal constructor(
 
     override val tackles: Flow<Tackles> = chosen(TACKLES, Tackles.MEDIUM)
 
-    override val teamSize: Flow<Int> = prefs
-        .map { it[TEAM_SIZE_KEPT]?.takeIf(TEAM_SIZES::contains) ?: TEAM_SIZE }
-        .distinctUntilChanged()
+    override val teamSize: Flow<Int> = oneOf(TEAM_SIZE_KEPT, TEAM_SIZES, TEAM_SIZE)
+
+    override val matchMinutes: Flow<Int> = oneOf(MATCH_MINUTES, MATCH_LENGTHS, MATCH_LENGTH)
 
     override val teams: Flow<Map<Int, Team>> = prefs
         .map { p -> TEAM_SIZES.associateWith { Team.decode(p[teamKey(it)], it) } }
@@ -154,6 +157,10 @@ class Settings internal constructor(
         store.edit { it[TEAM_SIZE_KEPT] = size }
     }
 
+    override suspend fun setMatchMinutes(minutes: Int) {
+        store.edit { it[MATCH_MINUTES] = minutes }
+    }
+
     override suspend fun setTeam(team: Team) {
         store.edit { it[teamKey(team.size)] = team.encode() }
     }
@@ -177,6 +184,10 @@ class Settings internal constructor(
             p[MOST_GOALS] = records.mostGoals
         }
     }
+
+    // A kept number that is one of these, or the default.
+    private fun oneOf(key: Preferences.Key<Int>, all: List<Int>, default: Int): Flow<Int> =
+        prefs.map { it[key]?.takeIf(all::contains) ?: default }.distinctUntilChanged()
 
     // The value of an enum kept by its name, or the default when none or no such one is kept.
     private inline fun <reified E : Enum<E>> chosen(key: Preferences.Key<String>, default: E): Flow<E> = prefs

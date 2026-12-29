@@ -1,6 +1,7 @@
 package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.DRIBBLE_DIST
+import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.GOAL
 import dk.cocode.soccer.core.sim.KEEPER_X
 import dk.cocode.soccer.core.sim.Keeper
@@ -19,6 +20,8 @@ import dk.cocode.soccer.core.sim.World
 import dk.cocode.soccer.core.sim.closeKicks
 import dk.cocode.soccer.core.sim.createWorld
 import dk.cocode.soccer.core.sim.dist
+import dk.cocode.soccer.core.sim.kickRecord
+import dk.cocode.soccer.core.sim.settleKick
 import dk.cocode.soccer.core.sim.tenths
 import dk.cocode.soccer.core.text.GameStrings
 import dk.cocode.soccer.core.text.metresText
@@ -109,9 +112,18 @@ data class RoundStats(
 ) {
     val success: Boolean get() = ending == Ending.SUCCESS
 
-    internal fun kicked(kick: KickRecord) {
-        kicks += 1
-        shots += kick
+    // Counts what happened. dir: the direction held then (a kick records whether it angled left or right).
+    internal fun count(e: Event, dir: Vec) {
+        settleKick(shots, e)
+        when (e) {
+            is Event.Kick -> {
+                kicks += 1
+                shots += kickRecord(e, dir)
+            }
+            is Event.Bump -> bumps += 1
+            is Event.Save -> if (!e.own) saves += 1
+            else -> Unit
+        }
     }
 }
 
@@ -137,16 +149,16 @@ internal fun closeStats(level: Int, s: RoundStats, ending: Ending): RoundStats =
 )
 
 // The where line (G): the round, in the drill the stage or in the match the goals and the time left, then where things are.
-internal fun whereLine(level: Int, round: Int, stats: RoundStats, place: String, s: GameStrings): String = when {
+internal fun whereLine(level: Int, round: Int, standing: String, place: String, s: GameStrings): String = when {
     levelSpec(level).drill -> s.stageIntro(stageOf(level), place)
-    levelSpec(level).match -> "${standing(level, stats, s)} $place"
+    levelSpec(level).match -> "$standing $place"
     else -> s.whereRound(round, levelSpec(level).rounds, place)
 }
 
 // Spoken at the start of a round: the round and the task.
-internal fun startLine(level: Int, round: Int, s: GameStrings, size: Int): String = when {
+internal fun startLine(level: Int, round: Int, s: GameStrings, size: Int, minutes: Int): String = when {
     levelSpec(level).drill -> s.stageIntro(stageOf(level), s.drillTask)
-    levelSpec(level).full -> s.fullIntro(size)
+    levelSpec(level).full -> s.fullIntro(size, minutes)
     levelSpec(level).team -> s.teamIntro
     levelSpec(level).duel -> s.duelIntro
     levelSpec(level).match -> s.matchIntro

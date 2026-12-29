@@ -101,9 +101,14 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | duplicated, in FaUi.kt, new #151 | You now have a second left button. Drag it to where you want it. To remove it, tap it twice. | حالا دومین دکمهٔ چپ را دارید. آن را به جایی که می‌خواهید بکشید. برای برداشتنش دو بار روی آن بزنید. |
 | removed, in FaUi.kt, new #151 | The second left button is removed. | دومین دکمهٔ چپ برداشته شد. |
 | hit, in FaGame.kt, new #150 | It hits your opponent! / It hits you! / It hits your teammate! / It hits the keeper! | به حریف خورد! / به شما خورد! / به هم‌تیمی شما خورد! / به دروازه‌بان خورد! |
-| full(size), in FaUi.kt, new #152 | Full match: 5 against 5, five minutes | مسابقهٔ کامل: ۵ به ۵، پنج دقیقه |
+| full(size, minutes), in FaUi.kt, new #152, reworded #273 | Full match: 5 against 5, 10 minutes | مسابقهٔ کامل: ۵ به ۵، ۱۰ دقیقه |
 | teamSize(size), in FaUi.kt, new #152 | Players on each side in the full match, with the goalkeeper: 5 | تعداد بازیکنان هر تیم در مسابقهٔ کامل، با دروازه‌بان: ۵ |
-| fullIntro(size), in FaGame.kt, new #152, reworded #194 | 5 against 5. You have five minutes. You are always the player nearest to the ball, and a short sound tells you when you become another one. Teammates call with one word where they are. To pass, hold that direction and kick. | ۵ به ۵. پنج دقیقه وقت دارید. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. هم‌تیمی‌ها با یک کلمه می‌گویند کجا هستند. برای پاس، همان جهت را نگه دارید و شوت کنید. |
+| fullIntro(size, minutes), in FaGame.kt, new #152, reworded #194, #273 | 5 against 5. You have 10 minutes, in two halves. You are always the player nearest to the ball, and a short sound tells you when you become another one. Teammates call with one word where they are. To pass, hold that direction and kick. | ۵ به ۵. ۱۰ دقیقه وقت دارید، در دو نیمه. شما همیشه بازیکنی هستید که از همه به توپ نزدیک‌تر است، و وقتی بازیکن دیگری می‌شوید، صدای کوتاهی می‌شنوید. هم‌تیمی‌ها با یک کلمه می‌گویند کجا هستند. برای پاس، همان جهت را نگه دارید و شوت کنید. |
+| timeLeft, in FaGame.kt, reworded #272 | 2 minutes 10 seconds left in the first half. | ۲ دقیقه و ۱۰ ثانیه از نیمهٔ اول مانده. |
+| timeLeft, in FaGame.kt, reworded #272 | 2 minutes 10 seconds left in the second half. | ۲ دقیقه و ۱۰ ثانیه از نیمهٔ دوم مانده. |
+| timeLeft, in FaGame.kt, reworded #272 | Added time: 14 seconds left. | وقت اضافه: ۱۴ ثانیه مانده. |
+| halfTime, in FaGame.kt, new #272 | Half-time. You 2, opponent 1. Your opponent starts the second half. | پایان نیمهٔ اول. شما ۲، حریف ۱. نیمهٔ دوم را حریف شروع می‌کند. |
+| matchLength, in FaUi.kt, new #273 | Length of the full match, both halves together: 10 minutes | مدت مسابقهٔ کامل، هر دو نیمه با هم: ۱۰ دقیقه |
 | learnChange, in FaGame.kt, new #152 | In the full match: you are now another player of your team. | در مسابقهٔ کامل: حالا بازیکن دیگری از تیم خود هستید. |
 | learnRival(side), in FaGame.kt, reworded #193 | In the full match: an opponent runs with the ball on your left. | در مسابقهٔ کامل: حریف در سمت چپ شما با توپ می‌دود. |
 | learnLoose(side), in FaGame.kt, new #257 | In the full match: the ball rolls on your left, and no opponent has it. | در مسابقهٔ کامل: توپ در سمت چپ شما می‌غلتد و دست حریف نیست. |

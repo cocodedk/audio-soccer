@@ -97,14 +97,14 @@ internal fun restart(w: World, e: Event.Out, rand: Random): World {
 // Whose ball it is, then the score and the time left, since the game stands still until the player's move (the tester, #149).
 // w is the world play goes on in. A corner ends with where to go: the way to the
 // goal when the player shoots from it (#165), the way to block the shot when it is the opponent's (#173).
-internal fun outText(level: Int, stats: RoundStats, e: Event.Out, w: World, s: GameStrings): String {
+internal fun outText(standing: String, e: Event.Out, w: World, s: GameStrings): String {
     val crosses = w.cross != null
     val guide = when {
         e.restart != Restart.CORNER || crosses -> null
         e.ours -> s.whereGuide(guideText(w.player, s, w.ball))
         else -> blockText(w, s)
     }
-    return listOfNotNull(outLine(e, crosses, s), standing(level, stats, s), guide).joinToString(" ")
+    return listOfNotNull(outLine(e, crosses, s), standing, guide).joinToString(" ")
 }
 
 internal fun outLine(e: Event.Out, crosses: Boolean, s: GameStrings): String {

@@ -38,7 +38,7 @@ class SessionTacticsTest {
     @Test
     fun chosenInThePauseOfAFullMatchTheTeamGoesToItsNewPlaces() {
         val r = Rig()
-        r.choose(r.en.full(5))
+        r.choose(r.en.full(5, 5))
         r.beginRound()
         r.session.steer(Vec(-1.0, 0.0))
         r.frames(0.2)

@@ -113,7 +113,7 @@ class MatchTest {
 
     @Test
     fun theTimeLeftIsSaidInMinutesAndSeconds() {
-        fun left(s: Double, lang: Lang = Lang.EN) = timeLeft(MATCH_SECONDS - s, gameStrings(lang))
+        fun left(s: Double, lang: Lang = Lang.EN) = timeLeft(MATCH_SECONDS - s, Halves(MATCH_SECONDS, two = false), gameStrings(lang))
         assertEquals(listOf("2 minutes left.", "1 minute 1 second left.", "9 seconds left.", "0 seconds left."), listOf(120.0, 61.0, 9.0, -1.0).map { left(it) })
         assertEquals("۱ دقیقه و ۲۰ ثانیه مانده.", left(80.0, Lang.FA))
         assertEquals("۰ ثانیه مانده.", left(0.0, Lang.FA))

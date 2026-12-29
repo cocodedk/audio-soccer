@@ -51,6 +51,12 @@ class FullMatchSoundTest {
     }
 
     @Test
+    fun aHalfEndsWithAWhistle() {
+        scape.update(w, 0.01, listOf(Event.Whistle))
+        assertEquals(1, sink.of(Sound.WHISTLE).size)
+    }
+
+    @Test
     fun behindThePlayerItIsDeepAndSoIsTheRattle() {
         floorAt(Vec(20.0, 10.0))
         assertTrue(sink.rolls.last().let { it.behind && it.deep })

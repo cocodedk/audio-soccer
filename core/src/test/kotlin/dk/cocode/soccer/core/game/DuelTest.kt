@@ -65,7 +65,7 @@ class DuelTest {
         assertEquals(listOf("Match over. You won 2 to 1.", "Match over. A draw, 1 to 1.", "Match over. You lost 0 to 1."), over(Lang.EN))
         assertEquals(listOf("شما ۲ بر ۱ بردید.", "۱ بر ۱ مساوی شد.", "شما ۰ بر ۱ باختید.").map { "مسابقه تمام شد. $it" }, over(Lang.FA))
         val fa = gameStrings(Lang.FA)
-        assertEquals("شما ۰، حریف ۱. ${timeLeft(0.0, fa)}", standing(DUEL_LEVEL, RoundStats(0.0, false, conceded = 1), fa))
+        assertEquals("شما ۰، حریف ۱. ۵ دقیقه مانده.", standing(DUEL_LEVEL, RoundStats(0.0, false, conceded = 1), levelSpec(DUEL_LEVEL).halves(MATCH_LENGTH), fa))
         assertEquals("حریف ساعت ۳.", fa.whereRival("ساعت 3"))
     }
 

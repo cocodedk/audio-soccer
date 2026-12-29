@@ -21,7 +21,7 @@ class SessionTackleTest {
         r.choose(r.en.settings)
         r.choose(r.en.defendButton(false))
         r.session.back()
-        r.choose(r.en.full(5))
+        r.choose(r.en.full(5, 5))
         r.beginRound()
         r.press(400)
         r.frames(0.05)
@@ -40,7 +40,7 @@ class SessionTackleTest {
         r.choose(r.en.defendButton(false))
         assertEquals(r.en.defendButton(true), r.spoken.last())
         r.session.back()
-        r.choose(r.en.full(5))
+        r.choose(r.en.full(5, 5))
         r.beginRound()
         val said = r.spoken.size
         r.touch(Phase.DOWN, 1, 200f, 440f)
