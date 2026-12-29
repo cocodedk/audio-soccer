@@ -358,6 +358,11 @@ replaces the earlier rule that TalkBack always stays on.
   that is worth about one goal fewer against the player, for two fouls. One in ten of the opponents'
   tries at the player's ball that fail is a foul too. After a foul a whistle is heard, and the other side has a free kick there, no
   nearer to an end line than 11 m.
+- **Free kicks** (the tester, 2026-12-28, #252). After a foul nothing starts play for 1.5 seconds, while the game says whose free kick it is. At the player's own the arrows
+  then only aim and the kick starts play, as at a throw-in: a short press passes to the nearest teammate on the side of the arrow held, one with room first, and
+  a longer one is a shot at the middle of the goal, or with Left or Right held at that side of it. The opponent who takes theirs within 32 m of the goal
+  shoots at once six times in ten, as hard as the shot button can, at one side of the goal; otherwise he runs on with the ball and shoots from the front. Both sides' shots go up to 3 degrees
+  off their aim. In simulated matches a shot at a side of the goal scores about 45 times in a hundred from 11 m, 35 from 18 m and 20 from 28 m.
 - **How strong the tackles are** (the tester, 2026-12-28, #239): an item of "Your team in the full match", in Settings and on that match's
   pause menu, where it counts from the moment play goes on. Medium is the tackles above. A gentle one reaches 1.8 m, wins half the balls and is seldom a foul. A very strong one reaches
   2.4 m, wins 72 of a hundred and is a foul in 20, from behind as often a foul as a ball won. The opponents go along: with gentle tackles
@@ -365,9 +370,9 @@ replaces the earlier rule that TalkBack always stays on.
   fouls. In simulated matches against the hard opponents very strong tackles leave the score about as even, with about twice the fouls.
 - **Sounds instead of words in the full match** (the tester, 2026-12-27, #193). No voice says where the ball is or how to line up
   with it, and nobody shouts "voy"; the thirds and the boards are still said. The player's own steps are silent, and
-  their own rolling ball rattles softly under the arrow buttons. An opponent who runs with the ball is heard on a hollow, slow floor to the
+  their own rolling ball rattles softly under the arrow buttons. A ball that rolls and is not the player's own is heard on a hollow, slow floor to the
   player's left, on a bright, quick one to the right, and in the ball sound the player chose when in line (1 m to the side, and until
-  1.6 m once there). While the player has the ball, a soft tone swells as an opponent comes near and into line, from the front or from
+  1.6 m once there). At first that was an opponent's ball only; since #252 it is also one that nobody has and one that was kicked, as a test the tester asked for (2026-12-28). While the player has the ball, a soft tone swells as an opponent comes near and into line, from the front or from
   behind (nothing at 8 m, full at 1.5 m), and fades as the player gets out of the way; at its loudest it is softer than every arrow button.
   What is behind the player is much duller here than in the other matches: an opponent's steps and ball, and this tone. It replaces the
   four soft sounds of #161.

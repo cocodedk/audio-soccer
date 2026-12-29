@@ -32,8 +32,8 @@ class World(
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
     var cross: Vec? = null // a corner of the player's: where their pass goes, until they kick or lose it
-    var throwIn = false // a throw-in of the player's, to a teammate: their kick is a throw, until they throw or lose it (#230)
-    val setPiece: Boolean get() = throwIn || cross != null
+    var taking: Restart? = null // a throw-in (#230) or a free kick (#252) of the player's, with teammates, until they kick or lose it
+    val setPiece: Boolean get() = taking != null || cross != null
     var offPost = false // the ball came back off a post, and is still fast
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     internal var lastKick = Double.NEGATIVE_INFINITY // when the player last kicked, on the clock t
@@ -140,9 +140,6 @@ fun kickDir(b: Vec, dir: Vec): Vec {
     return Vec(dx / len, dy / len)
 }
 
-// From the player's corner a shot goes at the middle of the goal, with Left or Right held at that side of it (the tester, #224).
-private fun cornerShot(b: Vec, dir: Vec): Vec = toward(b, Vec(PITCH_L, GOAL.y + sign(dir.y) * (GOAL_WIDTH / 2 - AIM_INSIDE_POST)))
-
 // In the matches with an opponent a ball too fast to take can be kicked as it passes within reach (the tester, #185), but not the
 // one the player just kicked.
 private fun World.passesBy() = goesOut && flying && rest == 0.0 && dist(player, ball) < reach && t - lastKick > KICK_GAP
@@ -152,21 +149,21 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
         events.add(Event.NoKick)
         return false
     }
-    val thrown = w.throwIn
+    val thrown = w.taking == Restart.THROW_IN
     val to = when {
-        thrown -> w.thrownTo(dir, far = !strike.passes)
+        thrown || strike.passes && w.taking != null -> w.thrownTo(dir, far = !strike.passes)
         strike.long -> w.cross ?: w.longTo(dir)
         strike.passes -> w.cross ?: w.control?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED))
         else -> null
     }
-    val way = if (w.cross == null) kickDir(w.ball, dir) else cornerShot(w.ball, dir).turned(w.cornerMiss(), 1.0)
+    val way = if (w.setPiece) w.setShot(GOAL, dir.y) else kickDir(w.ball, dir)
     w.ballVel = to?.let { passed(w.ball, it) } ?: kicked(way, strike.speed).turned(strike.aside, 1.0)
     w.shot = to == null || w.cross != null
     w.lastOurs = true
     w.lastKick = w.t
     w.control?.passing = to != null
     w.hasBall = false
-    w.throwIn = false
+    w.taking = null
     events.add(Event.Kick(w.ball.x, w.ball.y, thrown))
     return true
 }

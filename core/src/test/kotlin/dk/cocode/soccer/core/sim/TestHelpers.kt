@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.sim
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -58,4 +59,10 @@ fun seeded(seed: Int): Random {
         override fun nextBits(bitCount: Int): Int =
             if (bitCount == 0) 0 else (nextDouble() * 4294967296.0).toLong().toInt() ushr (32 - bitCount)
     }
+}
+
+// The ball is on its way to there.
+fun assertAimed(to: Vec, w: World) {
+    val aim = toward(w.ball, to)
+    assertEquals(1.0, (aim.x * w.ballVel.x + aim.y * w.ballVel.y) / dist(Vec.ZERO, w.ballVel), 1e-3, "$to")
 }

@@ -3,6 +3,7 @@ package dk.cocode.soccer.core.audio
 import dk.cocode.soccer.core.game.fullSetup
 import dk.cocode.soccer.core.game.toWorld
 import dk.cocode.soccer.core.sim.Team
+import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.seeded
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -37,9 +38,10 @@ class FullMatchSoundTest {
         assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "not yet in line")
         floorAt(Vec(40.0, 15.0))
         assertEquals(Floor.WOOD, floorAt(Vec(40.0, 16.3)), "still in line: it does not flutter")
+        w.hasBall = true
         w.rivals[0].hasBall = false
         sink.run(scape, w, 0.01)
-        assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "the next one with the ball starts anew")
+        assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "after the player had it, it starts anew")
     }
 
     @Test
@@ -52,12 +54,18 @@ class FullMatchSoundTest {
         assertTrue(sink.of(Sound.RATTLE).last().let { it.behind && it.deep })
     }
 
+    // The tester, #252: also a ball that nobody has, and one that was kicked.
     @Test
-    fun aBallThatNobodyHasIsAsItIsElsewhere() {
-        w.hasBall = false
-        w.ball = Vec(20.0, 10.0)
-        sink.run(scape, w, 0.1)
-        assertTrue(sink.rolls.last().let { it.floor == Floor.WOOD && it.behind && !it.deep })
+    fun aBallThatNobodyHasHasTheThreeSoundsTooButIsNotDeep() {
+        fun free(at: Vec, events: List<Event> = emptyList()): Floor {
+            w.hasBall = false
+            w.ball = at
+            scape.update(w, 0.1, events)
+            return sink.rolls.last().also { assertTrue(it.behind && !it.deep) }.floor
+        }
+        assertEquals(listOf(Floor.BARREL, Floor.WOOD, Floor.METAL), listOf(10.0, 15.0, 20.0).map { free(Vec(20.0, it)) })
+        assertEquals(Floor.METAL, free(Vec(20.0, 20.0), listOf(Event.Kick(20.0, 20.0))))
+        assertEquals(BallSound.WOOD.kicked(), free(Vec(20.0, 15.0)))
     }
 
     @Test

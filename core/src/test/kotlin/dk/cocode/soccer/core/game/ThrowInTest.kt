@@ -20,7 +20,7 @@ class ThrowInTest {
     private fun throwIn(marked: Vec = Vec(5.0, 28.0)): World {
         val before = fullSetup(Team.of(5), false, seeded(1)).toWorld()
         return restart(before, Event.Out(Restart.THROW_IN, true, 30.0, 0.0), seeded(2)).also { w ->
-            assertTrue(w.throwIn && w.hasBall)
+            assertTrue(w.taking == Restart.THROW_IN && w.hasBall)
             w.mates.zip(listOf(near, far, behind)).forEach { (mate, at) -> mate.pos = at }
             w.rivals.forEach { it.pos = marked }
         }
@@ -28,9 +28,8 @@ class ThrowInTest {
 
     private fun assertThrown(to: Vec, w: World, dir: Vec, strike: Strike) {
         val e = step(w, DT, dir, strike).ofType<Event.Kick>().single()
-        assertTrue(e.thrown && !w.throwIn && !w.shot)
-        val aim = toward(w.ball, to)
-        assertEquals(1.0, (aim.x * w.ballVel.x + aim.y * w.ballVel.y) / dist(Vec.ZERO, w.ballVel), 1e-3, "$to $dir")
+        assertTrue(e.thrown && w.taking == null && !w.shot)
+        assertAimed(to, w)
     }
 
     @Test
@@ -97,7 +96,7 @@ class ThrowInTest {
         w.hasBall = false
         w.rest = 1.0
         step(w, DT)
-        assertFalse(w.throwIn)
+        assertEquals(null, w.taking)
     }
 
     @Test

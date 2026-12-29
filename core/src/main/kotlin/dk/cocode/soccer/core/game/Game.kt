@@ -2,6 +2,7 @@ package dk.cocode.soccer.core.game
 
 import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.PITCH_L
+import dk.cocode.soccer.core.sim.Restart
 import dk.cocode.soccer.core.sim.Strike
 import dk.cocode.soccer.core.sim.Vec
 import dk.cocode.soccer.core.sim.World
@@ -46,7 +47,7 @@ class Game(
 
     val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN // a round is on, or the pause after one or after a goal runs down
     val time: Double get() = stats.time
-    val standsStill: Boolean get() = !clock && levelSpec(level).duel // a match with an opponent waits for the player's move
+    val standsStill: Boolean get() = !clock.runs && levelSpec(level).duel // a match with an opponent waits for the player's move
 
     // The round in play (its counters are live), and the rounds of this level closed so far.
     internal var stats = RoundStats(startDist = 0.0, startBehind = false) // a blank one until the first round
@@ -56,9 +57,8 @@ class Game(
 
     private var wait = 0.0
     private var resumeTo = Phase.PLAY
-    private var kickQueued: Strike? = null
     private val opening = Opening(sides)
-    private var clock = false // the round clock starts at the first arrow press (or kick)
+    private val clock = Clock()
 
     private fun whereLine() =
         if (afterGoal) standing(level, stats, strings) else whereLine(level, round, stats, whereText(checkNotNull(world), strings), strings)
@@ -72,11 +72,10 @@ class Game(
         kickOff(opening.start(setup.toWorld()) { setupRound(level, rand, ours = it).toWorld() }) { startLine(level, round, strings, sides().team.size) }
     }
 
-    private fun kickOff(start: World, text: (World) -> String) {
+    private fun kickOff(start: World, still: Double = 0.0, text: (World) -> String) {
         world = start
         phase = Phase.PLAY
-        clock = false
-        kickQueued = null
+        clock.stop(still)
         say(Line(text(start), Priority.HIGH, key = GUIDE_KEY))
     }
 
@@ -133,7 +132,7 @@ class Game(
             is Event.Save -> if (!e.own) stats.saves += 1
             is Event.EndWall -> endWall(e)
             is Event.Change -> hush()
-            is Event.Out -> checkNotNull(world).let { w -> kickOff(opening.start { restart(w.arrange(it), e, rand) }) { outText(level, stats, e, it, strings) } }
+            is Event.Out -> checkNotNull(world).let { w -> kickOff(opening.start { restart(w.arrange(it), e, rand) }, still = if (e.restart == Restart.FREE_KICK) FOUL_STOPS else 0.0) { outText(level, stats, e, it, strings) } }
             else -> Unit
         }
         eventLine(e, strings, levelSpec(level).full)?.let(say)
@@ -141,10 +140,10 @@ class Game(
 
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {
         val w = checkNotNull(world)
-        clock = clock || kickQueued != null || dir != Vec.ZERO && !w.setPiece // there the arrows only aim, and the kick starts play (#230)
-        if (clock) stats.time += dt else if (levelSpec(level).waits) return
+        clock.update(dt, dir, aims = w.setPiece)
+        if (clock.runs) stats.time += dt else if (levelSpec(level).waits) return
         val n = max(1, ceil(dt / SUB_STEP).toInt())
-        val kick = kickQueued.also { kickQueued = null }
+        val kick = clock.takeKick()
         steps@ for (i in 0 until n) {
             for (e in step(w, dt / n, dir, kick.takeIf { i == 0 })) {
                 events += e
@@ -175,12 +174,12 @@ class Game(
     fun action(a: Action, strike: Strike = Strike()) {
         if (phase != Phase.PLAY && !(a == Action.GIVE_UP && afterGoal)) return
         when (a) {
-            Action.KICK -> kickQueued = strike
+            Action.KICK -> clock.kick(strike)
             Action.WHERE -> {
                 stats.where += 1
                 say(Line(whereLine(), Priority.HIGH, key = "where"))
             }
-            Action.DEFEND, Action.TACKLE -> checkNotNull(world).let { w -> a.longPass(w)?.let { kickQueued = it } ?: say(defend(w, a == Action.TACKLE, strings)) }
+            Action.DEFEND, Action.TACKLE -> checkNotNull(world).let { w -> a.longPass(w)?.let(clock::kick) ?: say(defend(w, a == Action.TACKLE, strings)) }
             Action.GIVE_UP -> endRound(Ending.GIVE_UP, strings.gaveUp)
         }
     }
