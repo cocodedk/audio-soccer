@@ -7,10 +7,24 @@ package dk.cocode.soccer.core.sim
 // How far up the pitch that is for the player's side, or for the opponents.
 internal fun up(at: Vec, ours: Boolean) = if (ours) at.x else PITCH_L - at.x
 
-// And how far up the last but one of those is that side plays against, the keeper counted.
+// And how far up the last but one of those is that side plays against, the keeper counted. The front line asks for it all the time, so it
+// makes no lists: that is less work for a weak phone (#265).
 internal fun World.lastLine(ours: Boolean): Double {
-    val foes = if (ours) rivals.map { it.pos } + listOfNotNull(keeper?.pos) else ourSpots + listOfNotNull(ownKeeper?.pos)
-    return foes.map { up(it, ours) }.sortedDescending()[1]
+    var last = Double.NEGATIVE_INFINITY
+    var lastButOne = last
+    fun count(at: Vec) {
+        val far = up(at, ours)
+        lastButOne = maxOf(lastButOne, minOf(far, last))
+        last = maxOf(last, far)
+    }
+    if (ours) {
+        rivals.forEach { count(it.pos) }
+    } else {
+        mates.forEach { count(it.pos) }
+        count(player)
+    }
+    (if (ours) keeper else ownKeeper)?.let { count(it.pos) }
+    return lastButOne
 }
 
 // by: the one who kicks, the world for the player. From a throw-in, a corner and a goal kick nobody is offside.
