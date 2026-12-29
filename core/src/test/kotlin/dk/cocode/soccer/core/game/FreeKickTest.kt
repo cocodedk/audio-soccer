@@ -88,11 +88,11 @@ class FreeKickTest {
 
     @Test
     fun anOpponentShootsHardAtOnceOrRunsOnWithIt() {
-        val shoots = freeKick(ours = false, draw = 0.5)
+        val shoots = freeKick(ours = false, draw = 0.5, x = 32.0)
         val shot = step(shoots, DT).ofType<Event.RivalKick>().single()
         assertTrue(!shot.pass && !shot.thrown && shoots.shot)
         assertTrue(dist(Vec.ZERO, shoots.ballVel) > 21 && abs(abs(shoots.crosses(0.0) - OWN_GOAL.y) - 1.85) < 0.1)
-        for (w in listOf(freeKick(ours = false, draw = 0.7), freeKick(ours = false, draw = 0.5, x = 40.0))) {
+        for (w in listOf(freeKick(ours = false, draw = 0.7), freeKick(ours = false, draw = 0.5, x = 32.1))) {
             assertFalse(run(w, 0.3).has<Event.RivalKick>())
             assertTrue(w.rivalsHaveBall)
         }

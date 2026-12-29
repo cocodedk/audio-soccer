@@ -42,6 +42,11 @@ class FullMatchSoundTest {
         w.rivals[0].hasBall = false
         sink.run(scape, w, 0.01)
         assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "after the player had it, it starts anew")
+        floorAt(Vec(40.0, 15.0))
+        w.ballVel = Vec.ZERO
+        sink.run(scape, w, 0.01)
+        w.ballVel = Vec(4.0, 0.0)
+        assertEquals(Floor.METAL, floorAt(Vec(40.0, 16.3)), "and after it lay still")
     }
 
     @Test

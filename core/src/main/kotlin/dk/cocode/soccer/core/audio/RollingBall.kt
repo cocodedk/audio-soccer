@@ -27,6 +27,11 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
 
     // The ball is still: a steady ball goes quiet, as the rattle does by itself.
     fun end() {
+        inLine = false
+        quiet()
+    }
+
+    private fun quiet() {
         if (steady) sink.endRoll()
         steady = false
     }
@@ -42,7 +47,7 @@ internal class RollingBall(private val sink: SoundSink, private val choice: () -
             sink.roll(floor, distanceGain(away) * (if (kicked) kickFade(away) else 1.0), isBehind(w, w.ball), pan, deep(w))
             return
         }
-        end()
+        quiet()
         if (!w.hasBall) knock(w, speed, dt, 1.0) else if (w.crowded) knock(w, speed, dt, OWN_GAIN)
     }
 

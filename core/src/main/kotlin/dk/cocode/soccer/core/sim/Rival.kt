@@ -107,7 +107,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
         val foes = w.mates.map { it.pos } + w.player
         if (throws) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
-        if (shootsAtOnce()) return kick(w, kicked(w.setShot(OWN_GOAL, if (rand.nextBoolean()) 1.0 else -1.0), STRONGEST), shot = true, events)
+        if (shootsAtOnce(w.ball)) return kick(w, kicked(w.setShot(OWN_GOAL, if (rand.nextBoolean()) 1.0 else -1.0), STRONGEST), shot = true, events)
         val pressed = w.rivals.size > 1 && foes.any { dist(it, pos) < CROWDED }
         if (pressed && pos.x < pressedShotX) return shoot(w, events)
         if (pressed && (passes ?: (rand.nextDouble() < passOften).also { passes = it })) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
@@ -117,10 +117,10 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
     }
 
     // At a free kick near enough to the goal he shoots from there, or runs on with it as with any other ball (the tester, #252).
-    private fun shootsAtOnce(): Boolean {
+    private fun shootsAtOnce(ball: Vec): Boolean {
         val free = takes == Restart.FREE_KICK
         takes = null
-        return free && pos.x <= FREE_SHOT_X && rand.nextDouble() < FREE_SHOTS
+        return free && ball.x <= FREE_SHOT_X && rand.nextDouble() < FREE_SHOTS
     }
 
     private fun receiver(w: World, foes: List<Vec>): Vec {
