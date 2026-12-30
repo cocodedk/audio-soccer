@@ -42,7 +42,7 @@ class Game(
     val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN // a round is on, or the pause after one, after a goal or at half-time runs down
     val time: Double get() = stats.time
     val standsStill: Boolean get() = !clock.runs && levelSpec(level).duel // a match with an opponent waits for the player's move
-    val waitsForTap: Boolean get() = clock.waitsForTap // and after half-time for a tap
+    val waitsForTap: Boolean get() = phase == Phase.PLAY && clock.waitsForTap // and after half-time, once its break is over, for a tap
 
     // The round in play (its counters are live), and the rounds of this level closed so far.
     internal var stats = RoundStats(startDist = 0.0, startBehind = false) // a blank one until the first round
