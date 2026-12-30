@@ -107,7 +107,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
         val foes = w.ourSpots
         if (throws) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
-        if (shootsAtOnce()) return kick(w, kicked(w.setShot(OWN_GOAL, if (rand.nextBoolean()) 1.0 else -1.0), STRONGEST), shot = true, events)
+        if (shootsAtOnce(w)) return kick(w, kicked(w.setShot(OWN_GOAL, if (rand.nextBoolean()) 1.0 else -1.0), STRONGEST), shot = true, events)
         val pressed = w.rivals.size > 1 && foes.any { dist(it, pos) < CROWDED }
         if (pressed && pos.x < pressedShotX) return shoot(w, events)
         if (pressed && (passes ?: (rand.nextDouble() < passOften).also { passes = it })) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
@@ -116,8 +116,9 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         w.carry(pos, way, strength.dribble)
     }
 
-    // At a free kick he shoots from there, however far away (the tester, #278), or runs on with it as with any other ball (#252).
-    private fun shootsAtOnce() = (takes == Restart.FREE_KICK && rand.nextDouble() < FREE_SHOTS).also { takes = null }
+    // At a free kick he shoots from there, however far away (the tester, #278), or runs on with it as with any other ball (#252). At a penalty,
+    // and at a free kick to a player who practises keeping goal, he always shoots (#281).
+    private fun shootsAtOnce(w: World) = (takes == Restart.PENALTY || takes == Restart.FREE_KICK && (w.guards || rand.nextDouble() < FREE_SHOTS)).also { takes = null }
 
     private fun receiver(w: World, foes: List<Vec>): Vec {
         val others = w.rivals.filter { it !== this }.map { it.pos }.let { if (throws) it.inThrow(w.ball) else it }

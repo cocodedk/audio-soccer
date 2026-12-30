@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Practice
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.LooseBall
@@ -21,6 +22,8 @@ internal object FaUi : UiStrings {
     override val team = "دو به دو: پنج دقیقه با یک هم‌تیمی"
     override fun keptMatch(size: Int, standing: String) = digits("ادامهٔ مسابقهٔ شما: $size به $size. $standing")
     override fun full(size: Int, minutes: Int) = digits("مسابقهٔ کامل: $size به $size، $minutes دقیقه")
+    override val practice = "تمرین ضربهٔ آزاد، کرنر و پنالتی"
+    override fun practiceName(kind: Practice) = when (kind) { Practice.FREE_KICKS -> "ضربه‌های آزاد"; Practice.CORNERS -> "کرنرها"; Practice.PENALTIES -> "پنالتی‌ها" }
     override val speedDrill = "تمرین سرعت: توپ غلتان را متوقف کنید"
     override fun stage(n: Int) = digits("سطح $n")
     override fun arrows(on: Boolean) = if (on) "دکمه‌های جهت: روشن" else "دکمه‌های جهت: خاموش"

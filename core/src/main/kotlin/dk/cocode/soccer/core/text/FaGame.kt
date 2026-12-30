@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Practice
 import dk.cocode.soccer.core.game.Part
 import dk.cocode.soccer.core.sim.Body
 
@@ -85,6 +86,16 @@ internal object FaGame : GameStrings {
         val left = listOfNotNull(m, s).joinToString(" و ")
         return digits(when (part) { Part.WHOLE -> "$left مانده."; Part.FIRST -> "$left از نیمهٔ اول مانده."; Part.SECOND -> "$left از نیمهٔ دوم مانده."; Part.ADDED -> "وقت اضافه: $left مانده." })
     }
+    override fun turn(n: Int, of: Int, kind: Practice, ours: Boolean) = digits("ضربهٔ $n از $of. ${when (kind) { Practice.FREE_KICKS -> "ضربهٔ آزاد"; Practice.CORNERS -> "کرنر"; Practice.PENALTIES -> "پنالتی" }} ${if (ours) "شما" else "حریف"}.")
+    override fun aimHint(kind: Practice) = "برای نشانه گرفتن، چپ یا راست را نگه دارید. " + when (kind) {
+        Practice.FREE_KICKS -> "فشار کوتاه دکمهٔ شوت پاس می‌دهد و فشار طولانی‌تر شوت می‌زند."
+        Practice.CORNERS -> "فشار طولانی دکمهٔ شوت به سمت دروازه شوت می‌زند."
+        Practice.PENALTIES -> "برای شوت محکم‌تر، دکمهٔ شوت را بیشتر نگه دارید."
+    }
+    override val guardHint = "شما دروازه‌بان هستید. وقتی آماده بودید، یک بار وسط صفحه ضربه بزنید و بعد به چپ یا راست، به طرف توپ بروید."
+    override val noGoal = "گل نشد."
+    override val youSaved = "توپ را گرفتید!"
+    override fun practiceOver(score: String) = digits("تمرین تمام شد. $score")
     override val startHalf = "برای شروع نیمهٔ دوم، یک بار وسط صفحه ضربه بزنید."
     override fun goesOn(ours: Boolean) = "مسابقه ادامه پیدا می‌کند. توپ با ${if (ours) "شماست" else "حریف است"}."
     override fun halfTime(score: String) = digits("پایان نیمهٔ اول. $score نیمهٔ دوم را حریف شروع می‌کند.")

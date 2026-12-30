@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Practice
 import dk.cocode.soccer.core.game.Part
 import dk.cocode.soccer.core.sim.Body
 
@@ -80,6 +81,13 @@ interface GameStrings {
     fun soFar(goals: String): String // after a goal, and in the where line
     fun timeLeft(minutes: Int, seconds: Int, part: Part): String
     fun halfTime(score: String): String // (#272)
+    // The practice of kicks (#281).
+    fun turn(n: Int, of: Int, kind: Practice, ours: Boolean): String
+    fun aimHint(kind: Practice): String
+    val guardHint: String
+    val noGoal: String
+    val youSaved: String
+    fun practiceOver(score: String): String
     val startHalf: String // (#277)
     fun goesOn(ours: Boolean): String // a kept match goes on (#280)
     fun matchOver(goals: String): String // the summary

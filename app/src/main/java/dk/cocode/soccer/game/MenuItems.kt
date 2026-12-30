@@ -6,9 +6,10 @@ import dk.cocode.soccer.core.game.DUEL_LEVEL
 import dk.cocode.soccer.core.game.FULL_LEVEL
 import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.MATCH_LEVEL
+import dk.cocode.soccer.core.game.Practice
 import dk.cocode.soccer.core.game.TEAM_LEVEL
 import dk.cocode.soccer.core.game.drillLevel
-import dk.cocode.soccer.core.game.isDrill
+import dk.cocode.soccer.core.game.practiceLevel
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
@@ -58,6 +59,7 @@ internal fun optionsFor(
 ): List<Option> {
     val back = Option(ui.backToMenu, c::home)
     val toDrill = Option(ui.speedDrill) { c.open(Screen.Drill) }
+    val toPractice = Option(ui.practice) { c.open(Screen.Practices) }
     val toSettings = Option(ui.settings) { c.open(Screen.Settings) }
     val resume = Option(ui.resume, c::resume)
     return when (screen) {
@@ -71,7 +73,8 @@ internal fun optionsFor(
             Option(ui.duel) { c.startLevel(DUEL_LEVEL) }, // and so is this (#111)
             Option(ui.team) { c.startLevel(TEAM_LEVEL) }, // and this (#129)
             Option(ui.full(c.rival.size, c.rival.minutes)) { c.startLevel(FULL_LEVEL) }, // and this (#152)
-            Option(ui.speedDrill) { c.open(Screen.Drill) },
+            toPractice,
+            toDrill,
             Option(ui.learnSounds) { c.open(Screen.Learn) },
             Option(ui.howToPlay) { c.open(Screen.Help) },
             toSettings,
@@ -89,13 +92,14 @@ internal fun optionsFor(
             Option(ui.giveUp, c::giveUp),
             if (screen.level == FULL_LEVEL) Option(ui.leaveMatch, c::home) else back,
         )
-        // A drill stage's summary goes back to the stages, so the next try is a swipe or two away. The player chooses which
+        // The summary of a drill stage or a practice goes back to their list, so the next try is a swipe or two away. The player chooses which
         // rounds to send us (the tester, #79), so each has an item of its own, after the ones used every time.
-        is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), if (isDrill(screen.result.level)) toDrill else back) +
+        is Screen.Summary -> listOf(Option(ui.hearAgain, c::hearAgain), when (listFor(screen.result.level)) { Screen.Drill -> toDrill; Screen.Practices -> toPractice; else -> back }) +
             screen.logs.indices.map { i -> Option(ui.sendRound(i + 1)) { c.send(i + 1) } } +
             screen.logs.indices.map { i -> Option(ui.copyRound(i + 1)) { c.copy(i + 1) } }
         // Every stage is open from the start, each one round, played as often as the player likes (#66).
         Screen.Drill -> (1..DRILL_STAGES).map { n -> Option(levelLabel(drillLevel(n), ui.stage(n))) { c.startLevel(drillLevel(n)) } } + back
+        Screen.Practices -> Practice.entries.map { Option(ui.practiceName(it)) { c.startLevel(practiceLevel(it)) } } + back
         is Screen.Tactics -> tactics(ui, c, screen.paused) + if (screen.paused) resume else toSettings
         Screen.ButtonSounds -> swaps(ui, c.pad) + toSettings
         Screen.Help, Screen.Learn, Screen.HeadphoneCheck, is Screen.HandOver -> listOf(back)

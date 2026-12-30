@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Practice
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.LooseBall
@@ -24,6 +25,8 @@ internal object EnUi : UiStrings {
     override val team = "Two against two: five minutes with a teammate"
     override fun keptMatch(size: Int, standing: String) = "Go on with your match: $size against $size. $standing"
     override fun full(size: Int, minutes: Int) = "Full match: $size against $size, $minutes minutes"
+    override val practice = "Practise free kicks, corners and penalties"
+    override fun practiceName(kind: Practice) = when (kind) { Practice.FREE_KICKS -> "Free kicks"; Practice.CORNERS -> "Corners"; Practice.PENALTIES -> "Penalties" }
     override val speedDrill = "Speed drill: stop the rolling ball"
     override fun stage(n: Int) = "Stage $n"
     override fun arrows(on: Boolean) = if (on) "Arrow buttons: on" else "Arrow buttons: off"

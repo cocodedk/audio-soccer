@@ -117,6 +117,16 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | startHalf, in FaGame.kt, new #277 | Tap the middle of the screen to start the second half. | برای شروع نیمهٔ دوم، یک بار وسط صفحه ضربه بزنید. |
 | goesOn, in FaGame.kt, new #280 | The match goes on. You have the ball. / Your opponent has the ball. | مسابقه ادامه پیدا می‌کند. توپ با شماست. / توپ با حریف است. |
 | keptMatch, in FaUi.kt, new #280 | Go on with your match: 5 against 5. (then the score and the time left) | ادامهٔ مسابقهٔ شما: ۵ به ۵. |
+| practice, in FaUi.kt, new #281 | Practise free kicks, corners and penalties | تمرین ضربهٔ آزاد، کرنر و پنالتی |
+| practiceName, in FaUi.kt, new #281 | Free kicks / Corners / Penalties | ضربه‌های آزاد / کرنرها / پنالتی‌ها |
+| turn, in FaGame.kt, new #281 | Kick 1 of 10. Your free kick. / Your opponent's corner. / penalty. | ضربهٔ ۱ از ۱۰. ضربهٔ آزاد شما. / کرنر حریف. / پنالتی |
+| aimHint, in FaGame.kt, new #281 | Hold left or right to aim. | برای نشانه گرفتن، چپ یا راست را نگه دارید. |
+| aimHint, free kicks | A short press of the shot button passes, and a longer one shoots. | فشار کوتاه دکمهٔ شوت پاس می‌دهد و فشار طولانی‌تر شوت می‌زند. |
+| aimHint, corners | A long press of the shot button shoots at the goal. | فشار طولانی دکمهٔ شوت به سمت دروازه شوت می‌زند. |
+| aimHint, penalties | Hold the shot button longer for a stronger shot. | برای شوت محکم‌تر، دکمهٔ شوت را بیشتر نگه دارید. |
+| guardHint, in FaGame.kt, new #281 | You are the goalkeeper. Tap the middle of the screen when you are ready, and then move left or right to the ball. | شما دروازه‌بان هستید. وقتی آماده بودید، یک بار وسط صفحه ضربه بزنید و بعد به چپ یا راست، به طرف توپ بروید. |
+| noGoal / youSaved, in FaGame.kt, new #281 | No goal. / You stopped the ball! | گل نشد. / توپ را گرفتید! |
+| practiceOver, in FaGame.kt, new #281 | The practice is over. You 3, opponent 2. | تمرین تمام شد. (و نتیجه) |
 | leaveMatch, in FaUi.kt, new #280 | Back to menu. You can go on with this match later. | برگشت به منو. می‌توانید بعداً این مسابقه را ادامه دهید. |
 | callBack, in FaGame.kt, new #194 | back | عقب |
 | yourTeam, in FaUi.kt, new #198 | Your team in the full match | تیم شما در مسابقهٔ کامل |

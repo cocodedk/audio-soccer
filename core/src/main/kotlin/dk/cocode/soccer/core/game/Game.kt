@@ -11,7 +11,6 @@ import dk.cocode.soccer.core.sim.tenths
 import dk.cocode.soccer.core.speech.Line
 import dk.cocode.soccer.core.speech.Priority
 import dk.cocode.soccer.core.text.GameStrings
-import dk.cocode.soccer.core.text.whereText
 import kotlin.random.Random
 
 private const val BETWEEN_ROUNDS = 3.0 // pause between rounds, seconds
@@ -22,11 +21,11 @@ private const val LONG_WAIT_MS = 20000L // the level summary may wait this long 
 // drawing are the shell's: update() hands back the events of the frame. The shell clears the speech queue before startLevel and on a pause.
 class Game(
     private val rand: Random,
-    private val strings: GameStrings,
+    internal val strings: GameStrings,
     private val say: (Line) -> Unit,
     private val onLevelDone: (LevelResult) -> Unit,
     private val records: Records, // the player's, as the level starts
-    private val sides: () -> Sides, // in the matches with an opponent, as the player has chosen now
+    internal val sides: () -> Sides, // in the matches with an opponent, as the player has chosen now
     private val hush: () -> Unit, // stops the voice: what it says is for the one the player was until now (#182)
     private val onWon: () -> Unit, // a round was won: the shell plays the fanfare
 ) {
@@ -45,8 +44,7 @@ class Game(
     val waitsForTap: Boolean get() = phase == Phase.PLAY && clock.waitsForTap // and after half-time, once its break is over, for a tap
 
     // The paused full match, to go on with later (#280); none once it is over.
-    val kept: KeptMatch? get() = if (!levelSpec(level).full || closed.size == round) null else
-        KeptMatch(sides().team.size, sides().minutes, stats.goals, stats.conceded, stats.time, halves.part, halves.ends, if (resumeTo == Phase.BETWEEN) !rivalNext else checkNotNull(world).isOurs())
+    val kept: KeptMatch? get() = if (!levelSpec(level).full || closed.size == round) null else keep(kicksOff = if (resumeTo == Phase.BETWEEN) !rivalNext else null)
 
     // The round in play (its counters are live), and the rounds of this level closed so far.
     internal var stats = RoundStats(startDist = 0.0, startBehind = false) // a blank one until the first round
@@ -57,24 +55,21 @@ class Game(
     private var wait = 0.0
     private var resumeTo = Phase.PLAY
     private val opening = Opening(sides)
-    private val clock = Clock()
-    private lateinit var halves: Halves // of the round
+    private var clock = Clock()
+    internal var halves = Halves(0.0, two = false) // of the round
+        private set
     private var rivalNext = false // who kicks off after the pause in the match: whoever conceded, or the opponents at half-time
 
-    private fun standing() = standing(level, stats, halves, strings) + if (waitsForTap) " ${strings.startHalf}" else ""
-    private fun whereLine() = if (goesOn) standing() else whereLine(level, round, standing(), whereText(checkNotNull(world), strings), strings)
-
-    private val goesOn: Boolean get() = phase == Phase.BETWEEN && closed.size < round // after a goal in the match, or at half-time
+    internal val goesOn: Boolean get() = phase == Phase.BETWEEN && closed.size < round // after a goal in the match, or at half-time
 
     private fun nextRound(from: KeptMatch? = null) {
         round += 1
         val theirs = from?.ours == false
-        val setup = setupRound(level, rand, theirs, sides().team)
-        stats = newStats(setup, from)
+        val start = startWorld(level, round, rand, theirs, sides().team)
+        stats = newStats(start, from)
         halves = levelSpec(level).halves(sides().minutes, from)
-        kickOff(opening.start(setup.toWorld()) { setupRound(level, rand, theirs, it).toWorld() }) {
-            if (from == null) startLine(level, round, strings, sides().team.size, sides().minutes) else "${strings.goesOn(from.ours)} ${standing()}"
-        }
+        clock = Clock(ready = if (start.guards) rand.nextDouble(READY_LEAST, READY_MOST) else null)
+        kickOff(opening.start(start) { startWorld(level, round, rand, theirs, it) }) { openingLine(from) }
     }
 
     private fun kickOff(start: World, still: Double = 0.0, text: (World) -> String) {
@@ -118,7 +113,7 @@ class Game(
         if (mark == Mark.ADDED) return false.also { if (phase == Phase.PLAY) say(Line(timeLeft(stats.time, halves, strings), Priority.HIGH)) }
         if (halves.two) events += Event.Whistle
         rivalNext = true
-        if (mark == Mark.OVER) endRound(Ending.TIMEOUT, strings.timeUp) else breather(strings.halfTime(countLine(level, stats, strings)), won = false).also { clock.waitForTap() }
+        if (mark == Mark.OVER) endRound(Ending.TIMEOUT, if (isPractice(level)) "${strings.noGoal} ${standing()}" else strings.timeUp) else breather(strings.halfTime(countLine(level, stats, strings)), won = false).also { clock.waitForTap() }
         return true
     }
 
@@ -129,11 +124,17 @@ class Game(
         onLevelDone(result)
     }
 
+    // A turn of the practice is over (#281). It is won with a goal, or with a ball the player stopped as the goalkeeper.
+    private fun endTurn(e: Event, text: String) {
+        if (e is Event.Goal) stats.goals = 1 else if (e is Event.Conceded) stats.conceded = 1
+        endRound(if (e is Event.Goal || e is Event.Take) Ending.SUCCESS else Ending.TIMEOUT, "$text ${standing()}")
+    }
+
     private fun onEvent(e: Event, dir: Vec) { // dir: the direction held this step
         stats.count(e, dir)
+        if (isPractice(level)) turnEnd(e, isOurTurn(round), strings)?.let { return endTurn(e, it) }
         when (e) {
-            is Event.Take ->
-                if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
+            is Event.Take -> if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
                 else say(gotLine(e, levelSpec(level).duel, strings))
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
             // At the player's own end it ends a round of the drill. Beside the goal (levels 2 and 3) a shot counts as wide, and is called.
@@ -143,7 +144,7 @@ class Game(
             is Event.Out -> checkNotNull(world).let { w -> kickOff(opening.start { restart(w.arrange(it), e, rand) }, still = if (e.restart == Restart.FREE_KICK) FOUL_STOPS else 0.0) { outText(standing(), e, it, strings) } }
             else -> Unit
         }
-        eventLine(e, strings, levelSpec(level).full)?.let(say)
+        eventLine(e, strings, checkNotNull(world).crowded)?.let(say)
     }
 
     private fun play(dt: Double, dir: Vec, events: MutableList<Event>) {

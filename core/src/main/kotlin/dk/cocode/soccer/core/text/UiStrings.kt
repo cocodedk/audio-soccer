@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Practice
 import dk.cocode.soccer.core.audio.ArrowTone
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.LooseBall
@@ -26,6 +27,8 @@ interface UiStrings {
     val team: String // and the two-against-two (#129)
     fun keptMatch(size: Int, standing: String): String // the full match the player left (#280)
     fun full(size: Int, minutes: Int): String // and the full match, with so many on each side (#152)
+    val practice: String // the list of the three (#281)
+    fun practiceName(kind: Practice): String
     val speedDrill: String // the Home item that opens the drill's stages
     fun stage(n: Int): String // a stage of the drill on its menu
     val learnSounds: String

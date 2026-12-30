@@ -6,8 +6,7 @@ import kotlin.math.max
 import kotlin.math.sign
 import kotlin.math.sin
 
-// PURE game world, from prototype/js/world.js: player and ball physics, possession, keeper, events.
-// No Android, no audio.
+// PURE game world, from prototype/js/world.js: player and ball physics, possession, keeper, events. No Android, no audio.
 
 class World(
     var player: Vec,
@@ -39,6 +38,7 @@ class World(
     var offPost = false // the ball came back off a post, and is still fast
     var close = emptySet<Any>() // the players a shot is passing now, each of whom it had one chance to hit (Hits.kt)
     internal var lastKick = Double.NEGATIVE_INFINITY // when the player last kicked, on the clock t
+    var guards = false // the player keeps goal, in the practice (#281): they stop a ball however fast it is, and nobody changes places with them
     var rest = 0.0 // seconds in which the player, robbed of the ball, cannot take it
 
     val crowded: Boolean get() = control != null // the full match, with more players than can be heard at once
@@ -108,7 +108,7 @@ fun updatePossession(w: World, dir: Vec, events: MutableList<Event>) {
     val d = dist(w.player, b)
     if (w.hasBall && d > LOSE_DIST) w.hasBall = false
     if (!w.hasBall) {
-        if (w.mateHasBall || w.keeperHolds || w.rest > 0 || d >= w.reach || (!w.rolls && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
+        if (w.mateHasBall || w.keeperHolds || w.rest > 0 || d >= w.reach || (!w.rolls && !w.guards && hypot(w.ballVel.x, w.ballVel.y) > TAKE_MAX_SPEED)) return
         w.gets(events)
         if (w.playerMoving) tap(w, dir, events) else w.ballVel = Vec.ZERO
         return
@@ -154,6 +154,7 @@ fun kick(w: World, dir: Vec, events: MutableList<Event>, strike: Strike = Strike
     }
     val thrown = w.taking == Restart.THROW_IN
     val to = when {
+        w.taking == Restart.PENALTY -> null
         thrown || strike.passes && w.taking != null -> w.thrownTo(dir, far = !strike.passes)
         strike.long -> w.cross ?: w.longTo(dir)
         strike.passes -> w.cross ?: w.control?.receiver(w, dir, rollDistance(strike.speed, TAKE_MAX_SPEED))

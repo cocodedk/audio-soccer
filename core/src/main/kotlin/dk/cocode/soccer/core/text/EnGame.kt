@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.text
 
+import dk.cocode.soccer.core.game.Practice
 import dk.cocode.soccer.core.game.Part
 import dk.cocode.soccer.core.sim.Body
 
@@ -83,6 +84,16 @@ internal object EnGame : GameStrings {
         val left = listOfNotNull(m, s).joinToString(" ") + " left"
         return when (part) { Part.WHOLE -> "$left."; Part.FIRST -> "$left in the first half."; Part.SECOND -> "$left in the second half."; Part.ADDED -> "Added time: $left." }
     }
+    override fun turn(n: Int, of: Int, kind: Practice, ours: Boolean) = "Kick $n of $of. ${if (ours) "Your" else "Your opponent's"} ${when (kind) { Practice.FREE_KICKS -> "free kick"; Practice.CORNERS -> "corner"; Practice.PENALTIES -> "penalty" }}."
+    override fun aimHint(kind: Practice) = "Hold left or right to aim. " + when (kind) {
+        Practice.FREE_KICKS -> "A short press of the shot button passes, and a longer one shoots."
+        Practice.CORNERS -> "A long press of the shot button shoots at the goal."
+        Practice.PENALTIES -> "Hold the shot button longer for a stronger shot."
+    }
+    override val guardHint = "You are the goalkeeper. Tap the middle of the screen when you are ready, and then move left or right to the ball."
+    override val noGoal = "No goal."
+    override val youSaved = "You stopped the ball!"
+    override fun practiceOver(score: String) = "The practice is over. $score"
     override val startHalf = "Tap the middle of the screen to start the second half."
     override fun goesOn(ours: Boolean) = "The match goes on. ${if (ours) "You have" else "Your opponent has"} the ball."
     override fun halfTime(score: String) = "Half-time. $score Your opponent starts the second half."

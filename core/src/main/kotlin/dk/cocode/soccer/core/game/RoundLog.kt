@@ -57,6 +57,7 @@ class RoundLog(private val phone: String) {
 // What an email that sends us a round is called, "level 2, round 1", "stage 4" or "match" (or "one against one", "two against two", "full match"), in English whatever the game speaks.
 fun roundTitle(level: Int, round: Int): String = when {
     isDrill(level) -> "stage ${stageOf(level)}"
+    isPractice(level) -> "${checkNotNull(levelSpec(level).practice).name.lowercase().replace('_', ' ')}, kick $round"
     levelSpec(level).full -> "full match"
     levelSpec(level).team -> "two against two"
     levelSpec(level).duel -> "one against one"
