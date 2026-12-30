@@ -85,6 +85,7 @@ internal object FaGame : GameStrings {
         val left = listOfNotNull(m, s).joinToString(" و ")
         return digits(when (part) { Part.WHOLE -> "$left مانده."; Part.FIRST -> "$left از نیمهٔ اول مانده."; Part.SECOND -> "$left از نیمهٔ دوم مانده."; Part.ADDED -> "وقت اضافه: $left مانده." })
     }
+    override val startHalf = "برای شروع نیمهٔ دوم، یک بار وسط صفحه ضربه بزنید."
     override fun halfTime(score: String) = digits("پایان نیمهٔ اول. $score نیمهٔ دوم را حریف شروع می‌کند.")
     override fun matchOver(goals: String) = digits("مسابقه تمام شد: $goals.")
     override fun mostGoals(goals: String) = digits("بهترین نتیجه $goals.")
@@ -156,7 +157,7 @@ internal object FaGame : GameStrings {
     override fun learnRival(side: String) = digits("در مسابقهٔ کامل: حریف در سمت $side شما با توپ می‌دود.")
     override fun learnLoose(side: String) = digits("در مسابقهٔ کامل: توپ در سمت $side شما می‌غلتد و دست حریف نیست.")
     override val learnPressing = "در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود."
-    override val learnPressingBehind = "همان صدا، پشت سر شما. خیلی گرفته‌تر است."
+    override val learnPressingBehind = "همان، ولی حریف پشت سر شماست. این صدا بم‌تر است."
     override val learnEdge = "توپ نزدیک خط زمین است."
 }
 

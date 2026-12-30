@@ -83,6 +83,7 @@ internal object EnGame : GameStrings {
         val left = listOfNotNull(m, s).joinToString(" ") + " left"
         return when (part) { Part.WHOLE -> "$left."; Part.FIRST -> "$left in the first half."; Part.SECOND -> "$left in the second half."; Part.ADDED -> "Added time: $left." }
     }
+    override val startHalf = "Tap the middle of the screen to start the second half."
     override fun halfTime(score: String) = "Half-time. $score Your opponent starts the second half."
     override fun matchOver(goals: String) = "Match over: $goals."
     override fun mostGoals(goals: String) = "Best $goals."
@@ -154,7 +155,7 @@ internal object EnGame : GameStrings {
     override fun learnRival(side: String) = "In the full match: an opponent runs with the ball on your $side."
     override fun learnLoose(side: String) = "In the full match: the ball rolls on your $side, and no opponent has it."
     override val learnPressing = "In the full match: you have the ball, and an opponent comes near, straight ahead of you."
-    override val learnPressingBehind = "The same, behind you. It sounds much duller."
+    override val learnPressingBehind = "The same, but the opponent is behind you. This sound is lower."
     override val learnEdge = "The ball is near the edge of the pitch."
 }
 

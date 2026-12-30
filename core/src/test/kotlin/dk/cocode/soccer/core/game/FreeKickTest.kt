@@ -84,15 +84,31 @@ class FreeKickTest {
         }
     }
 
+    // The arrows only aim at the player's goal kick too (the tester, #279).
+    @Test
+    fun aGoalKickIsAimedAsAFreeKickIs() {
+        fun goalKick() = restart(fullSetup(Team.of(5), false, seeded(1)).toWorld(), Event.Out(Restart.GOAL_KICK, true, 0.0, 3.0), Always(0.5))
+        val shot = goalKick()
+        assertTrue(shot.setPiece)
+        assertTrue(step(shot, DT, RIGHT, long).has<Event.Kick>() && shot.shot && !shot.setPiece)
+        assertEquals(GOAL.y + insidePost, shot.crosses(PITCH_L), 0.05)
+        val pass = goalKick()
+        pass.mates.zip(listOf(Vec(20.0, 5.0), Vec(16.0, 16.0), Vec(22.0, 20.0))).forEach { (mate, at) -> mate.pos = at }
+        pass.rivals.forEach { it.pos = Vec(50.0, 28.0) }
+        step(pass, DT, LEFT, short)
+        assertAimed(Vec(20.0, 5.0), pass)
+    }
+
     @Test
     fun anOpponentShootsHardAtOnceOrRunsOnWithIt() {
-        val shoots = freeKick(ours = false, draw = 0.5, x = 32.0)
-        val shot = step(shoots, DT).ofType<Event.RivalKick>().single()
-        assertTrue(!shot.pass && !shot.thrown && shoots.shot)
-        assertTrue(dist(Vec.ZERO, shoots.ballVel) > 21 && abs(abs(shoots.crosses(0.0) - OWN_GOAL.y) - insidePost) < 0.1)
-        for (w in listOf(freeKick(ours = false, draw = 0.7), freeKick(ours = false, draw = 0.5, x = 32.1))) {
-            assertFalse(run(w, 0.3).has<Event.RivalKick>())
-            assertTrue(w.rivalsHaveBall)
+        for (x in listOf(15.0, 48.0)) { // however far away (#278)
+            val shoots = freeKick(ours = false, draw = 0.499, x = x)
+            val shot = step(shoots, DT).ofType<Event.RivalKick>().single()
+            assertTrue(!shot.pass && !shot.thrown && shoots.shot)
+            assertTrue(dist(Vec.ZERO, shoots.ballVel) > 21 && abs(abs(shoots.crosses(0.0) - OWN_GOAL.y) - insidePost) < 0.1)
+            val runs = freeKick(ours = false, draw = 0.5, x = x)
+            assertFalse(run(runs, 0.3).has<Event.RivalKick>())
+            assertTrue(runs.rivalsHaveBall)
         }
     }
 }

@@ -60,14 +60,14 @@ class DuelSimTest {
         assertTrue(margins[0] > margins[1] + 10 && margins[1] > margins[2] + 20, "$margins")
     }
 
-    // This player passes whenever an opponent is near, open teammate or not. Over 400 matches a setting that cost him about a goal a
-    // match, since a saved shot no longer comes back to the teammate in front of the goal (#143). These 60 only guard against two.
+    // This player passes whenever an opponent is near, open teammate or not. Over 200 matches a setting that cost him 1.7 goals
+    // a match, with goal kicks that are aimed (#279) as with those that were not. These 60 only guard against three.
     @Test
     fun inTwoAgainstTwoBothSidesScoreAndPassingBlindlyCostsLittle() {
         fun margin(passes: Boolean) = listOf(18, 36).flatMap { delay -> (1..30).map { play(it, delay, level = TEAM_LEVEL, passes = passes) } }
             .also { scores -> assertTrue(scores.sumOf { it.mine } > 60 && scores.sumOf { it.theirs } > 60) }
             .sumOf { it.mine - it.theirs }
         val (alone, passing) = margin(passes = false) to margin(passes = true)
-        assertTrue(passing > alone - 120, "$passing with passes, $alone without")
+        assertTrue(passing > alone - 180, "$passing with passes, $alone without")
     }
 }

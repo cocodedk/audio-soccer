@@ -15,8 +15,7 @@ private const val PRESSED_SHOT_X = 16.0 // m from the player's goal line: where 
 private const val IN_FRONT = 4.0 // m
 private const val PASSES = 0.5 // how often he is ready to pass, drawn each time he gets the ball
 private const val TEAM_PASSES = 0.7 // and in the full match
-private const val FREE_SHOT_X = 32.0 // m from the player's goal line: this near he may shoot a free kick at the goal
-private const val FREE_SHOTS = 0.6 // how often he does
+private const val FREE_SHOTS = 0.5 // how often he shoots a free kick at the goal, from wherever it is
 private const val AFTER_SHOT = 1.0 // s he stands after a shot
 
 // The place nearest to p on the run of an opponent who starts with the ball, at a corner: straight at the goal, to where he shoots (#173).
@@ -108,7 +107,7 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         if (pos.x <= RIVAL_SHOT_X) return shoot(w, events)
         val foes = w.ourSpots
         if (throws) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
-        if (shootsAtOnce(w.ball)) return kick(w, kicked(w.setShot(OWN_GOAL, if (rand.nextBoolean()) 1.0 else -1.0), STRONGEST), shot = true, events)
+        if (shootsAtOnce()) return kick(w, kicked(w.setShot(OWN_GOAL, if (rand.nextBoolean()) 1.0 else -1.0), STRONGEST), shot = true, events)
         val pressed = w.rivals.size > 1 && foes.any { dist(it, pos) < CROWDED }
         if (pressed && pos.x < pressedShotX) return shoot(w, events)
         if (pressed && (passes ?: (rand.nextDouble() < passOften).also { passes = it })) return kick(w, passed(w.ball, receiver(w, foes)), shot = false, events)
@@ -117,12 +116,8 @@ class Rival(var pos: Vec, internal val rand: Random, var hasBall: Boolean = fals
         w.carry(pos, way, strength.dribble)
     }
 
-    // At a free kick near enough to the goal he shoots from there, or runs on with it as with any other ball (the tester, #252).
-    private fun shootsAtOnce(ball: Vec): Boolean {
-        val free = takes == Restart.FREE_KICK
-        takes = null
-        return free && ball.x <= FREE_SHOT_X && rand.nextDouble() < FREE_SHOTS
-    }
+    // At a free kick he shoots from there, however far away (the tester, #278), or runs on with it as with any other ball (#252).
+    private fun shootsAtOnce() = (takes == Restart.FREE_KICK && rand.nextDouble() < FREE_SHOTS).also { takes = null }
 
     private fun receiver(w: World, foes: List<Vec>): Vec {
         val others = w.rivals.filter { it !== this }.map { it.pos }.let { if (throws) it.inThrow(w.ball) else it }

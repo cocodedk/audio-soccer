@@ -4,7 +4,7 @@ import kotlin.math.PI
 import kotlin.math.sign
 
 // Throw-ins, corners and free kicks. A throw-in is thrown by hand to somebody of one's own side, near by or far away (the tester,
-// #230); from a corner and a free kick the ball is passed, or shot at the goal (#224, #252).
+// #230); from a corner, a free kick and a goal kick the ball is passed, or shot at the goal (#224, #252, #279).
 
 private const val FURTHEST = 30.0 // m
 private const val ITS_WAY = 2.0 // m further up or back than the ball is that way
@@ -17,7 +17,7 @@ internal fun World.endSetPiece() {
     taking = null
 }
 
-// A shot from a corner or a free kick, also an opponent's: at the middle of the goal, or at that side of it, but it goes a little off its aim, to
+// A shot from a corner, a free kick or a goal kick, also an opponent's: at the middle of the goal, or at that side of it, but it goes a little off its aim, to
 // either side, and from a corner most of them miss (the tester, #224, #252).
 internal fun World.setShot(goal: Vec, side: Double): Vec {
     val aim = Vec(goal.x, goal.y + sign(side) * (GOAL_WIDTH / 2 - AIM_INSIDE_POST))
@@ -25,7 +25,7 @@ internal fun World.setShot(goal: Vec, side: Double): Vec {
     return toward(ball, aim).turned(chance?.nextDouble(-most, most) ?: 0.0, 1.0)
 }
 
-// Whom the player throws to, or passes to at a free kick: with an arrow held somebody that way, else anybody, the nearest of them or, far, the furthest. Who has
+// Whom the player throws to, or passes to at a free kick or a goal kick: with an arrow held somebody that way, else anybody, the nearest of them or, far, the furthest. Who has
 // room goes before who has an opponent close by.
 internal fun World.thrownTo(dir: Vec, far: Boolean): Vec {
     val all = mates.map { it.pos }

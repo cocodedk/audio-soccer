@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-// The sound of an opponent who comes near and into line with the player who has the ball (#193).
+// The sound of an opponent who comes near and into line with the player who has the ball (#193), and the lower one of who comes near behind them (#276).
 class PressingTest {
     private val sink = RecordingSink()
     private val scape = Soundscape(sink).also { it.reset(1) }
@@ -69,24 +69,39 @@ class PressingTest {
         assertEquals(0.0 to false, sink.pressings.last())
     }
 
+    @Test
+    fun oneInFrontAndOneBehindAreBothHeardAndEndEachOnItsOwn() {
+        val w = full()
+        w.rivals[2].pos = Vec(28.0, 15.0)
+        w.heardWith(Vec(33.0, 15.0))
+        assertEquals(listOf(false, true), sink.pressings.map { it.second })
+        assertTrue(sink.pressings.all { it.first > 0 })
+        w.rivals[2].pos = Vec(5.0, 15.0)
+        w.heardWith(Vec(33.0, 15.0))
+        assertEquals(0.0 to true, sink.pressings.last())
+        assertTrue(sink.pressings.first().first > 0)
+    }
+
     private fun sound(level: Double, behind: Boolean = false) = Mixer(1).run {
         pressing(level, behind)
         renderSeconds(1.4).between(0.4, 1.4)
     }
 
     @Test
-    fun atItsLoudestItIsSofterThanEveryArrowButtonAndMuchDullerBehind() {
+    fun atItsLoudestItIsSofterThanEveryArrowButtonAndBehindItIsALowerTone() {
         for (a in listOf(Arrow.UP, Arrow.DOWN, Arrow.LEFT, Arrow.RIGHT)) {
             val arrow = Mixer(1).run { hold(setOf(a)); renderSeconds(1.4).between(0.4, 1.4) }
-            assertTrue(sound(1.0).rms() < 0.8 * arrow.rms(), "$a ${sound(1.0).rms()} ${arrow.rms()}")
+            for (behind in listOf(false, true)) assertTrue(sound(1.0, behind).rms() < 0.8 * arrow.rms(), "$a $behind")
         }
         assertTrue(sound(0.3).rms() < sound(1.0).rms() / 2)
-        assertTrue(sound(1.0, behind = true).rms() < 0.6 * sound(1.0).rms())
-        assertTrue(sound(1.0, behind = true).bandEnergy(1930.0, 2030.0) < sound(1.0).bandEnergy(1930.0, 2030.0) / 50)
+        for (behind in listOf(false, true)) {
+            val (low, high) = sound(1.0, behind).run { energyAt(392.0) to energyAt(660.0) }
+            assertTrue(if (behind) low > 50 * high else high > 50 * low, "$low $high")
+        }
     }
 
     @Test
-    fun itIsOneVoiceThatEndsWithoutAClickAndANumberThatIsNoLevelIsIgnored() {
+    fun eachIsOneVoiceThatEndsWithoutAClickAndANumberThatIsNoLevelIsIgnored() {
         val mixer = Mixer(1)
         mixer.pressing(Double.NaN)
         mixer.renderSeconds(0.1)
@@ -94,6 +109,12 @@ class PressingTest {
         mixer.pressing(0.5)
         mixer.pressing(1.0)
         assertFalse(mixer.renderSeconds(0.3).isSilent())
+        assertEquals(1, mixer.voiceCount)
+        mixer.pressing(1.0, behind = true)
+        mixer.renderSeconds(0.1)
+        assertEquals(2, mixer.voiceCount)
+        mixer.pressing(0.0, behind = true)
+        mixer.renderSeconds(0.3)
         assertEquals(1, mixer.voiceCount)
         mixer.pressing(0.0)
         mixer.renderSeconds(0.3)

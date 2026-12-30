@@ -42,6 +42,7 @@ class Game(
     val running: Boolean get() = phase == Phase.PLAY || phase == Phase.BETWEEN // a round is on, or the pause after one, after a goal or at half-time runs down
     val time: Double get() = stats.time
     val standsStill: Boolean get() = !clock.runs && levelSpec(level).duel // a match with an opponent waits for the player's move
+    val waitsForTap: Boolean get() = phase == Phase.PLAY && clock.waitsForTap // and after half-time, once its break is over, for a tap
 
     // The round in play (its counters are live), and the rounds of this level closed so far.
     internal var stats = RoundStats(startDist = 0.0, startBehind = false) // a blank one until the first round
@@ -56,7 +57,7 @@ class Game(
     private lateinit var halves: Halves // of the round
     private var rivalNext = false // who kicks off after the pause in the match: whoever conceded, or the opponents at half-time
 
-    private fun standing() = standing(level, stats, halves, strings)
+    private fun standing() = standing(level, stats, halves, strings) + if (waitsForTap) " ${strings.startHalf}" else ""
     private fun whereLine() = if (goesOn) standing() else whereLine(level, round, standing(), whereText(checkNotNull(world), strings), strings)
 
     private val goesOn: Boolean get() = phase == Phase.BETWEEN && closed.size < round // after a goal in the match, or at half-time
@@ -109,7 +110,7 @@ class Game(
         if (mark == Mark.ADDED) return false.also { if (phase == Phase.PLAY) say(Line(timeLeft(stats.time, halves, strings), Priority.HIGH)) }
         if (halves.two) events += Event.Whistle
         rivalNext = true
-        if (mark == Mark.OVER) endRound(Ending.TIMEOUT, strings.timeUp) else breather(strings.halfTime(countLine(level, stats, strings)), won = false)
+        if (mark == Mark.OVER) endRound(Ending.TIMEOUT, strings.timeUp) else breather(strings.halfTime(countLine(level, stats, strings)), won = false).also { clock.waitForTap() }
         return true
     }
 

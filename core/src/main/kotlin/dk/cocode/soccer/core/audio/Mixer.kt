@@ -43,7 +43,7 @@ class Mixer(seed: Long) : SoundSink {
     private val held = arrayOfNulls<ArrowSound>(Arrow.entries.size) // by the arrow's ordinal
     private var arrowSounds = ArrowSounds()
     private var roll: Roll? = null
-    private var pressing: PressingSound? = null
+    private val pressing = arrayOfNulls<PressingSound>(2) // of an opponent in front, and of one behind
 
     internal val voiceCount get() = voices.size
 
@@ -131,7 +131,7 @@ class Mixer(seed: Long) : SoundSink {
         crowd = null
         roll = null
         held.fill(null)
-        pressing = null
+        pressing.fill(null)
         for (i in voices.indices) voices[i].fadeOut()
     }
 
@@ -147,8 +147,8 @@ class Mixer(seed: Long) : SoundSink {
     }
 
     private fun setPressing(c: Command.SetPressing) {
-        pressing = voices.keep(pressing, c.level > 0) { PressingSound(Random(rng.nextLong())) }
-        pressing?.follow(c.level, c.behind)
+        val i = if (c.behind) 1 else 0
+        pressing[i] = voices.keep(pressing[i], c.level > 0) { PressingSound(Random(rng.nextLong()), c.behind) }?.also { it.ramp(c.level) }
     }
 
     // A pan is heard only with headphones; on the speaker both ears hear the same.

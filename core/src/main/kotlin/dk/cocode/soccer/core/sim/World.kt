@@ -32,7 +32,7 @@ class World(
     var ownKeeper: Keeper? = null // the keeper of the player's own goal there; without him that end is a wall
     var lastOurs = true // the player's side had the ball last, not the opponents'
     var cross: Vec? = null // a corner of the player's: where their pass goes, until they kick or lose it
-    var taking: Restart? = null // a throw-in (#230) or a free kick (#252) of the player's, with teammates, until they kick or lose it
+    var taking: Restart? = null // a throw-in (#230), a free kick (#252) or a goal kick (#279) of the player's, with teammates, until they kick or lose it
     val setPiece: Boolean get() = taking != null || cross != null
     internal var offside = emptySet<Any>() // who may not be the first to touch the ball kicked last (Offside.kt)
     internal var offsideExempt = false // nobody is offside from the next kick
