@@ -95,7 +95,7 @@ internal class Round(
         defend.on(phase, t)?.takeIf { !every.pausing }?.let { game.action(defendAction(it)) }
         if (phase == TouchPhase.DOWN) pressed(arrows().near(t.x, t.y), t)
         followFingers()
-        if (dir != Vec.ZERO) cutGuide()
+        if (dir != Vec.ZERO && !game.waitsForTap) cutGuide()
     }
 
     private fun pressed(on: Set<Arrow>, t: Touch) {
@@ -111,13 +111,13 @@ internal class Round(
         sounding = pad.held
     }
 
-    // Cuts off the round's start line or the resume line if it is being said; true if it was. A tap then does nothing else.
-    private fun cutGuide(): Boolean = talk.queue.isSaying(GUIDE_KEY).also { if (it) talk.clear() }
+    // Cuts off the round's start line or the resume line if it is being said; true if that is all a tap does. The tap that starts the second half does both (#277).
+    private fun cutGuide(): Boolean = talk.queue.isSaying(GUIDE_KEY).also { if (it) talk.clear() } && !game.waitsForTap
 
-    // While there is a shot button a tap does not kick (#135); it still cuts off the guidance.
+    // While there is a shot button a tap does not kick (#135); it still cuts off the guidance, and starts the second half (#277).
     private fun tapped(input: PlayInput) {
         if (every.pausing) return
-        if (input == PlayInput.KICK && Arrow.SHOT in arrows()) cutGuide() else play(input)
+        if (input == PlayInput.KICK && Arrow.SHOT in arrows() && !game.waitsForTap) cutGuide() else play(input)
     }
 
     fun play(input: PlayInput) {

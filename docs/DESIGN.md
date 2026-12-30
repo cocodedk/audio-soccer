@@ -333,7 +333,8 @@ replaces the earlier rule that TalkBack always stays on.
 - **Two halves** (the tester, 2026-12-29, #272), in the full match. The player's side kicks off the first half, the opponents the second; nobody
   changes ends, so ahead stays ahead. When a half's own time is over the game says how much is added, drawn at random between 2 and 16
   percent of the half: 3 to 24 seconds in a match of five minutes, 1 to 7 minutes in a half of 45. When that is over too there is a whistle, and
-  at half-time the game says the score and who starts. The second half begins with the player's first move, so the break is as long as they like.
+  at half-time the game says the score and who starts. The second half begins with a tap or the shot button, as the game says
+  there, and not with an arrow or a drag, so that no finger on the screen starts it by accident (the tester, 2026-12-29, #277). The break is as long as they like.
   The time left is always that of the half, or of its added time.
 - **How long the full match is** (the tester, 2026-12-29, #273): in Settings, 5, 10, 20, 30, 60 or 90 minutes, both halves together. It starts at five. The other
   matches keep their five minutes: the most goals on record belong to them.
@@ -369,8 +370,8 @@ replaces the earlier rule that TalkBack always stays on.
   nearer to an end line than 11 m.
 - **Free kicks** (the tester, 2026-12-28, #252). After a foul nothing starts play for 1.5 seconds, while the game says whose free kick it is. At the player's own the arrows
   then only aim and the kick starts play, as at a throw-in: a short press passes to the nearest teammate on the side of the arrow held, one with room first, and
-  a longer one is a shot at the middle of the goal, or with Left or Right held at that side of it. The opponent who takes theirs within 32 m of the goal
-  shoots at once six times in ten, as hard as the shot button can, at one side of the goal; otherwise he runs on with the ball and shoots from the front. Both sides' shots go up to 3 degrees
+  a longer one is a shot at the middle of the goal, or with Left or Right held at that side of it. The opponent who takes theirs
+  shoots at once half the time, however far away (the tester, 2026-12-29, #278), as hard as the shot button can, at one side of the goal; otherwise he runs on with the ball and shoots from the front. Both sides' shots go up to 3 degrees
   off their aim. In simulated matches a shot at a side of the goal scores about 45 times in a hundred from 11 m, 35 from 18 m and 20 from 28 m.
 - **Offside** (the tester, 2026-12-27 and 2026-12-28, #226), in the full match, for both sides. As somebody kicks, those of their side who are in the other half and nearer
   to the end line than the ball and the last opponent but one, the goalkeeper counted, are offside. If one of them is the first to touch the ball, a whistle is
@@ -391,10 +392,10 @@ replaces the earlier rule that TalkBack always stays on.
   higher and quicker ones to the right, and the tiles of the Settings when in line (the tester, 2026-12-29, #257; with #252 it had the
   opponent's sounds, and could not be told from their ball). In Settings the player can choose glass for it in place of tiles, with
   the same three sounds (the tester, who likes glass better, 2026-12-29, #268), and Learn the sounds plays the one chosen. An opponent's ball in line is on wood
-  for a player whose rolling ball is on tiles, or on glass while this one is too. While the player has the ball, a soft tone swells as an opponent comes near and into line, from the front or from
-  behind (nothing at 8 m, full at 1.5 m), and fades as the player gets out of the way; at its loudest it is softer than every arrow button.
-  What is behind the player is much duller here than in the other matches: an opponent's steps and ball, and this tone. It replaces the
-  four soft sounds of #161.
+  for a player whose rolling ball is on tiles, or on glass while this one is too. While the player has the ball, a soft tone swells as an opponent comes near and into line from the front
+  (nothing at 8 m, full at 1.5 m), and fades as the player gets out of the way; a lower one does so for an opponent behind, and with one on each side both
+  are heard (the tester, who took the one tone, only duller behind, for an opponent in front, 2026-12-30, #276). At their loudest they are softer than every arrow button.
+  They are the two tones the teammates had in #161. An opponent's steps and ball behind the player are much duller here than in the other matches.
 - **The keeper of the full match** (the tester, 2026-12-25, #162) stands on his line where he halves the angle the ball has to the
   goal, instead of straight in front of the ball. When the ball is within 14 m of his goal he comes out only when that is better than
   staying: to an attacker when no defender is within 2.5 m of the attacker's way to the goal, and to a free ball when he is nearer to it
@@ -414,7 +415,8 @@ replaces the earlier rule that TalkBack always stays on.
   a corner of the opponent's it says how to get into the way of the shot: how far back or forward, and left or right, to
   the opponent's run from the ball to where he shoots (#173). About one save in
   three goes behind the goal: without that there would be no corners. A goal kick of the opponents' is their keeper's: he has the ball for 1.5 seconds and
-  kicks it to the middle. The player takes their own, 6 m from the goal line, and can try a strong shot there (the tester, 2026-12-27, #215). So he does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
+  kicks it to the middle. The player takes their own, 6 m from the goal line, and can try a strong shot there (the tester, 2026-12-27, #215). With a teammate they aim it first, as a free kick (the tester, 2026-12-29, #279); straight at the goal
+  the strongest shot scores fewer than one time in ten. So their keeper does after a save, unless it was with his foot (three saves in ten): then the ball flies on at once,
   16 to 30 m from his goal (the tester, 2026-12-23, #143). While he has it the others run to the middle, and nobody can take it. With a teammate, a kick from the player's corner goes to him in
   front of the goal. A throw-in is thrown by hand, with a soft sound instead of a kick's (the tester, 2026-12-27, #230): with a
   teammate, a short press throws to the nearest one and a longer press to the furthest within 30 m, on the side of the arrow held, one with

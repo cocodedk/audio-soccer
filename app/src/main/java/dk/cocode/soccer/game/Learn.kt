@@ -84,7 +84,7 @@ internal class Learn(
 
     // An opponent comes nearer: louder five times, then gone.
     private fun pressing(name: String, behind: Boolean) =
-        Step(name, 2.4, (1..5).map { Cue(it * 0.4 - 0.4) { sink.pressing(it / 5.0, behind) } } + Cue(2.0) { sink.pressing(0.0) })
+        Step(name, 2.4, (1..5).map { Cue(it * 0.4 - 0.4) { sink.pressing(it / 5.0, behind) } } + Cue(2.0) { sink.pressing(0.0, behind) })
 
     private fun ticks(behind: Boolean): List<Cue> {
         val gain = TICK_GAIN * (if (behind) TICK_BEHIND_MAKEUP else 1.0) * distanceGain(SPOT)

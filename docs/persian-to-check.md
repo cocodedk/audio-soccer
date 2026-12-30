@@ -113,7 +113,8 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | learnRival(side), in FaGame.kt, reworded #193 | In the full match: an opponent runs with the ball on your left. | در مسابقهٔ کامل: حریف در سمت چپ شما با توپ می‌دود. |
 | learnLoose(side), in FaGame.kt, new #257 | In the full match: the ball rolls on your left, and no opponent has it. | در مسابقهٔ کامل: توپ در سمت چپ شما می‌غلتد و دست حریف نیست. |
 | learnPressing, in FaGame.kt, new #193 | In the full match: you have the ball, and an opponent comes near, straight ahead of you. | در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود. |
-| learnPressingBehind, in FaGame.kt, new #193 | The same, behind you. It sounds much duller. | همان صدا، پشت سر شما. خیلی گرفته‌تر است. |
+| learnPressingBehind, in FaGame.kt, new #193, reworded #276 | The same, but the opponent is behind you. This sound is lower. | همان، ولی حریف پشت سر شماست. این صدا بم‌تر است. |
+| startHalf, in FaGame.kt, new #277 | Tap the middle of the screen to start the second half. | برای شروع نیمهٔ دوم، یک بار وسط صفحه ضربه بزنید. |
 | callBack, in FaGame.kt, new #194 | back | عقب |
 | yourTeam, in FaUi.kt, new #198 | Your team in the full match | تیم شما در مسابقهٔ کامل |
 | system(lines), in FaUi.kt, new #198 | System, from defence to attack: 4 4 2 | سیستم، از دفاع به حمله: ۴ ۴ ۲ |

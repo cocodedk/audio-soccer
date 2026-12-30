@@ -57,6 +57,6 @@ interface SoundSink {
 
     fun endRoll()
 
-    // How near an opponent is to being in line with the player who has the ball (Pressing.kt), from 0.0, which ends the sound, to 1.0.
+    // How near an opponent is to being in line with the player who has the ball (Pressing.kt), from 0.0, which ends the sound, to 1.0. One in front and one behind have a sound each.
     fun pressing(level: Double, behind: Boolean = false)
 }

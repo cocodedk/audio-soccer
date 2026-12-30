@@ -32,6 +32,7 @@ class FullSimTest {
         var frames = 0
         while (h.done.isEmpty() && frames++ < 60_000) {
             val w = h.world
+            if (h.game.waitsForTap) h.game.action(Action.KICK) // the second half (#277)
             word = lineUpWord(w.player, w.ball, word).also(heard::addLast)
             val late = if (heard.size > DELAY) heard.removeFirst() else SideWord.AHEAD
             val dir = if (w.hasBall) withBall(h, w) else dirOf.getValue(late)

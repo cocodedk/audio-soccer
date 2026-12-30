@@ -50,7 +50,7 @@ class LearnTest {
         assertEquals(expected, events)
         assertEquals(listOf(Floor.BARREL, Floor.METAL, Floor.GLASS_LEFT, Floor.GLASS_RIGHT), sink.rolls)
         assertFalse(sink.rolling)
-        assertEquals(listOf(false, true).flatMap { b -> listOf(0.2, 0.4, 0.6, 0.8, 1.0).map { it to b } + (0.0 to false) }, sink.pressings)
+        assertEquals(listOf(false, true).flatMap { b -> listOf(0.2, 0.4, 0.6, 0.8, 1.0).map { it to b } + (0.0 to b) }, sink.pressings)
     }
 
     @Test
