@@ -4,17 +4,14 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.floatPreferencesKey
-import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.LooseBall
 import dk.cocode.soccer.core.input.Pad
 import androidx.datastore.preferences.preferencesDataStore
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.LEVEL_COUNT
 import dk.cocode.soccer.core.game.MATCH_LENGTH
 import dk.cocode.soccer.core.game.MATCH_LENGTHS
@@ -30,25 +27,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import java.io.IOException
-
-private val LANG = stringPreferencesKey("lang")
-private val ENGINE = stringPreferencesKey("engine")
-private val SPEECH_RATE = floatPreferencesKey("speechRate")
-private val SPEECH_VOLUME = floatPreferencesKey("speechVolume")
-private val HEADPHONES = booleanPreferencesKey("headphones")
-private val MOST_GOALS = intPreferencesKey("mostGoals")
-private val BALL_SOUND = stringPreferencesKey("ballSound")
-private val LOOSE_BALL = stringPreferencesKey("looseBall")
-private val STRENGTH = stringPreferencesKey("strength")
-private val TACKLES = stringPreferencesKey("tackles")
-private val TEAM_SIZE_KEPT = intPreferencesKey("teamSize")
-private val MATCH_MINUTES = intPreferencesKey("matchMinutes")
-private val ARROWS = booleanPreferencesKey("arrows")
-private val PAD = stringPreferencesKey("pad")
-private val ARROW_SOUNDS = stringPreferencesKey("arrowSounds")
-private fun teamKey(size: Int) = stringPreferencesKey("team$size")
-private fun bestKey(level: Int) = intPreferencesKey("best$level") // tenths of a second
-private fun allWonKey(level: Int) = booleanPreferencesKey("allWon$level")
 
 // A file that cannot be parsed is replaced by an empty one, for writes as much as for reads: without it every setLang and
 // setEngine would throw from then on.
@@ -97,6 +75,8 @@ class Settings internal constructor(
     override val teamSize: Flow<Int> = oneOf(TEAM_SIZE_KEPT, TEAM_SIZES, TEAM_SIZE)
 
     override val matchMinutes: Flow<Int> = oneOf(MATCH_MINUTES, MATCH_LENGTHS, MATCH_LENGTH)
+
+    override val keptMatch: Flow<KeptMatch?> = prefs.map { KeptMatch.decode(it[KEPT_MATCH]) }.distinctUntilChanged()
 
     override val teams: Flow<Map<Int, Team>> = prefs
         .map { p -> TEAM_SIZES.associateWith { Team.decode(p[teamKey(it)], it) } }
@@ -159,6 +139,10 @@ class Settings internal constructor(
 
     override suspend fun setMatchMinutes(minutes: Int) {
         store.edit { it[MATCH_MINUTES] = minutes }
+    }
+
+    override suspend fun setKeptMatch(match: KeptMatch?) {
+        store.edit { if (match == null) it.remove(KEPT_MATCH) else it[KEPT_MATCH] = match.encode() }
     }
 
     override suspend fun setTeam(team: Team) {

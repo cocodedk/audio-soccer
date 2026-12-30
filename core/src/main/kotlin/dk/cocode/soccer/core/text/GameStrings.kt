@@ -81,6 +81,7 @@ interface GameStrings {
     fun timeLeft(minutes: Int, seconds: Int, part: Part): String
     fun halfTime(score: String): String // (#272)
     val startHalf: String // (#277)
+    fun goesOn(ours: Boolean): String // a kept match goes on (#280)
     fun matchOver(goals: String): String // the summary
     fun mostGoals(goals: String): String // on the match's menu option
     fun newGoalRecord(goals: String): String

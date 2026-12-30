@@ -14,6 +14,7 @@ import dk.cocode.soccer.core.cues.LineUp
 import dk.cocode.soccer.core.game.Action
 import dk.cocode.soccer.core.game.Game
 import dk.cocode.soccer.core.game.GUIDE_KEY
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.Phase
 import dk.cocode.soccer.core.game.Records
@@ -38,10 +39,9 @@ import kotlin.random.Random
 
 private const val POSITION_EVERY = 1.0 // seconds between the player's position in the log
 
-// One level in play: the game, and what the shell adds around it each frame. A won round plays the fanfare. The game's events
-// go to the soundscape, the line-up and the log, the cues speak what they see, and the line-up buzzes the phone. Each of them
-// is told at the start of a round what the round starts with. The caller clears the speech queue before start(), which
-// speaks the first round's intro.
+// One level in play: the game, and what the shell adds around it each frame. A won round plays the fanfare. The game's events go to the soundscape,
+// the line-up and the log, the cues speak what they see, and the line-up buzzes the phone. Each of them is told at the start of a round what
+// the round starts with. The caller clears the speech queue before start(), which speaks the first round's intro.
 internal class Round(
     val level: Int,
     records: Records, // the player's, as the level starts
@@ -77,8 +77,8 @@ internal class Round(
 
     val pitch: Pitch? get() = game.world?.let { Pitch(it.player, it.ball, it.keeper?.pos, it.hasBall, it.rivals.map(Rival::pos), it.ownKeeper?.pos, it.mates.map(Mate::pos)) }
 
-    fun start() {
-        game.startLevel(level)
+    fun start(from: KeptMatch?) {
+        game.startLevel(level, from)
         newRound()
     }
 
@@ -134,8 +134,7 @@ internal class Round(
 
     // The screen changed, or the player was taken away: a finger still down must not act on what comes next.
     fun reset() {
-        gestures.reset()
-        every.reset()
+        listOf(gestures, every).forEach(PlayGestures::reset)
         pad.reset()
         shot.reset()
         defend.reset()
@@ -144,6 +143,7 @@ internal class Round(
         dir = Vec.ZERO
     }
 
+    val kept: KeptMatch? get() = game.kept // the paused full match, to go on with later (#280)
     fun pause(by: PausedBy) = game.pause().also { logs.last().paused(game.time, "$by") }
 
     // Goes on from a pause; says where the player is. The mixer was silenced, so the soundscape starts over.

@@ -24,6 +24,7 @@ interface UiStrings {
     val match: String // the Home item that starts the match
     val duel: String // the Home item that starts the one-against-one match
     val team: String // and the two-against-two (#129)
+    fun keptMatch(size: Int, standing: String): String // the full match the player left (#280)
     fun full(size: Int, minutes: Int): String // and the full match, with so many on each side (#152)
     val speedDrill: String // the Home item that opens the drill's stages
     fun stage(n: Int): String // a stage of the drill on its menu
@@ -73,6 +74,7 @@ interface UiStrings {
     val paused: String // said when the pause menu opens
     val giveUp: String
     val backToMenu: String
+    val leaveMatch: String // the same from the full match, which is kept (#280)
     val hearAgain: String
     fun sendRound(round: Int): String // on a level's summary: the round by email to us, one item for each (#79)
     fun copyRound(round: Int): String // the same, for a player who writes the email themselves (#237)

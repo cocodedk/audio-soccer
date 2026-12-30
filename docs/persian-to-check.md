@@ -115,6 +115,9 @@ and ZWNJ where Persian needs it. `eSpeak` stays in Latin letters, as a product n
 | learnPressing, in FaGame.kt, new #193 | In the full match: you have the ball, and an opponent comes near, straight ahead of you. | در مسابقهٔ کامل: توپ با شماست و حریفی از روبه‌رو نزدیک می‌شود. |
 | learnPressingBehind, in FaGame.kt, new #193, reworded #276 | The same, but the opponent is behind you. This sound is lower. | همان، ولی حریف پشت سر شماست. این صدا بم‌تر است. |
 | startHalf, in FaGame.kt, new #277 | Tap the middle of the screen to start the second half. | برای شروع نیمهٔ دوم، یک بار وسط صفحه ضربه بزنید. |
+| goesOn, in FaGame.kt, new #280 | The match goes on. You have the ball. / Your opponent has the ball. | مسابقه ادامه پیدا می‌کند. توپ با شماست. / توپ با حریف است. |
+| keptMatch, in FaUi.kt, new #280 | Go on with your match: 5 against 5. (then the score and the time left) | ادامهٔ مسابقهٔ شما: ۵ به ۵. |
+| leaveMatch, in FaUi.kt, new #280 | Back to menu. You can go on with this match later. | برگشت به منو. می‌توانید بعداً این مسابقه را ادامه دهید. |
 | callBack, in FaGame.kt, new #194 | back | عقب |
 | yourTeam, in FaUi.kt, new #198 | Your team in the full match | تیم شما در مسابقهٔ کامل |
 | system(lines), in FaUi.kt, new #198 | System, from defence to attack: 4 4 2 | سیستم، از دفاع به حمله: ۴ ۴ ۲ |

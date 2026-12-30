@@ -19,6 +19,7 @@ internal object FaUi : UiStrings {
     override val match = "مسابقه: پنج دقیقه برای زدن هرچه بیشتر گل"
     override val duel = "یک به یک: پنج دقیقه در برابر یک حریف"
     override val team = "دو به دو: پنج دقیقه با یک هم‌تیمی"
+    override fun keptMatch(size: Int, standing: String) = digits("ادامهٔ مسابقهٔ شما: $size به $size. $standing")
     override fun full(size: Int, minutes: Int) = digits("مسابقهٔ کامل: $size به $size، $minutes دقیقه")
     override val speedDrill = "تمرین سرعت: توپ غلتان را متوقف کنید"
     override fun stage(n: Int) = digits("سطح $n")
@@ -109,6 +110,7 @@ internal object FaUi : UiStrings {
     override val paused = "مکث"
     override val giveUp = "رها کردن این دور"
     override val backToMenu = "برگشت به منو"
+    override val leaveMatch = "برگشت به منو. می‌توانید بعداً این مسابقه را ادامه دهید."
     override val hearAgain = "شنیدن دوباره"
     override fun sendRound(round: Int) = digits("فرستادن دور $round برای سازندهٔ بازی. برنامهٔ ایمیل شما باز می‌شود، پس اگر صفحه‌خوان دارید، اول آن را روشن کنید.")
     override fun copyRound(round: Int) = digits("کپی کردن دور $round، تا خودتان آن را در ایمیل بچسبانید.")

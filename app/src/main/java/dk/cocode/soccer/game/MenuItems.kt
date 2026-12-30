@@ -4,6 +4,7 @@ import dk.cocode.soccer.core.audio.RUNS
 import dk.cocode.soccer.core.game.DRILL_STAGES
 import dk.cocode.soccer.core.game.DUEL_LEVEL
 import dk.cocode.soccer.core.game.FULL_LEVEL
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.MATCH_LEVEL
 import dk.cocode.soccer.core.game.TEAM_LEVEL
 import dk.cocode.soccer.core.game.drillLevel
@@ -30,7 +31,7 @@ internal class Option(val text: String, val choose: () -> Unit)
 
 // What choosing an option does: the session's side of the menus.
 internal interface Choices {
-    fun startLevel(n: Int)
+    fun startLevel(n: Int, from: KeptMatch? = null) // from: the full match to go on with (#280)
     fun open(screen: Screen)
     fun home()
     fun nextLanguage()
@@ -46,12 +47,13 @@ internal interface Choices {
 }
 
 // The options of a screen, in order. engineLabel is asked for the name of the speech engine in use, by the Settings screen only;
-// levelLabel for a level's option on Home or a stage's in the drill, given the level and its name.
+// levelLabel for a level's option on Home or a stage's in the drill, given the level and its name; keptLabel for the match the player left.
 internal fun optionsFor(
     screen: Screen,
     ui: UiStrings,
     engineLabel: () -> String,
     levelLabel: (Int, String) -> String,
+    keptLabel: (KeptMatch) -> String,
     c: Choices,
 ): List<Option> {
     val back = Option(ui.backToMenu, c::home)
@@ -59,7 +61,12 @@ internal fun optionsFor(
     val toSettings = Option(ui.settings) { c.open(Screen.Settings) }
     val resume = Option(ui.resume, c::resume)
     return when (screen) {
-        Screen.Home -> ui.levelNames.mapIndexed { i, name -> Option(levelLabel(i + 1, name)) { c.startLevel(i + 1) } } + listOf(
+        Screen.Home -> listOfNotNull(c.rival.kept?.let { match ->
+            Option(keptLabel(match)) {
+                c.rival.goOn(match)
+                c.startLevel(FULL_LEVEL, match)
+            }
+        }) + ui.levelNames.mapIndexed { i, name -> Option(levelLabel(i + 1, name)) { c.startLevel(i + 1) } } + listOf(
             Option(levelLabel(MATCH_LEVEL, ui.match)) { c.startLevel(MATCH_LEVEL) }, // open from the start (#40)
             Option(ui.duel) { c.startLevel(DUEL_LEVEL) }, // and so is this (#111)
             Option(ui.team) { c.startLevel(TEAM_LEVEL) }, // and this (#129)
@@ -80,7 +87,7 @@ internal fun optionsFor(
             Option(ui.settings) { c.open(Screen.PausedSettings) },
             Option(ui.yourTeam) { c.open(Screen.Tactics(paused = true)) }.takeIf { screen.level == FULL_LEVEL },
             Option(ui.giveUp, c::giveUp),
-            back,
+            if (screen.level == FULL_LEVEL) Option(ui.leaveMatch, c::home) else back,
         )
         // A drill stage's summary goes back to the stages, so the next try is a swipe or two away. The player chooses which
         // rounds to send us (the tester, #79), so each has an item of its own, after the ones used every time.

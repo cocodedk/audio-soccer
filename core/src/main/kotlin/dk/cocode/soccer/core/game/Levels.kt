@@ -122,6 +122,7 @@ data class RoundStats(
             }
             is Event.Bump -> bumps += 1
             is Event.Save -> if (!e.own) saves += 1
+            is Event.EndWall -> if (e.wide != null) wide += 1
             else -> Unit
         }
     }
@@ -138,7 +139,12 @@ internal fun moreRounds(level: Int, closed: List<RoundStats>): Boolean {
     return closed.size < levelSpec(level).rounds
 }
 
-internal fun newStats(setup: RoundSetup) = RoundStats(dist(setup.ball, setup.player), setup.ball.x < setup.player.x)
+internal fun newStats(setup: RoundSetup, from: KeptMatch? = null) = RoundStats(dist(setup.ball, setup.player), setup.ball.x < setup.player.x).also {
+    if (from == null) return@also
+    it.time = from.time
+    it.goals = from.goals
+    it.conceded = from.conceded
+}
 
 // The closed record of a round, a copy: anything but SUCCESS counts as not found / not scored and keeps the elapsed
 // time. Level 1 efficiency = startDist / (PLAYER_SPEED x time): 1 means a straight run at full speed.
