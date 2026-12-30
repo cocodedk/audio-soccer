@@ -13,6 +13,7 @@ data class Records(val best: Map<Int, Int> = emptyMap(), val allWon: Set<Int> = 
 // same as the best does not beat it.
 internal fun levelResult(level: Int, rounds: List<RoundStats>, before: Records, s: GameStrings): LevelResult {
     if (levelSpec(level).match) return matchResult(level, rounds, before, s)
+    if (levelSpec(level).practice != null) return practiceResult(level, rounds, before, s)
     val fastest = rounds.filter { it.success }.minOfOrNull { tenthsOf(it.time) }
     val newBest = fastest?.takeIf { it < (before.best[level] ?: Int.MAX_VALUE) }
     val allWon = rounds.size > 1 && rounds.all { it.success }

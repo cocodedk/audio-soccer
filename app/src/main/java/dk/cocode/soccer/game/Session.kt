@@ -3,7 +3,6 @@ package dk.cocode.soccer.game
 import android.util.Log
 import dk.cocode.soccer.core.audio.SoundSink
 import dk.cocode.soccer.core.game.KeptMatch
-import dk.cocode.soccer.core.game.isDrill
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.MenuInput
 import dk.cocode.soccer.core.input.Phase
@@ -134,7 +133,7 @@ class Session(
         is Screen.Paused, Screen.PausedSettings, Screen.Tactics(paused = true) -> true.also { run.resume() }
         Screen.Arrange, Screen.ButtonSounds, Screen.Tactics(paused = false) -> true.also { choices.open(Screen.Settings) }
         is Screen.Place -> true.also { choices.open(Screen.Tactics(screen.paused)) }
-        is Screen.Summary -> true.also { if (isDrill(screen.result.level)) choices.open(Screen.Drill) else home() }
+        is Screen.Summary -> true.also { listFor(screen.result.level)?.let(choices::open) ?: home() }
         else -> true.also { home() }
     }
 

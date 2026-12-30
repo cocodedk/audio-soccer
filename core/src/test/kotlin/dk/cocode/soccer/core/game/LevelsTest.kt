@@ -69,10 +69,10 @@ class LevelsTest {
 
     @Test
     fun newStatsRecordWhereTheBallWasAtTheStart() {
-        val behind = newStats(RoundSetup(Vec(10.0, 10.0), Vec(7.0, 14.0), hasBall = false, keeper = false))
+        val behind = newStats(RoundSetup(Vec(10.0, 10.0), Vec(7.0, 14.0), hasBall = false, keeper = false).toWorld())
         close(behind.startDist, 5.0)
         assertTrue(behind.startBehind)
-        assertFalse(newStats(RoundSetup(Vec(10.0, 10.0), Vec(20.0, 10.0), hasBall = false, keeper = false)).startBehind)
+        assertFalse(newStats(RoundSetup(Vec(10.0, 10.0), Vec(20.0, 10.0), hasBall = false, keeper = false).toWorld()).startBehind)
         assertEquals(0.0, behind.time)
         assertEquals(emptyList<KickRecord>(), behind.shots)
         assertNull(behind.ending)

@@ -89,6 +89,10 @@ internal fun setupRound(level: Int, rand: Random, rivalStarts: Boolean = false, 
     return RoundSetup(player, Vec(player.x + 0.5, player.y), hasBall = true, keeper = levelSpec(level).keeper)
 }
 
+// The world a round of the level starts in, the same way each time it is asked for.
+internal fun startWorld(level: Int, round: Int, rand: Random, rivalStarts: Boolean, ours: Team): World =
+    levelSpec(level).practice?.let { practiceTurn(it, isOurTurn(round), rand) } ?: setupRound(level, rand, rivalStarts, ours).toWorld()
+
 // One round's record. startDist and startBehind describe where the ball was at the start (they matter in level 1;
 // in levels 2 and 3 the player starts with the ball). shots: one record per kick. ending and efficiency are set when
 // the round is closed (closeStats); anything but SUCCESS counts as not found / not scored. left: how far from the player's
@@ -139,7 +143,7 @@ internal fun moreRounds(level: Int, closed: List<RoundStats>): Boolean {
     return closed.size < levelSpec(level).rounds
 }
 
-internal fun newStats(setup: RoundSetup, from: KeptMatch? = null) = RoundStats(dist(setup.ball, setup.player), setup.ball.x < setup.player.x).also {
+internal fun newStats(start: World, from: KeptMatch? = null) = RoundStats(dist(start.ball, start.player), start.ball.x < start.player.x).also {
     if (from == null) return@also
     it.time = from.time
     it.goals = from.goals

@@ -10,8 +10,8 @@ enum class Way(internal val dir: Vec) { AHEAD(Vec(1.0, 0.0)), LEFT(Vec(0.0, -1.0
 // Whom a shot can hit: an opponent, the player, their teammate.
 enum class Body { RIVAL, PLAYER, MATE, KEEPER }
 
-// How play goes on when the ball is out, in the matches with an opponent (#138), and after a foul in the full match (#225).
-enum class Restart { THROW_IN, CORNER, GOAL_KICK, FREE_KICK }
+// How play goes on when the ball is out, in the matches with an opponent (#138), and after a foul in the full match (#225). A penalty is only practised (#281).
+enum class Restart { THROW_IN, CORNER, GOAL_KICK, FREE_KICK, PENALTY }
 
 // What happened in a simulation step, one subtype per event name world.js and ball.js emit.
 sealed interface Event {

@@ -1,6 +1,8 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.game.LevelResult
+import dk.cocode.soccer.core.game.isDrill
+import dk.cocode.soccer.core.game.isPractice
 
 // Where the player is. Play, Paused and HandOver name the level; Summary holds what the level came to,
 // and the log of each of its rounds, which the player may send us (#79).
@@ -11,6 +13,7 @@ sealed interface Screen {
     data object Learn : Screen
     data object HeadphoneCheck : Screen // the left and right test, opened from Settings
     data object Drill : Screen // the speed drill's stages, opened from Home
+    data object Practices : Screen // the kinds of kick to practise, opened from Home (#281)
     data object Arrange : Screen // where the arrow buttons go, opened from Settings (#62)
     data object ButtonSounds : Screen // which sound each arrow button makes, opened from Settings (#166)
     data object NoEngine : Screen // no speech engine, or it will not start: nothing the game says can be heard
@@ -35,4 +38,7 @@ internal val Screen.makesSound: Boolean get() = this is Screen.Play || isTour
 
 // The menus that say the option the cursor is on as they open.
 internal val Screen.saysOption: Boolean
-    get() = this is Screen.Paused || this is Screen.Tactics || this in listOf(Screen.Settings, Screen.PausedSettings, Screen.Drill, Screen.ButtonSounds)
+    get() = this is Screen.Paused || this is Screen.Tactics || this in listOf(Screen.Settings, Screen.PausedSettings, Screen.Drill, Screen.Practices, Screen.ButtonSounds)
+
+// The list a level was started from, when that is not Home.
+internal fun listFor(level: Int): Screen? = if (isDrill(level)) Screen.Drill else if (isPractice(level)) Screen.Practices else null

@@ -46,9 +46,9 @@ class MenuItemsTest {
     fun homeHasTheLevelsTheMatchTheDrillThenLearnHelpAndSettings() {
         val o = options(Screen.Home)
         val levels = ui.levelNames.mapIndexed { i, name -> "${i + 1} $name" } // what levelLabel made of each
-        assertEquals(levels + listOf("14 ${ui.match}", ui.duel, ui.team, ui.full(5, 5), ui.speedDrill, ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
+        assertEquals(levels + listOf("14 ${ui.match}", ui.duel, ui.team, ui.full(5, 5), ui.practice, ui.speedDrill, ui.learnSounds, ui.howToPlay, ui.settings), o.map { it.text })
         assertEquals(listOf("level 1", "level 2", "level 3", "level 14", "level 15", "level 16", "level 17"), (0..6).map { choose(Screen.Home, it) })
-        assertEquals(listOf("open Drill", "open Learn", "open Help", "open Settings"), (7..10).map { choose(Screen.Home, it) })
+        assertEquals(listOf("open Practices", "open Drill", "open Learn", "open Help", "open Settings"), (7..11).map { choose(Screen.Home, it) })
     }
 
     @Test
@@ -56,6 +56,15 @@ class MenuItemsTest {
         val o = options(Screen.Drill)
         assertEquals((1..10).map { "${it + 3} ${ui.stage(it)}" } + ui.backToMenu, o.map { it.text })
         assertEquals(listOf("level 4", "level 13", "home"), listOf(0, 9, 10).map { choose(Screen.Drill, it) })
+    }
+
+    @Test
+    fun thePracticeListsTheThreeKicksThenBack() {
+        assertEquals(listOf("Free kicks", "Corners", "Penalties", ui.backToMenu), options(Screen.Practices).map { it.text })
+        assertEquals(listOf("level 18", "level 19", "level 20", "home"), (0..3).map { choose(Screen.Practices, it) })
+        val over = summary.copy(result = result.copy(level = 18)) // and its summary goes back to them
+        assertEquals("open Practices", choose(over, 1))
+        assertEquals(listOf(Screen.Drill, Screen.Practices, null), listOf(4, 20, 17).map(::listFor))
     }
 
     @Test

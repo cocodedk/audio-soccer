@@ -9,6 +9,7 @@
 - One against one: five minutes against an opponent who takes the ball and shoots at your goal, with a keeper in each goal.
 - Two against two: the same with a teammate on each side. Yours calls when a pass would reach him.
 - Full match: the same with 3, 5, 7, 9 or 11 players on each side, goalkeepers counted, in two halves with added time, 5 to 90 minutes long. A match that is paused can be gone on with later. You are always the player nearest to the ball.
+- Practice: free kicks, corners or penalties, five for you and five for an opponent in turn; at theirs you are the goalkeeper.
 - Made by Babak Bandpey, Cocode (https://cocode.dk). Source code under the Apache-2.0 licence.
 
 ## Pages

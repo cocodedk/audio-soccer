@@ -35,5 +35,8 @@ data class KeptMatch(
     }
 }
 
-// Whether the player's side has the ball, or had it last.
-internal fun World.isOurs(): Boolean = oursHaveBall || lastOurs && !rivalsHaveBall
+// The match in play as it is now. who has the ball next: the one who kicks off, or the side that has it, or had it last.
+internal fun Game.keep(kicksOff: Boolean?) =
+    KeptMatch(sides().team.size, sides().minutes, stats.goals, stats.conceded, stats.time, halves.part, halves.ends, ours = kicksOff ?: checkNotNull(world).isOurs())
+
+private fun World.isOurs(): Boolean = oursHaveBall || lastOurs && !rivalsHaveBall

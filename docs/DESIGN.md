@@ -340,6 +340,15 @@ replaces the earlier rule that TalkBack always stays on.
   the app during a call: how many are on each side, the length, the score, the time played, the half, and who had the ball. While there is one, the main menu begins
   with "Go on with your match", its score and the time left, and it goes on with a kick-off for the side that had the ball. When it is over, or given up, it is gone. One
   match is kept: another full match takes its place when it is paused.
+- **Practising free kicks, corners and penalties** (the tester, 2026-12-29, #281): "Practise free kicks, corners and penalties" on the main menu opens a list of
+  the three. Each is ten kicks, the player's and an opponent's in turn, with three on each side and the sounds of the full match. A free kick is from a spot
+  drawn 16 to 28 m from the goal line, a corner from a side that is drawn, both as in the full match; a penalty from 11 m, where everybody but the kicker and
+  the goalkeepers is at the middle of the pitch. At an opponent's kick the player is the goalkeeper, in front of the middle of their goal, with the automatic
+  keeper still behind them: they tap when they are ready, the opponent kicks half a second to two seconds later, so that nobody can count on it, and a ball the player reaches
+  is stopped however fast it is. At a free kick or a penalty the opponent always shoots. A kick is over with a goal, a save, the ball out, the other
+  side getting it, or after 12 seconds; the game says how it ended, the score, and whose kick is next. How to aim is said only at the first.
+  In simulated kicks an aimed penalty of the player's scores six times in ten, an aimed free kick three to four, a corner one to two; an opponent's penalty
+  goes in five times in ten when the player does not move, a free kick two and a corner one.
 - **How long the full match is** (the tester, 2026-12-29, #273): in Settings, 5, 10, 20, 30, 60 or 90 minutes, both halves together. It starts at five. The other
   matches keep their five minutes: the most goals on record belong to them.
 - **How the player's team stands** (the tester, 2026-12-27, #198, #200): "Your team in the full match", in Settings and on that match's

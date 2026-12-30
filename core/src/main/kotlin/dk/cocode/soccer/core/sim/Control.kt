@@ -37,7 +37,7 @@ internal class Control(var home: Place) {
         if (w.hasBall) return call(w, dt, events)
         quiet = CALLS_AFTER
         called.clear()
-        if (w.keeperHolds) return
+        if (w.keeperHolds || w.guards) return
         val near = w.nearestMate()
         val d = dist(near.pos, w.ball)
         if (!w.rivalsHaveBall && d < w.reach && speed <= TAKE_MAX_SPEED) {
