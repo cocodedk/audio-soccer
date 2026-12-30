@@ -2,6 +2,8 @@ package dk.cocode.soccer.core.audio
 
 import dk.cocode.soccer.core.game.FULL_LEVEL
 import dk.cocode.soccer.core.game.MATCH_LEVEL
+import dk.cocode.soccer.core.game.Practice
+import dk.cocode.soccer.core.game.practiceLevel
 import dk.cocode.soccer.core.sim.Keeper
 import dk.cocode.soccer.core.sim.Rival
 import dk.cocode.soccer.core.sim.Vec
@@ -67,6 +69,18 @@ class GoalChimeTest {
     }
 
     // The tester could not hear it with the ball (#216): it comes at once, and as loud from far away.
+    @Test
+    fun inThePracticeItSoundsForAFreeBallButNotWhileThePlayerKeepsGoal() {
+        scape.reset(practiceLevel(Practice.PENALTIES))
+        val w = ballWorld(Vec(20.0, 25.0), player = Vec(5.0, 25.0))
+        w.guards = true
+        sink.run(scape, w, 4.0)
+        assertEquals(0, chimes())
+        w.guards = false
+        sink.run(scape, w, 1.0)
+        assertEquals(1, chimes())
+    }
+
     @Test
     fun whenThePlayerGetsTheBallItComesAtOnceAndAsLoudFromAnywhere() {
         scape.reset(FULL_LEVEL)

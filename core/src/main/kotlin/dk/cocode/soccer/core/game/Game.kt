@@ -55,7 +55,7 @@ class Game(
     private var wait = 0.0
     private var resumeTo = Phase.PLAY
     private val opening = Opening(sides)
-    private val clock = Clock()
+    private var clock = Clock()
     internal var halves = Halves(0.0, two = false) // of the round
         private set
     private var rivalNext = false // who kicks off after the pause in the match: whoever conceded, or the opponents at half-time
@@ -68,8 +68,8 @@ class Game(
         val start = startWorld(level, round, rand, theirs, sides().team)
         stats = newStats(start, from)
         halves = levelSpec(level).halves(sides().minutes, from)
+        clock = Clock(ready = if (start.guards) rand.nextDouble(READY_LEAST, READY_MOST) else null)
         kickOff(opening.start(start) { startWorld(level, round, rand, theirs, it) }) { openingLine(from) }
-        if (start.guards) clock.waitForTap(then = rand.nextDouble(READY_LEAST, READY_MOST))
     }
 
     private fun kickOff(start: World, still: Double = 0.0, text: (World) -> String) {

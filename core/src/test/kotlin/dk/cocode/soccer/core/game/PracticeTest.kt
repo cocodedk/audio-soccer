@@ -1,5 +1,6 @@
 package dk.cocode.soccer.core.game
 
+import dk.cocode.soccer.core.sim.Event
 import dk.cocode.soccer.core.sim.PITCH_L
 import dk.cocode.soccer.core.sim.PITCH_W
 import dk.cocode.soccer.core.sim.Strike
@@ -121,6 +122,23 @@ class PracticeTest {
         assertEquals("No goal. You 0, opponent 0.", h.texts().last())
         h.nextRound()
         assertEquals(2, h.game.round)
+    }
+
+    @Test
+    fun aKickOfTheOpponentsGivenUpBeforeTheTapLeavesThePlayersNextOneAlone() {
+        val h = started(Practice.PENALTIES)
+        h.playTurn()
+        h.game.action(Action.GIVE_UP)
+        h.nextRound()
+        assertFalse(h.game.waitsForTap)
+        h.kick()
+        assertTrue(h.world.shot && !h.world.hasBall)
+    }
+
+    @Test
+    fun aKeeperWhoKicksTheBallAwayEndsAKick() {
+        val s = GameHarness().strings
+        assertEquals(listOf(s.noGoal, s.noGoal), listOf(true, false).map { turnEnd(Event.Clear(0.0, 0.0, own = !it), ours = it, s) })
     }
 
     @Test

@@ -52,6 +52,6 @@ internal fun turnEnd(e: Event, ours: Boolean, s: GameStrings): String? = when (e
     is Event.Take -> s.youSaved.takeIf { !ours }
     is Event.RivalTake -> s.noGoal.takeIf { ours }
     is Event.MateTake -> s.noGoal.takeIf { !ours }
-    is Event.Out -> s.noGoal
+    is Event.Clear, is Event.Out -> s.noGoal // a keeper kicks it away
     else -> null
 }

@@ -8,15 +8,14 @@ internal const val FOUL_STOPS = 1.5 // seconds after a foul or an offside in whi
 // The clock of a round. It starts at the player's first move: an arrow, or the kick, which alone starts it where the arrows only aim (#230).
 // Before a free kick it stands for a moment whatever the player does, so that one who still runs does not lose it (the tester, #252). After
 // half-time only a tap or the shot button starts it, so that no finger on the screen does by accident (the tester, #277);
-// so it is at an opponent's kick in the practice, a moment after the tap (#281).
-internal class Clock {
+// so it is at an opponent's kick in the practice, ready seconds after the tap (#281).
+internal class Clock(private val ready: Double? = null) {
     var runs = false
         private set
     private var stopped = 0.0 // seconds it still stands
     private var kick: Strike? = null
     private var tapped = false
-    private var ready = 0.0 // seconds from the tap to the start
-    var waitsForTap = false
+    var waitsForTap = ready != null
         private set
 
     fun stop(seconds: Double) {
@@ -26,9 +25,8 @@ internal class Clock {
         tapped = false
     }
 
-    fun waitForTap(then: Double = 0.0) {
+    fun waitForTap() {
         waitsForTap = true
-        ready = then
     }
 
     fun kick(strike: Strike) {
@@ -36,7 +34,7 @@ internal class Clock {
         if (waitsForTap) {
             waitsForTap = false
             tapped = true
-            stopped = ready
+            stopped = ready ?: 0.0
         } else {
             kick = strike
         }
