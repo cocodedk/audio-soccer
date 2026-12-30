@@ -3,6 +3,7 @@ package dk.cocode.soccer.game
 import dk.cocode.soccer.core.audio.ArrowSounds
 import dk.cocode.soccer.core.audio.BallSound
 import dk.cocode.soccer.core.audio.LooseBall
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.MATCH_LENGTH
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.input.Pad
@@ -30,6 +31,7 @@ class FakePrefs(
     ballSound: BallSound = BallSound.RATTLE,
     strength: Strength = Strength.MEDIUM,
     teamSize: Int = TEAM_SIZE,
+    match: KeptMatch? = null,
 ) : Prefs {
     private val balls = MutableStateFlow(ballSound)
     override val ballSound: Flow<BallSound> = balls
@@ -78,6 +80,13 @@ class FakePrefs(
     override suspend fun setMatchMinutes(minutes: Int) {
         if (failWrites) throw IOException("disk full")
         matchMinutes.value = minutes
+    }
+
+    override val keptMatch = MutableStateFlow(match)
+
+    override suspend fun setKeptMatch(match: KeptMatch?) {
+        if (failWrites) throw IOException("disk full")
+        keptMatch.value = match
     }
 
     private val kinds = MutableStateFlow(TEAM_SIZES.associateWith(Team::of))

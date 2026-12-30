@@ -1,6 +1,7 @@
 package dk.cocode.soccer.game
 
 import dk.cocode.soccer.core.audio.LooseBall
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.speech.Priority
@@ -16,7 +17,7 @@ class MenuItemsTest {
     private val ui = uiStrings(Lang.EN)
     private val calls = mutableListOf<String>()
     private val choices = object : Choices {
-        override fun startLevel(n: Int) { calls += "level $n" }
+        override fun startLevel(n: Int, from: KeptMatch?) { calls += "level $n${from?.let { " from ${it.time}" }.orEmpty()}" }
         override fun open(screen: Screen) { calls += "open $screen" }
         override fun home() { calls += "home" }
         override fun nextLanguage() { calls += "language" }
@@ -33,7 +34,7 @@ class MenuItemsTest {
     private val result = LevelResult(2, emptyList(), "Level 2 done.", Records())
     private val summary = Screen.Summary(result, emptyList())
 
-    private fun options(s: Screen) = optionsFor(s, ui, { "eSpeak NG" }, { n, name -> "$n $name" }, choices)
+    private fun options(s: Screen) = optionsFor(s, ui, { "eSpeak NG" }, { n, name -> "$n $name" }, { "kept ${it.size}" }, choices)
 
     private fun choose(s: Screen, i: Int): String {
         calls.clear()

@@ -8,6 +8,7 @@ import dk.cocode.soccer.core.sim.Tackles
 import dk.cocode.soccer.core.sim.Team
 import dk.cocode.soccer.core.input.Pad
 import dk.cocode.soccer.core.cues.Buzz
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.speech.Voice
 import dk.cocode.soccer.core.text.Lang
@@ -78,6 +79,7 @@ interface Prefs {
     val tackles: Flow<Tackles> // the full match's: medium if none was chosen
     val teamSize: Flow<Int> // how many are on each side in the full match: TEAM_SIZE if none was chosen
     val matchMinutes: Flow<Int> // how long that match is: MATCH_LENGTH if none was chosen
+    val keptMatch: Flow<KeptMatch?> // the full match the player left, to go on with
     val teams: Flow<Map<Int, Team>> // how the player's team stands there, for each size: the first system if none was chosen
     val ballSound: Flow<BallSound> // a rolling ball's: the rattle if none was chosen
     val looseBall: Flow<LooseBall> // one no opponent has, in the full match: on tiles if none was chosen
@@ -94,6 +96,7 @@ interface Prefs {
     suspend fun setTackles(tackles: Tackles)
     suspend fun setTeamSize(size: Int)
     suspend fun setMatchMinutes(minutes: Int)
+    suspend fun setKeptMatch(match: KeptMatch?)
     suspend fun setTeam(team: Team)
     suspend fun setBallSound(sound: BallSound)
     suspend fun setLooseBall(sound: LooseBall)

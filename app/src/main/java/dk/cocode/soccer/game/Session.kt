@@ -2,6 +2,7 @@ package dk.cocode.soccer.game
 
 import android.util.Log
 import dk.cocode.soccer.core.audio.SoundSink
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.isDrill
 import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.MenuInput
@@ -52,7 +53,7 @@ class Session(
     private val sounds = ScreenSound(audio, sink, talk, reader.on::value, voice::ball) { items.value[focus.value] }
 
     private val choices: Choices = object : Choices {
-        override fun startLevel(n: Int) = run.start(n)
+        override fun startLevel(n: Int, from: KeptMatch?) = run.start(n, from)
         override fun open(screen: Screen) {
             stage.show(screen)
             stage.announce()
@@ -72,14 +73,12 @@ class Session(
         override val pad = this@Session.pad
         override val rival = this@Session.rival
 
-        override fun nextEngine() = talk.nextEngine { up ->
-            if (!up) stage.noEngine() else if (stage.current == Screen.Settings) stage.saySetting()
-        }
+        override fun nextEngine() = talk.nextEngine { up -> if (!up) stage.noEngine() else if (stage.current == Screen.Settings) stage.saySetting() }
     }
 
     private val book = RecordBook(prefs, scope, talk::save)
     private val stage: Stage = Stage(talk, choices, book::records, log, ::screenChanged)
-    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones, rival::sides)
+    private val run: Run = Run(stage, talk, reader, rand, nowMs, sink, haptics, log, book, mail, pad::boxes, voice::ball, voice::headphones, rival::sides, rival::keepMatch)
     private val arranger = Arranger(pad, { talk.ui }) { talk.say(optionLine(it)) }
     internal val placer = Placer(rival, { talk.ui }) { talk.say(optionLine(it)) }
     private val fingers = Fingers(stage, run, reader, nowMs, ::home, arranger, placer)
@@ -105,7 +104,7 @@ class Session(
         book.load(stage::refresh)
         voice.load()
         pad.load()
-        rival.load()
+        rival.load(stage::refresh)
         stage.connect()
         scope.launch { reader.on.drop(1).collect(::readerChanged) }
     }

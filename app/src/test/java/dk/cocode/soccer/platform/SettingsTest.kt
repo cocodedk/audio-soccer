@@ -10,6 +10,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dk.cocode.soccer.core.game.KeptMatch
+import dk.cocode.soccer.core.game.Part
 import dk.cocode.soccer.core.game.Records
 import dk.cocode.soccer.core.sim.Strength
 import dk.cocode.soccer.core.sim.Tackles
@@ -96,6 +98,12 @@ class SettingsTest {
         assertEquals(90, settings.matchMinutes.first())
         settings.setMatchMinutes(7)
         assertEquals("no such length", 5, settings.matchMinutes.first())
+        assertEquals(null, settings.keptMatch.first())
+        val match = KeptMatch(5, 10, 2, 1, 65.5, Part.FIRST, 300.0, ours = true)
+        settings.setKeptMatch(match)
+        assertEquals(match, settings.keptMatch.first())
+        settings.setKeptMatch(null)
+        assertEquals(null, settings.keptMatch.first())
         settings.setTeamSize(11)
         assertEquals(11, settings.teamSize.first())
         settings.setTeamSize(4)

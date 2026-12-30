@@ -4,6 +4,8 @@ import dk.cocode.soccer.core.input.Arrow
 import dk.cocode.soccer.core.input.Box
 import dk.cocode.soccer.core.audio.BallSounds
 import dk.cocode.soccer.core.audio.SoundSink
+import dk.cocode.soccer.core.game.FULL_LEVEL
+import dk.cocode.soccer.core.game.KeptMatch
 import dk.cocode.soccer.core.game.Sides
 import dk.cocode.soccer.core.game.LevelResult
 import dk.cocode.soccer.core.game.roundReport
@@ -45,14 +47,18 @@ internal class Run(
     private val ballSounds: () -> BallSounds, // as Round takes it
     private val headphones: () -> Boolean, // as Round takes it
     private val sides: () -> Sides, // in the matches with an opponent
+    private val keepMatch: (KeptMatch?) -> Unit, // the full match the player left, on the phone (#280)
 ) {
     private var round: Round? = null
+    private var kept: KeptMatch? = null // the level in play as it is kept on the phone, null while it is not
     private var introLevel: Int? = null // the level waiting for the intro to end
     private var introHeard = false
     private val mutablePitch = MutableStateFlow<Pitch?>(null)
     val pitch: StateFlow<Pitch?> = mutablePitch.asStateFlow() // while a round is on
 
-    fun start(n: Int) {
+    // from: the full match to go on with.
+    fun start(n: Int, from: KeptMatch?) {
+        kept = from
         if (reader.on.value) return stage.show(Screen.HandOver(n))
         talk.clear()
         stage.show(Screen.Play(n))
@@ -64,7 +70,7 @@ internal class Run(
     private fun begin(n: Int) {
         val r = Round(n, book.records, sides, rand, talk, nowMs, sink, haptics, log, { pause(PausedBy.FINGERS) }, ::done, arrows, ballSounds, headphones) { "${reader.phone()}, buttons ${arrows().values}" }
         round = r
-        r.start()
+        r.start(kept)
         mutablePitch.value = r.pitch
     }
 
@@ -72,6 +78,7 @@ internal class Run(
         val logs = checkNotNull(round).logs.map { it.text }
         round = null
         book.keep(result.records)
+        if (kept != null) keepMatch(null)
         stage.show(Screen.Summary(result, logs))
     }
 
@@ -102,6 +109,7 @@ internal class Run(
         val r = round ?: return
         if (stage.current !is Screen.Play) return
         r.pause(by)
+        if (r.level == FULL_LEVEL) keepMatch(r.kept.also { kept = it })
         talk.clear()
         stage.show(Screen.Paused(r.level))
         stage.announce()
@@ -126,7 +134,7 @@ internal class Run(
 
     // The screen reader went off on the hand-over: go on with the paused round of that level, or start it.
     fun handOver(level: Int) {
-        if (round?.level == level) resume() else start(level)
+        if (round?.level == level) resume() else start(level, kept)
     }
 
     fun giveUp() {

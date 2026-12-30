@@ -55,7 +55,7 @@ class SessionTacticsTest {
         assertTrue(r.session.back())
         assertTrue(r.session.pitch.value!!.mates.count { it.x <= 21 } >= 2)
         r.pause()
-        r.choose(r.en.backToMenu)
+        r.choose(r.en.leaveMatch)
         r.start(2)
         r.pause()
         assertFalse(r.en.yourTeam in r.items)

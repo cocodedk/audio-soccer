@@ -336,6 +336,10 @@ replaces the earlier rule that TalkBack always stays on.
   at half-time the game says the score and who starts. The second half begins with a tap or the shot button, as the game says
   there, and not with an arrow or a drag, so that no finger on the screen starts it by accident (the tester, 2026-12-29, #277). The break is as long as they like.
   The time left is always that of the half, or of its added time.
+- **A full match that goes on later** (the tester, 2026-12-29, #280). Every pause of the full match keeps it on the phone, so it is there also when the phone closes
+  the app during a call: how many are on each side, the length, the score, the time played, the half, and who had the ball. While there is one, the main menu begins
+  with "Go on with your match", its score and the time left, and it goes on with a kick-off for the side that had the ball. When it is over, or given up, it is gone. One
+  match is kept: another full match takes its place when it is paused.
 - **How long the full match is** (the tester, 2026-12-29, #273): in Settings, 5, 10, 20, 30, 60 or 90 minutes, both halves together. It starts at five. The other
   matches keep their five minutes: the most goals on record belong to them.
 - **How the player's team stands** (the tester, 2026-12-27, #198, #200): "Your team in the full match", in Settings and on that match's

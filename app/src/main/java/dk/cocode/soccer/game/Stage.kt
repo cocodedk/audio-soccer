@@ -48,7 +48,7 @@ internal class Stage(
     // The options and the text of the screen, again: the language or the engine changed, or the screen did. The cursor stays.
     fun refresh() {
         val s = current
-        options = optionsFor(s, talk.ui, { talk.engineLabel }, { n, name -> levelOption(n, name, records(), talk.strings) }, choices)
+        options = optionsFor(s, talk.ui, { talk.engineLabel }, { n, name -> levelOption(n, name, records(), talk.strings) }, { talk.ui.keptMatch(it.size, it.standing(talk.strings)) }, choices)
         mutableItems.value = options.map { it.text }
         mutableBody.value = bodyFor(s, talk.ui)
         val index = menu?.index ?: 0

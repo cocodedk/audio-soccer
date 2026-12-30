@@ -86,6 +86,7 @@ internal object FaGame : GameStrings {
         return digits(when (part) { Part.WHOLE -> "$left مانده."; Part.FIRST -> "$left از نیمهٔ اول مانده."; Part.SECOND -> "$left از نیمهٔ دوم مانده."; Part.ADDED -> "وقت اضافه: $left مانده." })
     }
     override val startHalf = "برای شروع نیمهٔ دوم، یک بار وسط صفحه ضربه بزنید."
+    override fun goesOn(ours: Boolean) = "مسابقه ادامه پیدا می‌کند. توپ با ${if (ours) "شماست" else "حریف است"}."
     override fun halfTime(score: String) = digits("پایان نیمهٔ اول. $score نیمهٔ دوم را حریف شروع می‌کند.")
     override fun matchOver(goals: String) = digits("مسابقه تمام شد: $goals.")
     override fun mostGoals(goals: String) = digits("بهترین نتیجه $goals.")

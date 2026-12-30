@@ -84,6 +84,7 @@ internal object EnGame : GameStrings {
         return when (part) { Part.WHOLE -> "$left."; Part.FIRST -> "$left in the first half."; Part.SECOND -> "$left in the second half."; Part.ADDED -> "Added time: $left." }
     }
     override val startHalf = "Tap the middle of the screen to start the second half."
+    override fun goesOn(ours: Boolean) = "The match goes on. ${if (ours) "You have" else "Your opponent has"} the ball."
     override fun halfTime(score: String) = "Half-time. $score Your opponent starts the second half."
     override fun matchOver(goals: String) = "Match over: $goals."
     override fun mostGoals(goals: String) = "Best $goals."

@@ -44,6 +44,10 @@ class Game(
     val standsStill: Boolean get() = !clock.runs && levelSpec(level).duel // a match with an opponent waits for the player's move
     val waitsForTap: Boolean get() = phase == Phase.PLAY && clock.waitsForTap // and after half-time, once its break is over, for a tap
 
+    // The paused full match, to go on with later (#280); none once it is over.
+    val kept: KeptMatch? get() = if (!levelSpec(level).full || closed.size == round) null else
+        KeptMatch(sides().team.size, sides().minutes, stats.goals, stats.conceded, stats.time, halves.part, halves.ends, if (resumeTo == Phase.BETWEEN) !rivalNext else checkNotNull(world).isOurs())
+
     // The round in play (its counters are live), and the rounds of this level closed so far.
     internal var stats = RoundStats(startDist = 0.0, startBehind = false) // a blank one until the first round
         private set
@@ -62,12 +66,15 @@ class Game(
 
     private val goesOn: Boolean get() = phase == Phase.BETWEEN && closed.size < round // after a goal in the match, or at half-time
 
-    private fun nextRound() {
+    private fun nextRound(from: KeptMatch? = null) {
         round += 1
-        val setup = setupRound(level, rand, ours = sides().team)
-        stats = newStats(setup)
-        halves = levelSpec(level).halves(sides().minutes)
-        kickOff(opening.start(setup.toWorld()) { setupRound(level, rand, ours = it).toWorld() }) { startLine(level, round, strings, sides().team.size, sides().minutes) }
+        val theirs = from?.ours == false
+        val setup = setupRound(level, rand, theirs, sides().team)
+        stats = newStats(setup, from)
+        halves = levelSpec(level).halves(sides().minutes, from)
+        kickOff(opening.start(setup.toWorld()) { setupRound(level, rand, theirs, it).toWorld() }) {
+            if (from == null) startLine(level, round, strings, sides().team.size, sides().minutes) else "${strings.goesOn(from.ours)} ${standing()}"
+        }
     }
 
     private fun kickOff(start: World, still: Double = 0.0, text: (World) -> String) {
@@ -77,11 +84,12 @@ class Game(
         say(Line(text(start), Priority.HIGH, key = GUIDE_KEY))
     }
 
-    fun startLevel(n: Int) {
+    // from: the full match to go on with (#280).
+    fun startLevel(n: Int, from: KeptMatch? = null) {
         level = n
         round = 0
         closed.clear()
-        nextRound()
+        nextRound(from)
     }
 
     private fun endRound(ending: Ending, text: String, left: Double = 0.0) {
@@ -121,14 +129,6 @@ class Game(
         onLevelDone(result)
     }
 
-    // The ball at the player's own end ends a round of the drill. At the end wall beside the goal (levels 2 and 3) a shot counts as wide, and is called.
-    private fun endWall(e: Event.EndWall) {
-        if (levelSpec(level).drill && e.x == 0.0) return endRound(Ending.TIMEOUT, strings.ballPast)
-        if (levelSpec(level).endsOn != End.GOAL || e.x != PITCH_L) return
-        if (e.wide != null) stats.wide += 1
-        say(wideLine(e, strings))
-    }
-
     private fun onEvent(e: Event, dir: Vec) { // dir: the direction held this step
         stats.count(e, dir)
         when (e) {
@@ -136,7 +136,9 @@ class Game(
                 if (levelSpec(level).endsOn == End.TAKE) endRound(Ending.SUCCESS, strings.gotIt(tenths(stats.time)), left = e.x)
                 else say(gotLine(e, levelSpec(level).duel, strings))
             is Event.Goal, is Event.Conceded -> goal(mine = e is Event.Goal)
-            is Event.EndWall -> endWall(e)
+            // At the player's own end it ends a round of the drill. Beside the goal (levels 2 and 3) a shot counts as wide, and is called.
+            is Event.EndWall -> if (levelSpec(level).drill && e.x == 0.0) endRound(Ending.TIMEOUT, strings.ballPast)
+                else if (levelSpec(level).endsOn == End.GOAL && e.x == PITCH_L) say(wideLine(e, strings))
             is Event.Change -> hush()
             is Event.Out -> checkNotNull(world).let { w -> kickOff(opening.start { restart(w.arrange(it), e, rand) }, still = if (e.restart == Restart.FREE_KICK) FOUL_STOPS else 0.0) { outText(standing(), e, it, strings) } }
             else -> Unit
@@ -176,10 +178,7 @@ class Game(
         if (phase != Phase.PLAY && !(a == Action.GIVE_UP && goesOn)) return
         when (a) {
             Action.KICK -> clock.kick(strike)
-            Action.WHERE -> {
-                stats.where += 1
-                say(Line(whereLine(), Priority.HIGH, key = "where"))
-            }
+            Action.WHERE -> say(Line(whereLine(), Priority.HIGH, key = "where")).also { stats.where += 1 }
             Action.DEFEND, Action.TACKLE -> checkNotNull(world).let { w -> a.longPass(w)?.let(clock::kick) ?: say(defend(w, a == Action.TACKLE, strings)) }
             Action.GIVE_UP -> endRound(Ending.GIVE_UP, strings.gaveUp)
         }

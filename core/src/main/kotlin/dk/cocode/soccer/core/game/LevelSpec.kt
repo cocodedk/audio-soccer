@@ -19,9 +19,9 @@ internal class LevelSpec(
     val waits: Boolean get() = drill || duel // nothing moves before the player's first move
     val rounds: Int get() = if (drill || match) 1 else ROUNDS
 
-    // How long a round lasts. minutes: what the player chose for the full match (#273).
-    fun halves(minutes: Int) = when {
-        full -> Halves(minutes * MINUTE.toDouble(), two = true)
+    // How long a round lasts. minutes: what the player chose for the full match (#273). from: the one that goes on (#280).
+    fun halves(minutes: Int, from: KeptMatch? = null) = when {
+        full -> Halves(minutes * MINUTE.toDouble(), two = true, from)
         match -> Halves(MATCH_SECONDS, two = false)
         else -> Halves(ROUND_CAP, two = false)
     }
