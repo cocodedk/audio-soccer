@@ -27,7 +27,8 @@ class KeptMatchTest {
     @Test
     fun itIsOneLineOfTextAndBack() {
         assertEquals(match, KeptMatch.decode(match.encode()))
-        val wrong = listOf(null, "", "5 5 2 1", match.copy(size = 4).encode(), match.copy(minutes = 7).encode(), match.encode().replace("SECOND", "THIRD"))
+        val wrong = listOf(null, "", "5 5 2 1", match.copy(size = 4).encode(), match.copy(minutes = 7).encode(), match.encode().replace("SECOND", "THIRD")) +
+            listOf(match.copy(part = Part.WHOLE), match.copy(time = Double.NaN), match.copy(ends = Double.POSITIVE_INFINITY)).map { it.encode() }
         assertTrue(wrong.all { KeptMatch.decode(it) == null })
     }
 

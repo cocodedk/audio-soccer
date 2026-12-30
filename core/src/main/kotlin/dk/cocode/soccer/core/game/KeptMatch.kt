@@ -30,7 +30,7 @@ data class KeptMatch(
         fun decode(line: String?): KeptMatch? = runCatching {
             val p = checkNotNull(line).split(PARTS)
             KeptMatch(p[0].toInt(), p[1].toInt(), p[2].toInt(), p[3].toInt(), p[4].toDouble(), Part.valueOf(p[5]), p[6].toDouble(), p[7].toBooleanStrict())
-                .also { check(it.size in TEAM_SIZES && it.minutes in MATCH_LENGTHS) }
+                .also { check(it.size in TEAM_SIZES && it.minutes in MATCH_LENGTHS && it.part != Part.WHOLE && it.time.isFinite() && it.ends.isFinite()) }
         }.getOrNull()
     }
 }
